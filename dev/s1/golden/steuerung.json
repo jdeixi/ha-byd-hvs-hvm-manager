@@ -1,7 +1,7 @@
 {
  "blueprint_de": "fronius_akku_steuerung.yaml",
  "blueprint_en": "fronius_akku_steuerung_en.yaml",
- "stand": "112d0b78b4a19999",
+ "stand": "403167e776937e2c",
  "szenarien": [
   {
    "name": "1 normal",
@@ -26,6 +26,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -57,6 +64,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -74,6 +88,13 @@
       2829,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2829,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -106,6 +127,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -133,6 +161,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -150,6 +185,13 @@
       2829,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2829,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -202,6 +244,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -229,6 +278,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -241,6 +297,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2842,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2842,
@@ -287,6 +350,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -314,6 +384,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -326,6 +403,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2842,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2842,
@@ -392,6 +476,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -419,6 +510,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -431,6 +529,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2842,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2842,
@@ -611,6 +716,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -638,6 +750,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -650,6 +769,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2842,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2842,
@@ -850,6 +976,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -875,11 +1008,25 @@
       }
      ],
      [
+      2826,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2842,
       "meldung",
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2842,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2842,
@@ -999,6 +1146,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1024,11 +1178,25 @@
       }
      ],
      [
+      2826,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2842,
       "meldung",
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2842,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2842,
@@ -1336,6 +1504,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1472,6 +1647,13 @@
      [
       3266,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      3266,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1489,6 +1671,13 @@
       3269,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      3269,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -1517,6 +1706,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -1657,6 +1853,13 @@
      [
       3266,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      3266,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1674,6 +1877,13 @@
       3269,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      3269,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -1723,6 +1933,13 @@
       "sperre",
       "Akku-Steuerung gesperrt",
       "Gast wollte input_select.akku_modus auf „Laden aus Netz“ stellen. Nur freigegebene Benutzer dürfen den Akku steuern – zurückgesetzt."
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -1756,6 +1973,13 @@
       "sperre",
       "Battery control locked",
       "Gast tried to set input_select.akku_modus to “Charge from grid”. Only approved users may control the battery – reset."
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -1812,6 +2036,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1839,6 +2070,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1856,6 +2094,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -1888,6 +2133,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1915,6 +2167,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -1932,6 +2191,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -1984,6 +2250,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2011,6 +2284,13 @@
      [
       3000,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      3000,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2028,6 +2308,13 @@
       3003,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      3003,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -2060,6 +2347,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2087,6 +2381,13 @@
      [
       3000,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      3000,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2104,6 +2405,13 @@
       3003,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      3003,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -2257,6 +2565,13 @@
      [
       290,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      290,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2297,6 +2612,13 @@
       {
        "timestamp": 1796182490
       }
+     ],
+     [
+      290,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       290,
@@ -2377,6 +2699,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2402,11 +2731,25 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1876,
       "meldung",
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku ? %, zurück auf Automatik."
+     ],
+     [
+      1876,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1876,
@@ -2526,6 +2869,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2551,11 +2901,25 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1876,
       "meldung",
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Maximum duration over. Battery ? %, back to automatic."
+     ],
+     [
+      1876,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1876,
@@ -2694,6 +3058,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2736,10 +3107,24 @@
      ],
      [
       2826,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
       "meldung",
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, Akku-Modus zurück auf Automatik, das Entladen bleibt für Laden & Halten gesperrt."
+     ],
+     [
+      2826,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -2769,6 +3154,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -2815,10 +3207,24 @@
      ],
      [
       2826,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
       "meldung",
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, battery mode back to automatic, discharging stays blocked for charge & hold."
+     ],
+     [
+      2826,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -2871,6 +3277,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2898,6 +3311,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2915,6 +3335,13 @@
       2829,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2829,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -2950,6 +3377,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2977,6 +3411,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -2994,6 +3435,13 @@
       2829,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2829,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -3048,6 +3496,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3075,6 +3530,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3092,6 +3554,13 @@
       2829,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2829,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -3127,6 +3596,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3154,6 +3630,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3171,6 +3654,13 @@
       2829,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2829,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -3225,6 +3715,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3252,6 +3749,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3264,6 +3768,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2826,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2826,
@@ -3313,6 +3824,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3340,6 +3858,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3352,6 +3877,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2826,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2826,
@@ -3425,6 +3957,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3452,6 +3991,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3464,6 +4010,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2826,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2826,
@@ -3513,6 +4066,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3540,6 +4100,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3552,6 +4119,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2826,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2826,
@@ -3619,6 +4193,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3646,6 +4227,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3663,6 +4251,13 @@
       2829,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2829,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -3697,6 +4292,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3724,6 +4326,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3741,6 +4350,13 @@
       2829,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2829,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -3800,6 +4416,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -3851,10 +4474,24 @@
      ],
      [
       2846,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2846,
       "meldung",
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, Akku-Modus zurück auf Automatik, das Entladen bleibt für Laden & Halten gesperrt."
+     ],
+     [
+      2846,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -3884,6 +4521,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -3939,10 +4583,24 @@
      ],
      [
       2846,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2846,
       "meldung",
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, battery mode back to automatic, discharging stays blocked for charge & hold."
+     ],
+     [
+      2846,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -3997,6 +4655,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -4062,6 +4727,13 @@
      [
       2886,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2886,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -4074,6 +4746,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2902,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2902,
@@ -4257,6 +4936,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -4318,6 +5004,13 @@
      [
       2886,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2886,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -4330,6 +5023,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2902,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2902,
@@ -4552,6 +5252,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -4595,6 +5302,13 @@
      [
       2829,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2829,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -4607,6 +5321,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2845,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2845,
@@ -4656,6 +5377,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -4699,6 +5427,13 @@
      [
       2829,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2829,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -4711,6 +5446,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2845,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2845,
@@ -4772,7 +5514,15 @@
     }
    ],
    "de": {
-    "spur": [],
+    "spur": [
+     [
+      1,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
     "zustaende": {
      "input_boolean.akku_bremse_eingriff": "off",
      "input_boolean.akku_halten_sperre_eingriff": "on",
@@ -4791,7 +5541,15 @@
     "soc": 60
    },
    "en": {
-    "spur": [],
+    "spur": [
+     [
+      1,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
     "zustaende": {
      "input_boolean.akku_bremse_eingriff": "off",
      "input_boolean.akku_halten_sperre_eingriff": "on",
@@ -4839,6 +5597,13 @@
      [
       1,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -4872,6 +5637,13 @@
    },
    "en": {
     "spur": [
+     [
+      1,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
      [
       1,
       "dienst",
@@ -4996,6 +5768,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5061,6 +5840,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -5235,6 +6021,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5284,6 +6077,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -5368,6 +6168,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5404,6 +6211,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5421,6 +6235,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -5453,6 +6274,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5489,6 +6317,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5506,6 +6341,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -5552,6 +6394,13 @@
      [
       1,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5569,6 +6418,13 @@
       4,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      4,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -5601,6 +6457,13 @@
      [
       1,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5618,6 +6481,13 @@
       4,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      4,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -5667,6 +6537,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5694,6 +6571,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5711,6 +6595,13 @@
       2829,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2829,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -5743,6 +6634,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5770,6 +6668,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5787,6 +6692,13 @@
       2829,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2829,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -5836,6 +6748,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5863,6 +6782,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5875,6 +6801,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2829,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -5905,6 +6838,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5932,6 +6872,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -5944,6 +6891,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2829,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -5994,6 +6948,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6008,6 +6969,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       300,
@@ -6054,6 +7022,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6068,6 +7043,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       300,
@@ -6134,6 +7116,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6161,6 +7150,13 @@
      [
       430,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      430,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6178,6 +7174,13 @@
       433,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      433,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -6210,6 +7213,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6237,6 +7247,13 @@
      [
       430,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      430,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6254,6 +7271,13 @@
       433,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      433,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -6304,6 +7328,13 @@
       {
        "timestamp": 1796182378
       }
+     ],
+     [
+      178,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       178,
@@ -6371,6 +7402,13 @@
       {
        "timestamp": 1796182378
       }
+     ],
+     [
+      178,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       178,
@@ -6459,6 +7497,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6499,6 +7544,13 @@
       {
        "timestamp": 1796171460
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -6575,6 +7627,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6615,6 +7674,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -6679,6 +7745,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -6755,6 +7828,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -6855,6 +7935,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -6950,6 +8037,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -7075,6 +8169,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -7115,6 +8216,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -7185,6 +8293,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -7248,6 +8363,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -7346,6 +8468,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -7409,6 +8538,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -7501,6 +8637,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -7550,6 +8693,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -7631,6 +8781,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -7886,6 +9043,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -8168,6 +9332,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8231,6 +9402,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -8330,6 +9508,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8402,6 +9587,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -8728,6 +9920,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8777,6 +9976,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -8856,6 +10062,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -8896,6 +10109,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -8972,6 +10192,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -9044,6 +10271,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -9144,6 +10378,13 @@
      [
       210,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      210,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -9239,6 +10480,13 @@
       {
        "timestamp": 1796182410
       }
+     ],
+     [
+      210,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       210,
@@ -9357,6 +10605,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -9397,6 +10652,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -9479,6 +10741,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -9553,6 +10822,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -9657,6 +10933,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -9720,6 +11003,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -9809,6 +11099,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -10040,6 +11337,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -10297,6 +11601,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -10360,6 +11671,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -10459,6 +11777,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -10496,6 +11821,13 @@
       "korrektur",
       "Akku-Steuerung korrigiert",
       "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      320,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       320,
@@ -10542,6 +11874,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -10579,6 +11918,13 @@
       "korrektur",
       "Battery control corrected",
       "The storage control mode was “auto” although the battery mode is “Charge from grid” – set to “charge_from_grid”."
+     ],
+     [
+      320,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       320,
@@ -10649,6 +11995,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -10739,6 +12092,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -10861,6 +12221,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -10976,6 +12343,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -11483,6 +12857,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -11569,6 +12950,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -11693,6 +13081,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -11763,6 +13158,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -12015,6 +13417,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12108,6 +13517,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -12239,6 +13655,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12309,6 +13732,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -12417,6 +13847,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12480,6 +13917,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -12718,6 +14162,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12790,6 +14241,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -12906,6 +14364,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -12943,6 +14408,13 @@
       "korrektur",
       "Akku-Steuerung korrigiert",
       "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      309,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       309,
@@ -12989,6 +14461,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -13026,6 +14505,13 @@
       "korrektur",
       "Battery control corrected",
       "The storage control mode was “auto” although the battery mode is “Charge from grid” – set to “charge_from_grid”."
+     ],
+     [
+      309,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       309,
@@ -13294,6 +14780,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -13335,6 +14828,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -13720,6 +15220,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -13747,6 +15254,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -13764,6 +15278,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -13797,6 +15318,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -13824,6 +15352,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -13841,6 +15376,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -13904,6 +15446,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -13945,6 +15494,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -14116,6 +15672,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14139,6 +15702,13 @@
       {
        "timestamp": 1796182980
       }
+     ],
+     [
+      780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       780,
@@ -14187,6 +15757,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14210,6 +15787,13 @@
       {
        "timestamp": 1796182980
       }
+     ],
+     [
+      780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       780,
@@ -14273,6 +15857,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14300,6 +15891,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14317,6 +15915,13 @@
       2829,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2866,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -14349,6 +15954,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14376,6 +15988,13 @@
      [
       2826,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14393,6 +16012,13 @@
       2829,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2866,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -14452,6 +16078,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14479,6 +16112,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14496,6 +16136,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -14528,6 +16175,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14555,6 +16209,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14572,6 +16233,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -14626,6 +16294,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14653,6 +16328,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14670,6 +16352,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -14702,6 +16391,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14729,6 +16425,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14746,6 +16449,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -14813,6 +16523,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14840,6 +16557,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14857,6 +16581,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -14889,6 +16620,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14916,6 +16654,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -14933,6 +16678,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -15000,6 +16752,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -15026,10 +16785,24 @@
      ],
      [
       1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
       "meldung",
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku 16 %, zurück auf Automatik."
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1900,
@@ -15076,6 +16849,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -15102,10 +16882,24 @@
      ],
      [
       1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
       "meldung",
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Maximum duration over. Battery 16 %, back to automatic."
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1900,
@@ -15187,6 +16981,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -15224,6 +17025,13 @@
       "korrektur",
       "Akku-Steuerung korrigiert",
       "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       360,
@@ -15270,6 +17078,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -15307,6 +17122,13 @@
       "korrektur",
       "Battery control corrected",
       "The storage control mode was “auto” although the battery mode is “Charge from grid” – set to “charge_from_grid”."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       360,
@@ -15388,6 +17210,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -15425,6 +17254,13 @@
       "korrektur",
       "Akku-Steuerung korrigiert",
       "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -15451,6 +17287,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -15492,6 +17335,13 @@
       "korrektur",
       "Battery control corrected",
       "The storage control mode was “auto” although the battery mode is “Charge from grid” – set to “charge_from_grid”."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -15555,6 +17405,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -15582,6 +17439,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -15594,6 +17458,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku 20 %, zurück auf Automatik."
+     ],
+     [
+      1916,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1916,
@@ -15649,6 +17520,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -15676,6 +17554,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -15688,6 +17573,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Maximum duration over. Battery 20 %, back to automatic."
+     ],
+     [
+      1916,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1916,
@@ -15922,6 +17814,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -15945,6 +17844,13 @@
       {
        "option": "Automatik"
       }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1860,
@@ -15981,6 +17887,13 @@
      [
       1980,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1980,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16004,6 +17917,13 @@
       {
        "timestamp": 1796164380
       }
+     ],
+     [
+      1980,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1980,
@@ -16052,6 +17972,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16075,6 +18002,13 @@
       {
        "option": "Automatik"
       }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1860,
@@ -16111,6 +18045,13 @@
      [
       1980,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1980,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16134,6 +18075,13 @@
       {
        "timestamp": 1796164380
       }
+     ],
+     [
+      1980,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1980,
@@ -16202,6 +18150,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16244,10 +18199,24 @@
      ],
      [
       2826,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
       "meldung",
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, Akku-Modus zurück auf Automatik, das Entladen bleibt für Laden & Halten gesperrt."
+     ],
+     [
+      2866,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -16277,6 +18246,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -16323,10 +18299,24 @@
      ],
      [
       2826,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2826,
       "meldung",
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, battery mode back to automatic, discharging stays blocked for charge & hold."
+     ],
+     [
+      2866,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -16401,6 +18391,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16424,6 +18421,13 @@
       {
        "option": "Automatik"
       }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1860,
@@ -16460,6 +18464,13 @@
      [
       1920,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1920,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16483,6 +18494,13 @@
       {
        "timestamp": 1796164320
       }
+     ],
+     [
+      1920,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1920,
@@ -16531,6 +18549,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16554,6 +18579,13 @@
       {
        "option": "Automatik"
       }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1860,
@@ -16590,6 +18622,13 @@
      [
       1920,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1920,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16613,6 +18652,13 @@
       {
        "timestamp": 1796164320
       }
+     ],
+     [
+      1920,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1920,
@@ -16696,6 +18742,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16723,6 +18776,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16740,6 +18800,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ],
@@ -16788,6 +18855,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16815,6 +18889,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16832,6 +18913,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ],
@@ -16921,6 +19009,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16948,6 +19043,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -16965,6 +19067,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ],
@@ -17013,6 +19122,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -17040,6 +19156,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -17057,6 +19180,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ],
@@ -17135,6 +19265,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -17162,6 +19299,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -17179,6 +19323,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ],
@@ -17227,6 +19378,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -17254,6 +19412,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -17271,6 +19436,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ],
@@ -17355,6 +19527,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -17392,6 +19571,13 @@
       "korrektur",
       "Akku-Steuerung korrigiert",
       "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Entladen“ ist – auf „discharge_to_grid“ gestellt."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       360,
@@ -17438,6 +19624,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -17475,6 +19668,13 @@
       "korrektur",
       "Battery control corrected",
       "The storage control mode was “auto” although the battery mode is “Discharge” – set to “discharge_to_grid”."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       360,
@@ -17557,6 +19757,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -17594,6 +19801,13 @@
       "korrektur",
       "Akku-Steuerung korrigiert",
       "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Entladen“ ist – auf „discharge_to_grid“ gestellt."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       360,
@@ -17640,6 +19854,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -17677,6 +19898,13 @@
       "korrektur",
       "Battery control corrected",
       "The storage control mode was “auto” although the battery mode is “Discharge” – set to “discharge_to_grid”."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       360,
@@ -17762,6 +19990,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       63,
       "dienst",
       "select.select_option",
@@ -17805,6 +20040,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -17824,6 +20066,13 @@
       2838,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2838,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -17855,6 +20104,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       63,
@@ -17900,6 +20156,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -17919,6 +20182,13 @@
       2838,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2838,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -17987,6 +20257,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       63,
       "dienst",
       "select.select_option",
@@ -18030,6 +20307,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -18049,6 +20333,13 @@
       2838,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2838,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -18080,6 +20371,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       63,
@@ -18125,6 +20423,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -18144,6 +20449,13 @@
       2838,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2838,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -18206,6 +20518,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       63,
       "dienst",
       "select.select_option",
@@ -18249,6 +20568,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -18268,6 +20594,13 @@
       2838,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2838,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -18299,6 +20632,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       63,
@@ -18344,6 +20684,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -18363,6 +20710,13 @@
       2838,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2838,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -18425,6 +20779,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       63,
       "dienst",
       "select.select_option",
@@ -18468,6 +20829,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -18487,6 +20855,13 @@
       2838,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2838,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -18518,6 +20893,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       63,
@@ -18563,6 +20945,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -18582,6 +20971,13 @@
       2838,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      2838,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -18661,6 +21057,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       63,
       "dienst",
       "select.select_option",
@@ -18704,6 +21107,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -18718,6 +21128,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2835,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2838,
@@ -18765,6 +21182,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       63,
       "dienst",
       "select.select_option",
@@ -18808,6 +21232,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -18822,6 +21253,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2835,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2838,
@@ -18915,6 +21353,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       63,
       "dienst",
       "select.select_option",
@@ -18958,6 +21403,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -18972,6 +21424,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2835,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2838,
@@ -19062,6 +21521,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       63,
       "dienst",
       "select.select_option",
@@ -19105,6 +21571,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -19119,6 +21592,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2835,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       2838,
@@ -19230,6 +21710,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       63,
       "dienst",
       "select.select_option",
@@ -19274,10 +21761,24 @@
      ],
      [
       2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2832,
       "meldung",
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, Akku-Modus zurück auf Automatik, das Entladen bleibt für Laden & Halten gesperrt."
+     ],
+     [
+      2842,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -19307,6 +21808,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       63,
@@ -19353,10 +21861,24 @@
      ],
      [
       2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2832,
       "meldung",
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, battery mode back to automatic, discharging stays blocked for charge & hold."
+     ],
+     [
+      2842,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -19446,6 +21968,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       63,
       "dienst",
       "select.select_option",
@@ -19489,6 +22018,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -19503,6 +22039,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2835,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -19532,6 +22075,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       63,
@@ -19577,6 +22127,13 @@
       }
      ],
      [
+      2832,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       2835,
       "dienst",
       "select.select_option",
@@ -19591,6 +22148,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2835,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -19650,6 +22214,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -19677,6 +22248,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -19689,6 +22267,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1860,
@@ -19738,6 +22323,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -19765,6 +22357,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -19777,6 +22376,13 @@
       "ende",
       "Battery control ended",
       "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1860,
@@ -19851,6 +22457,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -19912,6 +22525,13 @@
      [
       2886,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2886,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -19924,6 +22544,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Ziel-Ladestand erreicht. Akku 25 %, zurück auf Automatik."
+     ],
+     [
+      2886,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -19953,6 +22580,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -20018,6 +22652,13 @@
      [
       2886,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2886,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20030,6 +22671,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Target state of charge reached. Battery 25 %, back to automatic."
+     ],
+     [
+      2886,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -20090,6 +22738,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20117,6 +22772,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20134,6 +22796,13 @@
       1903,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1903,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -20166,6 +22835,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20193,6 +22869,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20210,6 +22893,13 @@
       1903,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1903,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -20281,6 +22971,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20304,6 +23001,13 @@
       {
        "option": "Automatik"
       }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1860,
@@ -20345,6 +23049,13 @@
      [
       1900,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20368,6 +23079,13 @@
       {
        "timestamp": 1796164300
       }
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1900,
@@ -20416,6 +23134,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20439,6 +23164,13 @@
       {
        "option": "Automatik"
       }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1860,
@@ -20480,6 +23212,13 @@
      [
       1900,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20503,6 +23242,13 @@
       {
        "timestamp": 1796164300
       }
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1900,
@@ -20584,6 +23330,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20607,6 +23360,13 @@
       {
        "option": "Automatik"
       }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1860,
@@ -20643,6 +23403,13 @@
      [
       1903,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1903,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20666,6 +23433,13 @@
       {
        "timestamp": 1796164303
       }
+     ],
+     [
+      1903,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1903,
@@ -20714,6 +23488,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20737,6 +23518,13 @@
       {
        "option": "Automatik"
       }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1860,
@@ -20773,6 +23561,13 @@
      [
       1903,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1903,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20796,6 +23591,13 @@
       {
        "timestamp": 1796164303
       }
+     ],
+     [
+      1903,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1903,
@@ -20872,6 +23674,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20899,6 +23708,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20916,6 +23732,13 @@
       1871,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1873,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -20948,6 +23771,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20975,6 +23805,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -20992,6 +23829,13 @@
       1871,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1873,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -21052,6 +23896,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21079,6 +23930,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21096,6 +23954,13 @@
       1878,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1880,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -21128,6 +23993,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21155,6 +24027,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21172,6 +24051,13 @@
       1878,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1880,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -21232,6 +24118,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21259,6 +24152,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21271,6 +24171,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku 20 %, zurück auf Automatik."
+     ],
+     [
+      1881,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1881,
@@ -21317,6 +24224,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21344,6 +24258,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21356,6 +24277,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Maximum duration over. Battery 20 %, back to automatic."
+     ],
+     [
+      1881,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1881,
@@ -21430,6 +24358,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21457,6 +24392,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21469,6 +24411,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku 20 %, zurück auf Automatik."
+     ],
+     [
+      1881,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1881,
@@ -21515,6 +24464,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21542,6 +24498,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21554,6 +24517,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Maximum duration over. Battery 20 %, back to automatic."
+     ],
+     [
+      1881,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1881,
@@ -21632,6 +24602,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21657,6 +24634,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1868,
       "dienst",
       "select.select_option",
@@ -21676,6 +24660,13 @@
       1871,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1871,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -21708,6 +24699,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21733,6 +24731,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1868,
       "dienst",
       "select.select_option",
@@ -21752,6 +24757,13 @@
       1871,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1871,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -21816,6 +24828,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21841,6 +24860,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1874,
       "dienst",
       "select.select_option",
@@ -21860,6 +24886,13 @@
       1877,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1877,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -21892,6 +24925,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -21917,6 +24957,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1874,
       "dienst",
       "select.select_option",
@@ -21936,6 +24983,13 @@
       1877,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1877,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -22000,6 +25054,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -22025,6 +25086,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1875,
       "dienst",
       "select.select_option",
@@ -22044,6 +25112,13 @@
       1878,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1878,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -22076,6 +25151,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -22101,6 +25183,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1875,
       "dienst",
       "select.select_option",
@@ -22120,6 +25209,13 @@
       1878,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1878,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -22184,6 +25280,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -22209,11 +25312,25 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1876,
       "meldung",
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku 20 %, zurück auf Automatik."
+     ],
+     [
+      1876,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1876,
@@ -22260,6 +25377,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -22285,11 +25409,25 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1876,
       "meldung",
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Maximum duration over. Battery 20 %, back to automatic."
+     ],
+     [
+      1876,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1876,
@@ -22368,6 +25506,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -22393,11 +25538,25 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1876,
       "meldung",
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku 20 %, zurück auf Automatik."
+     ],
+     [
+      1876,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1876,
@@ -22453,6 +25612,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -22478,11 +25644,25 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1876,
       "meldung",
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Maximum duration over. Battery 20 %, back to automatic."
+     ],
+     [
+      1876,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1876,
@@ -22576,6 +25756,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -22601,6 +25788,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1866,
       "meldung",
       "ende",
@@ -22615,6 +25809,13 @@
       {
        "timestamp": 1796164266
       }
+     ],
+     [
+      1866,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1866,
@@ -22642,6 +25843,13 @@
       {
        "timestamp": 1796164273
       }
+     ],
+     [
+      1873,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1873,
@@ -22690,6 +25898,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -22715,6 +25930,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1866,
       "meldung",
       "ende",
@@ -22729,6 +25951,13 @@
       {
        "timestamp": 1796164266
       }
+     ],
+     [
+      1866,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1866,
@@ -22756,6 +25985,13 @@
       {
        "timestamp": 1796164273
       }
+     ],
+     [
+      1873,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1873,
@@ -22842,6 +26078,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -22865,6 +26108,13 @@
       {
        "option": "Automatik"
       }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1860,
@@ -22894,6 +26144,13 @@
      [
       1866,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1866,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -22917,6 +26174,13 @@
       {
        "timestamp": 1796164266
       }
+     ],
+     [
+      1866,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1866,
@@ -22965,6 +26229,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -22988,6 +26259,13 @@
       {
        "option": "Automatik"
       }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1860,
@@ -23017,6 +26295,13 @@
      [
       1866,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1866,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -23040,6 +26325,13 @@
       {
        "timestamp": 1796164266
       }
+     ],
+     [
+      1866,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1866,
@@ -23119,6 +26411,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       68,
       "dienst",
       "select.select_option",
@@ -23146,6 +26445,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1868,
       "dienst",
       "select.select_option",
@@ -23160,6 +26466,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku 20 %, zurück auf Automatik."
+     ],
+     [
+      1876,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1884,
@@ -23213,6 +26526,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       68,
       "dienst",
       "select.select_option",
@@ -23240,6 +26560,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1868,
       "dienst",
       "select.select_option",
@@ -23254,6 +26581,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Maximum duration over. Battery 20 %, back to automatic."
+     ],
+     [
+      1876,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1884,
@@ -23343,6 +26677,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -23370,6 +26711,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -23387,6 +26735,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -23419,6 +26774,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -23446,6 +26808,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -23463,6 +26832,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -23535,6 +26911,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -23549,6 +26932,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      1845,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1845,
@@ -23595,6 +26985,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -23609,6 +27006,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      1845,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1845,
@@ -23690,6 +27094,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -23727,6 +27138,13 @@
       "korrektur",
       "Akku-Steuerung korrigiert",
       "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -23753,6 +27171,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -23794,6 +27219,13 @@
       "korrektur",
       "Battery control corrected",
       "The storage control mode was “auto” although the battery mode is “Charge from grid” – set to “charge_from_grid”."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -23864,6 +27296,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -23878,6 +27317,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      1845,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1845,
@@ -23924,6 +27370,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -23938,6 +27391,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      1845,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1845,
@@ -24019,6 +27479,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24056,6 +27523,13 @@
       "korrektur",
       "Akku-Steuerung korrigiert",
       "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Laden aus Netz“ ist – auf „charge_from_grid“ gestellt."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       360,
@@ -24102,6 +27576,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24139,6 +27620,13 @@
       "korrektur",
       "Battery control corrected",
       "The storage control mode was “auto” although the battery mode is “Charge from grid” – set to “charge_from_grid”."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       360,
@@ -24219,6 +27707,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24246,6 +27741,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24258,6 +27760,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku 20 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -24288,6 +27797,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24315,6 +27831,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24327,6 +27850,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Maximum duration over. Battery 20 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -24402,6 +27932,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24429,6 +27966,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24441,6 +27985,13 @@
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku 20 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -24474,6 +28025,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24501,6 +28059,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24513,6 +28078,13 @@
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Maximum duration over. Battery 20 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -24580,6 +28152,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24607,6 +28186,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24624,6 +28210,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ],
@@ -24672,6 +28265,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24699,6 +28299,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24716,6 +28323,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ],
@@ -24798,6 +28412,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24812,6 +28433,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      390,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       390,
@@ -24858,6 +28486,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24872,6 +28507,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      390,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       390,
@@ -24940,6 +28582,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24967,6 +28616,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -24984,6 +28640,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -25016,6 +28679,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25043,6 +28713,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25060,6 +28737,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -25122,6 +28806,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25148,10 +28839,24 @@
      ],
      [
       1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
       "meldung",
       "ende",
       "Akku-Steuerung beendet",
       "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1900,
@@ -25198,6 +28903,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25224,10 +28936,24 @@
      ],
      [
       1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
       "meldung",
       "ende",
       "Battery control ended",
       "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1900,
@@ -25309,6 +29035,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25335,10 +29068,24 @@
      ],
      [
       1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
       "meldung",
       "ende",
       "Akku-Steuerung beendet",
       "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1880,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1880,
@@ -25388,6 +29135,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25414,10 +29168,24 @@
      ],
      [
       1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
       "meldung",
       "ende",
       "Battery control ended",
       "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1880,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1880,
@@ -25485,6 +29253,13 @@
       "sperre",
       "Akku-Steuerung gesperrt",
       "Gast wollte input_select.akku_modus auf „Laden aus Netz“ stellen. Nur freigegebene Benutzer dürfen den Akku steuern – zurückgesetzt."
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -25518,6 +29293,13 @@
       "sperre",
       "Battery control locked",
       "Gast tried to set input_select.akku_modus to “Charge from grid”. Only approved users may control the battery – reset."
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -25583,6 +29365,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25610,6 +29399,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25627,6 +29423,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ],
@@ -25675,6 +29478,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25702,6 +29512,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25719,6 +29536,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ],
@@ -25782,6 +29606,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25799,6 +29630,13 @@
       303,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -25831,6 +29669,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25848,6 +29693,13 @@
       303,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -25920,6 +29772,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25947,6 +29806,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -25964,6 +29830,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -25996,6 +29869,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -26023,6 +29903,13 @@
      [
       1860,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -26040,6 +29927,13 @@
       1863,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -26088,6 +29982,13 @@
      [
       1,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -26121,6 +30022,13 @@
    },
    "en": {
     "spur": [
+     [
+      1,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
      [
       1,
       "dienst",
@@ -26200,6 +30108,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       68,
       "dienst",
       "select.select_option",
@@ -26227,6 +30142,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1868,
       "dienst",
       "select.select_option",
@@ -26250,6 +30172,13 @@
       {
        "timestamp": 1796164268
       }
+     ],
+     [
+      1868,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1876,
@@ -26277,6 +30206,13 @@
       {
        "timestamp": 1796164276
       }
+     ],
+     [
+      1876,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1884,
@@ -26323,6 +30259,13 @@
       }
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       68,
       "dienst",
       "select.select_option",
@@ -26350,6 +30293,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1868,
       "dienst",
       "select.select_option",
@@ -26373,6 +30323,13 @@
       {
        "timestamp": 1796164268
       }
+     ],
+     [
+      1868,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1876,
@@ -26400,6 +30357,13 @@
       {
        "timestamp": 1796164276
       }
+     ],
+     [
+      1876,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1884,
@@ -26483,6 +30447,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -26509,10 +30480,24 @@
      ],
      [
       1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
       "meldung",
       "ende",
       "Akku-Steuerung beendet",
       "Laden aus Netz beendet: Höchstdauer abgelaufen. Akku 20 %, zurück auf Automatik."
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1900,
@@ -26559,6 +30544,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -26585,10 +30577,24 @@
      ],
      [
       1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
       "meldung",
       "ende",
       "Battery control ended",
       "“Charge from grid” ended: Maximum duration over. Battery 20 %, back to automatic."
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1900,
@@ -26673,6 +30679,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -26698,6 +30711,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1866,
       "meldung",
       "ende",
@@ -26712,6 +30732,13 @@
       {
        "timestamp": 1796164266
       }
+     ],
+     [
+      1866,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1866,
@@ -26739,6 +30766,13 @@
       {
        "timestamp": 1796164266
       }
+     ],
+     [
+      1866,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1866,
@@ -26787,6 +30821,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -26812,6 +30853,13 @@
       }
      ],
      [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1866,
       "meldung",
       "ende",
@@ -26826,6 +30874,13 @@
       {
        "timestamp": 1796164266
       }
+     ],
+     [
+      1866,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1866,
@@ -26853,6 +30908,13 @@
       {
        "timestamp": 1796164266
       }
+     ],
+     [
+      1866,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1866,
@@ -27611,6 +31673,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -27625,6 +31694,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      180,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       180,
@@ -27650,6 +31726,13 @@
       {
        "timestamp": 1796182423
       }
+     ],
+     [
+      223,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       223,
@@ -27698,6 +31781,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -27712,6 +31802,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      180,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       180,
@@ -27737,6 +31834,13 @@
       {
        "timestamp": 1796182423
       }
+     ],
+     [
+      223,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       223,
@@ -27821,6 +31925,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -27871,6 +31982,13 @@
      [
       360,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      360,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -27911,6 +32029,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -27961,6 +32086,13 @@
       {
        "timestamp": 1796182560
       }
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       360,
@@ -28056,6 +32188,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -28106,6 +32245,13 @@
      [
       1891,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1891,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -28129,6 +32275,13 @@
       {
        "timestamp": 1796164291
       }
+     ],
+     [
+      1891,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1891,
@@ -28173,6 +32326,13 @@
       {
        "timestamp": 1796162460
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -28227,6 +32387,13 @@
      [
       1891,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1891,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -28250,6 +32417,13 @@
       {
        "timestamp": 1796164291
       }
+     ],
+     [
+      1891,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1891,
@@ -28345,6 +32519,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -28395,6 +32576,13 @@
      [
       1891,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1891,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -28412,6 +32600,13 @@
       1894,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1981,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -28440,6 +32635,13 @@
       {
        "timestamp": 1796162460
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -28494,6 +32696,13 @@
      [
       1891,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1891,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -28511,6 +32720,13 @@
       1894,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1981,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -28584,6 +32800,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -28634,6 +32857,13 @@
      [
       1891,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1891,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -28651,6 +32881,13 @@
       1894,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1981,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -28679,6 +32916,13 @@
       {
        "timestamp": 1796162460
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -28733,6 +32977,13 @@
      [
       1891,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1891,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -28750,6 +33001,13 @@
       1894,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1981,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -28825,6 +33083,13 @@
      [
       600,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -28842,6 +33107,13 @@
       603,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      603,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -28897,6 +33169,13 @@
      [
       600,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -28914,6 +33193,13 @@
       603,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      603,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -28965,6 +33251,13 @@
      [
       1,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -28982,6 +33275,13 @@
       4,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      4,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29014,6 +33314,13 @@
      [
       1,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29031,6 +33338,13 @@
       4,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      4,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29084,6 +33398,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29101,6 +33422,13 @@
       303,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29133,6 +33461,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29150,6 +33485,13 @@
       303,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29203,6 +33545,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29220,6 +33569,13 @@
       303,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29252,6 +33608,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29269,6 +33632,13 @@
       303,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29422,6 +33792,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29439,6 +33816,13 @@
       303,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29471,6 +33855,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29488,6 +33879,13 @@
       303,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29540,6 +33938,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29557,6 +33962,13 @@
       303,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29589,6 +34001,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29606,6 +34025,13 @@
       303,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29681,6 +34107,13 @@
      [
       303,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29698,6 +34131,13 @@
       306,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      306,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29753,6 +34193,13 @@
      [
       303,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29770,6 +34217,13 @@
       306,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      306,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29922,6 +34376,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29939,6 +34400,13 @@
       303,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -29971,6 +34439,13 @@
      [
       300,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -29988,6 +34463,13 @@
       303,
       "dienst",
       "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
       null,
       {}
      ]
@@ -30038,6 +34520,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -30105,6 +34594,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -30199,6 +34695,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -30262,6 +34765,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -30355,6 +34865,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -30418,6 +34935,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -30512,6 +35036,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -30575,6 +35106,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -30669,6 +35207,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -30709,6 +35254,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -30787,6 +35339,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -30835,6 +35394,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -30915,6 +35481,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -31001,6 +35574,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -31120,6 +35700,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -31194,6 +35781,13 @@
    },
    "en": {
     "spur": [
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
      [
       60,
       "dienst",
@@ -31299,6 +35893,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -31416,6 +36017,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -31560,6 +36168,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -31641,6 +36256,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -31749,6 +36371,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -31866,6 +36495,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -32021,6 +36657,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -32035,6 +36678,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      180,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       180,
@@ -32124,6 +36774,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -32138,6 +36795,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      180,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       180,
@@ -32255,6 +36919,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -32328,6 +36999,13 @@
       {
        "timestamp": 1796182260
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -32448,6 +37126,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -32462,6 +37147,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      310,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       310,
@@ -32504,6 +37196,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -32518,6 +37217,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      310,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       310,
@@ -32599,6 +37305,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -32613,6 +37326,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      310,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       310,
@@ -32671,6 +37391,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -32685,6 +37412,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      310,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       310,
@@ -32782,6 +37516,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -32796,6 +37537,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      310,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       310,
@@ -32838,6 +37586,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -32852,6 +37607,13 @@
       {
        "value": 2500
       }
+     ],
+     [
+      310,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       310,
@@ -32916,6 +37678,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -32963,6 +37732,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.steuermodus",
       {
@@ -32995,6 +37771,326 @@
     },
     "spitze": 12.279,
     "soc": 12.279
+   }
+  },
+  {
+   "name": "x1 Akku-Modus nur ein Attribut geändert: nicht sichern",
+   "minuten": 3,
+   "welt": {},
+   "queue": [
+    {
+     "id": "modus",
+     "entity_id": "input_select.akku_modus",
+     "from": "Automatik",
+     "to": "Automatik",
+     "user": null
+    }
+   ],
+   "de": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      4,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "9.8"
+    },
+    "spitze": 10.0,
+    "soc": 9.844
+   },
+   "en": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      4,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "9.8"
+    },
+    "spitze": 10.0,
+    "soc": 9.844
+   }
+  },
+  {
+   "name": "x2 Akku-Modus gerade erst entstanden: nicht sichern",
+   "minuten": 3,
+   "welt": {},
+   "queue": [
+    {
+     "id": "modus",
+     "entity_id": "input_select.akku_modus",
+     "from": null,
+     "to": "Automatik",
+     "user": null
+    }
+   ],
+   "de": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      4,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "9.8"
+    },
+    "spitze": 10.0,
+    "soc": 9.844
+   },
+   "en": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      4,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "9.8"
+    },
+    "spitze": 10.0,
+    "soc": 9.844
+   }
+  },
+  {
+   "name": "x3 Akku-Modus gerade entfernt: nicht sichern",
+   "minuten": 3,
+   "welt": {},
+   "queue": [
+    {
+     "id": "modus",
+     "entity_id": "input_select.akku_modus",
+     "from": "Automatik",
+     "to": null,
+     "user": null
+    }
+   ],
+   "de": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      4,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "9.8"
+    },
+    "spitze": 10.0,
+    "soc": 9.844
+   },
+   "en": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      4,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "9.8"
+    },
+    "spitze": 10.0,
+    "soc": 9.844
+   }
+  },
+  {
+   "name": "x4 Akku-Modus nicht verfügbar: nicht sichern",
+   "minuten": 3,
+   "welt": {},
+   "queue": [
+    {
+     "id": "modus",
+     "entity_id": "input_select.akku_modus",
+     "from": "Automatik",
+     "to": "unavailable",
+     "user": null
+    }
+   ],
+   "de": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      4,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "9.8"
+    },
+    "spitze": 10.0,
+    "soc": 9.844
+   },
+   "en": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      4,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "9.8"
+    },
+    "spitze": 10.0,
+    "soc": 9.844
    }
   }
  ]

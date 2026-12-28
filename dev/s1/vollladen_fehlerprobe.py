@@ -96,8 +96,8 @@ M = [
  ('stand = _vorlage(soc_text) if jetzt_voll or ((not rest or ende_soc == "") and ist_zahl(soc_text)) else ende_soc', 'stand = _vorlage(soc_text) if ist_zahl(soc_text) else ende_soc'),
  ('stand = _vorlage(soc_text) if jetzt_voll or ((not rest or ende_soc == "") and ist_zahl(soc_text)) else ende_soc', 'stand = _vorlage(soc_text) if jetzt_voll or not rest or ende_soc == "" else ende_soc'),
  ('stand = _vorlage(soc_text) if jetzt_voll or ((not rest or ende_soc == "") and ist_zahl(soc_text)) else ende_soc', 'stand = _vorlage(soc_text) if (not rest or ende_soc == "") and ist_zahl(soc_text) else ende_soc'),
- ('"ende_voll" if jetzt_voll or not rest else "ende_war"', '"ende_voll"'),
- ('"ende_voll" if jetzt_voll or not rest else "ende_war"', '"ende_voll" if jetzt_voll else "ende_war"'),
+ ('"ende_war" if rest and not jetzt_voll else', ''),
+ ('"ende_war" if rest and not jetzt_voll else', '"ende_war" if not jetzt_voll else'),
  ('("ende_offen" if rest else "ende_nicht") + (', '"ende_nicht" + ('),
  # 1.x B-233 (1.79.0): Ladestand am Ende nicht lesbar
  ('                     or ("s" not in memo and jetzt - zahl(memo["w"], 0) >= 1800 and self._seit(w, r.soc) >= 600)))', '                     ))'),
@@ -122,8 +122,8 @@ M = [
  ('if (rest or ende_soc == "") and zahl(w.zustand(r.soc), -1) < 0:', 'if ende_soc == "" and zahl(w.zustand(r.soc), -1) < 0:'),
  ('((not rest or ende_soc == "") and ist_zahl(soc_text))', '(not rest and ist_zahl(soc_text))'),
  ('((not rest or ende_soc == "") and ist_zahl(soc_text))', '(ende_soc == "" and ist_zahl(soc_text))'),
- ('            if erreicht:\n                schluessel = "ende_voll" if jetzt_voll or not rest else "ende_war"\n            elif stand == "":\n                schluessel = "ende_unlesbar"\n',
-  '            if stand == "":\n                schluessel = "ende_unlesbar"\n            elif erreicht:\n                schluessel = "ende_voll" if jetzt_voll or not rest else "ende_war"\n'),
+ ('            if erreicht:\n                schluessel = "ende_war" if rest and not jetzt_voll else "ende_voll_ohne" if stand == "" else "ende_voll"\n            elif stand == "":\n                schluessel = "ende_unlesbar"\n',
+  '            if stand == "":\n                schluessel = "ende_unlesbar"\n            elif erreicht:\n                schluessel = "ende_war" if rest and not jetzt_voll else "ende_voll_ohne" if stand == "" else "ende_voll"\n'),
  ('            elif stand == "":\n                schluessel = "ende_unlesbar"\n', ''),
  ('            elif rest and ende_soc == "":\n                schluessel = "ende_spaeter"\n', ''),
  ('elif rest and ende_soc == "":', 'elif ende_soc == "":'),
@@ -250,6 +250,16 @@ M = [
  ('if (a.id == "ankuendigen" and stufe == AKTIV and not eingriff', 'if (a.id == "ankuendigen" and not eingriff'),
  ('if (a.id == "ankuendigen" and stufe == AKTIV and not eingriff\n', 'if (a.id == "ankuendigen" and stufe == AKTIV\n'),
  ('                and (modus == AUTOMATIK or (modus == LADEN and zahl(w.zustand(r.ziel), 100) < 100))\n', ''),
+ # 1.x 1.79.0: kurze Ausfälle (B-238), Helfer gleich sichern (B-251)
+ ('"ende_voll_ohne" if stand == "" else "ende_voll"', '"ende_voll"'),
+ ('"ende_voll_ohne": "Der Akku ist voll. Der', '"ende_voll_ohne": "Der Akku ist voll. Den'),
+ ('"ende_voll_ohne": "The battery is full. The', '"ende_voll_ohne": "The battery is full, the'),
+ ('            if eingriff:  # gleich', '            if True:  # gleich'),
+ ('            if eingriff:  # gleich', '            if False:  # gleich'),
+ ('if rest or warten or (erreicht and', 'if warten or (erreicht and'),
+ ('if rest or warten or (erreicht and', 'if rest or (erreicht and'),
+ ('if rest or warten or (erreicht and not (last_ts >= versuch_ts - 60)):', 'if rest or warten:'),
+ ('if rest or warten or (erreicht and not (last_ts >= versuch_ts - 60)):', 'if rest or warten or erreicht:'),
 ]
 
 GLEICHWERTIG: set = set()

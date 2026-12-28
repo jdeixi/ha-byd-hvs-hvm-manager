@@ -85,7 +85,8 @@ def logs(s, *teile):
 
 
 def dienste(s, a=None):
-    return [(x[2], x[4]) for x in s.spur if x[1] == "dienst" and (a is None or x[2] == a)]
+    """Ohne das Sichern der Helfer (1.x B-251): Wo es steht, vergleicht die Spur mit dem Blueprint."""
+    return [(x[2], x[4]) for x in s.spur if x[1] == "dienst" and (x[2] != B.SICHERN if a is None else x[2] == a)]
 
 
 def szenarien():  # noqa: PLR0915
@@ -180,6 +181,12 @@ def szenarien():  # noqa: PLR0915
     add("54 Heute nicht mit zwei Zeiten (…_P_P): nichts", 2, nichts, bus=[knopf(10, voll(P) + f"_{P}")])
     add("55 Jetzt beenden mit zwei Zeiten (…_T_T): nichts", 2, nichts, bus=[knopf(10, halten(T0S) + f"_{T0S}")])
     add("56 Heute nicht in Kleinbuchstaben: nichts", 2, nichts, bus=[knopf(10, voll(P).lower())])
+
+    def c_sichern(s):
+        d = [(x[0], x[2]) for x in s.spur if x[1] == "dienst"]
+        return [x[1] for x in d] == ["input_datetime.set_datetime", B.SICHERN] and d[0][0] == d[1][0], f"{d}"
+    erste = next(x for x in R if x["name"].startswith("1 "))
+    add("20 „Heute nicht“ gleich sichern (1.x B-251)", erste["minuten"], c_sichern, **erste["welt"])
     return R
 
 

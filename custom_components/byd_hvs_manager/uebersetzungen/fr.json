@@ -672,6 +672,7 @@
   "vollladen_kern": {
     "Battery – full charge ended": "Batterie – Charge complète terminée",
     "The battery is full ({soc} %). The state of charge of the BMS is now at its most accurate.": "La batterie est pleine ({soc} %). C’est maintenant que l’état de charge du BMS est le plus précis.",
+    "The battery is full. The state of charge of the BMS is now at its most accurate.": "La batterie est pleine. C’est maintenant que l’état de charge du BMS est le plus précis.",
     "Ended without reaching 100 % (state of charge {soc} %, highest cell {v} V). New attempt in {n} at the earliest.": "Terminé sans atteindre 100 % (état de charge {soc} %, cellule la plus haute {v} V). Nouvel essai au plus tôt dans {n}.",
     "Ended without reaching 100 % (state of charge {soc} %). New attempt in {n} at the earliest.": "Terminé sans atteindre 100 % (état de charge {soc} %). Nouvel essai au plus tôt dans {n}.",
     "The battery was full. The state of charge of the BMS is therefore at its most accurate again.": "La batterie était pleine. L’état de charge du BMS est donc de nouveau le plus précis possible.",

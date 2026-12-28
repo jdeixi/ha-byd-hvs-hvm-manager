@@ -143,7 +143,8 @@ def merker(s):
 
 
 def dienste(s, a=None):
-    return [(x[2], x[4]) for x in s.spur if x[1] == "dienst" and (a is None or x[2] == a)]
+    """Ohne das Sichern der Helfer (1.x B-251): Wo es steht, vergleicht die Spur mit dem Blueprint."""
+    return [(x[2], x[4]) for x in s.spur if x[1] == "dienst" and (x[2] != B.SICHERN if a is None else x[2] == a)]
 
 
 def an(s):
@@ -448,10 +449,11 @@ def szenarien():  # noqa: C901, PLR0915
     def c_ende(sek, ziel="80.0", merker_soll=None):
         """Genau ein „beendet“, bei ``sek``; davor schreibt niemand."""
         def c(s):
-            n = [(x[0], x[2]) for x in s.spur if x[1] == "dienst"]
+            n = [(x[0], x[2]) for x in s.spur if x[1] == "dienst" and x[2] != B.SICHERN]
+            sicher = [x[0] for x in s.spur if x[1] == "dienst" and x[2] == B.SICHERN]
             soll = ([(sek, "input_number.set_value")] if ziel else [])
             return (len(logs(s)) == 1 and len(logs(s, "beendet", "ended")) == 1 and s.spur[0][0] >= sek and s.spur[-1][0] < sek + 10
-                    and [x[1] for x in n] == [x[1] for x in soll] + ["input_text.set_value"]
+                    and [x[1] for x in n] == [x[1] for x in soll] + ["input_text.set_value"] and len(sicher) == 1
                     and s.st[ZIEL] == (ziel or "50.0") and merker(s) == (merker_soll or {"s": "fertig", "t": T0S - 2 * STD})), \
                 f"Ziel {s.st[ZIEL]}, Merker {merker(s)}, Spur {s.spur}"
         return c
@@ -480,7 +482,7 @@ def szenarien():  # noqa: C901, PLR0915
     add("98 Ziel beim „Entladen“ von Hand geändert: beim nächsten Takt aufgeräumt, es bleibt", 11, c_ende(600, None), **AN,
         ereignisse=[(220, MODUS, "Entladen", B.U), (400, ZIEL, "50.0", B.U)])
     add("99 „Entladen“, kein altes Ziel gemerkt: räumt gleich auf", 6, lambda s: (
-        [x[2] for x in s.spur if x[1] == "dienst"] == ["input_text.set_value"] and s.spur[0][0] == 300 and s.st[ZIEL] == "10.0",
+        [x[2] for x in s.spur if x[1] == "dienst"] == ["input_text.set_value", B.SICHERN] and s.spur[0][0] == 300 and s.st[ZIEL] == "10.0",
         f"Ziel {s.st[ZIEL]}, Spur {s.spur}"), **{**AN, "merker": an_merker(T0S - 2 * STD, T0S + 200, z=9)}, ereignisse=[(220, MODUS, "Entladen", B.U)])
     add("100 „Entladen“, altes Ziel genau 10: wartet", 16, c_ende(900, "10.0"), **{**AN, "ziel": "15.0", "merker": an_merker(T0S - 2 * STD, T0S + 200, z=10, g=15)},
         ereignisse=[(220, MODUS, "Entladen", B.U), (800, MODUS, "Automatik", None)])

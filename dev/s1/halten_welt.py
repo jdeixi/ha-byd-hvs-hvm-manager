@@ -185,6 +185,9 @@ class Welt:
         """``cid``: Kennung des Laufs, der den Dienst ruft (sein Kontext)."""
         self.spur.append((self.zeit(), "dienst", a, ent, {k: data[k] for k in sorted(data)}))
         try:
+            if a == "homeassistant.save_persistent_states":  # 1.x B-251: Helfer gleich sichern, ohne Ziel und Daten
+                assert not ent and not data, (a, ent, data)
+                return
             self._dienst(a, ent, data, cid)
         except AssertionError:
             raise

@@ -70,6 +70,8 @@ M = [
  ('yield Logbuch(t["log"], t["halten"], r.halten)', 'yield Logbuch(t["log"], t["halten"], r.aussetzen)'),
  ('"log": "Akku Knöpfe",', '"log": "Akku-Knöpfe",'),
  ('"log": "Battery buttons",', '"log": "Battery Buttons",'),
+ # 1.x 1.79.0: kurze Ausfälle (B-238), Helfer gleich sichern (B-251)
+ ('                yield SICHERN  # sonst', '                pass  # sonst'),
 ]
 
 GLEICHWERTIG = {

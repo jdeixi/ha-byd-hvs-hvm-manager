@@ -42,15 +42,15 @@ M = [
  ('tuerme = n if je_turm and 1 <= n <= 4 else 1', 'tuerme = n if je_turm and 1 <= n else 1'),
  ('n = ganz(w.zustand(self.r.tuerme) if self.r.tuerme else "unknown", 0)', 'n = zahl(w.zustand(self.r.tuerme) if self.r.tuerme else "unknown", 0)'),
  ('tuerme = n if je_turm and 1 <= n <= 4 else 1', 'tuerme = n if 1 <= n <= 4 else 1'),
- ('hinweis=_grenze(werte.get("m"), 0, 180, e.hinweis_min)))', 'hinweis=e.hinweis_min))'),
+ ('hinweis=_grenze(werte.get("m"), 0, 180, e.hinweis_min),', 'hinweis=e.hinweis_min,'),
  ('return x if x is not None and math.isfinite(x) else None', 'return x'),
  ('umax_ok = umax is not None and 2.5 < umax < 4.0', 'umax_ok = umax is not None'),
  ('netz = w.zustand(r.modus) == LADEN and w.zustand(r.steuermodus) == self.e.opt_laden', 'netz = w.zustand(r.modus) == LADEN'),
  ('m_s = ganz(merker.get("s") if jetzt - zahl(merker.get("t", 0), 0) < 86400 else 0, 0)', 'm_s = ganz(merker.get("s"), 0)'),
  ('m_p = _f(merker.get("p"))', 'm_p = _f(merker.get("s"))'),
  ('jetzt_s = 2 if umax_ok and umax >= float(s.u2) else', 'jetzt_s = 2 if umax_ok and umax > float(s.u2) else'),
- ('neu_s = max([m_s, jetzt_s]) if netz else 0', 'neu_s = jetzt_s if netz else 0'),
- ('stufe_w = float(s.p2) if neu_s == 2 else float(s.p1) if neu_s == 1 else None', 'stufe_w = float(s.p1) if neu_s >= 1 else None'),
+ ('else max([m_s, jetzt_s])\n', 'else jetzt_s\n'),
+ ('stufe_w = float(s.p2) * tuerme_m if neu_s == 2 else float(s.p1) * tuerme_m if neu_s == 1 else None', 'stufe_w = float(s.p1) * tuerme_m if neu_s >= 1 else None'),
  ('ziel = (min([stufe_w, p_st]) if p_st is not None else stufe_w) if stufe_w is not None else None', 'ziel = stufe_w'),
  ('c = zellen if zellen > 0 else 32', 'c = 32'),
  ('zelle = f"M{(nr - 1) // c + 1}.{(nr - 1) % c + 1}" if nr > 0 else "?"', 'zelle = f"M{(nr - 1) // c + 1}.{nr % c}" if nr > 0 else "?"'),
@@ -72,8 +72,7 @@ M = [
  ('if stufe != BEOBACHTEN:  #', 'if True:  #'),
  ('if not (netz and stufe in (AKTIV, BEOBACHTEN) and neu_s > 0):', 'if not (netz and stufe != "Aus" and neu_s > 0):'),
  ('if neu_s > m_s:  #', 'if neu_s >= m_s:  #'),
- ('{"value": f\'{{"s": {neu_s}, "p": {runden(ziel)}, "t": {int(w.jetzt().timestamp())}}}\'})',
-  '{"value": f\'{{"s": {neu_s}, "p": {ziel}, "t": {int(w.jetzt().timestamp())}}}\'})'),
+ ('\'{{"s":{neu_s},"p":{runden(ziel)},"t":{int(w.jetzt().timestamp())},"n":{s.tuerme * tuerme_m}}}\'', '\'{{"s":{neu_s},"p":{ziel},"t":{int(w.jetzt().timestamp())},"n":{s.tuerme * tuerme_m}}}\''),
  ('if ist is not None and ist > ziel + TOL:\n', 'if ist is not None and ist > ziel:\n'),
  ('text = t["nicht_hoeher"].format(ist=runden(ist) if ist is not None else "–")', 'text = t["nicht_hoeher"].format(ist=runden(ist) if ist is not None else "?")'),
  ('if m_s == 0 and h > 0 and rest_min is not None and rest_min < h:', 'if h > 0 and rest_min is not None and rest_min < h:'),
@@ -106,9 +105,27 @@ M = [
  ('"nicht_hoeher": "Stufe erreicht, Netz-Ladeleistung {ist} W ist schon nicht höher",',
   '"nicht_hoeher": "Stufe erreicht, Netz-Ladeleistung {ist} W ist nicht höher",'),
  ('"log": "Battery gentle grid charging",', '"log": "Battery gentle charging",'),
+ # 1.x 1.79.0: kurze Ausfälle (B-238), Helfer gleich sichern (B-251)
+ ('\'{{"s":{neu_s},"p":{runden(ziel)},"t":{int(w.jetzt().timestamp())},"n":{s.tuerme * tuerme_m}}}\'', '\'{{"s":{neu_s},"p":{runden(ziel)},"t":{int(w.jetzt().timestamp())},"n":{s.tuerme}}}\''),
+ ('\'{{"s":{neu_s},"p":{runden(ziel)},"t":{int(w.jetzt().timestamp())},"n":{s.tuerme * tuerme_m}}}\'', '\'{{"s":{neu_s},"p":{runden(ziel)},"t":{int(w.jetzt().timestamp())},"n":{tuerme_m}}}\''),
+ ('float(s.p2) * tuerme_m', 'float(s.p2)'),
+ ('float(s.p1) * tuerme_m', 'float(s.p1)'),
+ ('tuerme_m = m_n if s.tuerme_weg and m_s > 0', 'tuerme_m = m_n if m_s > 0'),
+ ('tuerme_m = m_n if s.tuerme_weg and m_s > 0', 'tuerme_m = m_n if s.tuerme_weg'),
+ ('and 1 <= m_n <= 4 else 1', 'else max([m_n, 1])'),
+ ('and 1 <= m_n <= 4 else 1', 'and 1 <= m_n <= 9 else 1'),
+ ('0 if not netz else m_s if', 'm_s if'),
+ ('m_s if s.tuerme_kurz and not (m_s > 0 and m_n > 0) else', 'm_s if s.tuerme_kurz else'),
+ ('m_s if s.tuerme_kurz and not (m_s > 0 and m_n > 0) else', 'm_s if s.tuerme_weg and not (m_s > 0 and m_n > 0) else'),
+ ('m_s if s.tuerme_kurz and not (m_s > 0 and m_n > 0) else', 'm_s if s.tuerme_kurz and not m_s > 0 else'),
+ ('m_s if s.tuerme_kurz and not (m_s > 0 and m_n > 0) else', '0 if s.tuerme_kurz and not (m_s > 0 and m_n > 0) else'),
+ ('weg = bool(je_turm) and not', 'weg = not'),
+ ('tuerme_kurz=weg and kurz_weg(w, self.r.tuerme)', 'tuerme_kurz=kurz_weg(w, self.r.tuerme)'),
+ ('tuerme_kurz=weg and kurz_weg(w, self.r.tuerme)', 'tuerme_kurz=weg'),
 ]
 
-GLEICHWERTIG: set = set()
+# Ohne Netzladung endet der Lauf, bevor die Stufe gebraucht wird
+GLEICHWERTIG = {'0 if not netz else m_s if'}
 
 if __name__ == "__main__":
     sys.exit(0 if probe("netzladen_sanft_kern.py", "netzladen_sanft_s1.py", M, GLEICHWERTIG) else 1)

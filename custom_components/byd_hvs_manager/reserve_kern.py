@@ -49,8 +49,8 @@ import json
 import math
 from typing import Any
 
-from .ablauf import (AufStart, AufTakt, Aufruf, Ausloeser, AufZustand, Lauf, Logbuch, Meldung, Warte, Welt, ganz, ist_zahl,
-                     zahl)
+from .ablauf import (SICHERN, AufStart, AufTakt, Aufruf, Ausloeser, AufZustand, Lauf, Logbuch, Meldung, Warte, Welt, ganz,
+                     ist_zahl, zahl)
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
 from .lastspitzen_kern import _json, _nativ
 from .sprachen import komma, logsprache, texte
@@ -383,6 +383,8 @@ class Reserve:
             m = {"m": "a" if aktiv else "b", "v": res, "g": res, "s": jetzt if soc < start else 0,
                  "q": soc1 if soc < start else 0, "i": 1, "lt": 0, "ht": 0, "f": 0, "n": n_neu}
             yield Aufruf("input_text.set_value", r.merker, {"value": _json(m)})
+            if aktiv:  # gleich sichern (1.x B-251): Nach einem Absturz käme die bisherige Reserve sonst nicht mehr zurück
+                yield SICHERN
             yield log(t["ein"].format(wer=t["ein_aktiv"] if aktiv else t["ein_beob"], res=res, start=start, unter=unter,
                                       soc=soc_txt))
 
@@ -412,6 +414,9 @@ class Reserve:
                 text = _nativ(text)
                 if ok:
                     yield merke(g=neu, s=s_neu, q=q_neu, i=0, lt=0, ht=0, f=0, n=n_neu, w=w_erst)
+                    # die erste eigene Änderung gleich sichern (1.x B-251): Nach einem Absturz gälte sie sonst als „von außen gestellt“
+                    if aktiv and ganz(m_g, 0) == ganz(m_v, 0) and neu != ganz(m_v, 0):
+                        yield SICHERN
                     # beim Beobachten entlädt der Akku normal weiter: nur den ersten Schritt, jeden 5. Punkt und die Untergrenze
                     if aktiv or not tief or m_s == 0 or neu % 5 == 0 or neu <= unter:
                         zeile = t["betrieb"].format(text=text if aktiv else t["wuerde"] + str(text), soc=soc_txt)
@@ -441,3 +446,6 @@ class Reserve:
         # ---------- Pause: laufende Prüfung „entlädt trotz Reserve“ vergessen (danach beginnt sie neu) ----------
         elif pause and aktiv and m_m == "a" and _ist_w(m_w) and m_w[2] != 2:
             yield merke(w=0)
+        # Auch das Ausschalten gleich sichern, sonst liefe die Funktion nach einem Absturz weiter (1.x B-251)
+        if m_m == "a" and not st(r.merker).startswith("{"):
+            yield SICHERN

@@ -98,8 +98,8 @@ M = [
  ('soll = _nativ(ganz(int(round(float(x), 0)), 0) * 10)', 'soll = _nativ(ganz(int(float(x)), 0) * 10)'),
  ('if _zahl_wie(ist) and _zahl_wie(bezug):\n            x =', 'if _zahl_wie(ist):\n            x ='),
  # was zu tun ist
- ('tat = "ende" if m_g != 0 else ""', 'tat = "ende" if m_g > 0 else ""'),
- ('tat = "ende" if m_g != 0 else ""', 'tat = ""'),
+ ('tat = "ende" if m_g != 0 and not unklar else ""', 'tat = "ende" if m_g > 0 and not unklar else ""'),
+ ('tat = "ende" if m_g != 0 and not unklar else ""', 'tat = ""'),
  ('elif m_g > 0 and not (an and stufe == AKTIV):', 'elif m_g > 0 and not an:'),
  ('elif m_g > 0 and not (an and stufe == AKTIV):', 'elif m_g != 0 and not (an and stufe == AKTIV):'),
  ('elif not an or not _zahl_wie(soll):', 'elif not _zahl_wie(soll):'),
@@ -138,9 +138,9 @@ M = [
  ('else -1 if tat == "beob" else 0 if tat in ("ende", "zurueck") else m_g', 'else 0 if tat in ("ende", "zurueck") else m_g'),
  ('else -1 if tat == "beob" else 0 if tat in ("ende", "zurueck") else m_g', 'else -1 if tat == "beob" else 0 if tat == "ende" else m_g'),
  ('else -1 if tat == "beob" else 0 if tat in ("ende", "zurueck") else m_g', 'else -1 if tat == "beob" else 0'),
- ('if (neu_t != m_t or neu_g != m_g) and w.zustand(r.merker) != "unavailable":', 'if (neu_t != m_t or neu_g != m_g):'),
- ('if (neu_t != m_t or neu_g != m_g) and w.zustand(r.merker) != "unavailable":', 'if neu_g != m_g and w.zustand(r.merker) != "unavailable":'),
- ('if (neu_t != m_t or neu_g != m_g) and w.zustand(r.merker) != "unavailable":', 'if neu_t != m_t and w.zustand(r.merker) != "unavailable":'),
+ ('if tat != "los" and (neu_t != m_t or neu_g != m_g) and w.zustand(r.merker) != "unavailable":', 'if tat != "los" and (neu_t != m_t or neu_g != m_g):'),
+ ('if tat != "los" and (neu_t != m_t or neu_g != m_g) and w.zustand(r.merker) != "unavailable":', 'if tat != "los" and neu_g != m_g and w.zustand(r.merker) != "unavailable":'),
+ ('if tat != "los" and (neu_t != m_t or neu_g != m_g) and w.zustand(r.merker) != "unavailable":', 'if tat != "los" and neu_t != m_t and w.zustand(r.merker) != "unavailable":'),
  ('{"value": _json({"t": neu_t, "e": round(float(neu_e), 1), "g": neu_g})}', '{"value": _json({"t": neu_t, "e": round(float(neu_e), 2), "g": neu_g})}'),
  ('{"value": _json({"t": neu_t, "e": round(float(neu_e), 1), "g": neu_g})}', '{"value": _json({"t": neu_t, "e": neu_e, "g": neu_g})}'),
  ('return json.dumps(d, ensure_ascii=False, separators=(",", ":"))', 'return json.dumps(d, ensure_ascii=False)'),
@@ -151,6 +151,17 @@ M = [
  ('"zurueck": "no longer limiting · grid charging power back to {w} W",', '"zurueck": "no longer limiting, grid charging power back to {w} W",'),
  ('"Obergrenze {grenze} W",\n        "los"', '"Grenze {grenze} W",\n        "los"'),
  ('"los": "limits charging from the grid: {ist}', '"los": "limits grid charging: {ist}'),
+ # 1.x 1.79.0: kurze Ausfälle (B-238), Helfer gleich sichern (B-251)
+ ('if tat != "los" and (neu_t != m_t or neu_g != m_g) and w.zustand(r.merker) != "unavailable":', 'if (neu_t != m_t or neu_g != m_g) and w.zustand(r.merker) != "unavailable":'),
+ ('"ende" if m_g != 0 and not unklar', '"ende" if m_g != 0'),
+ ('unklar = w.zustand(r.modus) == LADEN_AUS_NETZ and w.zustand(r.steuermodus) in ("unavailable", "unknown")', 'unklar = w.zustand(r.steuermodus) in ("unavailable", "unknown")'),
+ ('unklar = w.zustand(r.modus) == LADEN_AUS_NETZ and w.zustand(r.steuermodus) in ("unavailable", "unknown")', 'unklar = w.zustand(r.modus) == LADEN_AUS_NETZ and w.zustand(r.steuermodus) == "unavailable"'),
+ ('unklar = w.zustand(r.modus) == LADEN_AUS_NETZ and w.zustand(r.steuermodus) in ("unavailable", "unknown")', 'unklar = w.zustand(r.modus) == LADEN_AUS_NETZ and w.zustand(r.steuermodus) == "unknown"'),
+ ('if tat == "los" and w.zustand(r.merker) != "unavailable":', 'if tat == "los":'),
+ ('if tat == "los" and w.zustand(r.merker) != "unavailable":', 'if w.zustand(r.merker) != "unavailable":'),
+ ('                yield SICHERN\n', ''),
+ ('"e": round(float(neu_e), 1), "g": soll})})', '"e": round(float(neu_e), 1), "g": m_g})})'),
+ ('"e": round(float(neu_e), 1), "g": soll})})', '"e": round(float(neu_e), 2), "g": soll})})'),
 ]
 
 # Änderungen ohne sichtbaren Unterschied (Begründung je Zeile)

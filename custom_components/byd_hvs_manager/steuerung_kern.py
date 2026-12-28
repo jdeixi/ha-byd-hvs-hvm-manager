@@ -35,7 +35,7 @@ from datetime import datetime, timedelta
 import numbers
 from typing import Any
 
-from .ablauf import FEHLT, Aufruf, Ausloeser, Logbuch, Lauf, Meldung, Pause, Warte, Welt, runden, zahl, zeit_text
+from .ablauf import FEHLT, SICHERN, Aufruf, Ausloeser, Logbuch, Lauf, Meldung, Pause, Warte, Welt, runden, zahl, zeit_text
 from .sprachen import IM_CODE, helferwert, logsprache, sprache, texte
 
 AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"
@@ -346,6 +346,9 @@ class Grundsteuerung:
                 else:
                     yield self._log(tl["direkt_nein"].format(opt=o.sperren, ist=w.zustand(r.steuermodus)))
             yield from self._automatik(w, r.modus)
+            # Gleich sichern (1.x B-251): Der Lauf für den Moduswechsel wartet, bis dieser hier samt Meldung fertig ist. Nach einem
+            # Absturz dazwischen lüde der Akku sonst noch einmal.
+            yield SICHERN
             # ab 1.74.0 (B-178): Ist der Wechselrichter gerade nicht erreichbar, bis 15 s warten – ein Befehl jetzt ginge verloren
             if w.zustand(r.steuermodus) in FEHLT:
                 yield Warte(lambda: w.zustand(r.steuermodus) not in FEHLT or w.zustand(r.modus) != AUTOMATIK, 15)
@@ -374,6 +377,12 @@ class Grundsteuerung:
                 x["ende"].format(war=self._modus(x, war), grund=x[grund], soc=runden(w.zustand(r.soc), "?"),
                                  rest=x["ende_gesperrt"] if direkt_gesperrt else x["ende_auto"]) for x in (t, tl)))
             yield Zugleich(zweige=((self._skript(w, sperre_gilt=True),) if ende_auto else ()) + (self._nur(meldung),))
+
+        # Jeden Wechsel des Akku-Modus gleich sichern, sobald „Ende“ steht und bevor der Wechselrichter umgestellt wird (1.x B-251):
+        # Nach einem Absturz wäre das Laden aus dem Netz sonst vergessen – oder es begänne von selbst neu, obwohl es schon beendet war.
+        if (a.id == "modus" and not gesperrt and a.alt is not None and a.neu is not None and a.alt != a.neu
+                and a.neu not in ("unavailable", "unknown")):
+            yield SICHERN
 
         # ---- ab 1.47.0 (B-073): Stand vor dem Abgleich, für den Rückfall-Hinweis am Ende ----
         # rf_korrektur ist dieselbe Bedingung wie „korrektur“ im Abgleich (dort zusätzlich „ist“ verfügbar – das folgt hier

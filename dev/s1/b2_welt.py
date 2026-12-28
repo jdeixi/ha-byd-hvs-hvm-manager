@@ -58,6 +58,9 @@ def text(t):
     return " ".join(str(t).split())
 
 
+SICHERN = "homeassistant.save_persistent_states"
+
+
 class Welt:
     """Zustände, Zeit, Schlange und Spur. Unterklassen: ``anfang``, ``physik``, ``_dienst``."""
 
@@ -121,6 +124,9 @@ class Welt:
     def dienst(self, a, ent, data):
         self.spur.append((self.zeit(), "dienst", a, ent, {k: data[k] for k in sorted(data)}))
         try:
+            if a == SICHERN:  # 1.x B-251: Helfer gleich sichern, ohne Ziel und Daten
+                assert not ent and not data, (a, ent, data)
+                return
             self._dienst(a, ent, data)
         except AssertionError:
             raise

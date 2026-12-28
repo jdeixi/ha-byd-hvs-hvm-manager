@@ -178,6 +178,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -234,6 +241,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -320,6 +334,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -359,6 +380,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830500}"
       }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       300,
@@ -423,6 +451,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -462,6 +497,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830500}"
       }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       300,
@@ -534,6 +576,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -573,6 +622,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830560}"
       }
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       360,
@@ -637,6 +693,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -676,6 +739,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830560}"
       }
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       360,
@@ -954,6 +1024,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -1011,6 +1088,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -1089,6 +1173,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -1146,6 +1237,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -1358,6 +1456,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -1415,6 +1520,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -1493,6 +1605,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -1550,6 +1669,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -1636,6 +1762,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -1693,6 +1826,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -1766,6 +1906,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -1822,6 +1969,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -1895,6 +2049,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -1951,6 +2112,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -2023,6 +2191,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -2079,6 +2254,13 @@
       {
        "value": "{\"w\":800,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -2152,6 +2334,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -2208,6 +2397,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -2281,6 +2477,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -2337,6 +2540,13 @@
       {
        "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -2420,6 +2630,13 @@
       {
        "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -2548,6 +2765,13 @@
       {
        "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -2709,6 +2933,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -2786,6 +3017,13 @@
      [
       540,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      540,
+      "dienst",
       "number.set_value",
       "number.ziel_einspeisung",
       {
@@ -2842,6 +3080,13 @@
       {
        "value": "{\"w\":-1200,\"s\":\"neu\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -2919,6 +3164,13 @@
       {
        "value": "{\"w\":-500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830740}"
       }
+     ],
+     [
+      540,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       540,
@@ -3053,6 +3305,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -3109,6 +3368,13 @@
       {
        "value": "{\"w\":-300,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -3366,6 +3632,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -3422,6 +3695,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -3493,6 +3773,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -3587,6 +3874,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -3701,6 +3995,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -3740,6 +4041,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -3804,6 +4112,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -3843,6 +4158,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -3923,6 +4245,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -3962,6 +4291,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -4026,6 +4362,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -4065,6 +4408,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -4145,6 +4495,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -4184,6 +4541,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -4248,6 +4612,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -4287,6 +4658,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -4367,6 +4745,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -4423,6 +4808,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -4618,6 +5010,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -4657,6 +5056,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796833800}"
       }
+     ],
+     [
+      3600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       3600,
@@ -4721,6 +5127,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -4760,6 +5173,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796833800}"
       }
+     ],
+     [
+      3600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       3600,
@@ -4832,6 +5252,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -4892,6 +5319,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -4940,8 +5374,165 @@
    }
   },
   {
-   "name": "35b Ladestand nicht verfügbar während Lastspitzen → zurück",
-   "minuten": 7,
+   "name": "35b Lastspitzen, Ladestand 10 min weg: läuft weiter",
+   "minuten": 16,
+   "welt": {
+    "k_stufe": "Aktiv",
+    "k_werte": "{\"ka\":1}",
+    "soc": "20.0",
+    "ereignisse": [
+     [
+      200,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      800,
+      "sensor.ladestand",
+      "20.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Lastspitzen",
+      "holt 500 W aus dem Netz (Ladestand 20 %)",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "-500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "20.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery peak loads",
+      "draws 500 W from the grid (state of charge 20 %)",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "-500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "20.0"
+    }
+   }
+  },
+  {
+   "name": "35c … nach 15 Minuten zurück",
+   "minuten": 21,
    "welt": {
     "k_stufe": "Aktiv",
     "k_werte": "{\"ka\":1}",
@@ -4965,6 +5556,1721 @@
       {
        "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Lastspitzen",
+      "holt 500 W aus dem Netz (Ladestand 20 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      1140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796831340}"
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1140,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      1140,
+      "logbuch",
+      "Akku Lastspitzen",
+      "beendet, Eigenverbrauch wieder automatisch",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery peak loads",
+      "draws 500 W from the grid (state of charge 20 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      1140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796831340}"
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1140,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      1140,
+      "logbuch",
+      "Battery peak loads",
+      "ended, self-consumption automatic again",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   }
+  },
+  {
+   "name": "35d Einspeisen, Ladestand 10 min weg: läuft weiter, das Zeitfenster ist nicht fertig",
+   "minuten": 16,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "ereignisse": [
+     [
+      200,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      800,
+      "sensor.ladestand",
+      "60.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   }
+  },
+  {
+   "name": "35e … nach 15 Minuten zurück",
+   "minuten": 21,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "ereignisse": [
+     [
+      200,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      1140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796831340}"
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1140,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      1140,
+      "logbuch",
+      "Akku Einspeisen",
+      "beendet, Eigenverbrauch wieder automatisch",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      1140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796831340}"
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1140,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1140,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      1140,
+      "logbuch",
+      "Battery feed-in",
+      "ended, self-consumption automatic again",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   }
+  },
+  {
+   "name": "35f Einspeisen, Ladestand beim Beginn kurz weg: beginnt erst danach",
+   "minuten": 7,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "soc": "unavailable",
+    "ereignisse": [
+     [
+      230,
+      "sensor.ladestand",
+      "60.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      240,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      244,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      244,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      244,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      240,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      244,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      244,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      244,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   }
+  },
+  {
+   "name": "35g Lastspitzen ebenso",
+   "minuten": 7,
+   "welt": {
+    "k_stufe": "Aktiv",
+    "k_werte": "{\"ka\":1}",
+    "soc": "unavailable",
+    "ereignisse": [
+     [
+      230,
+      "sensor.ladestand",
+      "20.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      240,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      244,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      244,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      244,
+      "logbuch",
+      "Akku Lastspitzen",
+      "holt 500 W aus dem Netz (Ladestand 20 %)",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "-500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "20.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      240,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      244,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      244,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      244,
+      "logbuch",
+      "Battery peak loads",
+      "draws 500 W from the grid (state of charge 20 %)",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "-500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "20.0"
+    }
+   }
+  },
+  {
+   "name": "35h Stufe 2 bleibt im kurzen Ausfall, danach Stufe 3",
+   "minuten": 14,
+   "welt": {
+    "k_stufe": "Aktiv",
+    "k_werte": "{\"ka\":1}",
+    "soc": "14.0",
+    "ereignisse": [
+     [
+      200,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      600,
+      "sensor.ladestand",
+      "9.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"neu\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -1200
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"ok\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Lastspitzen",
+      "holt 1200 W aus dem Netz (Ladestand 14 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1900,\"s\":\"neu\",\"p\":0,\"k\":3,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -1900
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1900,\"s\":\"ok\",\"p\":0,\"k\":3,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku Lastspitzen",
+      "holt 1900 W aus dem Netz (Ladestand 9 %)",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":-1900,\"s\":\"ok\",\"p\":0,\"k\":3,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "-1900.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "9.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"neu\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -1200
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"ok\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery peak loads",
+      "draws 1200 W from the grid (state of charge 14 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1900,\"s\":\"neu\",\"p\":0,\"k\":3,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -1900
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1900,\"s\":\"ok\",\"p\":0,\"k\":3,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery peak loads",
+      "draws 1900 W from the grid (state of charge 9 %)",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":-1900,\"s\":\"ok\",\"p\":0,\"k\":3,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "-1900.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "9.0"
+    }
+   }
+  },
+  {
+   "name": "35i Ladestand kurz weg, das Zeitfenster endet: zurück",
+   "minuten": 9,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"15:36\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "ereignisse": [
+     [
+      200,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 15:36 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      360,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830560}"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      360,
+      "logbuch",
+      "Akku Einspeisen",
+      "beendet, Eigenverbrauch wieder automatisch",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"15:36\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 15:36 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      360,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830560}"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      360,
+      "logbuch",
+      "Battery feed-in",
+      "ended, self-consumption automatic again",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"15:36\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   }
+  },
+  {
+   "name": "35j von Hand pausiert, dann Ladestand kurz weg: bleibt pausiert",
+   "minuten": 14,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "ereignisse": [
+     [
+      200,
+      "select.eigenverbrauch",
+      "auto",
+      "nutzer"
+     ],
+     [
+      560,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      680,
+      "sensor.ladestand",
+      "60.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
+      "logbuch",
+      "Akku Einspeisen",
+      "setzt aus: Zielwert wurde von Hand geändert",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
+      "logbuch",
+      "Battery feed-in",
+      "pauses: target value was changed by hand",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   }
+  },
+  {
+   "name": "35k Lastspitzen von Hand pausiert, dann kurz weg: bleibt pausiert",
+   "minuten": 14,
+   "welt": {
+    "k_stufe": "Aktiv",
+    "k_werte": "{\"ka\":1}",
+    "soc": "20.0",
+    "ereignisse": [
+     [
+      200,
+      "select.eigenverbrauch",
+      "auto",
+      "nutzer"
+     ],
+     [
+      560,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      680,
+      "sensor.ladestand",
+      "20.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -5006,41 +7312,30 @@
       "input_text.set_value",
       "input_text.akku_netzziel_merker",
       {
-       "value": "{\"w\":-500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":1796830440}"
       }
      ],
      [
-      240,
-      "dienst",
-      "number.set_value",
-      "number.ziel_einspeisung",
-      {
-       "value": 20
-      }
-     ],
-     [
-      240,
-      "dienst",
-      "select.select_option",
-      "select.eigenverbrauch",
-      {
-       "option": "auto"
-      }
-     ],
-     [
-      240,
+      420,
       "dienst",
       "input_text.set_value",
       "input_text.akku_netzziel_merker",
       {
-       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+       "value": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
      ],
      [
-      240,
+      420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
       "logbuch",
       "Akku Lastspitzen",
-      "beendet, Eigenverbrauch wieder automatisch",
+      "setzt aus: Zielwert wurde von Hand geändert",
       "input_select.akku_lastspitzen"
      ]
     ],
@@ -5051,11 +7346,11 @@
      "input_select.akku_modus": "Automatik",
      "input_text.akku_einspeisen_werte": "",
      "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
-     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
      "number.ziel_einspeisung": "unavailable",
      "select.eigenverbrauch": "auto",
      "select.steuermodus": "auto",
-     "sensor.ladestand": "unavailable"
+     "sensor.ladestand": "20.0"
     }
    },
    "en": {
@@ -5068,6 +7363,13 @@
       {
        "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -5109,29 +7411,68 @@
       "input_text.set_value",
       "input_text.akku_netzziel_merker",
       {
-       "value": "{\"w\":-500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":1796830440}"
       }
      ],
      [
-      240,
+      420,
       "dienst",
-      "number.set_value",
-      "number.ziel_einspeisung",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
       {
-       "value": 20
+       "value": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
      ],
      [
-      240,
+      420,
       "dienst",
-      "select.select_option",
-      "select.eigenverbrauch",
-      {
-       "option": "auto"
-      }
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
-      240,
+      420,
+      "logbuch",
+      "Battery peak loads",
+      "pauses: target value was changed by hand",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "20.0"
+    }
+   }
+  },
+  {
+   "name": "35l Einspeisen „Nur beobachten“, Ladestand kurz weg: erst danach ins Logbuch",
+   "minuten": 7,
+   "welt": {
+    "f_stufe": "Nur beobachten",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "soc": "unavailable",
+    "ereignisse": [
+     [
+      230,
+      "sensor.ladestand",
+      "60.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
       "dienst",
       "input_text.set_value",
       "input_text.akku_netzziel_merker",
@@ -5141,6 +7482,793 @@
      ],
      [
       240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":1796830260,\"r\":0}"
+      }
+     ],
+     [
+      240,
+      "logbuch",
+      "Akku Einspeisen",
+      "nur beobachtet: speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Nur beobachten",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":1796830260,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":1796830260,\"r\":0}"
+      }
+     ],
+     [
+      240,
+      "logbuch",
+      "Battery feed-in",
+      "observed only: feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Nur beobachten",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":1796830260,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   }
+  },
+  {
+   "name": "35m Leistung geändert, während der Ladestand kurz weg ist: bis dahin die alte",
+   "minuten": 14,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "ereignisse": [
+     [
+      200,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      300,
+      "input_text.akku_einspeisen_werte",
+      "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":800,\"m\":[12]}",
+      "nutzer"
+     ],
+     [
+      600,
+      "sensor.ladestand",
+      "60.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":800,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 800
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":800,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 800 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":800,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":800,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "800.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":800,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 800
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":800,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 800 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":800,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":800,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "800.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   }
+  },
+  {
+   "name": "35n weniger Stufen eingestellt, während der Ladestand kurz weg ist: Wert bleibt",
+   "minuten": 10,
+   "welt": {
+    "k_stufe": "Aktiv",
+    "k_werte": "{\"ka\":1}",
+    "soc": "14.0",
+    "ereignisse": [
+     [
+      200,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      300,
+      "input_text.akku_lastspitzen_werte",
+      "{\"ka\":1,\"k\":[[30,300]]}",
+      "nutzer"
+     ],
+     [
+      420,
+      "sensor.ladestand",
+      "14.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"neu\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -1200
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"ok\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Lastspitzen",
+      "holt 1200 W aus dem Netz (Ladestand 14 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-300,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -300
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-300,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      420,
+      "logbuch",
+      "Akku Lastspitzen",
+      "holt 300 W aus dem Netz (Ladestand 14 %)",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1,\"k\":[[30,300]]}",
+     "input_text.akku_netzziel_merker": "{\"w\":-300,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "-300.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "14.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"neu\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -1200
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"ok\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery peak loads",
+      "draws 1200 W from the grid (state of charge 14 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-300,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -300
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-300,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      420,
+      "logbuch",
+      "Battery peak loads",
+      "draws 300 W from the grid (state of charge 14 %)",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1,\"k\":[[30,300]]}",
+     "input_text.akku_netzziel_merker": "{\"w\":-300,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "-300.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "14.0"
+    }
+   }
+  },
+  {
+   "name": "35o Spitzen kappen ausgeschaltet, während der Ladestand kurz weg ist: gleich zurück",
+   "minuten": 9,
+   "welt": {
+    "k_stufe": "Aktiv",
+    "k_werte": "{\"ka\":1}",
+    "soc": "20.0",
+    "ereignisse": [
+     [
+      200,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      290,
+      "input_text.akku_lastspitzen_werte",
+      "{\"ka\":0}",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Lastspitzen",
+      "holt 500 W aus dem Netz (Ladestand 20 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku Lastspitzen",
+      "beendet, Eigenverbrauch wieder automatisch",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":0}",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery peak loads",
+      "draws 500 W from the grid (state of charge 20 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      300,
       "logbuch",
       "Battery peak loads",
       "ended, self-consumption automatic again",
@@ -5153,7 +8281,7 @@
      "input_select.akku_lastspitzen": "Aktiv",
      "input_select.akku_modus": "Automatik",
      "input_text.akku_einspeisen_werte": "",
-     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":0}",
      "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
      "number.ziel_einspeisung": "unavailable",
      "select.eigenverbrauch": "auto",
@@ -5163,16 +8291,22 @@
    }
   },
   {
-   "name": "36 Von Hand auf „auto“: nach 3 Minuten pausiert",
-   "minuten": 12,
+   "name": "35p Laden & Halten beginnt, während der Ladestand kurz weg ist: gleich zurück",
+   "minuten": 9,
    "welt": {
     "f_stufe": "Aktiv",
     "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
     "ereignisse": [
      [
       200,
-      "select.eigenverbrauch",
-      "auto",
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      290,
+      "input_boolean.akku_laden_halten",
+      "on",
       "nutzer"
      ]
     ]
@@ -5187,6 +8321,1423 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku Einspeisen",
+      "beendet, Eigenverbrauch wieder automatisch",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery feed-in",
+      "ended, self-consumption automatic again",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   }
+  },
+  {
+   "name": "35q Merker nennt noch Stufe 1, aber kein Wert gesetzt, Ladestand kurz weg: nichts beginnt",
+   "minuten": 5,
+   "welt": {
+    "k_stufe": "Aktiv",
+    "k_werte": "{\"ka\":1}",
+    "soc": "unavailable",
+    "merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   }
+  },
+  {
+   "name": "35r Merker mit Pause im Zeitfenster, Einspeisen endet vor dem Ausfall: nichts beginnt",
+   "minuten": 5,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "soc": "unavailable",
+    "merker": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   }
+  },
+  {
+   "name": "35s das Umstellen auf „manuell“ kam noch nicht an, dann Ladestand kurz weg: erst danach weiter",
+   "minuten": 12,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "tot": [
+     [
+      0,
+      400
+     ]
+    ],
+    "ereignisse": [
+     [
+      170,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      590,
+      "sensor.ladestand",
+      "60.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      120,
+      "verworfen",
+      "takt"
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      604,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      604,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      604,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      120,
+      "verworfen",
+      "takt"
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      604,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      604,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      604,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   }
+  },
+  {
+   "name": "35x Einspeisen läuft, Ladestand kurz weg, Stufe auf „Nur beobachten“: zurück, ins Logbuch erst mit Ladestand",
+   "minuten": 12,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "ereignisse": [
+     [
+      200,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      290,
+      "input_select.akku_einspeisen",
+      "Nur beobachten",
+      "nutzer"
+     ],
+     [
+      590,
+      "sensor.ladestand",
+      "60.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku Einspeisen",
+      "beendet, Eigenverbrauch wieder automatisch",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":1796830260,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku Einspeisen",
+      "nur beobachtet: speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Nur beobachten",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":1796830260,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery feed-in",
+      "ended, self-consumption automatic again",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":1796830260,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery feed-in",
+      "observed only: feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Nur beobachten",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":1796830260,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   }
+  },
+  {
+   "name": "35y Einspeisen endet im kurzen Ausfall: Spitzen kappen übernimmt erst mit Ladestand",
+   "minuten": 14,
+   "welt": {
+    "k_stufe": "Aktiv",
+    "k_werte": "{\"ka\":1}",
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"15:36\",\"s\":15,\"p\":1500,\"m\":[12]}",
+    "soc": "20.0",
+    "ereignisse": [
+     [
+      200,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      590,
+      "sensor.ladestand",
+      "20.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 15 % oder 15:36 (Ladestand 20 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      360,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":1796830560}"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      360,
+      "logbuch",
+      "Akku Einspeisen",
+      "beendet, Eigenverbrauch wieder automatisch",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      604,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      604,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      604,
+      "logbuch",
+      "Akku Lastspitzen",
+      "holt 500 W aus dem Netz (Ladestand 20 %)",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"15:36\",\"s\":15,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "-500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "20.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 15 % or 15:36 (state of charge 20 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      360,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":1796830560}"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      360,
+      "logbuch",
+      "Battery feed-in",
+      "ended, self-consumption automatic again",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      604,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      604,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      604,
+      "logbuch",
+      "Battery peak loads",
+      "draws 500 W from the grid (state of charge 20 %)",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"15:36\",\"s\":15,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "-500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "20.0"
+    }
+   }
+  },
+  {
+   "name": "35z Spitzen kappen läuft, das Zeitfenster beginnt im kurzen Ausfall: Einspeisen übernimmt erst mit Ladestand",
+   "minuten": 14,
+   "welt": {
+    "k_stufe": "Aktiv",
+    "k_werte": "{\"ka\":1}",
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:36\",\"e\":\"17:00\",\"s\":15,\"p\":1500,\"m\":[12]}",
+    "soc": "20.0",
+    "ereignisse": [
+     [
+      200,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ],
+     [
+      590,
+      "sensor.ladestand",
+      "20.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Lastspitzen",
+      "holt 500 W aus dem Netz (Ladestand 20 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 15 % oder 17:00 (Ladestand 20 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:36\",\"e\":\"17:00\",\"s\":15,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "20.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery peak loads",
+      "draws 500 W from the grid (state of charge 20 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      600,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 15 % or 17:00 (state of charge 20 %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:36\",\"e\":\"17:00\",\"s\":15,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "20.0"
+    }
+   }
+  },
+  {
+   "name": "35za von Hand pausiert, Ladestand über 15 Minuten weg: die Pause ist vorbei",
+   "minuten": 28,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "ereignisse": [
+     [
+      200,
+      "select.eigenverbrauch",
+      "auto",
+      "nutzer"
+     ],
+     [
+      560,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -5242,10 +9793,26 @@
      ],
      [
       420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
       "logbuch",
       "Akku Einspeisen",
       "setzt aus: Zielwert wurde von Hand geändert",
       "input_select.akku_einspeisen"
+     ],
+     [
+      1500,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
      ]
     ],
     "zustaende": {
@@ -5255,11 +9822,11 @@
      "input_select.akku_modus": "Automatik",
      "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
      "input_text.akku_lastspitzen_werte": "",
-     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
      "number.ziel_einspeisung": "unavailable",
      "select.eigenverbrauch": "auto",
      "select.steuermodus": "auto",
-     "sensor.ladestand": "60.0"
+     "sensor.ladestand": "unavailable"
     }
    },
    "en": {
@@ -5272,6 +9839,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -5324,6 +9898,1887 @@
       {
        "value": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
+      "logbuch",
+      "Battery feed-in",
+      "pauses: target value was changed by hand",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      1500,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   }
+  },
+  {
+   "name": "35zb Schreiben ging verloren, dann Ladestand kurz weg: der angefangene Wert kommt trotzdem an",
+   "minuten": 10,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "tot_zahl": [
+     [
+      0,
+      170
+     ]
+    ],
+    "ereignisse": [
+     [
+      120,
+      "sensor.ladestand",
+      "unavailable",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      120,
+      "verworfen",
+      "takt"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      180,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand – %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      120,
+      "verworfen",
+      "takt"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      180,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge – %)",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "unavailable"
+    }
+   }
+  },
+  {
+   "name": "35t Beginn und Ende gleich sichern, dazwischen nicht (1.x B-251)",
+   "minuten": 12,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "ereignisse": [
+     [
+      300,
+      "sensor.ladestand",
+      "45.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku Einspeisen",
+      "beendet, Eigenverbrauch wieder automatisch",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "45.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery feed-in",
+      "ended, self-consumption automatic again",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "45.0"
+    }
+   }
+  },
+  {
+   "name": "35u Stufenwechsel sichert nicht",
+   "minuten": 9,
+   "welt": {
+    "k_stufe": "Aktiv",
+    "k_werte": "{\"ka\":1}",
+    "soc": "20.0",
+    "ereignisse": [
+     [
+      180,
+      "sensor.ladestand",
+      "14.0",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Lastspitzen",
+      "holt 500 W aus dem Netz (Ladestand 20 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      180,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"neu\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -1200
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"ok\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      180,
+      "logbuch",
+      "Akku Lastspitzen",
+      "holt 1200 W aus dem Netz (Ladestand 14 %)",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":-1200,\"s\":\"ok\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "-1200.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "14.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-500,\"s\":\"ok\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery peak loads",
+      "draws 500 W from the grid (state of charge 20 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      180,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"neu\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": -1200
+      }
+     ],
+     [
+      180,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":-1200,\"s\":\"ok\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      180,
+      "logbuch",
+      "Battery peak loads",
+      "draws 1200 W from the grid (state of charge 14 %)",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aus",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":-1200,\"s\":\"ok\",\"p\":0,\"k\":2,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "-1200.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "14.0"
+    }
+   }
+  },
+  {
+   "name": "35v von Hand geändert: sichert",
+   "minuten": 12,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "ereignisse": [
+     [
+      200,
+      "select.eigenverbrauch",
+      "auto",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
+      "logbuch",
+      "Akku Einspeisen",
+      "setzt aus: Zielwert wurde von Hand geändert",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
+      "logbuch",
+      "Battery feed-in",
+      "pauses: target value was changed by hand",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   }
+  },
+  {
+   "name": "35zc … auch, wenn sich im Merker inzwischen die Stufe ändert",
+   "minuten": 12,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "k_stufe": "Nur beobachten",
+    "k_werte": "{\"ka\":1}",
+    "ereignisse": [
+     [
+      300,
+      "sensor.ladestand",
+      "45.0",
+      null
+     ],
+     [
+      500,
+      "sensor.ladestand",
+      "20.0",
+      null
+     ]
+    ],
+    "tot": [
+     [
+      295,
+      700
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      330,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      360,
+      "verworfen",
+      "takt"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      450,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      480,
+      "verworfen",
+      "takt"
+     ],
+     [
+      540,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":1,\"f\":1796830260,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      540,
+      "logbuch",
+      "Akku Lastspitzen",
+      "nur beobachtet: holt 500 W aus dem Netz (Ladestand 20 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      570,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      600,
+      "verworfen",
+      "takt"
+     ],
+     [
+      660,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      690,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      720,
+      "verworfen",
+      "takt"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":1,\"f\":1796830260,\"b\":0,\"r\":1796830500}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "20.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      330,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      360,
+      "verworfen",
+      "takt"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      450,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      480,
+      "verworfen",
+      "takt"
+     ],
+     [
+      540,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":1,\"f\":1796830260,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      540,
+      "logbuch",
+      "Battery peak loads",
+      "observed only: draws 500 W from the grid (state of charge 20 %)",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      570,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      600,
+      "verworfen",
+      "takt"
+     ],
+     [
+      660,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      690,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      720,
+      "verworfen",
+      "takt"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Nur beobachten",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "{\"ka\":1}",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":1,\"f\":1796830260,\"b\":0,\"r\":1796830500}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "20.0"
+    }
+   }
+  },
+  {
+   "name": "35w Zurückstellen misslingt: nur einmal sichern",
+   "minuten": 12,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "ereignisse": [
+     [
+      300,
+      "sensor.ladestand",
+      "45.0",
+      null
+     ]
+    ],
+    "tot": [
+     [
+      295,
+      700
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      330,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      360,
+      "verworfen",
+      "takt"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      450,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      480,
+      "verworfen",
+      "takt"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      570,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      600,
+      "verworfen",
+      "takt"
+     ],
+     [
+      660,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      690,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      720,
+      "verworfen",
+      "takt"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830500}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "45.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830500}"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      330,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      360,
+      "verworfen",
+      "takt"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      450,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      480,
+      "verworfen",
+      "takt"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      570,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      600,
+      "verworfen",
+      "takt"
+     ],
+     [
+      660,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 20
+      }
+     ],
+     [
+      690,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      720,
+      "verworfen",
+      "takt"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830500}",
+     "number.ziel_einspeisung": "1500.0",
+     "select.eigenverbrauch": "manual",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "45.0"
+    }
+   }
+  },
+  {
+   "name": "36 Von Hand auf „auto“: nach 3 Minuten pausiert",
+   "minuten": 12,
+   "welt": {
+    "f_stufe": "Aktiv",
+    "f_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+    "ereignisse": [
+     [
+      200,
+      "select.eigenverbrauch",
+      "auto",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Akku Einspeisen",
+      "speist 1500 W ein, bis 45 % oder 17:00 (Ladestand 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
+      "logbuch",
+      "Akku Einspeisen",
+      "setzt aus: Zielwert wurde von Hand geändert",
+      "input_select.akku_einspeisen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_select.akku_einspeisen": "Aktiv",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_einspeisen_werte": "{\"a\":\"15:31\",\"e\":\"17:00\",\"s\":45,\"p\":1500,\"m\":[12]}",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzziel_merker": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}",
+     "number.ziel_einspeisung": "unavailable",
+     "select.eigenverbrauch": "auto",
+     "select.steuermodus": "auto",
+     "sensor.ladestand": "60.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.eigenverbrauch",
+      {
+       "option": "manual"
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "number.set_value",
+      "number.ziel_einspeisung",
+      {
+       "value": 1500
+      }
+     ],
+     [
+      64,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      64,
+      "logbuch",
+      "Battery feed-in",
+      "feeds in 1500 W until 45 % or 17:00 (state of charge 60 %)",
+      "input_select.akku_einspeisen"
+     ],
+     [
+      240,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":1500,\"s\":\"ok\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_netzziel_merker",
+      {
+       "value": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
+      }
+     ],
+     [
+      420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       420,
@@ -5377,6 +11832,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -5428,6 +11890,13 @@
      ],
      [
       420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
       "logbuch",
       "Akku Einspeisen",
       "setzt aus: Zielwert wurde von Hand geändert",
@@ -5458,6 +11927,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -5513,6 +11989,13 @@
      ],
      [
       420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
       "logbuch",
       "Battery feed-in",
       "pauses: target value was changed by hand",
@@ -5559,6 +12042,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -5619,6 +12109,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -5705,6 +12202,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -5779,6 +12283,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -5869,6 +12380,13 @@
      ],
      [
       60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
       "logbuch",
       "Akku Einspeisen",
       "setzt aus: Zielwert wurde von Hand geändert",
@@ -5899,6 +12417,13 @@
       {
        "value": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -5964,6 +12489,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -6015,6 +12547,13 @@
      ],
      [
       420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
       "logbuch",
       "Akku Einspeisen",
       "setzt aus: Zielwert wurde von Hand geändert",
@@ -6037,6 +12576,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      720,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       720,
@@ -6101,6 +12647,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -6152,6 +12705,13 @@
      ],
      [
       420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
       "logbuch",
       "Battery feed-in",
       "pauses: target value was changed by hand",
@@ -6174,6 +12734,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      720,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       720,
@@ -6248,6 +12815,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -6350,6 +12924,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -6478,6 +13059,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -6517,6 +13105,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830440}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -6850,6 +13445,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -6889,6 +13491,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830440}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -7231,6 +13840,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -7301,6 +13917,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -7389,6 +14012,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -7459,6 +14089,13 @@
       {
        "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -7546,6 +14183,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -7602,6 +14246,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -7675,6 +14326,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -7736,6 +14394,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -8041,6 +14706,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -8097,6 +14769,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -8176,6 +14855,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -8232,6 +14918,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -8305,6 +14998,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -8366,6 +15066,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -8533,6 +15240,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -8572,6 +15286,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -8636,6 +15357,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -8675,6 +15403,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830440}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -8784,6 +15519,13 @@
      [
       120,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      120,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -8874,6 +15616,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      120,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       120,
@@ -9134,6 +15883,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.ziel_einspeisung",
       {
@@ -9190,6 +15946,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830260}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -9515,6 +16278,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -9589,6 +16359,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -9862,6 +16639,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -9918,6 +16702,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -9990,6 +16781,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -10046,6 +16844,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -10123,6 +16928,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -10180,6 +16992,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -10315,6 +17134,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -10371,6 +17197,13 @@
       {
        "value": "{\"w\":100,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -10457,6 +17290,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -10517,6 +17357,13 @@
      ],
      [
       420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      420,
       "logbuch",
       "Akku Einspeisen",
       "setzt aus: Zielwert wurde von Hand geändert",
@@ -10556,6 +17403,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -10617,6 +17471,13 @@
       {
        "value": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      420,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       420,
@@ -10824,6 +17685,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -10937,6 +17805,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -11072,6 +17947,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -11166,6 +18048,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -11290,6 +18179,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -11329,6 +18225,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830440}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -11459,6 +18362,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -11498,6 +18408,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":1796830260,\"b\":0,\"r\":1796830440}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -11637,6 +18554,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -11693,6 +18617,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -11767,6 +18698,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -11837,6 +18775,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -12026,6 +18971,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -12079,6 +19031,13 @@
       {
        "value": "{\"w\":-500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830500}"
       }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       300,
@@ -12143,6 +19102,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -12196,6 +19162,13 @@
       {
        "value": "{\"w\":-500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830500}"
       }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       300,
@@ -12273,6 +19246,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -12330,6 +19310,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -12822,6 +19809,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -12892,6 +19886,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -12979,6 +19980,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -13040,6 +20048,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -13283,6 +20298,13 @@
      ],
      [
       240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      240,
       "logbuch",
       "Akku Einspeisen",
       "setzt aus: Zielwert wurde von Hand geändert",
@@ -13322,6 +20344,13 @@
       {
        "value": "{\"w\":0,\"s\":\"\",\"p\":1,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -13381,6 +20410,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -13423,6 +20459,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830500}"
       }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       300,
@@ -13487,6 +20530,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -13529,6 +20579,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"weg\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":1796830500}"
       }
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       300,
@@ -13750,6 +20807,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -13837,6 +20901,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -13941,6 +21012,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -14002,6 +21080,13 @@
       {
        "value": "{\"w\":1500,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -14381,6 +21466,13 @@
      [
       60,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "select.select_option",
       "select.eigenverbrauch",
       {
@@ -14442,6 +21534,13 @@
       {
        "value": "{\"w\":-500,\"s\":\"neu\",\"p\":0,\"k\":1,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -14516,6 +21615,13 @@
       {
        "value": "{\"w\":10,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,
@@ -14605,6 +21711,13 @@
       {
        "value": "{\"w\":10,\"s\":\"neu\",\"p\":0,\"k\":0,\"f\":0,\"b\":0,\"r\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       60,

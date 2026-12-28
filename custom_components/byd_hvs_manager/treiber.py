@@ -59,7 +59,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.ulid import ulid_now
 
 from . import logbuch_kern as LK
-from .ablauf import Aufruf, Ausloeser, Logbuch, Meldung, Pause, Warte
+from .ablauf import SICHERN, Aufruf, Ausloeser, Logbuch, Meldung, Pause, Warte
 from .const import CONF_KNOEPFE_STUFE, CONF_STEUER_ZIEL, DOMAIN, STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN, WARN_SEITENLEISTE
 from .push import FRIST_LAUF_S, async_push
 from .sprachen import logsprache, satz
@@ -668,6 +668,8 @@ class Treiber:
 
     async def _aufruf(self, s: Aufruf, ctx: Context) -> bool:
         """Die eine Stelle, die schreibt."""
+        if s.dienst == SICHERN.dienst and self.wirksam() != STUFE_AKTIV:
+            return True  # nur gedacht: Es gibt nichts zu sichern, und ins Logbuch gehört es nicht
         if self.wirksam() != STUFE_AKTIV:
             name, ent = self._log_ziel()
             self._log(name, self._wuerde(s), ent)

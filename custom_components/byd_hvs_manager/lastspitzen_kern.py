@@ -31,7 +31,7 @@ import json
 import re
 from typing import Any
 
-from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, watt, zahl, zeit_text
+from .ablauf import SICHERN, Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, watt, zahl, zeit_text
 from .sprachen import logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte des Stufen-Helfers (auch englisch)
@@ -189,6 +189,9 @@ class Lastspitzen:
 
         # ---- Netzladen begrenzen ----
         netz = self._netz(w)
+        # Steuermodus während der Ladung nicht lesbar (Home Assistant startet gerade, Wechselrichter kurz weg): Das ist nicht ihr Ende.
+        # Ginge der Merker jetzt verloren, bliebe die Netz-Ladeleistung bis zum Schluss gesenkt (1.x B-251).
+        unklar = w.zustand(r.modus) == LADEN_AUS_NETZ and w.zustand(r.steuermodus) in ("unavailable", "unknown")
         an = stufe in (AKTIV, BEOBACHTEN) and ganz(werte.get("la", 1), 1) == 1
         grenze = _nativ(max([zahl(werte.get("l", 2000), 2000), 500]))
         ist = _nativ(zahl(w.zustand(r.netz_laden), None))
@@ -210,7 +213,7 @@ class Lastspitzen:
             soll = None
         # was jetzt zu tun ist: los (begrenzen), beob (würde begrenzen), weiter (nachstellen), zurueck (ausgeschaltet)
         if not netz:
-            tat = "ende" if m_g != 0 else ""
+            tat = "ende" if m_g != 0 and not unklar else ""
         elif m_g > 0 and not (an and stufe == AKTIV):
             tat = "zurueck"
         elif not an or not _zahl_wie(soll):
@@ -228,6 +231,10 @@ class Lastspitzen:
         if tat == "beob":
             yield Logbuch(t["log"], text("beob"), r.stufe)
         elif tat in ("los", "weiter"):
+            # Beginn: erst merken und sichern, dann schreiben (1.x B-251) – ohne Merker bliebe das Laden nach einem Absturz gedrosselt
+            if tat == "los" and w.zustand(r.merker) != "unavailable":
+                yield Aufruf("input_text.set_value", r.merker, {"value": _json({"t": neu_t, "e": round(float(neu_e), 1), "g": soll})})
+                yield SICHERN
             yield Aufruf("number.set_value", r.netz_laden, {"value": soll}, weiter=True)
             if tat == "los":
                 yield Logbuch(t["log"], text("los"), r.stufe)
@@ -236,5 +243,5 @@ class Lastspitzen:
             yield Aufruf("number.set_value", r.netz_laden, {"value": ganz(deckel)}, weiter=True)
             yield Logbuch(t["log"], t["zurueck"].format(w=ganz(deckel)), r.stufe)
         neu_g = soll if tat in ("los", "weiter") else -1 if tat == "beob" else 0 if tat in ("ende", "zurueck") else m_g
-        if (neu_t != m_t or neu_g != m_g) and w.zustand(r.merker) != "unavailable":
+        if tat != "los" and (neu_t != m_t or neu_g != m_g) and w.zustand(r.merker) != "unavailable":
             yield Aufruf("input_text.set_value", r.merker, {"value": _json({"t": neu_t, "e": round(float(neu_e), 1), "g": neu_g})})

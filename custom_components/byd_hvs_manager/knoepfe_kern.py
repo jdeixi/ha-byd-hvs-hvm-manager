@@ -20,7 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 import re
 
-from .ablauf import AufEreignis, Aufruf, Ausloeser, Lauf, Logbuch, Welt, ganz, zahl, zeit_text
+from .ablauf import SICHERN, AufEreignis, Aufruf, Ausloeser, Lauf, Logbuch, Welt, ganz, zahl, zeit_text
 from .sprachen import logsprache, texte
 
 EREIGNIS = "mobile_app_notification_action"
@@ -129,6 +129,7 @@ class Knoepfe:
             # „Heute nicht“: genau die angekündigte Prüfzeit aussetzen (eine Minute danach wieder frei)
             if zahl(w.attribut(r.aussetzen, "timestamp"), 0) < s.knopf_ts + 60:
                 yield Aufruf("input_datetime.set_datetime", r.aussetzen, {"timestamp": s.knopf_ts + 60})
+                yield SICHERN  # sonst lüde der Akku nach einem Absturz von Home Assistant trotzdem
             yield Logbuch(t["log"], t["voll"].format(uhr=zeit_text(w, s.knopf_ts, "%H:%M")), r.aussetzen)
         elif s.art == "halten":
             # „Jetzt beenden“: Laden & Halten aus, den Rest erledigt dessen Automation

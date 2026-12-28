@@ -40,6 +40,7 @@ import re
 from typing import Any
 
 from .ablauf import (
+    SICHERN,
     AufStart,
     AufTakt,
     Aufruf,
@@ -74,6 +75,7 @@ TEXTE = {
         "beendet": "beendet: höchste Zelle {v} V über {g} V",
         "t_ende": "Akku – Vollladen beendet",
         "ende_voll": "Der Akku ist voll ({soc} %). Der Ladestand des BMS ist jetzt am genauesten.",
+        "ende_voll_ohne": "Der Akku ist voll. Der Ladestand des BMS ist jetzt am genauesten.",
         "ende_nicht": "Beendet ohne 100 % (Ladestand {soc} %, höchste Zelle {v} V). Neuer Versuch frühestens in {n}.",
         "ende_nicht_ohne": "Beendet ohne 100 % (Ladestand {soc} %). Neuer Versuch frühestens in {n}.",
         "ende_war": "Der Akku war voll. Der Ladestand des BMS ist damit wieder am genauesten.",
@@ -125,6 +127,7 @@ TEXTE = {
         "beendet": "ended: highest cell {v} V above {g} V",
         "t_ende": "Battery – full charge ended",
         "ende_voll": "The battery is full ({soc} %). The state of charge of the BMS is now at its most accurate.",
+        "ende_voll_ohne": "The battery is full. The state of charge of the BMS is now at its most accurate.",
         "ende_nicht": "Ended without reaching 100 % (state of charge {soc} %, highest cell {v} V). New attempt in {n} at the "
                       "earliest.",
         "ende_nicht_ohne": "Ended without reaching 100 % (state of charge {soc} %). New attempt in {n} at the earliest.",
@@ -478,6 +481,8 @@ class Vollladen:
                 "t": ganz(versuch_ts), "w": ganz(ende_ts), **({} if ende_soc == "" else {"s": ende_soc}),
                 "c": str(ende_zelle)}) if warten else fertig})
             yield Aufruf("input_boolean.turn_off", r.eingriff)
+            if eingriff:  # gleich sichern (1.x B-251): Nach einem Absturz lüde der Akku sonst wieder. Den Beginn sichert die Akku-Steuerung
+                yield SICHERN
             if warten:
                 yield Warte(lambda: zahl(w.zustand(r.soc), -1) > voll_soc, 180)
                 if (rest or ende_soc == "") and zahl(w.zustand(r.soc), -1) < 0:
@@ -490,6 +495,9 @@ class Vollladen:
             erreicht = erreicht or zahl(w.zustand(r.soc), -1) > voll_soc
             if erreicht and not (last_ts >= versuch_ts - 60):
                 yield self._jetzt_setzen(w)
+            # Auch das gleich sichern: Nach einem Absturz käme die Meldung sonst ein zweites Mal, oder „zuletzt voll“ wäre vergessen
+            if rest or warten or (erreicht and not (last_ts >= versuch_ts - 60)):
+                yield SICHERN
             if rest and w.jetzt().timestamp() - ende_ts > 43200:
                 return  # war Home Assistant danach länger als 12 h aus, sagt die Meldung nichts mehr
             # nachgeholt und nicht (mehr) voll: der Ladestand vom Ende – was das BMS in der Unterbrechung gemeldet hat, weiß hier niemand
@@ -498,7 +506,7 @@ class Vollladen:
             jetzt_voll = zahl(soc_text, -1) > voll_soc
             stand = _vorlage(soc_text) if jetzt_voll or ((not rest or ende_soc == "") and ist_zahl(soc_text)) else ende_soc
             if erreicht:
-                schluessel = "ende_voll" if jetzt_voll or not rest else "ende_war"
+                schluessel = "ende_war" if rest and not jetzt_voll else "ende_voll_ohne" if stand == "" else "ende_voll"
             elif stand == "":
                 schluessel = "ende_unlesbar"
             elif rest and ende_soc == "":

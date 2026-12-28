@@ -1,6 +1,6 @@
 {
- "blueprint_de": "fronius_akku_knoepfe.yaml",
- "blueprint_en": "fronius_akku_knoepfe_en.yaml",
+ "blueprint_de": "akku_knoepfe.yaml",
+ "blueprint_en": "akku_knoepfe_en.yaml",
  "szenarien": [
   {
    "name": "1 Heute nicht: Prüfzeit + 1 min ausgesetzt, Logbuch",
@@ -30,6 +30,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "logbuch",
       "Akku Knöpfe",
       "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
@@ -54,6 +61,13 @@
       {
        "timestamp": 1796842860
       }
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       10,
@@ -244,6 +258,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "logbuch",
       "Akku Knöpfe",
       "Vollladen um 15:30 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
@@ -268,6 +289,13 @@
       {
        "timestamp": 1796830271
       }
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       10,
@@ -314,6 +342,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "logbuch",
       "Akku Knöpfe",
       "Vollladen um 03:30 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
@@ -338,6 +373,13 @@
       {
        "timestamp": 1796873470
       }
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       10,
@@ -474,6 +516,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "logbuch",
       "Akku Knöpfe",
       "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
@@ -498,6 +547,13 @@
       {
        "timestamp": 1796842860
       }
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       10,
@@ -605,6 +661,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "logbuch",
       "Akku Knöpfe",
       "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
@@ -618,6 +681,13 @@
       {
        "timestamp": 1796846460
       }
+     ],
+     [
+      70,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       70,
@@ -648,6 +718,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "logbuch",
       "Battery buttons",
       "Full charge at 19:00 skipped (button “Not tonight” in the notification)",
@@ -661,6 +738,13 @@
       {
        "timestamp": 1796846460
       }
+     ],
+     [
+      70,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       70,
@@ -715,6 +799,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "logbuch",
       "Akku Knöpfe",
       "Vollladen um 20:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
@@ -746,6 +837,13 @@
       {
        "timestamp": 1796846460
       }
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       10,
@@ -800,6 +898,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "logbuch",
       "Akku Knöpfe",
       "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
@@ -824,6 +929,13 @@
       {
        "timestamp": 1796842860
       }
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       10,
@@ -1981,6 +2093,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "logbuch",
       "Akku Knöpfe",
       "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
@@ -2019,6 +2138,13 @@
       {
        "timestamp": 1796842860
       }
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       10,
@@ -2189,6 +2315,90 @@
     "zustaende": {
      "input_boolean.akku_laden_halten": "on",
      "input_datetime.akku_vollladen_aussetzen": "2026-11-09 15:30:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   }
+  },
+  {
+   "name": "20 „Heute nicht“ gleich sichern (1.x B-251)",
+   "minuten": 2,
+   "welt": {
+    "bus": [
+     [
+      10,
+      "mobile_app_notification_action",
+      {
+       "action": "AKKU_VOLL_AUSSETZEN_1796842800"
+      },
+      "u-ich"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796842860
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Akku Knöpfe",
+      "Vollladen um 19:00 ausgesetzt (Knopf „Heute nicht“ in der Meldung)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 19:01:00",
+     "person.andere": "not_home",
+     "person.ich": "home",
+     "person.ohne": "home"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_vollladen_aussetzen",
+      {
+       "timestamp": 1796842860
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
+      "logbuch",
+      "Battery buttons",
+      "Full charge at 19:00 skipped (button “Not tonight” in the notification)",
+      "input_datetime.akku_vollladen_aussetzen"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_vollladen_aussetzen": "2026-12-09 19:01:00",
      "person.andere": "not_home",
      "person.ich": "home",
      "person.ohne": "home"

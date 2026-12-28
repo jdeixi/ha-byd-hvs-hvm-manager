@@ -164,7 +164,7 @@ class EndeTest(unittest.TestCase):
         n = len(self.w.spur)
         for _ in self.w.aus._treiben(self.kern.lauf(self.kw, a)):  # noqa: SLF001
             pass
-        return [x[4].get("option") or x[2] for x in self.w.spur[n:] if x[1] == "dienst"]
+        return [x[4].get("option") or x[2] for x in self.w.spur[n:] if x[1] == "dienst" and x[2] != W.A.SICHERN.dienst]
 
     def _wechsel(self, **kw):
         return W.A.Ausloeser("modus", M, "Laden aus Netz", "Automatik", M, **kw)

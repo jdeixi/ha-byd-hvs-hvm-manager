@@ -61,6 +61,8 @@ class Aufbau:
         self.in_ha = []  # Meldungen in Home Assistant
         self.gepusht = 0  # fertig zugestellt
         self.langsam_zahl = False
+        self.gesichert, self.logbuch = 0, []
+        hass.bus.async_listen("logbook_entry", lambda e: self.logbuch.append(e.data["message"]))
         opt = {k: v or f"sensor.{f}" for k, (f, v, _) in STEUER_ROLLEN.items()}
         for k, (f, _, _) in STEUER_ROLLEN.items():
             if f in ("steuermodus", "netz_laden", "netz_entladen"):
@@ -160,6 +162,11 @@ class Aufbau:
 
         async def zeit(call):
             self.setze(call.data["entity_id"], "gesetzt", {"timestamp": call.data["timestamp"]})
+
+        async def sichern(call):
+            assert not call.data, call.data
+            self.gesichert += 1
+        self.hass.services.async_register("homeassistant", "save_persistent_states", sichern)
         for d in ("select", "input_select"):
             self.hass.services.async_register(d, "select_option", auswahl)
         for d in ("number", "input_number"):
@@ -219,6 +226,7 @@ async def fall(name, f, stufe="aktiv", **mehr):
 
 async def gesund(a):
     check("Vorbereitung: lädt aus dem Netz", a.wert(a.r.steuermodus) == "charge_from_grid", a.wert(a.r.steuermodus))
+    check("der Beginn ist gleich gesichert", a.gesichert == 1, a.gesichert)
     a.frist()
     await asyncio.sleep(0.4)
     check("Höchstdauer um: Akku-Modus und Wechselrichter auf Automatik",
@@ -277,6 +285,8 @@ async def neu_eingehaengt(a):
 async def probelauf(a):
     a.frist()
     await asyncio.sleep(0.6)
+    check("nur beobachten: nichts gesichert, kein Wort davon im Logbuch",
+          a.gesichert == 0 and a.logbuch and not [x for x in a.logbuch if "save_persistent" in x or "sicher" in x], (a.gesichert, a.logbuch))
     check("nur beobachten: nichts geschrieben", a.geschrieben == [], a.geschrieben)
     check("nur beobachten: höchstens ein Lauf zur Zeit", a.meiste == 1, a.meiste)
     check("nur beobachten: danach nichts mehr offen", not a.t.beschaeftigt and getattr(a.t, "_marke", None) is None)

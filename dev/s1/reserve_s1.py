@@ -669,6 +669,9 @@ def szenarien():  # noqa: C901 – eine lange Liste
                                                       "Is the sensor entered as “State of charge” the one"))), f"{info(s)}, Meldungen {pushs(s)}"
     add("136 Entlädt trotz Reserve: Logbuch und Meldung nennen den Sensor „Ladestand“ (“State of charge”)", 7, c, soc="35.5",
         res="39.0", werte=M0, merker=mk(g=39, s=T0S + 300 - 90 * 60, q=38.5, w=[30, 36.5, 1]))
+    # ---------- 1.x 1.79.0 (B-251): nur die erste eigene Änderung sichern, und nur, wenn sie vom gemerkten Wert weggeht ----------
+    add("90 von außen gesenkt, geht zurück auf den gemerkten Wert: nichts zu sichern", 8, lambda s: (
+        reserven(s) == [40] and not [x for x in s.spur if x[1] == "dienst" and x[2] == B.SICHERN], info(s)), res="35.0", merker=mk(g=40, v=40), werte=M0)
     return R
 
 

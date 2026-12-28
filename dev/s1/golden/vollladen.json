@@ -113,11 +113,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -259,11 +273,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -429,6 +457,13 @@
      ],
      [
       431,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      431,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -571,6 +606,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      431,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -1234,11 +1276,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -1396,11 +1452,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -1557,11 +1627,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -1704,11 +1788,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -1897,6 +1995,13 @@
      ],
      [
       260,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      260,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -2057,6 +2162,13 @@
      ],
      [
       260,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      260,
       "meldung",
       "ende",
       "Battery – full charge ended",
@@ -2200,6 +2312,13 @@
      ],
      [
       200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      200,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -2324,6 +2443,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -2742,6 +2868,13 @@
      ],
      [
       400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      400,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -2866,6 +2999,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -3303,11 +3443,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -3440,11 +3594,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -3593,11 +3761,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -3739,11 +3921,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -3916,11 +4112,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -4078,11 +4288,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -4572,11 +4796,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -4718,11 +4956,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -4879,11 +5131,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -5025,11 +5291,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -5574,6 +5854,13 @@
      ],
      [
       250,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      250,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -5698,6 +5985,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      250,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -5836,6 +6130,13 @@
      ],
      [
       201,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      201,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -5951,6 +6252,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      201,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -6099,11 +6407,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -6245,11 +6567,25 @@
      [
       311,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      311,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830511
       }
+     ],
+     [
+      311,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       311,
@@ -6411,6 +6747,13 @@
      ],
      [
       200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      200,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -6540,6 +6883,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -8957,6 +9307,13 @@
      ],
      [
       260,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      260,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -9113,6 +9470,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      260,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -12831,6 +13195,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       11,
       "dienst",
       "input_text.set_value",
@@ -12847,6 +13218,13 @@
       {
        "timestamp": 1796830211
       }
+     ],
+     [
+      11,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       11,
@@ -12918,6 +13296,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       11,
       "dienst",
       "input_text.set_value",
@@ -12934,6 +13319,13 @@
       {
        "timestamp": 1796830211
       }
+     ],
+     [
+      11,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       11,
@@ -13046,6 +13438,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       29,
       "dienst",
       "input_text.set_value",
@@ -13062,6 +13461,13 @@
       {
        "timestamp": 1796830229
       }
+     ],
+     [
+      29,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       29,
@@ -13133,6 +13539,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       29,
       "dienst",
       "input_text.set_value",
@@ -13149,6 +13562,13 @@
       {
        "timestamp": 1796830229
       }
+     ],
+     [
+      29,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       29,
@@ -13261,6 +13681,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       189,
       "dienst",
       "input_text.set_value",
@@ -13277,6 +13704,13 @@
       {
        "timestamp": 1796830389
       }
+     ],
+     [
+      189,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       189,
@@ -13348,6 +13782,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       189,
       "dienst",
       "input_text.set_value",
@@ -13364,6 +13805,13 @@
       {
        "timestamp": 1796830389
       }
+     ],
+     [
+      189,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       189,
@@ -13476,6 +13924,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -13492,6 +13947,13 @@
       {
        "timestamp": 1796830390
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -13563,6 +14025,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -13579,6 +14048,13 @@
       {
        "timestamp": 1796830390
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -13709,6 +14185,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       150,
       "dienst",
       "input_text.set_value",
@@ -13725,6 +14208,13 @@
       {
        "timestamp": 1796830350
       }
+     ],
+     [
+      150,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       150,
@@ -13796,6 +14286,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       150,
       "dienst",
       "input_text.set_value",
@@ -13812,6 +14309,13 @@
       {
        "timestamp": 1796830350
       }
+     ],
+     [
+      150,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       150,
@@ -13918,6 +14422,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -13925,6 +14436,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -13996,6 +14514,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -14003,6 +14528,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -14109,6 +14641,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -14116,6 +14655,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -14196,6 +14742,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -14203,6 +14756,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -14310,6 +14870,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -14375,6 +14942,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -14474,6 +15048,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -14539,6 +15120,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -14645,11 +15233,25 @@
      [
       10,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830210
       }
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       10,
@@ -14723,11 +15325,25 @@
      [
       10,
       "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
+      "dienst",
       "input_datetime.set_datetime",
       "input_datetime.akku_zuletzt_voll",
       {
        "timestamp": 1796830210
       }
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       10,
@@ -14829,6 +15445,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -14894,6 +15517,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -14995,6 +15625,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -15002,6 +15639,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -15073,6 +15717,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -15080,6 +15731,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -15178,6 +15836,13 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -15239,6 +15904,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ]
     ],
@@ -15346,6 +16018,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       41,
       "dienst",
       "input_text.set_value",
@@ -15362,6 +16041,13 @@
       {
        "timestamp": 1796830241
       }
+     ],
+     [
+      41,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       41,
@@ -15433,6 +16119,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       41,
       "dienst",
       "input_text.set_value",
@@ -15449,6 +16142,13 @@
       {
        "timestamp": 1796830241
       }
+     ],
+     [
+      41,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       41,
@@ -15551,6 +16251,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -15616,6 +16323,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -15725,6 +16439,13 @@
      ],
      [
       126,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      126,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -15808,6 +16529,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      126,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -15950,6 +16678,13 @@
       {}
      ],
      [
+      70,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       91,
       "dienst",
       "input_text.set_value",
@@ -15966,6 +16701,13 @@
       {
        "timestamp": 1796830291
       }
+     ],
+     [
+      91,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       91,
@@ -16069,6 +16811,13 @@
       {}
      ],
      [
+      70,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       91,
       "dienst",
       "input_text.set_value",
@@ -16085,6 +16834,13 @@
       {
        "timestamp": 1796830291
       }
+     ],
+     [
+      91,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       91,
@@ -16232,6 +16988,13 @@
       {}
      ],
      [
+      70,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       250,
       "dienst",
       "input_text.set_value",
@@ -16239,6 +17002,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      250,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       250,
@@ -16342,6 +17112,13 @@
       {}
      ],
      [
+      70,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       250,
       "dienst",
       "input_text.set_value",
@@ -16349,6 +17126,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      250,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       250,
@@ -16451,6 +17235,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -16516,6 +17307,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -16641,6 +17439,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       100,
       "dienst",
       "input_text.set_value",
@@ -16657,6 +17462,13 @@
       {
        "timestamp": 1796830300
       }
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       100,
@@ -16728,6 +17540,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       100,
       "dienst",
       "input_text.set_value",
@@ -16744,6 +17563,13 @@
       {
        "timestamp": 1796830300
       }
+     ],
+     [
+      100,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       100,
@@ -16854,6 +17680,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       130,
       "dienst",
       "input_text.set_value",
@@ -16870,6 +17703,13 @@
       {
        "timestamp": 1796830330
       }
+     ],
+     [
+      130,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       130,
@@ -16941,6 +17781,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       130,
       "dienst",
       "input_text.set_value",
@@ -16957,6 +17804,13 @@
       {
        "timestamp": 1796830330
       }
+     ],
+     [
+      130,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       130,
@@ -17055,6 +17909,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -17062,6 +17923,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -17140,6 +18008,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -17147,6 +18022,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -17266,6 +18148,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -17298,6 +18187,13 @@
       {
        "timestamp": 1796830275
       }
+     ],
+     [
+      75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       75,
@@ -17378,6 +18274,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -17410,6 +18313,13 @@
       {
        "timestamp": 1796830275
       }
+     ],
+     [
+      75,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       75,
@@ -17537,6 +18447,13 @@
       {}
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       80,
       "dienst",
       "input_text.set_value",
@@ -17553,6 +18470,13 @@
       {
        "timestamp": 1796830280
       }
+     ],
+     [
+      80,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       80,
@@ -17624,6 +18548,13 @@
       {}
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       80,
       "dienst",
       "input_text.set_value",
@@ -17640,6 +18571,13 @@
       {
        "timestamp": 1796830280
       }
+     ],
+     [
+      80,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       80,
@@ -17755,6 +18693,13 @@
       {}
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       80,
       "dienst",
       "input_text.set_value",
@@ -17771,6 +18716,13 @@
       {
        "timestamp": 1796830280
       }
+     ],
+     [
+      80,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       80,
@@ -17842,6 +18794,13 @@
       {}
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       80,
       "dienst",
       "input_text.set_value",
@@ -17858,6 +18817,13 @@
       {
        "timestamp": 1796830280
       }
+     ],
+     [
+      80,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       80,
@@ -17982,6 +18948,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -18005,6 +18978,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -18076,6 +19056,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -18099,6 +19086,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -18221,6 +19215,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -18260,6 +19261,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      330,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       330,
@@ -18331,6 +19339,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -18370,6 +19385,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      330,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       330,
@@ -18494,6 +19516,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -18526,6 +19555,13 @@
       {
        "timestamp": 1796830290
       }
+     ],
+     [
+      90,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       90,
@@ -18597,6 +19633,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -18629,6 +19672,13 @@
       {
        "timestamp": 1796830290
       }
+     ],
+     [
+      90,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       90,
@@ -18747,6 +19797,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -18785,6 +19842,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -18857,6 +19921,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -18895,6 +19966,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -19008,6 +20086,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -19099,6 +20184,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -19231,6 +20323,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -19238,6 +20337,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -19309,6 +20415,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -19316,6 +20429,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -19385,6 +20505,13 @@
      ],
      [
       780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      780,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -19433,6 +20560,13 @@
       {
        "value": "{\"t\":1796822940}"
       }
+     ],
+     [
+      780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       780,
@@ -19524,6 +20658,13 @@
      ],
      [
       650,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      650,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -19581,6 +20722,13 @@
       {
        "timestamp": 1796830850
       }
+     ],
+     [
+      650,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       650,
@@ -19663,6 +20811,13 @@
      ],
      [
       600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -19710,6 +20865,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -19787,6 +20949,13 @@
      ],
      [
       600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -19834,6 +21003,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -19904,6 +21080,13 @@
      ],
      [
       780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      780,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -19952,6 +21135,13 @@
       {
        "value": "{\"t\":1796822701}"
       }
+     ],
+     [
+      780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       780,
@@ -20012,6 +21202,13 @@
      ],
      [
       600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -20050,6 +21247,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -20113,6 +21317,13 @@
      ],
      [
       30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      30,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -20151,6 +21362,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -20219,6 +21437,13 @@
      ],
      [
       1200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1200,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -20257,6 +21482,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      1200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -20352,6 +21584,13 @@
      ],
      [
       600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -20419,6 +21658,13 @@
      ],
      [
       600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
       "meldung",
       "ende",
       "Battery – full charge ended",
@@ -20476,6 +21722,13 @@
      ],
      [
       600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -20514,6 +21767,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -20572,6 +21832,13 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -20606,6 +21873,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ]
     ],
@@ -20657,6 +21931,13 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -20691,6 +21972,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ]
     ],
@@ -20751,6 +22039,13 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -20794,6 +22089,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ]
     ],
@@ -20907,6 +22209,13 @@
      ],
      [
       30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      30,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -20945,6 +22254,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -21008,6 +22324,13 @@
      ],
      [
       30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      30,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -21046,6 +22369,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -21109,6 +22439,13 @@
      ],
      [
       30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      30,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -21147,6 +22484,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -21210,6 +22554,13 @@
       {}
      ],
      [
+      30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       210,
       "dienst",
       "input_text.set_value",
@@ -21217,6 +22568,13 @@
       {
        "value": "{\"t\":1796822940}"
       }
+     ],
+     [
+      210,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       210,
@@ -21261,6 +22619,13 @@
       {}
      ],
      [
+      30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       210,
       "dienst",
       "input_text.set_value",
@@ -21268,6 +22633,13 @@
       {
        "value": "{\"t\":1796822940}"
       }
+     ],
+     [
+      210,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       210,
@@ -21549,6 +22921,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       40,
       "dienst",
       "input_text.set_value",
@@ -21565,6 +22944,13 @@
       {
        "timestamp": 1796830240
       }
+     ],
+     [
+      40,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       40,
@@ -21636,6 +23022,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       40,
       "dienst",
       "input_text.set_value",
@@ -21652,6 +23045,13 @@
       {
        "timestamp": 1796830240
       }
+     ],
+     [
+      40,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       40,
@@ -21758,6 +23158,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -21765,6 +23172,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -21836,6 +23250,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -21843,6 +23264,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -21949,6 +23377,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -21956,6 +23391,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -22027,6 +23469,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -22034,6 +23483,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -22146,6 +23602,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_text.set_value",
@@ -22169,6 +23632,13 @@
       {
        "timestamp": 1796830800
       }
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       600,
@@ -22240,6 +23710,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_text.set_value",
@@ -22263,6 +23740,13 @@
       {
        "timestamp": 1796830800
       }
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       600,
@@ -22369,6 +23853,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_text.set_value",
@@ -22392,6 +23883,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       780,
@@ -22463,6 +23961,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_text.set_value",
@@ -22486,6 +23991,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       780,
@@ -22592,6 +24104,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_text.set_value",
@@ -22621,6 +24140,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      1800,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -22693,6 +24219,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_text.set_value",
@@ -22722,6 +24255,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      1800,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -22823,6 +24363,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_text.set_value",
@@ -22852,6 +24399,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      2400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -22924,6 +24478,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_text.set_value",
@@ -22953,6 +24514,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      2400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -23072,6 +24640,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_text.set_value",
@@ -23101,6 +24676,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      1200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -23173,6 +24755,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_text.set_value",
@@ -23202,6 +24791,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      1200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -23310,6 +24906,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -23317,6 +24920,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -23388,6 +24998,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -23395,6 +25012,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -23496,6 +25120,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -23503,6 +25134,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -23574,6 +25212,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "dienst",
       "input_text.set_value",
@@ -23581,6 +25226,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      190,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       190,
@@ -23688,6 +25340,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -23711,6 +25370,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -23782,6 +25448,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -23805,6 +25478,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       240,
@@ -23903,6 +25583,13 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -23968,6 +25655,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -24071,10 +25765,17 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
-      "Der Akku ist voll ( %). Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+      "Der Akku ist voll. Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
      ]
     ],
     "zustaende": {
@@ -24140,10 +25841,17 @@
      ],
      [
       10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
       "meldung",
       "ende",
       "Battery – full charge ended",
-      "The battery is full ( %). The state of charge of the BMS is now at its most accurate. Target, power and maximum duration of the battery control are back to what they were."
+      "The battery is full. The state of charge of the BMS is now at its most accurate. Target, power and maximum duration of the battery control are back to what they were."
      ]
     ],
     "zustaende": {
@@ -24278,6 +25986,13 @@
       {}
      ],
      [
+      70,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       250,
       "dienst",
       "input_text.set_value",
@@ -24285,6 +26000,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      250,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       250,
@@ -24388,6 +26110,13 @@
       {}
      ],
      [
+      70,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       250,
       "dienst",
       "input_text.set_value",
@@ -24395,6 +26124,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      250,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       250,
@@ -24513,6 +26249,13 @@
       {}
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       80,
       "dienst",
       "input_text.set_value",
@@ -24529,6 +26272,13 @@
       {
        "timestamp": 1796830280
       }
+     ],
+     [
+      80,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       80,
@@ -24600,6 +26350,13 @@
       {}
      ],
      [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       80,
       "dienst",
       "input_text.set_value",
@@ -24616,6 +26373,13 @@
       {
        "timestamp": 1796830280
       }
+     ],
+     [
+      80,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       80,
@@ -24734,6 +26498,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -24766,6 +26537,13 @@
       {
        "timestamp": 1796830290
       }
+     ],
+     [
+      90,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       90,
@@ -24837,6 +26615,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       60,
       "dienst",
       "input_text.set_value",
@@ -24869,6 +26654,13 @@
       {
        "timestamp": 1796830290
       }
+     ],
+     [
+      90,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       90,
@@ -24981,6 +26773,13 @@
       {}
      ],
      [
+      500,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       680,
       "dienst",
       "input_text.set_value",
@@ -25013,6 +26812,13 @@
       {
        "timestamp": 1796830900
       }
+     ],
+     [
+      700,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       700,
@@ -25084,6 +26890,13 @@
       {}
      ],
      [
+      500,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       680,
       "dienst",
       "input_text.set_value",
@@ -25116,6 +26929,13 @@
       {
        "timestamp": 1796830900
       }
+     ],
+     [
+      700,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       700,
@@ -25216,6 +27036,13 @@
       {}
      ],
      [
+      500,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       680,
       "dienst",
       "input_text.set_value",
@@ -25261,6 +27088,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      2400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -25333,6 +27167,13 @@
       {}
      ],
      [
+      500,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       680,
       "dienst",
       "input_text.set_value",
@@ -25378,6 +27219,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      2400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -25483,6 +27331,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "logbuch",
       "Akku Vollladen",
@@ -25513,6 +27368,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       780,
@@ -25584,6 +27446,13 @@
       {}
      ],
      [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       190,
       "logbuch",
       "Battery full charge",
@@ -25614,6 +27483,13 @@
       {
        "value": "{\"t\":1796823000}"
       }
+     ],
+     [
+      780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       780,
@@ -25674,6 +27550,13 @@
      ],
      [
       600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -25712,6 +27595,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -25773,6 +27663,13 @@
      ],
      [
       1200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1200,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -25811,6 +27708,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      1200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -25879,6 +27783,13 @@
      ],
      [
       1200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1200,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -25917,6 +27828,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      1200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -25987,6 +27905,13 @@
      ],
      [
       600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -26025,6 +27950,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -26104,6 +28036,13 @@
      ],
      [
       600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -26151,6 +28090,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -26217,6 +28163,13 @@
      ],
      [
       30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      30,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -26254,6 +28207,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -26365,6 +28325,13 @@
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
       {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -26399,6 +28366,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ]
     ],
@@ -26453,6 +28427,13 @@
      ],
      [
       600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -26491,6 +28472,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -26610,6 +28598,13 @@
      ],
      [
       1200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1200,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -26648,6 +28643,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      1200,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -26710,6 +28712,13 @@
      ],
      [
       600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -26748,6 +28757,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -26818,6 +28834,13 @@
      ],
      [
       780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      780,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -26866,6 +28889,13 @@
       {
        "value": "{\"t\":1796822940}"
       }
+     ],
+     [
+      780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       780,
@@ -26935,6 +28965,13 @@
      ],
      [
       780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      780,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -26983,6 +29020,13 @@
       {
        "value": "{\"t\":1796821200}"
       }
+     ],
+     [
+      780,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       780,
@@ -27047,6 +29091,13 @@
      ],
      [
       600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      600,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -27085,6 +29136,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -27148,6 +29206,13 @@
      ],
      [
       30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      30,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -27186,6 +29251,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -27249,6 +29321,13 @@
      ],
      [
       30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      30,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -27287,6 +29366,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -27351,6 +29437,13 @@
      ],
      [
       30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      30,
       "meldung",
       "ende",
       "Akku – Vollladen beendet",
@@ -27389,6 +29482,13 @@
       "dienst",
       "input_boolean.turn_off",
       "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      30,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
       {}
      ],
      [
@@ -29102,6 +31202,606 @@
      "input_text.akku_vollladen_merker": "",
      "input_text.akku_vollladen_werte": "",
      "sensor.byd_soc": "90",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "113 zuletzt voll gerade gemerkt, Ladestand beim Ende nicht lesbar: „Der Akku ist voll.“ ohne Klammer",
+   "minuten": 3,
+   "welt": {
+    "modus": "Laden aus Netz",
+    "eingriff": "on",
+    "ziel": 100,
+    "leistung": 1500,
+    "dauer": 10,
+    "rate": 0,
+    "steuerung": false,
+    "merker": "{\"z\": 80.0, \"p\": 2000.0, \"d\": 2.0, \"t\": 1796823000, \"ps\": 1500.0, \"ds\": 10.0}",
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "soc": "unknown",
+    "zuletzt": "2026-12-09 15:00:00",
+    "ereignisse": [
+     [
+      10,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "steuerung"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Der Akku ist voll. Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:00:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "unknown",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "The battery is full. The state of charge of the BMS is now at its most accurate. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:00:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "unknown",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "113b Ende bei 94 %: einmal gesichert",
+   "minuten": 3,
+   "welt": {
+    "modus": "Laden aus Netz",
+    "eingriff": "on",
+    "ziel": 100,
+    "leistung": 1500,
+    "dauer": 10,
+    "rate": 0,
+    "steuerung": false,
+    "merker": "{\"z\": 80.0, \"p\": 2000.0, \"d\": 2.0, \"t\": 1796823000, \"ps\": 1500.0, \"ds\": 10.0}",
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "soc": 94,
+    "ereignisse": [
+     [
+      10,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "steuerung"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Beendet ohne 100 % (Ladestand 94 %, höchste Zelle 3.35 V). Neuer Versuch frühestens in 3 Tagen. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "94",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      10,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "Ended without reaching 100 % (state of charge 94 %, highest cell 3.35 V). New attempt in 3 days at the earliest. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-11-19 12:30:00",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "94",
+     "sensor.zelle_max": "3.35"
+    }
+   }
+  },
+  {
+   "name": "113c Ende bei 98 %, 100 % nach 60 s: zweimal gesichert",
+   "minuten": 3,
+   "welt": {
+    "modus": "Laden aus Netz",
+    "eingriff": "on",
+    "ziel": 100,
+    "leistung": 1500,
+    "dauer": 10,
+    "rate": 0,
+    "steuerung": false,
+    "merker": "{\"z\": 80.0, \"p\": 2000.0, \"d\": 2.0, \"t\": 1796823000, \"ps\": 1500.0, \"ds\": 10.0}",
+    "eingaben": {
+     "check_time": "03:00:00"
+    },
+    "soc": 98,
+    "ereignisse": [
+     [
+      10,
+      "input_select.akku_modus",
+      "Automatik",
+      [
+       null,
+       "steuerung"
+      ]
+     ],
+     [
+      70,
+      "sensor.byd_soc",
+      "100",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      70,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      70,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830270
+      }
+     ],
+     [
+      70,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      70,
+      "meldung",
+      "ende",
+      "Akku – Vollladen beendet",
+      "Der Akku ist voll (100 %). Der Ladestand des BMS ist jetzt am genauesten. Ziel, Leistung und Höchstdauer der Akku-Steuerung sind wieder wie vorher."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:31:10",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "100",
+     "sensor.zelle_max": "3.35"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ziel_ladestand",
+      {
+       "value": 80.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_ladeleistung",
+      {
+       "value": 2000.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_number.set_value",
+      "input_number.akku_hochstdauer",
+      {
+       "value": 2.0
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000,\"w\":1796830210,\"s\":98,\"c\":\"3.35 V\"}"
+      }
+     ],
+     [
+      10,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_vollladen_eingriff",
+      {}
+     ],
+     [
+      10,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      70,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_vollladen_merker",
+      {
+       "value": "{\"t\":1796823000}"
+      }
+     ],
+     [
+      70,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_zuletzt_voll",
+      {
+       "timestamp": 1796830270
+      }
+     ],
+     [
+      70,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      70,
+      "meldung",
+      "ende",
+      "Battery – full charge ended",
+      "The battery is full (100 %). The state of charge of the BMS is now at its most accurate. Target, power and maximum duration of the battery control are back to what they were."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_vollladen_eingriff": "off",
+     "input_datetime.akku_zuletzt_voll": "2026-12-09 15:31:10",
+     "input_number.akku_hochstdauer": "2.0",
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_number.akku_vollladen_tage": "14.0",
+     "input_number.akku_ziel_ladestand": "80.0",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_vollladen": "Aktiv",
+     "input_text.akku_vollladen_merker": "{\"t\":1796823000}",
+     "input_text.akku_vollladen_werte": "",
+     "sensor.byd_soc": "100",
      "sensor.zelle_max": "3.35"
     }
    }

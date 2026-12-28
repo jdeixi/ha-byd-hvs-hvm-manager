@@ -672,6 +672,7 @@
   "vollladen_kern": {
     "Battery – full charge ended": "Batterij – Volledig laden beëindigd",
     "The battery is full ({soc} %). The state of charge of the BMS is now at its most accurate.": "De batterij is vol ({soc} %). De laadtoestand van het BMS is nu het nauwkeurigst.",
+    "The battery is full. The state of charge of the BMS is now at its most accurate.": "De batterij is vol. De laadtoestand van het BMS is nu het nauwkeurigst.",
     "Ended without reaching 100 % (state of charge {soc} %, highest cell {v} V). New attempt in {n} at the earliest.": "Beëindigd zonder 100 % te bereiken (laadtoestand {soc} %, hoogste cel {v} V). Nieuwe poging op zijn vroegst over {n}.",
     "Ended without reaching 100 % (state of charge {soc} %). New attempt in {n} at the earliest.": "Beëindigd zonder 100 % te bereiken (laadtoestand {soc} %). Nieuwe poging op zijn vroegst over {n}.",
     "The battery was full. The state of charge of the BMS is therefore at its most accurate again.": "De batterij was vol. De laadtoestand van het BMS is daarmee weer het nauwkeurigst.",

@@ -6037,6 +6037,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6088,6 +6095,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6143,6 +6157,13 @@
       "input_select.akku_winter_schonung"
      ],
      [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_text.set_value",
@@ -6192,6 +6213,13 @@
       "Battery winter care",
       "ended",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       600,
@@ -6256,6 +6284,13 @@
       "input_select.akku_winter_schonung"
      ],
      [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_text.set_value",
@@ -6305,6 +6340,13 @@
       "Battery winter care",
       "ended",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       600,
@@ -6378,6 +6420,13 @@
       "input_select.akku_winter_schonung"
      ],
      [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       900,
       "dienst",
       "input_text.set_value",
@@ -6436,6 +6485,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       900,
@@ -6501,6 +6557,13 @@
       "input_select.akku_winter_schonung"
      ],
      [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_number.set_value",
@@ -6524,6 +6587,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       900,
@@ -6577,6 +6647,13 @@
       "input_select.akku_winter_schonung"
      ],
      [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_number.set_value",
@@ -6600,6 +6677,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       900,
@@ -6665,6 +6749,13 @@
       "input_select.akku_winter_schonung"
      ],
      [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_number.set_value",
@@ -6688,6 +6779,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       900,
@@ -6741,6 +6839,13 @@
       "input_select.akku_winter_schonung"
      ],
      [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_number.set_value",
@@ -6764,6 +6869,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       900,
@@ -7137,6 +7249,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      7800,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -7229,6 +7348,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      7800,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -7664,6 +7790,13 @@
       "Akku Winter-Schonung",
       "beendet",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -7706,6 +7839,13 @@
       "Battery winter care",
       "ended",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -7759,6 +7899,13 @@
       "Akku Winter-Schonung",
       "beendet",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -7801,6 +7948,13 @@
       "Battery winter care",
       "ended",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -7863,6 +8017,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 55 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -7914,6 +8075,13 @@
       "Battery winter care",
       "ended · target back to 55 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -8808,6 +8976,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      1500,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -8859,6 +9034,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      1500,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -8965,6 +9147,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      1500,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9016,6 +9205,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      1500,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9116,6 +9312,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      1500,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9167,6 +9370,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      1500,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9267,6 +9477,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      1800,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9318,6 +9535,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      1800,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9475,6 +9699,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9526,6 +9757,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9599,6 +9837,13 @@
       "Akku Winter-Schonung",
       "beendet",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9641,6 +9886,13 @@
       "Battery winter care",
       "ended",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9717,6 +9969,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9768,6 +10027,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9835,6 +10101,13 @@
       "Akku Winter-Schonung",
       "beendet",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9877,6 +10150,13 @@
       "Battery winter care",
       "ended",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9947,6 +10227,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -9998,6 +10285,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -10063,6 +10357,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -10113,6 +10414,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -10248,6 +10556,13 @@
       "Akku Winter-Schonung",
       "beendet",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -10290,6 +10605,13 @@
       "Battery winter care",
       "ended",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -10351,6 +10673,13 @@
       "Akku Winter-Schonung",
       "beendet",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -10393,6 +10722,13 @@
       "Battery winter care",
       "ended",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -10469,6 +10805,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 10 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -10520,6 +10863,13 @@
       "Battery winter care",
       "ended · target back to 10 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -15501,6 +15851,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -15553,6 +15910,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -15610,6 +15974,13 @@
       "input_select.akku_winter_schonung"
      ],
      [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_number.set_value",
@@ -15633,6 +16004,13 @@
       "Akku Winter-Schonung",
       "beendet · Ziel wieder 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       900,
@@ -15687,6 +16065,13 @@
       "input_select.akku_winter_schonung"
      ],
      [
+      300,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       600,
       "dienst",
       "input_number.set_value",
@@ -15710,6 +16095,13 @@
       "Battery winter care",
       "ended · target back to 80 %",
       "input_select.akku_winter_schonung"
+     ],
+     [
+      600,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       900,

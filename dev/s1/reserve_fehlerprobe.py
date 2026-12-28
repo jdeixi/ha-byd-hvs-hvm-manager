@@ -273,6 +273,13 @@ M = [
  ('                        or f_rest != m_f):', '                        ):'),
  ('ht=0, f=0, n=n_neu, w=w_erst)', 'ht=0, f=m_f, n=n_neu, w=w_erst)'),
  ('ht=0, f=0, n=n_neu, w=w_erst)', 'ht=0, n=n_neu, f=0, w=w_erst)'),
+ # 1.x 1.79.0: kurze Ausfälle (B-238), Helfer gleich sichern (B-251)
+ ('            if aktiv:  # gleich', '            if True:  # gleich'),
+ ('if aktiv and ganz(m_g, 0) == ganz(m_v, 0) and neu != ganz(m_v, 0):', 'if ganz(m_g, 0) == ganz(m_v, 0) and neu != ganz(m_v, 0):'),
+ ('if aktiv and ganz(m_g, 0) == ganz(m_v, 0) and neu != ganz(m_v, 0):', 'if aktiv and neu != ganz(m_v, 0):'),
+ ('if aktiv and ganz(m_g, 0) == ganz(m_v, 0) and neu != ganz(m_v, 0):', 'if aktiv and ganz(m_g, 0) == ganz(m_v, 0):'),
+ ('if m_m == "a" and not st(r.merker).startswith("{"):', 'if not st(r.merker).startswith("{"):'),
+ ('if m_m == "a" and not st(r.merker).startswith("{"):', 'if m_m == "a":'),
 ]
 
 # Änderungen ohne sichtbaren Unterschied (Begründung je Zeile)

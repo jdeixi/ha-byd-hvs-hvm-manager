@@ -39,6 +39,7 @@ from .ablauf import (
     Welt,
     ganz,
     ist_zahl,
+    kurz_weg,
     runden,
     zahl,
 )
@@ -118,6 +119,9 @@ class Schnappschuss:
     u2: Any
     p2: Any
     hinweis: Any
+    tuerme: int = 1
+    tuerme_weg: bool = False  # „je Turm“ gewählt, aber die Anzahl ist nicht lesbar
+    tuerme_kurz: bool = False  # … und das erst seit Kurzem (1.x B-238)
 
 
 def _zahlwert(v: Any) -> bool:
@@ -201,12 +205,16 @@ class NetzladenSanft:
         je_turm = (ganz(v, 0) == 1) if _zahlwert(v) else e.je_turm
         n = ganz(w.zustand(self.r.tuerme) if self.r.tuerme else "unknown", 0)
         tuerme = n if je_turm and 1 <= n <= 4 else 1
+        # 1.x B-238: nicht lesbar? Ist schon eine Stufe erreicht, kommt die Anzahl aus dem Merker (im Ablauf). Fehlt sie auch dort und ist
+        # sie erst kurz weg, wartet eine neue Stufe.
+        weg = bool(je_turm) and not ist_zahl(w.zustand(self.r.tuerme) if self.r.tuerme else "unknown")
         return replace(a, daten=Schnappschuss(
             u1=_grenze(werte.get("u"), 3.35, 3.5, e.stufe1_spannung),
             p1=(min([max([float(werte["p"]), 100]), 12800]) if _zahlwert(werte.get("p")) else float(e.stufe1_leistung)) * tuerme,
             u2=_grenze(werte.get("v"), 3.35, 3.55, e.stufe2_spannung),
             p2=(min([max([float(werte["q"]), 100]), 12800]) if _zahlwert(werte.get("q")) else float(e.stufe2_leistung)) * tuerme,
-            hinweis=_grenze(werte.get("m"), 0, 180, e.hinweis_min)))
+            hinweis=_grenze(werte.get("m"), 0, 180, e.hinweis_min),
+            tuerme=tuerme, tuerme_weg=weg, tuerme_kurz=weg and kurz_weg(w, self.r.tuerme)))
 
     # ---- Ablauf -------------------------------------------------------------------------------------------------------
 
@@ -225,8 +233,13 @@ class NetzladenSanft:
         m_s = ganz(merker.get("s") if jetzt - zahl(merker.get("t", 0), 0) < 86400 else 0, 0)
         m_p = _f(merker.get("p"))
         jetzt_s = 2 if umax_ok and umax >= float(s.u2) else 1 if umax_ok and umax >= float(s.u1) else 0
-        neu_s = max([m_s, jetzt_s]) if netz else 0
-        stufe_w = float(s.p2) if neu_s == 2 else float(s.p1) if neu_s == 1 else None
+        # 1.x B-238: Anzahl der Türme nicht lesbar? Dann gilt die, mit der die Stufe erreicht wurde (n im Merker) – mit einem Turm als
+        # Ersatz bliebe es bis zum Ende der Ladung zu wenig, weil hier nur gesenkt wird. Gab es sie da schon nicht, bleibt es bei einem.
+        m_n = ganz(merker.get("n"), 0)
+        tuerme_m = m_n if s.tuerme_weg and m_s > 0 and 1 <= m_n <= 4 else 1
+        # die erste Stufe wartet, solange die Anzahl erst kurz fehlt; der Takt holt sie nach
+        neu_s = 0 if not netz else m_s if s.tuerme_kurz and not (m_s > 0 and m_n > 0) else max([m_s, jetzt_s])
+        stufe_w = float(s.p2) * tuerme_m if neu_s == 2 else float(s.p1) * tuerme_m if neu_s == 1 else None
         ziel = (min([stufe_w, p_st]) if p_st is not None else stufe_w) if stufe_w is not None else None
         nr = ganz(w.zustand(r.zelle_nr) if r.zelle_nr else "unknown", 0)
         zellen = ganz(w.zustand(r.zellen_je_modul) if r.zellen_je_modul else "unknown", 0)
@@ -258,7 +271,8 @@ class NetzladenSanft:
             return
         if neu_s > m_s:  # neue Stufe erreicht: merken und ins Logbuch (je Stufe einmal)
             yield Aufruf("input_text.set_value", r.merker,
-                         {"value": f'{{"s": {neu_s}, "p": {runden(ziel)}, "t": {int(w.jetzt().timestamp())}}}'})
+                         # ohne Leerzeichen: passt mit n in die 40 Zeichen, die der Helfer mindestens hat
+                         {"value": f'{{"s":{neu_s},"p":{runden(ziel)},"t":{int(w.jetzt().timestamp())},"n":{s.tuerme * tuerme_m}}}'})
             if ist is not None and ist > ziel + TOL:
                 text = t["hoeher"].format(was=t["senkt"] if stufe == AKTIV else t["wuerde"], ist=runden(ist), ziel=runden(ziel))
             else:

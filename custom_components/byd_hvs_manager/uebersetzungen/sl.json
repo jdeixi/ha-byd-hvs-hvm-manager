@@ -676,6 +676,7 @@
   "vollladen_kern": {
     "Battery – full charge ended": "Baterija – polno polnjenje končano",
     "The battery is full ({soc} %). The state of charge of the BMS is now at its most accurate.": "Baterija je polna ({soc} %). Stanje napolnjenosti BMS je zdaj najbolj točno.",
+    "The battery is full. The state of charge of the BMS is now at its most accurate.": "Baterija je polna. Stanje napolnjenosti BMS je zdaj najbolj točno.",
     "Ended without reaching 100 % (state of charge {soc} %, highest cell {v} V). New attempt in {n} at the earliest.": "Končano brez 100 % (stanje napolnjenosti {soc} %, najvišja celica {v} V). Nov poskus šele čez {n}.",
     "Ended without reaching 100 % (state of charge {soc} %). New attempt in {n} at the earliest.": "Končano brez 100 % (stanje napolnjenosti {soc} %). Nov poskus šele čez {n}.",
     "The battery was full. The state of charge of the BMS is therefore at its most accurate again.": "Baterija je bila polna. Stanje napolnjenosti BMS je s tem spet najbolj točno.",

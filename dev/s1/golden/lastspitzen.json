@@ -1378,6 +1378,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -1390,15 +1406,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -1421,6 +1428,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -1433,15 +1456,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -1479,6 +1493,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -1491,15 +1521,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       240,
@@ -1540,6 +1561,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -1552,15 +1589,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       240,
@@ -1617,6 +1645,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345736.0,\"g\":400}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -1629,15 +1673,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 400 W · Netzbezug 3500 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345736.0,\"g\":400}"
-      }
      ],
      [
       300,
@@ -1714,6 +1749,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345736.0,\"g\":400}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -1726,15 +1777,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 400 W · grid import 3500 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345736.0,\"g\":400}"
-      }
      ],
      [
       300,
@@ -1828,6 +1870,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -1840,15 +1898,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       300,
@@ -1896,6 +1945,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -1908,15 +1973,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       300,
@@ -1981,6 +2037,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -1993,15 +2065,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       300,
@@ -2049,6 +2112,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2061,15 +2140,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       300,
@@ -2134,6 +2204,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2146,15 +2232,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       300,
@@ -2186,6 +2263,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2198,15 +2291,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       300,
@@ -2250,6 +2334,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345716.0,\"g\":600}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2262,15 +2362,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 600 W · Netzbezug 2300 W, Obergrenze 4000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345716.0,\"g\":600}"
-      }
      ]
     ],
     "zustaende": {
@@ -2293,6 +2384,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345716.0,\"g\":600}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2305,15 +2412,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 600 W · grid import 2300 W, limit 4000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345716.0,\"g\":600}"
-      }
      ]
     ],
     "zustaende": {
@@ -2347,6 +2445,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1580}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2359,15 +2473,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1580 W · Netzbezug 2800 W, Obergrenze 2500 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1580}"
-      }
      ]
     ],
     "zustaende": {
@@ -2390,6 +2495,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1580}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2402,15 +2523,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1580 W · grid import 2800 W, limit 2500 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1580}"
-      }
      ]
     ],
     "zustaende": {
@@ -2445,6 +2557,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345733.0,\"g\":2000}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2457,15 +2585,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 3000 → 2000 W · Netzbezug 3300 W, Obergrenze 4000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345733.0,\"g\":2000}"
-      }
      ]
     ],
     "zustaende": {
@@ -2488,6 +2607,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345733.0,\"g\":2000}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2500,15 +2635,6 @@
       "Battery peak loads",
       "limits charging from the grid: 3000 → 2000 W · grid import 3300 W, limit 4000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345733.0,\"g\":2000}"
-      }
      ]
     ],
     "zustaende": {
@@ -2674,6 +2800,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2686,15 +2828,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 100 W · Netzbezug 2800 W, Obergrenze 500 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":100}"
-      }
      ]
     ],
     "zustaende": {
@@ -2717,6 +2850,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2729,15 +2878,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 100 W · grid import 2800 W, limit 500 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":100}"
-      }
      ]
     ],
     "zustaende": {
@@ -2775,6 +2915,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2792,15 +2948,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       120,
@@ -2911,6 +3058,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -2928,15 +3091,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       120,
@@ -3126,6 +3280,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -3138,15 +3308,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -3169,6 +3330,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -3181,15 +3358,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -3245,6 +3413,22 @@
      [
       240,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      240,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -3257,15 +3441,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      240,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -3304,6 +3479,22 @@
      [
       240,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      240,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      240,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -3316,15 +3507,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      240,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -3459,6 +3641,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -3471,15 +3669,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       900,
@@ -3529,6 +3718,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -3541,15 +3746,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       900,
@@ -3735,6 +3931,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -3747,15 +3959,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -3778,6 +3981,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -3790,15 +4009,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -3832,6 +4042,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345716.0,\"g\":800}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -3844,15 +4070,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 800 W · Netzbezug 2300 W, Obergrenze 3000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345716.0,\"g\":800}"
-      }
      ]
     ],
     "zustaende": {
@@ -3875,6 +4092,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345716.0,\"g\":800}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -3887,15 +4120,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 800 W · grid import 2300 W, limit 3000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345716.0,\"g\":800}"
-      }
      ]
     ],
     "zustaende": {
@@ -3941,6 +4165,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -3953,15 +4193,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       300,
@@ -3993,6 +4224,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -4005,15 +4252,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       300,
@@ -4134,6 +4372,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -4146,15 +4400,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -4177,6 +4422,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -4189,15 +4450,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -4306,6 +4558,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":620}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -4318,15 +4586,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 620 W · Netzbezug 2800 W, Obergrenze 1500 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":620}"
-      }
      ]
     ],
     "zustaende": {
@@ -4349,6 +4608,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":620}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -4361,15 +4636,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 620 W · grid import 2800 W, limit 1500 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":620}"
-      }
      ]
     ],
     "zustaende": {
@@ -4572,6 +4838,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345753.0,\"g\":100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -4584,15 +4866,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 100 W · Netzbezug 4500 W, Obergrenze 500 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345753.0,\"g\":100}"
-      }
      ],
      [
       420,
@@ -4651,6 +4924,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345753.0,\"g\":100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -4663,15 +4952,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 100 W · grid import 4500 W, limit 500 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345753.0,\"g\":100}"
-      }
      ],
      [
       420,
@@ -4747,6 +5027,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -4759,15 +5055,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       300,
@@ -4831,6 +5118,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -4843,15 +5146,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       300,
@@ -4925,6 +5219,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345711.0,\"g\":1900}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -4937,15 +5247,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1900 W · Netzbezug 2000 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345711.0,\"g\":1900}"
-      }
      ]
     ],
     "zustaende": {
@@ -4968,6 +5269,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345711.0,\"g\":1900}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -4980,15 +5297,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1900 W · grid import 2000 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345711.0,\"g\":1900}"
-      }
      ]
     ],
     "zustaende": {
@@ -5028,6 +5336,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5040,15 +5364,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       120,
@@ -5080,6 +5395,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5092,15 +5423,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       120,
@@ -5155,6 +5477,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5167,15 +5505,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       120,
@@ -5216,6 +5545,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5228,15 +5573,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       120,
@@ -5301,6 +5637,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5313,15 +5665,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       120,
@@ -5362,6 +5705,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5374,15 +5733,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       120,
@@ -5443,6 +5793,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345736.0,\"g\":400}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5455,15 +5821,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 400 W · Netzbezug 3500 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345736.0,\"g\":400}"
-      }
      ],
      [
       300,
@@ -5511,6 +5868,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345736.0,\"g\":400}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5523,15 +5896,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 400 W · grid import 3500 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345736.0,\"g\":400}"
-      }
      ],
      [
       300,
@@ -5602,6 +5966,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5614,15 +5994,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       300,
@@ -5675,6 +6046,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5687,15 +6074,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ],
      [
       300,
@@ -5838,6 +6216,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5850,15 +6244,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -5881,6 +6266,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5893,15 +6294,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -5934,6 +6326,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5946,15 +6354,6 @@
       "Akku Lastspitzen",
       "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -5977,6 +6376,22 @@
      [
       60,
       "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
       "number.set_value",
       "number.netz_ladeleistung",
       {
@@ -5989,15 +6404,6 @@
       "Battery peak loads",
       "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
       "input_select.akku_lastspitzen"
-     ],
-     [
-      60,
-      "dienst",
-      "input_text.set_value",
-      "input_text.akku_lastspitzen_merker",
-      {
-       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
-      }
      ]
     ],
     "zustaende": {
@@ -6078,6 +6484,804 @@
      "select.steuermodus": "charge_from_grid",
      "sensor.netz_bezug": "12346.008",
      "sensor.netzleistung": "nan"
+    }
+   }
+  },
+  {
+   "name": "60 begrenzt, Steuermodus 90 s „unavailable“: der Merker bleibt, später „Aus“ stellt zurück",
+   "minuten": 9,
+   "welt": {
+    "stufe": "Aktiv",
+    "werte": "{\"l\":2000}",
+    "ereignisse": [
+     [
+      250,
+      "select.steuermodus",
+      "unavailable",
+      null
+     ],
+     [
+      340,
+      "select.steuermodus",
+      "charge_from_grid",
+      null
+     ],
+     [
+      420,
+      "input_select.akku_lastspitzen",
+      "Aus",
+      "nutzer"
+     ]
+    ],
+    "laden": true
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lastspitzen",
+      "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 2000
+      }
+     ],
+     [
+      420,
+      "logbuch",
+      "Akku Lastspitzen",
+      "begrenzt nicht mehr · Netz-Ladeleistung wieder 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345725.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2000.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12345.981",
+     "sensor.netzleistung": "2800.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery peak loads",
+      "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 2000
+      }
+     ],
+     [
+      420,
+      "logbuch",
+      "Battery peak loads",
+      "no longer limiting · grid charging power back to 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345725.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2000.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12345.981",
+     "sensor.netzleistung": "2800.0"
+    }
+   }
+  },
+  {
+   "name": "60b begrenzt, Steuermodus 90 s „unknown“: der Merker bleibt, später „Aus“ stellt zurück",
+   "minuten": 9,
+   "welt": {
+    "stufe": "Aktiv",
+    "werte": "{\"l\":2000}",
+    "ereignisse": [
+     [
+      250,
+      "select.steuermodus",
+      "unknown",
+      null
+     ],
+     [
+      340,
+      "select.steuermodus",
+      "charge_from_grid",
+      null
+     ],
+     [
+      420,
+      "input_select.akku_lastspitzen",
+      "Aus",
+      "nutzer"
+     ]
+    ],
+    "laden": true
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lastspitzen",
+      "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 2000
+      }
+     ],
+     [
+      420,
+      "logbuch",
+      "Akku Lastspitzen",
+      "begrenzt nicht mehr · Netz-Ladeleistung wieder 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345725.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2000.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12345.981",
+     "sensor.netzleistung": "2800.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery peak loads",
+      "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 2000
+      }
+     ],
+     [
+      420,
+      "logbuch",
+      "Battery peak loads",
+      "no longer limiting · grid charging power back to 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      420,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345725.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2000.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12345.981",
+     "sensor.netzleistung": "2800.0"
+    }
+   }
+  },
+  {
+   "name": "61 Steuermodus nicht lesbar, Akku-Modus schon „Automatik“: das ist das Ende",
+   "minuten": 7,
+   "welt": {
+    "stufe": "Aktiv",
+    "werte": "{\"l\":2000}",
+    "ereignisse": [
+     [
+      250,
+      "select.steuermodus",
+      "unavailable",
+      null
+     ],
+     [
+      250,
+      "input_select.akku_modus",
+      "Automatik",
+      "nutzer"
+     ]
+    ],
+    "laden": true
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lastspitzen",
+      "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345725.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "1100.0",
+     "select.steuermodus": "unavailable",
+     "sensor.netz_bezug": "12345.863",
+     "sensor.netzleistung": "800.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery peak loads",
+      "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
+      "input_select.akku_lastspitzen"
+     ],
+     [
+      300,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345725.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "1100.0",
+     "select.steuermodus": "unavailable",
+     "sensor.netz_bezug": "12345.863",
+     "sensor.netzleistung": "800.0"
+    }
+   }
+  },
+  {
+   "name": "62 Beginn: erst merken, dann sichern, dann schreiben – und nur beim Beginn sichern",
+   "minuten": 12,
+   "welt": {
+    "stufe": "Aktiv",
+    "werte": "{\"l\":2000}",
+    "laden": true
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lastspitzen",
+      "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "1100.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12346.073",
+     "sensor.netzleistung": "1900.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery peak loads",
+      "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345725.0,\"g\":1100}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "1100.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12346.073",
+     "sensor.netzleistung": "1900.0"
+    }
+   }
+  },
+  {
+   "name": "64 Beginn: der Zählerstand im Merker mit einer Nachkommastelle",
+   "minuten": 2,
+   "welt": {
+    "stufe": "Aktiv",
+    "werte": "{\"l\":2000}",
+    "einheit": "Wh",
+    "wh": 12345678.26,
+    "haus0": 2500,
+    "laden": true
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345753.3,\"g\":100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lastspitzen",
+      "begrenzt das Laden aus dem Netz: 2000 → 100 W · Netzbezug 4500 W, Obergrenze 2000 W",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345753.3,\"g\":100}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "100.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12345796.59",
+     "sensor.netzleistung": "2600.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796830260,\"e\":12345753.3,\"g\":100}"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery peak loads",
+      "limits charging from the grid: 2000 → 100 W · grid import 4500 W, limit 2000 W",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796830260,\"e\":12345753.3,\"g\":100}",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "100.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12345796.59",
+     "sensor.netzleistung": "2600.0"
+    }
+   }
+  },
+  {
+   "name": "63 Beginn, Merker nicht verfügbar: schreibt trotzdem, ohne zu sichern",
+   "minuten": 4,
+   "welt": {
+    "stufe": "Aktiv",
+    "werte": "{\"l\":2000}",
+    "merker": "unavailable",
+    "laden": true
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Akku Lastspitzen",
+      "begrenzt das Laden aus dem Netz: 2000 → 1100 W · Netzbezug 2800 W, Obergrenze 2000 W",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "unavailable",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "1100.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12345.82",
+     "sensor.netzleistung": "1900.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1100
+      }
+     ],
+     [
+      60,
+      "logbuch",
+      "Battery peak loads",
+      "limits charging from the grid: 2000 → 1100 W · grid import 2800 W, limit 2000 W",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "unavailable",
+     "input_text.akku_lastspitzen_monate": "",
+     "input_text.akku_lastspitzen_werte": "{\"l\":2000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "1100.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12345.82",
+     "sensor.netzleistung": "1900.0"
     }
    }
   }

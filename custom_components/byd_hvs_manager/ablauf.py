@@ -61,6 +61,11 @@ class Aufruf:
     weiter: bool = False  # continue_on_error
 
 
+# Helfer gleich sichern (1.x B-251, Paket 1.79.0): Home Assistant merkt sich ihre Werte sonst nur alle 15 Minuten und beim Beenden.
+# Nach einem Absturz fehlte sonst der Merker eines laufenden Eingriffs, und niemand löste ihn. Beim Beobachten ohne Wirkung (treiber.py).
+SICHERN = Aufruf("homeassistant.save_persistent_states", weiter=True)
+
+
 @dataclass(frozen=True)
 class Pause:
     sekunden: int
@@ -231,6 +236,17 @@ def watt(w: Welt, entity_id: str | None, sonst: float | None = 0.0) -> float | N
     ``states(e) | float(0) * {'kW': 1000, 'MW': 1000000}.get(state_attr(e, 'unit_of_measurement'), 1)``."""
     wert = zahl(w.zustand(entity_id), None)
     return sonst if wert is None else wert * watt_faktor(w, entity_id)
+
+
+# Kurze Ausfälle (1.x B-238, Paket 1.79.0): byd_hvs meldet nach einer gescheiterten Abfrage nichts bis zur nächsten, ab Werk also gut
+# 10 Minuten lang. Bis 15 Minuten danach läuft weiter, was läuft, und nichts Neues beginnt. Danach gilt ein Wert als nicht lesbar.
+KURZ_S = 900
+
+
+def kurz_weg(w: Welt, entity_id: str | None) -> bool:
+    """Keine Zahl, aber erst seit weniger als ``KURZ_S`` (nach ``last_changed``). Gibt es die Entität nicht, gilt das nicht."""
+    seit = w.geaendert(entity_id) if entity_id else None
+    return seit is not None and not ist_zahl(w.zustand(entity_id)) and (w.jetzt() - seit).total_seconds() < KURZ_S
 
 
 def runden(wert: Any, sonst: Any = None) -> Any:

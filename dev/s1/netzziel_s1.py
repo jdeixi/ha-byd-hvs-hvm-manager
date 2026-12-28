@@ -147,7 +147,8 @@ def merker(s):
 
 
 def dienste(s, a=None):
-    return [(x[2], x[4]) for x in s.spur if x[1] == "dienst" and (a is None or x[2] == a)]
+    """Ohne das Sichern der Helfer (1.x B-251): Wo es steht, vergleicht die Spur mit dem Blueprint."""
+    return [(x[2], x[4]) for x in s.spur if x[1] == "dienst" and (x[2] != B.SICHERN if a is None else x[2] == a)]
 
 
 def werte(s):
@@ -314,10 +315,91 @@ def szenarien():  # noqa: C901, PLR0915
         soc_still=True)
     add("35 Ladestand gleich, aber gemeldet: über eine Stunde weiter", 64, c_speist, f_stufe="Aktiv", f_werte=fw())
 
-    def c35b(s):
-        return optionen(s) == ["manual", "auto"] and werte(s) == [-500, 20], f"Optionen {optionen(s)}, Werte {werte(s)}"
-    add("35b Ladestand nicht verfügbar während Lastspitzen → zurück", 7, c35b, k_stufe="Aktiv", k_werte=js(ka=1), soc="20.0",
-        ereignisse=[(200, SOC, "unavailable", None)])
+    # ---- 1.x 1.79.0 (B-238): Ladestand kurz nicht lesbar – was läuft, läuft weiter, nichts Neues beginnt ----
+    KS = dict(k_stufe="Aktiv", k_werte=js(ka=1))
+    FS = dict(f_stufe="Aktiv", f_werte=fw())
+    WEG = (200, SOC, "unavailable", None)
+
+    def c_auto(ab, bis, *soll):
+        def c(s):
+            t = [x[0] for x in s.spur if x[1] == "dienst" and x[2] == "select.select_option" and x[4].get("option") == "auto"]
+            return len(t) == 1 and ab <= t[0] <= bis and werte(s) == list(soll), f"auto bei {t}, Werte {werte(s)}"
+        return c
+
+    def c_bleibt(*soll):
+        return lambda s: (optionen(s) == ["manual"] and werte(s) == list(soll) and merker(s)["w"] == soll[-1] and merker(s)["f"] == 0,
+                          f"Optionen {optionen(s)}, Werte {werte(s)}, Merker {merker(s)}")
+
+    def c_ab(sek, *soll):
+        def c(s):
+            t = [x[0] for x in s.spur if x[1] == "dienst" and x[2] == "select.select_option"]
+            return len(t) == 1 and sek <= t[0] < sek + 60 and werte(s) == list(soll), f"manual bei {t}, Werte {werte(s)}"
+        return c
+    add("35b Lastspitzen, Ladestand 10 min weg: läuft weiter", 16, c_bleibt(-500), **KS, soc="20.0", ereignisse=[WEG, (800, SOC, "20.0", None)])
+    add("35c … nach 15 Minuten zurück", 21, c_auto(1100, 1160, -500, 20), **KS, soc="20.0", ereignisse=[WEG])
+    add("35d Einspeisen, Ladestand 10 min weg: läuft weiter, das Zeitfenster ist nicht fertig", 16, c_bleibt(1500), **FS,
+        ereignisse=[WEG, (800, SOC, "60.0", None)])
+    add("35e … nach 15 Minuten zurück", 21, c_auto(1100, 1160, 1500, 20), **FS, ereignisse=[WEG])
+    add("35f Einspeisen, Ladestand beim Beginn kurz weg: beginnt erst danach", 7, c_ab(240, 1500), **FS, soc="unavailable",
+        ereignisse=[(230, SOC, "60.0", None)])
+    add("35g Lastspitzen ebenso", 7, c_ab(240, -500), **KS, soc="unavailable", ereignisse=[(230, SOC, "20.0", None)])
+    add("35h Stufe 2 bleibt im kurzen Ausfall, danach Stufe 3", 14, c_bleibt(-1200, -1900), **KS, soc="14.0",
+        ereignisse=[WEG, (600, SOC, "9.0", None)])
+    add("35i Ladestand kurz weg, das Zeitfenster endet: zurück", 9, c_auto(300, 360, 1500, 20), f_stufe="Aktiv", f_werte=fw(e="15:36"),
+        ereignisse=[WEG])
+    add("35j von Hand pausiert, dann Ladestand kurz weg: bleibt pausiert", 14, lambda s: (
+        optionen(s) == ["manual"] and merker(s)["p"] == 1 and merker(s)["w"] == 0, f"{optionen(s)} {merker(s)}"), **FS,
+        ereignisse=[(200, SCO, "auto", U), (560, SOC, "unavailable", None), (680, SOC, "60.0", None)])
+    add("35k Lastspitzen von Hand pausiert, dann kurz weg: bleibt pausiert", 14, lambda s: (
+        optionen(s) == ["manual"] and merker(s)["p"] == 1 and merker(s)["w"] == 0, f"{optionen(s)} {merker(s)}"), **KS, soc="20.0",
+        ereignisse=[(200, SCO, "auto", U), (560, SOC, "unavailable", None), (680, SOC, "20.0", None)])
+    add("35l Einspeisen „Nur beobachten“, Ladestand kurz weg: erst danach ins Logbuch", 7, lambda s: (
+        len(logs(s)) == 1 and [x[0] for x in s.spur if x[1] == "logbuch"][0] >= 240, f"{s.spur}"), f_stufe="Nur beobachten", f_werte=fw(),
+        soc="unavailable", ereignisse=[(230, SOC, "60.0", None)])
+    add("35m Leistung geändert, während der Ladestand kurz weg ist: bis dahin die alte", 14, c_bleibt(1500, 800), **FS,
+        ereignisse=[WEG, (300, F_WERTE, fw(p=800), U), (600, SOC, "60.0", None)])
+    add("35n weniger Stufen eingestellt, während der Ladestand kurz weg ist: Wert bleibt", 10, c_bleibt(-1200, -300), **KS, soc="14.0",
+        ereignisse=[WEG, (300, K_WERTE, js(ka=1, k=[[30, 300]]), U), (420, SOC, "14.0", None)])
+    add("35o Spitzen kappen ausgeschaltet, während der Ladestand kurz weg ist: gleich zurück", 9, c_auto(300, 360, -500, 20), **KS, soc="20.0",
+        ereignisse=[WEG, (290, K_WERTE, js(ka=0), U)])
+    add("35p Laden & Halten beginnt, während der Ladestand kurz weg ist: gleich zurück", 9, c_auto(300, 360, 1500, 20), **FS,
+        ereignisse=[WEG, (290, HALTEN, "on", U)])
+    add("35q Merker nennt noch Stufe 1, aber kein Wert gesetzt, Ladestand kurz weg: nichts beginnt", 5, c_nichts, **KS, soc="unavailable",
+        merker=js(w=0, s="", p=0, k=1, f=0, b=0, r=0))
+    add("35r Merker mit Pause im Zeitfenster, Einspeisen endet vor dem Ausfall: nichts beginnt", 5, c_nichts, **FS, soc="unavailable",
+        merker=js(w=0, s="", p=1, k=0, f=0, b=0, r=0))
+    add("35s das Umstellen auf „manuell“ kam noch nicht an, dann Ladestand kurz weg: erst danach weiter", 12, lambda s: (
+        werte(s) == [1500] and [x[0] for x in s.spur if x[1] == "dienst" and x[2] == "number.set_value"][0] >= 600, f"{s.spur}"), **FS,
+        tot=[(0, 400)], ereignisse=[(170, SOC, "unavailable", None), (590, SOC, "60.0", None)])
+
+    add("35x Einspeisen läuft, Ladestand kurz weg, Stufe auf „Nur beobachten“: zurück, ins Logbuch erst mit Ladestand", 12, lambda s: (
+        werte(s) == [1500, 20] and len(logs(s, "nur beobachtet", "observed only")) == 1
+        and [x[0] for x in s.spur if x[1] == "logbuch"][-1] >= 600, f"{s.spur}"), **FS, ereignisse=[WEG, (290, F_STUFE, "Nur beobachten", U), (590, SOC, "60.0", None)])
+    add("35y Einspeisen endet im kurzen Ausfall: Spitzen kappen übernimmt erst mit Ladestand", 14, lambda s: (
+        werte(s) == [1500, 20, -500] and optionen(s) == ["manual", "auto", "manual"], f"{werte(s)} {optionen(s)}"), **KS, f_stufe="Aktiv",
+        f_werte=fw(s=15, e="15:36"), soc="20.0", ereignisse=[WEG, (590, SOC, "20.0", None)])
+    add("35z Spitzen kappen läuft, das Zeitfenster beginnt im kurzen Ausfall: Einspeisen übernimmt erst mit Ladestand", 14, lambda s: (
+        werte(s) == [-500, 1500] and optionen(s) == ["manual"] and [x[0] for x in s.spur if x[1] == "dienst" and x[2] == "number.set_value"][1] >= 600,
+        f"{s.spur}"), **KS, f_stufe="Aktiv", f_werte=fw(s=15, a="15:36"), soc="20.0", ereignisse=[WEG, (590, SOC, "20.0", None)])
+    add("35za von Hand pausiert, Ladestand über 15 Minuten weg: die Pause ist vorbei", 28, lambda s: (
+        optionen(s) == ["manual"] and merker(s)["p"] == 0, f"{optionen(s)} {merker(s)}"), **FS,
+        ereignisse=[(200, SCO, "auto", U), (560, SOC, "unavailable", None)])
+    add("35zb Schreiben ging verloren, dann Ladestand kurz weg: der angefangene Wert kommt trotzdem an", 10, lambda s: (
+        s.st[ZIEL] == "1500.0" and merker(s)["s"] == "ok" and set(werte(s)) == {1500} and len(werte(s)) >= 2, f"{werte(s)} {merker(s)}"), **FS,
+        tot_zahl=[(0, 170)], ereignisse=[(120, SOC, "unavailable", None)])
+
+    def c_sichern(*soll):
+        def c(s):
+            d = [x[2] for x in s.spur if x[1] == "dienst"]
+            n = [d[i - 1] for i, x in enumerate(d) if x == B.SICHERN]
+            return len(n) == soll[0] and all(x == "input_text.set_value" for x in n), f"{d}"
+        return c
+    add("35t Beginn und Ende gleich sichern, dazwischen nicht (1.x B-251)", 12, c_sichern(2), **FS, ereignisse=[(300, SOC, "45.0", None)])
+    add("35u Stufenwechsel sichert nicht", 9, c_sichern(1), **KS, soc="20.0", ereignisse=[(180, SOC, "14.0", None)])
+    add("35v von Hand geändert: sichert", 12, c_sichern(2), **FS, ereignisse=[(200, SCO, "auto", U)])
+    add("35zc … auch, wenn sich im Merker inzwischen die Stufe ändert", 12, c_sichern(2), **FS, k_stufe="Nur beobachten", k_werte=js(ka=1),
+        ereignisse=[(300, SOC, "45.0", None), (500, SOC, "20.0", None)], tot=[(295, 700)])
+    add("35w Zurückstellen misslingt: nur einmal sichern", 12, c_sichern(2), **FS, ereignisse=[(300, SOC, "45.0", None)], tot=[(295, 700)])
 
     # ---- Von Hand ----
     def c36(s):

@@ -30,7 +30,7 @@ import json
 import re
 from typing import Any
 
-from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, zahl, zeit_text
+from .ablauf import SICHERN, Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Welt, ganz, ist_zahl, zahl, zeit_text
 from .laden_halten_kern import NETZ_AUS, WERTE_MUSTER
 from .vollladen_kern import gesperrt_zur, neuer_versuch
 from .lastspitzen_kern import _json, _nativ
@@ -355,3 +355,7 @@ class WinterSchonung:
             yield Aufruf("input_datetime.set_datetime", r.bis, {"timestamp": s.bis_ts})
             yield Aufruf("input_boolean.turn_on", r.halten, {})
             yield log(t["startet"].format(vorhaben=vorhaben, lage=lage))
+        # Das Ende gleich sichern (1.x B-251): Nach einem Absturz hielte Laden & Halten sonst weiter. „starten“ fehlt mit Absicht: Dabei
+        # sichert Laden & Halten, oder die Akku-Steuerung, wenn erst geladen wird – früher wäre es ein halber Stand.
+        if aufgabe in ("abbruch", "ende"):
+            yield SICHERN

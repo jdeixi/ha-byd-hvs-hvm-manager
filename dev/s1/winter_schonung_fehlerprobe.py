@@ -231,6 +231,10 @@ M = [
  ('neuer_versuch(vw, e.neuer_versuch)', '3'),
  ('neuer_versuch(vw, e.neuer_versuch)', 'neuer_versuch({}, 3)'),
  ('neuer_versuch(vw, e.neuer_versuch)', 'neuer_versuch(vw, 3)'),  # 1.x 70ed7af: ohne n gilt die Eingabe bzw. die Einstellung des Wächters
+ # 1.x 1.79.0: kurze Ausfälle (B-238), Helfer gleich sichern (B-251)
+ ('if aufgabe in ("abbruch", "ende"):', 'if aufgabe in ("ende",):'),
+ ('if aufgabe in ("abbruch", "ende"):', 'if aufgabe in ("abbruch",):'),
+ ('if aufgabe in ("abbruch", "ende"):', 'if aufgabe in ("abbruch", "ende", "starten"):'),
 ]
 
 # Änderungen ohne sichtbaren Unterschied (Begründung je Zeile)

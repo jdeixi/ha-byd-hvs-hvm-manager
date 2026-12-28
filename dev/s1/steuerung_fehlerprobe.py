@@ -299,6 +299,14 @@ M = [
  ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return True or (len(self.e.erlaubt) > 0'),
  ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return a.id != "direkt" or (len(self.e.erlaubt) > 0'),
  ('return a.id not in ("einstellung", "direkt") or (len(self.e.erlaubt) > 0', 'return a.id not in ("einstellung", "direkt") and (len(self.e.erlaubt) > 0'),
+ # 1.x 1.79.0: kurze Ausfälle (B-238), Helfer gleich sichern (B-251)
+ ('            yield SICHERN\n            # ab 1.74.0 (B-178)', '            # ab 1.74.0 (B-178)'),
+ ('if (a.id == "modus" and not gesperrt and a.alt is not None', 'if (not gesperrt and a.alt is not None'),
+ ('if (a.id == "modus" and not gesperrt and a.alt is not None', 'if (a.id == "modus" and a.alt is not None'),
+ ('and a.alt != a.neu\n                and a.neu not in ("unavailable", "unknown")):', 'and a.alt != a.neu):'),
+ ('and a.alt is not None and a.neu is not None and a.alt != a.neu\n', 'and a.neu is not None and a.alt != a.neu\n'),
+ ('and a.alt is not None and a.neu is not None and a.alt != a.neu\n', 'and a.alt is not None and a.alt != a.neu\n'),
+ ('and a.alt is not None and a.neu is not None and a.alt != a.neu\n', 'and a.alt is not None and a.neu is not None\n'),
 ]
 
 GLEICHWERTIG = {

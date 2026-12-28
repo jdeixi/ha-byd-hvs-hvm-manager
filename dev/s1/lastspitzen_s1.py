@@ -124,7 +124,8 @@ def merker(s):
 
 
 def dienste(s, a=None):
-    return [(x[2], x[4]) for x in s.spur if x[1] == "dienst" and (a is None or x[2] == a)]
+    """Ohne das Sichern der Helfer (1.x B-251): Wo es steht, vergleicht die Spur mit dem Blueprint."""
+    return [(x[2], x[4]) for x in s.spur if x[1] == "dienst" and (x[2] != B.SICHERN if a is None else x[2] == a)]
 
 
 def nl_werte(s):
@@ -285,6 +286,28 @@ def szenarien():  # noqa: C901, PLR0915
     add("58 Netzleistung in MW: wie 19", 12, c57, stufe="Aktiv", werte=js(l=2000), p_einheit="MW", **L)
     add("59 Netzleistung „nan“: nichts", 6, lambda s: (not nl_werte(s) and not logs(s) and not s.errors, s.spur[:4]), stufe="Aktiv",
         werte=js(l=2000), nl="2500.0", p_text="nan", **L)
+
+    # ---- 1.x 1.79.0 (B-251): Steuermodus kurz nicht lesbar ist nicht das Ende der Ladung; beim Beginn erst merken und sichern ----
+    for nr, weg in (("60", "unavailable"), ("60b", "unknown")):
+        add(f"{nr} begrenzt, Steuermodus 90 s „{weg}“: der Merker bleibt, später „Aus“ stellt zurück", 9, c22, stufe="Aktiv",
+            werte=js(l=2000), ereignisse=[(250, STEUER, weg, None), (340, STEUER, "charge_from_grid", None), (420, STUFE, "Aus", B.U)], **L)
+    add("61 Steuermodus nicht lesbar, Akku-Modus schon „Automatik“: das ist das Ende", 7, lambda s: (
+        merker(s)["g"] == 0 and not logs(s, *ZURUECK), f"{merker(s)} {logs(s)}"), stufe="Aktiv", werte=js(l=2000),
+        ereignisse=[(250, STEUER, "unavailable", None), (250, MODUS, "Automatik", B.U)], **L)
+
+    def c62(s):
+        d = [(x[0], x[2], x[4].get("value")) for x in s.spur if x[1] == "dienst"]
+        i = next(j for j, x in enumerate(d) if x[1] == "number.set_value")
+        return (d[i - 1][1] == B.SICHERN and d[i - 2][1] == "input_text.set_value" and json.loads(d[i - 2][2])["g"] == d[i][2]
+                and len([x for x in d if x[1] == B.SICHERN]) == 1), f"{d[:i + 3]}"
+    add("62 Beginn: erst merken, dann sichern, dann schreiben – und nur beim Beginn sichern", 12, c62, stufe="Aktiv", werte=js(l=2000), **L)
+    add("64 Beginn: der Zählerstand im Merker mit einer Nachkommastelle", 2, lambda s: (
+        bool(nl_werte(s)) and all(len(d["value"].split('"e":')[1].split(",")[0].split(".")[-1]) == 1 for _, d in dienste(s, "input_text.set_value")
+                                  if '"g":0' not in d["value"].replace(" ", "")), f"{s.spur[:4]}"), stufe="Aktiv", werte=js(l=2000), einheit="Wh",
+        wh=Z0 * 1000 + 0.26, haus0=2500, **L)
+    add("63 Beginn, Merker nicht verfügbar: schreibt trotzdem, ohne zu sichern", 4, lambda s: (
+        bool(nl_werte(s)) and not dienste(s, B.SICHERN) and not dienste(s, "input_text.set_value"), f"{s.spur[:4]}"), stufe="Aktiv", werte=js(l=2000),
+        merker="unavailable", **L)
     return R
 
 

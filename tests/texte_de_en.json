@@ -1144,6 +1144,14 @@
   {"modul": "vollladen_kern", "neu": ["Beendet. Der Ladestand des BMS war dabei nicht lesbar, jetzt sind es {soc} %. Ob es dazwischen 100 % gemeldet hat, ist nicht bekannt. Neuer Versuch frühestens in {n}.", "Ended. The state of charge of the BMS could not be read at that moment; now it is {soc} %. Whether it reported 100 % in between is not known. New attempt in {n} at the earliest."], "grund": "1.x B-233 (Paket 1.79.0): Ladestand des BMS am Ende nicht lesbar"},
   {"modul": "vollladen_kern", "neu": [", sofern Laden & Halten bis dahin beendet ist", ", provided charge & hold has ended by then"], "grund": "1.x B-194 (Paket 1.79.0): Vorankündigung auch bei Laden & Halten und „Laden aus Netz“"},
   {"modul": "vollladen_kern", "neu": [", sofern „Laden aus Netz“ bis dahin beendet ist", ", provided “Charge from grid” has ended by then"], "grund": "1.x B-194 (Paket 1.79.0): Vorankündigung auch bei Laden & Halten und „Laden aus Netz“"},
-  {"modul": "vollladen_kern", "alt": ["Der Akku war seit {tage} nicht voll. Um {uhr} lädt er aus dem Netz auf 100 %{kwh}. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.", "The battery has not been full for {tage}. At {uhr} it charges from the grid to 100 %{kwh}. If enough sun is coming until then: “Skip next charge” in the battery control card."], "neu": ["Der Akku war seit {tage} nicht voll. Um {uhr} lädt er aus dem Netz auf 100 %{kwh}{sofern}. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.", "The battery has not been full for {tage}. At {uhr} it charges from the grid to 100 %{kwh}{sofern}. If enough sun is coming until then: “Skip next charge” in the battery control card."], "grund": "1.x B-194 (Paket 1.79.0): Vorankündigung auch bei Laden & Halten und „Laden aus Netz“"}
+  {"modul": "vollladen_kern", "alt": ["Der Akku war seit {tage} nicht voll. Um {uhr} lädt er aus dem Netz auf 100 %{kwh}. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.", "The battery has not been full for {tage}. At {uhr} it charges from the grid to 100 %{kwh}. If enough sun is coming until then: “Skip next charge” in the battery control card."], "neu": ["Der Akku war seit {tage} nicht voll. Um {uhr} lädt er aus dem Netz auf 100 %{kwh}{sofern}. Wenn bis dahin genug Sonne kommt: in der Akku-Steuerung „Nächste Ladung aussetzen“.", "The battery has not been full for {tage}. At {uhr} it charges from the grid to 100 %{kwh}{sofern}. If enough sun is coming until then: “Skip next charge” in the battery control card."], "grund": "1.x B-194 (Paket 1.79.0): Vorankündigung auch bei Laden & Halten und „Laden aus Netz“"},
+  {
+   "modul": "vollladen_kern",
+   "neu": [
+    "Der Akku ist voll. Der Ladestand des BMS ist jetzt am genauesten.",
+    "The battery is full. The state of charge of the BMS is now at its most accurate."
+   ],
+   "grund": "1.x 1.79.0 (B-238): Ladestand beim Ende gerade nicht lesbar"
+  }
  ]
 }

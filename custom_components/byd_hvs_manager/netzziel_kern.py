@@ -36,7 +36,7 @@ import json
 import re
 from typing import Any
 
-from .ablauf import Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Meldung, Warte, Welt, ganz, ist_zahl, runden, zahl
+from .ablauf import SICHERN, Aufruf, Ausloeser, AufTakt, Lauf, Logbuch, Meldung, Warte, Welt, ganz, ist_zahl, kurz_weg, runden, zahl
 from .sprachen import logsprache, texte
 
 AKTIV, BEOBACHTEN, AUS = "Aktiv", "Nur beobachten", "Aus"  # Werte der Stufen-Helfer (auch englisch)
@@ -238,26 +238,34 @@ class Netzziel:
         sco = w.zustand(r.optimierung)
         wert = zahl(w.zustand(r.einspeisung), None)
         soc = self._soc(w)
+        # Ladestand erst kurz nicht lesbar (1.x B-238): Dann bleibt, was läuft (Stufe, Zielwert, Pause), und nichts Neues beginnt. Ein
+        # alter, aber lesbarer Wert beendet sofort.
+        kurz = kurz_weg(w, r.soc)
         steuer = w.zustand(r.steuermodus)
         # läuft etwas anderes? (Steuermodus nicht lesbar: nicht anfangen, aber auch nicht aufhören)
-        sperre = (soc is None or w.zustand(r.halten) == "on" or w.zustand(r.modus) != AUTOMATIK
+        sperre = ((soc is None and not kurz) or w.zustand(r.halten) == "on" or w.zustand(r.modus) != AUTOMATIK
                   or (steuer != "auto" and not (m_w != 0 and steuer in ("unavailable", "unknown"))))
         # ---- Spitzen kappen: Stufe nach Ladestand, gelöst erst 4 % darüber ----
         stufen = wk.get("k", K_STUFEN)
         k_an = s_k != AUS and ganz(wk.get("ka", 0), 0) == 1 and w.jetzt().month in wk.get("m", K_MONATE)
-        k_neu = self._k_neu(k_an, soc, stufen, m_k)
-        k_w = 0 - ganz(stufen[k_neu - 1][1], 0) if k_neu > 0 else 0  # fehlt der Wert: Fehler wie „Undefined | int(0)“
+        k_neu = min([m_k, len(stufen)]) if k_an and kurz else self._k_neu(k_an, soc, stufen, m_k)
+        # fehlt der Wert: Fehler wie „Undefined | int(0)“
+        k_w = 0 if k_neu == 0 else m_w if kurz and m_w < 0 else 0 - ganz(stufen[k_neu - 1][1], 0)
         # ---- Einspeisen: läuft gerade ein Zeitfenster? ----
         f_von = f"{wf.get('a', '20:00')}:00"
         f_bis = f"{wf.get('e', '23:00')}:00"
         f_ziel = max(ganz(wf.get("s", 45), 45), 10)
         fenster = self._fenster(w, wf, f_von, f_bis)
         sonne = (not r.prognose or zahl(w.zustand(r.prognose), 0) >= zahl(f_prog_min, 0) or m_w > 0)
-        f_w = (ganz(wf.get("p", 1500), 0) if s_f != AUS and fenster[0] > 0 and fenster[0] != m_f and soc is not None
-               and soc > f_ziel and sonne else 0)
+        # Ladestand kurz weg: Das Zeitfenster gilt nur weiter, wenn schon eingespeist wird oder eine Pause läuft
+        f_w = ((m_w if kurz and m_w > 0 else ganz(wf.get("p", 1500), 0)) if s_f != AUS and fenster[0] > 0 and fenster[0] != m_f
+               and (soc > f_ziel if soc is not None else kurz and (m_w > 0 or m_p == 1)) and sonne else 0)
         # ---- Ergebnis ----
         wer = "f" if s_f == AKTIV and f_w > 0 else "k" if s_k == AKTIV and k_w < 0 else ""
+        # Ladestand kurz weg: höchstens der Wert, der schon gesetzt ist – nichts beginnt, keine andere Stufe
         soll = 0 if sperre or wer == "" else f_w if wer == "f" else k_w
+        if kurz and soll != m_w:
+            soll = 0
         # ein Zeitfenster ist fertig, wenn der Ladestand erreicht ist (sonst begänne es nach dem Anstieg von vorn)
         neu_f = fenster[0] if m_w > 0 and fenster[0] > 0 and soc is not None and soc <= f_ziel else m_f
         # von Hand geändert? Erst nach drei Minuten und nur bei einem harmlosen Wert
@@ -274,11 +282,13 @@ class Netzziel:
             tat = ""
         elif m_w != 0 and (soll == 0 or m_s == "weg"):
             tat = "weg"
+        elif kurz and sco != "manual":
+            tat = ""
         elif soll != 0 and neu_p == 0 and (soll != m_w or m_s != "ok") and (m_w != 0 or sco == "auto"):
             tat = "setzen"
         else:
             tat = ""
-        log_f = s_f == BEOBACHTEN and f_w > 0 and not sperre and m_b != fenster[0]
+        log_f = s_f == BEOBACHTEN and f_w > 0 and not sperre and not kurz and m_b != fenster[0]
         log_k = s_k == BEOBACHTEN and k_neu > m_k and not sperre
         neu = {"w": 0 if hand else soll if tat == "setzen" else m_w,
                "s": "" if hand else "neu" if tat == "setzen" else "weg" if tat == "weg" else m_s,
@@ -288,6 +298,10 @@ class Netzziel:
         # erst merken, dann schreiben (nach einem Ausfall geht es hier weiter)
         if neu != merker:
             yield Aufruf("input_text.set_value", r.merker, {"value": _json(neu)})
+            # Beginn und Ende gleich sichern (1.x B-251): Ohne Merker hielte die Funktion ihren eigenen Zielwert nach einem Absturz für
+            # von Hand eingestellt und ließe ihn für immer stehen
+            if (tat == "setzen" and m_w == 0) or tat == "hand" or (tat == "weg" and m_s != "weg"):
+                yield SICHERN
         if log_f:
             yield Logbuch(t["log_f"], t["beob"].format(txt=f_txt), r.stufe_f)
         if log_k:

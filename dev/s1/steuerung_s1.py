@@ -394,6 +394,10 @@ def _ab_1_74(add, zd, E30, hand):
         unavail=[(at(5, 5), at(5, 15))], extern=[(at(5, 15), SM, "block_discharging", None)])
     add("v4 Laden aus Netz beginnt, während Laden & Halten hält: die Entladesperre weicht", 8, user_events=START, halten=HAELT,
         st={SM: "block_discharging"})
+    # ---- 1.x 1.79.0 (B-251): den Wechsel des Akku-Modus gleich sichern – nur einen echten ----
+    for nr, was, von, nach in (("x1", "nur ein Attribut geändert", "Automatik", "Automatik"), ("x2", "gerade erst entstanden", None, "Automatik"),
+                               ("x3", "gerade entfernt", "Automatik", None), ("x4", "nicht verfügbar", "Automatik", "unavailable")):
+        add(f"{nr} Akku-Modus {was}: nicht sichern", 3, queue=[{"id": "modus", "entity_id": M, "from": von, "to": nach, "user": None}])
 
 
 def spur(w):

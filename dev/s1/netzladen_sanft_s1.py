@@ -117,7 +117,7 @@ class Welt(B.Welt):
                 v = float(data["value"]) + float(self.kw.get("abweichung", 0))
                 self.pending.append((self.now + timedelta(seconds=1), ent, str(v), "ns"))
         elif a == "input_text.set_value":
-            assert ent == MERKER and isinstance(data["value"], str), (ent, data)
+            assert ent == MERKER and isinstance(data["value"], str) and len(data["value"]) <= 40, (ent, data)
             self.set(ent, data["value"], None, parent="ns")
         else:
             raise AssertionError("unbekannte Aktion " + a)
@@ -433,7 +433,31 @@ def szenarien():  # noqa: C901
     add("58 je Turm (Karte, t = 1), 2 Türme: 2400 W, dann 1200 W", 4, stufen(2400.0, 1200.0), werte='{"t": 1}', **G)
     add("59 je Turm (Eingabe), 2 Türme: 2400 W, dann 1200 W", 4, stufen(2400.0, 1200.0), eingaben={"per_tower": True}, **G)
     add("60 Eingabe je Turm, Karte t = 0: wie bisher", 4, stufen(1200.0, 600.0), eingaben={"per_tower": True}, werte='{"t": 0}', **G)
-    add("61 je Turm, Anzahl nicht verfügbar: ein Turm", 4, stufen(1200.0, 600.0), werte='{"t": 1}', tuerme="unavailable", **G)
+    # 1.x 1.79.0 (B-238): Anzahl kurz nicht lesbar – eine neue Stufe wartet, eine erreichte rechnet mit der Anzahl aus dem Merker weiter
+    T1 = '{"t": 1}'
+    H = {"leistung": 5000, "netz": 5000}
+    add("61 je Turm, Anzahl kurz nicht verfügbar: wartet", 14, stufen(), werte=T1, tuerme="unavailable", **G)
+    add("61b … nach 15 Minuten: ein Turm", 16, stufen(600.0), werte=T1, tuerme="unavailable", **G)
+    add("61c … Anzahl kommt vorher wieder: der Takt holt es nach", 11, stufen(1200.0), werte=T1, tuerme="unavailable", leistung=5000,
+        netz=5000, ereignisse=[*STUFEN, (400, TUERME, "2", None)])
+    add("61d Anzahl fällt nach Stufe 1 weg: Stufe 2 mit den zwei Türmen aus dem Merker", 21, stufen(2400.0, 1200.0), werte=T1, **H,
+        ereignisse=[STUFEN[0], (60, TUERME, "unavailable", None), STUFEN[1]])
+    add("61e … auch, wenn sie schon über 15 Minuten weg ist", 21, stufen(2400.0, 1200.0), werte=T1, **H,
+        ereignisse=[STUFEN[0], (60, TUERME, "unavailable", None), (1100, ZMAX, "3.410", None)])
+    add("61f Merker von 1.78.1 (ohne n), Anzahl kurz weg: Stufe 2 wartet, Stufe 1 gilt mit einem Turm", 6, stufen(1200.0), werte=T1, **H,
+        tuerme="unavailable", zelle="3.410", merker=mk(1, 1200))
+    add("61g … nach 15 Minuten: Stufe 2 mit einem Turm", 16, stufen(1200.0, 600.0), werte=T1, **H, tuerme="unavailable", zelle="3.410",
+        merker=mk(1, 1200))
+    add("61h Merker mit n = 7: zählt als ein Turm", 6, stufen(600.0), werte=T1, **H, tuerme="unavailable", zelle="3.410",
+        merker=json.dumps({**json.loads(mk(1, 1200)), "n": 7}))
+    add("61i den Sensor gibt es nicht: gleich ein Turm", 4, stufen(1200.0, 600.0), werte=T1, eingaben={"towers_entity": "sensor.fehlt"}, **G)
+    add("61j ohne „je Turm“ zählt die Anzahl nicht: wartet nie", 4, stufen(1200.0, 600.0), tuerme="unavailable", **G)
+    add("61k Anzahl lesbar, Merker nennt eine andere: die lesbare gilt", 4, stufen(1800.0), werte=T1, **H, tuerme="3", zelle="3.410",
+        merker=json.dumps({**json.loads(mk(1, 1200)), "n": 2}))
+    add("61n Merker von vorgestern mit n = 2: zählt nicht, nach 15 Minuten ein Turm", 16, stufen(1200.0), werte=T1, **H, tuerme="unavailable",
+        zelle="3.400", merker=json.dumps({"s": 1, "p": 2400, "t": int(B.T0.timestamp()) - 90000, "n": 2}))
+    add("61m Ladung vorbei, während die Anzahl kurz fehlt: Merker leeren", 6, lambda s: (s.st[MERKER] == "" and not netz(s), f"{s.st[MERKER]!r}"),
+        werte=T1, **H, tuerme="unavailable", merker=mk(1, 1200), modus="Automatik")
     add("62 je Turm, Anzahl 5: ein Turm", 4, stufen(1200.0, 600.0), werte='{"t": 1}', tuerme="5", **G)
     add("63 je Turm, 2 Türme, Stufe 1 50 W: erst mindestens 100 W, dann mal 2 (Stufe 2 mit 1200 W senkt nicht mehr)", 4, stufen(200.0),
         werte='{"t": 1, "p": 50}', **G)

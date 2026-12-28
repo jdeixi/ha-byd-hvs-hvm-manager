@@ -175,6 +175,9 @@ class Welt:
         self.spur.append((self.zeit(), "dienst", a, ent, {k: data[k] for k in sorted(data)}))
         if self.is_gone() and (a.startswith("select.") or (a == "number.set_value" and str(ent).startswith("number.netz"))):
             return  # Entität gibt es gerade nicht – HA führt nichts aus
+        if a == "homeassistant.save_persistent_states":  # 1.x B-251: Helfer gleich sichern, ohne Ziel und Daten
+            assert not ent and not data, (a, ent, data)
+            return
         if a == "select.select_option":
             if self.broken():
                 raise RuntimeError("Writing to the inverter failed: ModbusConnectionError")
@@ -287,6 +290,8 @@ class Welt:
                 return  # Lauf wartet 1 s
             except (StopIteration, LaufEnde):
                 self.cur = None
+            except AssertionError:  # Fehler des Prüfstands: laut, nicht als Abbruch auf beiden Seiten gleich
+                raise
             except Exception as e:  # z. B. Vorlagenfehler: HA bricht den Lauf ab
                 self.abbruch(f"{type(e).__name__}: {e}")
                 self.cur = None
@@ -554,8 +559,10 @@ class BlueprintAusfuehrer:
 
     def lauf(self, trig):
         if "to" in trig or "from" in trig:  # vorbereiteter Auslöser aus einem Szenario
-            trig = {"id": trig["id"], "_this": trig.get("_this"), "entity_id": trig.get("entity_id"), "from_state": St(state=trig.get("from")),
-                    "to_state": St(state=trig.get("to"), name=trig.get("entity_id"), context=St(user_id=trig.get("user"), id=None))}
+            trig = {"id": trig["id"], "_this": trig.get("_this"), "entity_id": trig.get("entity_id"),
+                    "from_state": St(state=trig["from"]) if trig.get("from") is not None else None,
+                    "to_state": St(state=trig["to"], name=trig.get("entity_id"), context=St(user_id=trig.get("user"), id=None))
+                    if trig.get("to") is not None else None}
         ctx = self.base_ctx(trig)
         yield from self.seq(self.BLUE["actions"], ctx)
 

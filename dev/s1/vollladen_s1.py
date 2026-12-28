@@ -895,6 +895,19 @@ def szenarien():
     add("112u … Laden & Halten bleibt an: nicht gestartet, danach mit Vorbehalt angekündigt", 8, lambda s: (
         c_vor("1.3", "halten")(s)[0] and [(x[0], x[1]) for x in s.spur] == [(426, "logbuch"), (426, "meldung")], f"{s.spur}"),
         halten="on", eingaben=IN_SCHLANGE)
+    # ---- 1.x 1.79.0: voll, aber der Ladestand ist beim Ende gerade nicht lesbar: ohne leere Klammer; Ende und „zuletzt voll“ gleich sichern ----
+    def c_voll(*sek):
+        def c(s):
+            m = meldung(s, "ende")
+            t = [x[0] for x in s.spur if x[1] == "dienst" and x[2] == B.SICHERN]
+            return (anlaesse(s) == ["ende"] and m.startswith(("Der Akku ist voll. Der", "The battery is full. The")) and t == list(sek)), f"{m!r}, gesichert {t}"
+        return c
+    add("113 zuletzt voll gerade gemerkt, Ladestand beim Ende nicht lesbar: „Der Akku ist voll.“ ohne Klammer", 3, c_voll(10),
+        **{**LAEDT, "soc": "unknown", "zuletzt": "2026-12-09 15:00:00", "ereignisse": [FERTIG]})
+    add("113b Ende bei 94 %: einmal gesichert", 3, lambda s: ([x[0] for x in s.spur if x[1] == "dienst" and x[2] == B.SICHERN] == [10], f"{s.spur}"),
+        **spaeter(soc=94))
+    add("113c Ende bei 98 %, 100 % nach 60 s: zweimal gesichert", 3, lambda s: (
+        [x[0] for x in s.spur if x[1] == "dienst" and x[2] == B.SICHERN] == [10, 70], f"{s.spur}"), **spaeter((70, SOC, "100", None), soc=98))
     return R
 
 
