@@ -450,6 +450,17 @@ class Treiber:
         self.async_start()
 
     @callback
+    def umbenannt(self, alte: set[str]) -> None:
+        """Eigene Entitäten heißen anders (namen.py): neu einhängen, wenn der Kern eine davon noch beim alten Namen kennt – auch
+        solche, die nicht in den Optionen stehen (der eigene Sensor als Vorgabe)."""
+        if not self._an or self.kern is None:
+            return
+        rollen = [getattr(self.kern.r, f.name) for f in fields(self.kern.r)]
+        if any(x in alte for v in rollen for x in (v if isinstance(v, (list, tuple)) else (v,)) if isinstance(x, str)):
+            self.async_stop()
+            self.async_start()
+
+    @callback
     def _beim_start(self, _hass: HomeAssistant) -> None:
         if not self._bauen():
             return

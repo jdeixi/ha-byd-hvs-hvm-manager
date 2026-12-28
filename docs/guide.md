@@ -938,7 +938,8 @@ This happens if you choose an area in the last window while adding the integrati
 later on the device page. (You may choose an area there; the names stay.) `sensor.byd_hvs_hvm_logger_…` then becomes
 `sensor.living_room_byd_hvs_hvm_manager_…`. History and statistics stay, and the cards still find the sensors. Your own
 automations, templates and dashboards with the old names no longer do. The same goes for the 1.x automations that have
-them as a default: discharge brake, balancing hold, weekly report and early warning.
+them as a default: discharge brake, balancing hold, weekly report and early warning. The settings of 2.0 itself follow new
+names of its sensors on their own.
 
 2.0 remembers the names at the move. If at least three sensors have a different name, a notice appears under **Settings →
 Repairs**. There you choose **Bring back the old names** or **Keep the new names**. If something else has one of the old

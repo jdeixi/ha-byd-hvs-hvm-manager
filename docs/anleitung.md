@@ -938,7 +938,7 @@ später auf der Geräteseite. (Einen Raum darfst du dort wählen, dabei bleiben 
 `sensor.byd_hvs_hvm_logger_…` wird dann `sensor.wohnzimmer_byd_hvs_hvm_manager_…`. Verlauf und Statistik bleiben, und die
 Karten finden die Sensoren weiter. Eigene Automationen, Vorlagen und Dashboards mit den alten Namen finden sie nicht
 mehr. Dasselbe gilt für die Automationen aus 1.x, die sie als Vorgabe haben: Entlade-Bremse, Ausgleichs-Halten,
-Wochenbericht und Frühwarnung.
+Wochenbericht und Frühwarnung. Die Einstellungen von 2.0 selbst folgen neuen Namen seiner Sensoren von allein.
 
 2.0 merkt sich die Namen beim Umzug. Heißen mindestens drei Sensoren anders, kommt ein Hinweis unter **Einstellungen →
 Reparaturen**. Dort wählst du **Alte Namen zurückholen** oder **Neue Namen behalten**. Hat inzwischen etwas anderes einen

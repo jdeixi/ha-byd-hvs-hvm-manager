@@ -225,7 +225,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Version von 2.0 am Gerät („Firmware“ auf der Geräteseite): sonst zeigt HA sie nirgends (Anleitung „Nach jedem Update“)
     dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={(DOMAIN, entry.entry_id)},
                                            sw_version=str((await async_get_integration(hass, DOMAIN)).version or ""))
-    entry.async_on_unload(namen.async_beobachten(hass, entry))  # nach dem Umzug: hat HA die Sensoren umbenannt? (Z-199)
+    entry.async_on_unload(namen.async_beobachten(hass, entry, verbund.treiber))  # hat HA die Sensoren umbenannt? (Z-199)
     hinweise.async_start()  # Hinweise unter „Reparaturen“ (ab 0.8.0): prüft erst nach dem Start von HA
     steuerung.async_start()  # Akku-Steuerung (2.0, Baustein 1): Stufe „aus“ = tut nichts
     halten.async_start()  # Laden & Halten (2.0, Baustein 1): eigene Stufe, Vorgabe „aus“

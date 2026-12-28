@@ -68,12 +68,31 @@ check("Raum gewählt: HA benennt sie um, der Hinweis kommt von selbst", n1 >= 10
 await ha.callWS({ type: "call_service", domain: "homeassistant", service: "reload_config_entry", service_data: { entry_id: neu.entry_id } });
 await warteAuf(NEU, "loaded"); await sleep(2000);
 check("nach dem Neuladen ist er noch da", !!(await hinweis()));
+// Inzwischen einen dieser Sensoren mit dem neuen Namen in einem Dialog ausgewählt: Beim Zurückholen muss die Einstellung folgen.
+// Die Kennzahlen (sensor.akku_…) haben eine feste ID, HA lässt sie in Ruhe: Diesen hier benennt der Nutzer selbst um.
+const TZ = "tiefste_zellspannung", NEUER_NAME = "sensor.testraum_tiefste_zelle";
+async function bremsen(eingabe) {
+  const o = await ha.api("/api/config/config_entries/options/flow", { handler: neu.entry_id });
+  const f = await ha.api(`/api/config/config_entries/options/flow/${o.flow_id}`, { next_step_id: "bremsen" });
+  if (eingabe) return ha.api(`/api/config/config_entries/options/flow/${o.flow_id}`, eingabe);
+  await ha.fetchWithAuth(`/api/config/config_entries/options/flow/${o.flow_id}`, { method: "DELETE" });
+  return J(f.data_schema);  // was der Dialog als gewählt zeigt
+}
+const wahl = async () => { const s = await bremsen(); return [vorher[TZ], NEUER_NAME].filter((x) => s.includes(`"${x}"`)).join(); };
+await umbenennen(vorher[TZ], NEUER_NAME);
+await sleep(7000);
+const o1 = await bremsen({ lade_bremse: { lade_bremse_stufe: "aus" }, lade_grenze: { lade_grenze_stufe: "aus" },
+  entlade_bremse: { entlade_bremse_stufe: "beobachten", eb_zelle_min: NEUER_NAME, eb_leistung: "sensor.test_leistung", eb_reserve: "number.test_reserve" } });
+await sleep(1500);
+check("im Dialog „Bremsen“ den Sensor mit dem neuen Namen gewählt", o1.type === "create_entry" && await wahl() === NEUER_NAME, `${o1.type} ${J(o1.errors || {})} ${await wahl()}`);
+const n1b = (await anders()).length;
 let m = await oeffnen();
-check("er zeigt ein Menü mit zwei Wegen und der Liste", m.type === "menu" && J(m.menu_options) === J(["zurueck", "behalten"]) && m.description_placeholders.anzahl === String(n1)
-  && m.description_placeholders.liste.split("\n").length === n1, J(m.description_placeholders).slice(0, 300));
+check("er zeigt ein Menü mit zwei Wegen und der Liste", m.type === "menu" && J(m.menu_options) === J(["zurueck", "behalten"]) && m.description_placeholders.anzahl === String(n1b)
+  && m.description_placeholders.liste.split("\n").length === n1b, J(m.description_placeholders).slice(0, 300));
 m = await waehlen(m.flow_id, "zurueck");
 await sleep(3000);
 check("„Alte Namen zurückholen“: alle wieder da, Hinweis weg", m.type === "create_entry" && !(await anders()).length && !(await hinweis()), `${m.type} ${J(await anders())}`);
+check("die Einstellung folgt: Der Dialog zeigt wieder den alten Namen", await wahl() === vorher[TZ], await wahl());
 check("der Verlauf ist vollständig", vorVerlauf > 0 && (await verlauf(lang)).length >= vorVerlauf, `${(await verlauf(lang)).length} / ${vorVerlauf}`);
 const zu = Object.fromEntries((await ha.callWS({ type: "get_states" })).map((s) => [s.entity_id, s.state]));
 const an = (await register()).filter((e) => e.config_entry_id === neu.entry_id && !e.disabled_by).map((e) => e.entity_id);

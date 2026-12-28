@@ -13,12 +13,18 @@ Vorlagen und Dashboards mit den alten Namen finden sie nicht mehr.
 - **Zurückholen oder behalten:** im Hinweis (``repairs.py``). „Behalten“ löscht das Gemerkte, danach kommt nichts mehr.
   Ein Name, den inzwischen etwas anderes hat, bleibt aus.
 
-Wer vor dieser Fassung umgezogen ist, hat nichts gemerkt: Dann passiert hier nichts.
+Wer vor dieser Fassung umgezogen ist, hat nichts gemerkt: Dann kommt kein Hinweis.
+
+- **Einstellungen folgen** (immer, auch ohne Umzug): Heißt eine eigene Entität anders, egal wodurch, zieht 2.0 den Namen in
+  seinen Optionen nach, und Automatiken, die sie gerade benutzen, hängen sich neu ein. Sonst zeigte eine Rolle ins Leere,
+  zum Beispiel nach dem Zurückholen, wenn man inzwischen einen neuen Namen ausgewählt hatte.
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 import logging
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
@@ -55,7 +61,7 @@ def umbenannte(hass: HomeAssistant, entry: ConfigEntry) -> list[tuple[str, str]]
 
 @callback
 def async_pruefen(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Hinweis anlegen oder wegnehmen."""
+    """Hinweis anlegen oder wegnehmen (ohne Gemerktes: weg)."""
     anders = umbenannte(hass, entry)
     if not anders or len(anders) < min(AB, len(entry.data[GEMERKT])):
         ir.async_delete_issue(hass, DOMAIN, ISSUE)
@@ -65,16 +71,34 @@ def async_pruefen(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 @callback
-def async_beobachten(hass: HomeAssistant, entry: ConfigEntry) -> CALLBACK_TYPE:
-    """Jetzt prüfen und dann nach jeder Umbenennung. Gibt die Abmeldung zurück (der Hinweis bleibt beim Neuladen stehen)."""
-    if not entry.data.get(GEMERKT):
-        ir.async_delete_issue(hass, DOMAIN, ISSUE)
-        return lambda: None
+def optionen_folgen(hass: HomeAssistant, entry: ConfigEntry, neu: dict[str, str]) -> None:
+    """Optionen, die eine Entität beim alten Namen nennen, auf den neuen stellen (``neu``: alter → neuer Name)."""
+    def tausch(v: Any) -> Any:
+        if isinstance(v, str):
+            return neu.get(v, v)
+        if isinstance(v, list):
+            return [tausch(x) for x in v]
+        return v
+
+    optionen = {k: tausch(v) for k, v in entry.options.items()}
+    if optionen != dict(entry.options) and hass.config_entries.async_get_entry(entry.entry_id) is not None:
+        hass.config_entries.async_update_entry(entry, options=optionen)
+
+
+@callback
+def async_beobachten(hass: HomeAssistant, entry: ConfigEntry, treiber: Iterable[Any] = ()) -> CALLBACK_TYPE:
+    """Jetzt prüfen und dann nach jeder Umbenennung einer eigenen Entität; ``treiber``: die Automatiken, die gerade laufen.
+    Gibt die Abmeldung zurück (der Hinweis bleibt beim Neuladen stehen)."""
     timer: list[CALLBACK_TYPE] = []
+    neu: dict[str, str] = {}
 
     @callback
     def _faellig(_now) -> None:
         timer.clear()
+        optionen_folgen(hass, entry, neu)
+        for t in list(treiber):
+            t.umbenannt(set(neu))
+        neu.clear()
         async_pruefen(hass, entry)
 
     @callback
@@ -82,7 +106,16 @@ def async_beobachten(hass: HomeAssistant, entry: ConfigEntry) -> CALLBACK_TYPE:
         return event_data.get("action") == "update" and "old_entity_id" in event_data
 
     @callback
-    def _geaendert(_event: Event) -> None:
+    def _geaendert(event: Event) -> None:
+        alt, jetzt = event.data["old_entity_id"], event.data["entity_id"]
+        e = er.async_get(hass).async_get(jetzt)
+        if e is None or e.platform != DOMAIN or e.config_entry_id != entry.entry_id:
+            return
+        for k in [k for k, v in neu.items() if v == alt]:  # in der Wartezeit noch einmal umbenannt
+            neu[k] = jetzt
+        neu[alt] = jetzt
+        for k in [k for k, v in neu.items() if k == v]:
+            del neu[k]
         if not timer:
             timer.append(async_call_later(hass, WARTEN_S, _faellig))
 
@@ -95,6 +128,9 @@ def async_beobachten(hass: HomeAssistant, entry: ConfigEntry) -> CALLBACK_TYPE:
         for t in timer:
             t()
         timer.clear()
+        if neu:  # beim Neuladen in der Wartezeit: die Automatiken lesen danach selbst neu
+            optionen_folgen(hass, entry, neu)
+            neu.clear()
 
     return _aus
 
@@ -103,13 +139,16 @@ def async_beobachten(hass: HomeAssistant, entry: ConfigEntry) -> CALLBACK_TYPE:
 def async_zurueckholen(hass: HomeAssistant, entry: ConfigEntry) -> list[tuple[str, str]]:
     """Alle auf den Namen beim Umzug. Gibt zurück, was nicht ging (heutiger Name, gewünschter Name)."""
     reg = er.async_get(hass)
-    rest = []
+    rest, neu = [], {}
     for jetzt, alt in umbenannte(hass, entry):
         try:
             reg.async_update_entity(jetzt, new_entity_id=alt)
         except ValueError as err:  # der Name ist inzwischen vergeben
             _LOGGER.warning("%s behält seinen Namen, %s ist nicht frei: %s", jetzt, alt, err)
             rest.append((jetzt, alt))
+        else:
+            neu[jetzt] = alt
+    optionen_folgen(hass, entry, neu)  # gleich, auch wenn der Eintrag gerade nicht geladen ist
     async_pruefen(hass, entry)
     return rest
 

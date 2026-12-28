@@ -30,6 +30,8 @@ Neu:
   Karten und Automationen finden sie nicht mehr. Beide Dialoge warnen jetzt davor. Ist es doch passiert, kommt unter **Einstellungen →
   Reparaturen** ein Hinweis: Dort holst du die alten Namen zurück oder behältst die neuen. Das geht nur, wenn du mit dieser Fassung
   oder einer neueren umziehst. Für früher Umgezogene steht der Weg von Hand in der [Anleitung](docs/anleitung.md).
+- **Sensor von 2.0 umbenannt:** Die Einstellungen von 2.0 folgen dem neuen Namen, und laufende Funktionen lesen ihn gleich weiter.
+  Bisher blieb der alte Name stehen, und die Funktion fand ihren Sensor nicht mehr.
 - **Umzug, Ladesperre:** Läuft die alte Automation für die Ladesperre noch, ist ihr Abschnitt im Dialog „Laden & Halten“ jetzt
   aufgeklappt. Bisher übersah man ihn leicht.
 - **„Helfer anlegen“ in allen zwölf Sprachen:** Neue Helfer bekommen ihren Namen in der Sprache der Karte, bisher waren sie außer
