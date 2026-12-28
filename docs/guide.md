@@ -203,7 +203,8 @@ look:
 **Daily archive.** Home Assistant usually keeps individual values for only 10 days. The archive saves the previous day
 every night to `/config/byd_hvs_logger/archiv/`. That lets you play back old days, and it feeds "History & report". To
 see whether it works, look at the sensor **Daily archive**: it shows the newest day, i.e. yesterday. The button **Write
-daily archive now** fills in missing days of the last 9 days.
+daily archive now** fills in missing days of the last 9 days. If the power sensor of the battery is set to kW or MW in Home
+Assistant, 2.0 converts it.
 
 **BMS log.** The battery keeps its own event log: charging, balancing, calibration, errors. The integration reads it
 every 3 hours. It needs the **Battery address** for that. To view it: button "BMS log" in the battery card.
@@ -271,7 +272,8 @@ is calculated from the balancing minutes, not measured.
 Checked on an HVS only.
 
 - The sensor first learns the resistance of every cell. That takes days. Until then it shows "learning 47/100".
-- Then it measures on the next charge through about 60 % at no more than 6 A. Until then it shows "waiting".
+- Then it measures on the next charge through about 60 % at no more than 6 A. Until then it shows "waiting". The charge has
+  to begin well below that and go well above it, otherwise it does not count.
 - It learns fastest when **⏱ Polling** at the bottom of the card is set to 20 s. With 60 s it takes about twice as long.
   If the values arrive less often than every 80 s, it does not learn. It then shows "polled too rarely" or "reading too
   slow".
@@ -386,8 +388,8 @@ The test:
 1. Button **Start SMA read probe**, wait for "passed".
 2. Within 10 minutes, button **Start SMA device test** (admins only). It only starts with 30–80 % state of charge and if the
    inverter accepts commands from outside (31061). Otherwise a message says what is missing.
-3. With the defaults the test takes at most about 22 minutes. The sensor shows the step, its attributes the log with the measured
-   power, the logbook every step.
+3. With the defaults the test takes at most about 22 minutes. The sensor shows the step, its attributes the log with the
+   measured power, the logbook every step.
 4. **Abort SMA device test** stops at once. After that 2.0 writes "Automatic with open limits" at most once, then
    nothing. The same happens if the state of charge goes below 25 % or above 85 %, the inverter refuses a command,
    battery power or state of charge is missing twice in a row, the battery charges or discharges at more than twice the
@@ -558,8 +560,8 @@ The test:
    them right now. Otherwise a message says what is missing. If the minimum state of charge is above 75 %, the test
    never starts. Then lower it in the web portal for the test and set it back afterwards, preferably to well below 70 %:
    otherwise there is no room for the step "Discharging" and for part 2.
-3. With the defaults the test takes about 12 minutes plus the timeout (about 15 minutes with 180 s). The sensor shows the step, its attributes the
-   log with the measured power, the logbook every step.
+3. With the defaults the test takes about 12 minutes plus the timeout (about 15 minutes with 180 s). The sensor shows
+   the step, its attributes the log with the measured power, the logbook every step.
 4. **Abort Kostal device test** stops writing at once. After that 2.0 writes 1034 = 0 and the limits from before exactly
    once, then nothing. The same happens if the state of charge goes below 25 % or above 85 %, the Kostal refuses a
    command, measurements are missing twice in a row, reading back the setpoint (1034) shows something else, or HA reloads.
@@ -621,18 +623,18 @@ The steps, together at most about 40 minutes with the defaults and a timeout of 
 - 1500 W only runs if the battery charged at 500 W before, 3000 W only if it also charged at 1500 W. The Kostal's maximum
   charging power (1038) must be high enough. Both are also left out if the battery stood still the whole time after letting
   go: if the connection broke then, it might keep charging without end.
-- "Discharging 500 W" only shows "follows" in the log at 450–550 W. A little off, it may also have been the consumption in the
-  house, and the log says "cannot be checked".
+- "Discharging 500 W" only shows "follows" in the log at 450–550 W. A little off, it may also have been the consumption
+  in the house, and the log says "cannot be checked".
 - 2.0 writes the same registers as in part 1. It asks for more than 500 W only when charging and only in the two steps with
   1500 and 3000 W. This power comes from the grid, on top of what the house uses.
-- **Waiting a little longer:** if the last command is no longer in effect after letting go or after handing back, but the battery
-  does not regulate by itself again yet, 2.0 waits up to 2 minutes longer there.
+- **Waiting a little longer:** if the last command is no longer in effect after letting go or after handing back, but
+  the battery does not regulate by itself again yet, 2.0 waits up to 2 minutes longer there.
 - If the Kostal does not clearly regulate by itself again after "Discharging 500 W", 2.0 writes 1034 = 0 and the limits from
   before once at the end.
 - **Waiting at the end:** if 2.0 had to do that, or if an old setpoint came back in the last two steps, 2.0 writes nothing
   more, waits for the timeout plus 1 minute and checks whether the battery regulates by itself again. Only then is the test
-  finished. If it does not, the logbook says what to do: switch on at least 1 kW of consumption. If the battery still does not
-  discharge, reset battery control on the inverter by hand.
+  finished. If it does not, the logbook says what to do: switch on at least 1 kW of consumption. If the battery still
+  does not discharge, reset battery control on the inverter by hand.
 
 **Abort Kostal device test** stops writing at once in part 2 too. After that 2.0 writes 1034 = 0 and the limits from before
 at most once, then nothing. Part 2 aborts by itself for the same reasons as part 1. There are three more:
@@ -683,8 +685,8 @@ accepts the start after a waiting time. If you press the button earlier, the mes
   battery may stand still for that long. You can start at once if it has been measured that your Kostal regulates by itself
   even at a setpoint of 0.
 - **SMA:** if resetting did not get through, or if the battery already stayed with the last command after "Back to automatic"
-  in part 1. After an abort in the first step also if it has never been measured that the battery charges or discharges freely
-  with "automatic, open".
+  in part 1. After an abort in the first step also if it has never been measured that the battery charges or discharges
+  freely with "automatic, open".
 - **Both:** also if the battery still ran as in the last step when the test ended.
 - **No waiting** if the inverter refused every value. Then none of them applies.
 - **If it does not fall back on its own**, waiting alone does not help: reset it by hand first. You can then start from the
@@ -817,9 +819,9 @@ message to wherever battery control sends its own. The sensor says "Locked", and
   administrator has to re-enable the control. "Reset everything" (admins only) ends the command
   too, but also switches the other functions off.
 - **The button does not always write:** it always ends a command that 2.0 has given. If 2.0 knows of none, e.g. after a
-  restart, the button writes nothing if device test results needed for it are missing or speak against it, or if no command is
-  available after the device test. It then only locks, and the message says why and what you can do. If only the read probe is
-  still missing after the restart, the button waits for it.
+  restart, the button writes nothing if device test results needed for it are missing or speak against it, or if no
+  command is available after the device test. It then only locks, and the message says why and what you can do. If only
+  the read probe is still missing after the restart, the button waits for it.
 - **Kostal:** after charging or discharging, the battery may stand still until the timeout is over.
 - **If 2.0 does not accept a start from the tab**, it reports "command not accepted" and the reason. The battery mode
   goes back to "Automatic".

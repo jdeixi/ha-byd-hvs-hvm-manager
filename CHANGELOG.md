@@ -12,7 +12,7 @@ Neu:
   Lauf, „Mit Reserve starten“ hält wie bisher. Ob der Wechselrichter den Akku bei Stromausfall trotz Sperre freigibt, ist nicht
   getestet. Gefragt wird, wenn 2.0 selbst steuert (Laden & Halten auf „Aktiv“) oder noch eine alte Automation ab Paket 1.78.0. An
   einer echten Anlage ist das in 2.0 noch nicht gelaufen.
-- **Neo 3 (0.5.6), „Zellen heute“:** Der Ausgleich zeigt sich dort jetzt so, wie du es unter **Alle Werte** eingestellt hast, als
+- **Neo 3 (0.5.7), „Zellen heute“:** Der Ausgleich zeigt sich dort jetzt so, wie du es unter **Alle Werte** eingestellt hast, als
   Punkt über der Zelle oder als Balken darin.
 - **Vollladen: Feld „Ladestand des BMS (%)“ im Dialog,** unter „Helfer und Sensoren“ (aufklappen). Steht in deiner Akku-Steuerung
   der Ladestand des Wechselrichters, trag hier den von byd_hvs ein. Ob der Akku ganz voll ist, weiß nur das BMS; bisher konnte
@@ -26,6 +26,12 @@ Neu:
 - **„Modul getauscht am“** unter **Konfigurieren → Allgemein**: Wurde ein Modul gegen ein gleiches getauscht, trag den Tag ein.
   „Schwächstes Modul“, „Ausgleich aufgeholt“ und „Rückstand je Modul“ zählen dann nur, was danach kam. Von selbst kann 2.0 so
   einen Tausch nicht erkennen. Hast du den Tag schon in 1.x eingetragen, kommt er beim Umzug mit.
+- **Umzug, Namen der Sensoren:** Wählst du im letzten Fenster einen Raum, benennt Home Assistant die Sensoren ohne Hinweis um, und
+  Karten und Automationen finden sie nicht mehr. Beide Dialoge warnen jetzt davor. Ist es doch passiert, kommt unter **Einstellungen →
+  Reparaturen** ein Hinweis: Dort holst du die alten Namen zurück oder behältst die neuen. Das geht nur, wenn du mit dieser Fassung
+  oder einer neueren umziehst. Für früher Umgezogene steht der Weg von Hand in der [Anleitung](docs/anleitung.md).
+- **Umzug, Ladesperre:** Läuft die alte Automation für die Ladesperre noch, ist ihr Abschnitt im Dialog „Laden & Halten“ jetzt
+  aufgeklappt. Bisher übersah man ihn leicht.
 - **„Helfer anlegen“ in allen zwölf Sprachen:** Neue Helfer bekommen ihren Namen in der Sprache der Karte, bisher waren sie außer
   auf Deutsch immer englisch. Schon angelegte behalten ihren Namen, die Entitäts-IDs sind überall gleich.
 - **Karten Akku-Steuerung 0.63.0 und Akku-Zellen 0.55.0** aus 1.x 1.79.0: Fehlt der Helfer für die Ladeleistung, steht „–“ statt
@@ -39,6 +45,44 @@ Neu:
 
 Behoben:
 
+- **Kurze Ausfälle der BYD-Sensoren:** Ab byd_hvs 0.9.0 sind nach jeder fehlgeschlagenen Abfrage alle BYD-Sensoren bis zur nächsten
+  „nicht verfügbar“: bei 30 Sekunden Abstand rund 20 bis 40 Sekunden, bei der Vorgabe von byd_hvs gut 10 Minuten. Einige Funktionen
+  werteten das als leeren Akku oder als erledigt. Jetzt gilt bis zu 15 Minuten lang: Was läuft, läuft weiter, und nichts Neues
+  beginnt. Danach endet es geordnet. Schaltest du selbst aus, gilt das sofort.
+  - Lade-Grenze: Sie löste sich und begann gleich wieder.
+  - Spitzen kappen und Einspeisen: Beides endete mitten in der Spitze oder im Zeitfenster.
+  - Sanftes Netzladen mit „Leistung je Turm“: Bei mehreren Türmen fiel die Leistung auf die für einen Turm.
+  - Ausgleichs-Halten: Fiel die Prüfung des Fensters in einen Ausfall, galt es als verfehlt.
+  - Lade-Bremse und Kalibrierhilfe: Sie warteten nur 10 Minuten. Bei der Vorgabe von byd_hvs reichte das nicht ganz.
+- **Absturz von Home Assistant:** Home Assistant merkt sich Helfer nur alle 15 Minuten und beim normalen Beenden. Stürzte es kurz nach
+  einem Eingriff ab, wusste 2.0 danach nichts mehr davon: Die angehobene Notstromreserve, die Ladegrenze oder die Sperre blieb
+  stehen, oder etwas schon Beendetes begann wieder. Jetzt sichert 2.0 den Stand zu Beginn und, wo nötig, am Ende eines Eingriffs gleich.
+  Beim Beobachten sichert es nichts. Fällt genau in dieser Sekunde der Strom aus, kann der Stand trotzdem fehlen.
+- **Laden & Halten, Ladestand beim Start oder am Ladeende nicht lesbar:** Es setzte dann das Ziel als Notstromreserve, auch wenn der
+  Akku tiefer stand, und der Wechselrichter lud aus dem Netz nach. Jetzt wartet es bis zu 3 Minuten. Bleibt der Ladestand weg, startet
+  es nicht und meldet das. Endet gerade das Laden oder hebst du das Ziel an, bleibt die Reserve, wie sie ist. Startet Home Assistant
+  neu, während der Start wartet, meldet es „Der Start wurde unterbrochen“ und schaltet sich aus.
+- **Entlade-Bremse, angehobene Notstromreserve blieb stehen:** Manchmal vergaß die Bremse den Wert von vorher zu früh, etwa wenn du
+  Laden & Halten währenddessen aus- oder kurz einschaltest oder die Reserve erst nach mehr als einer Minute am Wechselrichter ankam.
+  Jetzt merkt sie ihn sich, bis die Reserve 5 Minuten lang richtig steht. So lange, meist 5 bis 15 Minuten nach dem Lösen, macht auch
+  „Reserve nachführen“ noch Pause.
+- **Lade-Bremse nach „Laden aus Netz“:** Endete das Laden, während die Zellspannung schon hoch war und die PV weiterlud, konnte „auto“
+  ihre Begrenzung gleich wieder aufheben, bis sie nach etwa einer halben Minute noch einmal eingriff. Jetzt kommt „auto“ zuerst.
+- **Kalibrierhilfe:** Scheiterte beim Beginn das Schreiben der Entladeleistung, blieb die Begrenzung am Wechselrichter stehen, und
+  niemand löste sie. Jetzt schreibt sie die Leistung in den nächsten 10 Minuten noch einmal und löst am Ende in jedem Fall.
+- **Lastspitzen, Netzladen begrenzen:** War der Steuermodus beim Laden kurz nicht lesbar, etwa nach einem Neustart, vergaß 2.0, dass es
+  die Ladeleistung gesenkt hatte. Der Akku lud dann bis zum Ende so langsam weiter. Jetzt hebt es sie wieder an.
+- **„Alles zurücksetzen“:** War der Steuermodus gerade nicht lesbar oder reagierte der Wechselrichter nicht, vergaß 2.0 trotzdem, dass
+  Laden & Halten oder die Kalibrierhilfe gesperrt hatte. Die Sperre blieb, und nichts löste sie mehr. Jetzt bleibt das gemerkt, bis sie weg
+  ist. Lässt sich eine Stufe nicht ausschalten, versucht es 2.0 noch einmal und nennt sie sonst unter „nicht alles“.
+- **„Rückstand je Modul“** maß manchmal fast 0 Ah, obwohl ein Modul zurücklag. Das passierte, wenn eine Ladung erst bei rund 60 %
+  begann. Solche Ladungen zählen nicht mehr. Ein so entstandener Wert von früher bleibt gespeichert, die nächsten Messungen gleichen
+  ihn aus.
+- **Karte „Akku-Steuerung“:** Der Prüfstand sagte „kein Eingriff nötig“, auch wenn die Funktion beim Beobachten eingegriffen hätte. Jetzt
+  steht dort „schaltet nicht“ oder an wie vielen Tagen sie eingegriffen hätte. Änderst du bei Lastspitzen, Einspeisen oder Lade-Grenze zwei
+  Werte schnell nacheinander, bleiben jetzt beide. Mit `hold: false` und eingeblendetem Zeitplan stürzt sie nicht mehr ab.
+- **Weg zu den Energie-Einstellungen:** Vier Karten (Grundlast, Verbraucher, Einstrahlung und Neo 3) nannten den Weg, den es in neuen
+  Fassungen von Home Assistant so nicht mehr gibt. Jetzt steht dort „Einstellungen → Dashboards → Energie → ⋮ → Bearbeiten“.
 - **SMA steuern, „Entladen“ gesperrt:** Lief der Schritt im Gerätetest schon, konnte aber nichts zeigen, nannte der Hinweis trotzdem das
   Häkchen, das längst gesetzt war. Jetzt sagt er, was fehlt: Teil 1 noch einmal, wenn der Akku mit Sonne lädt oder das Haus weniger
   als 200 W braucht.

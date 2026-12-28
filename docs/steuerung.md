@@ -22,6 +22,7 @@ Teil der [Anleitung](anleitung.md) · English: [control.md](control.md)
 - Extras: [Ladesperre](#ladesperre-modul-nachrüsten) · [Handbetrieb](#handbetrieb) ·
   [Knöpfe in Meldungen](#knöpfe-in-meldungen) · [Wochenbericht](#wochenbericht)
 - [Wenn Home Assistant ausfällt](#wenn-home-assistant-ausfällt)
+- [Wenn die BYD-Sensoren kurz ausfallen](#wenn-die-byd-sensoren-kurz-ausfallen)
 - [Sicherheit](#sicherheit)
 - [Testen](#testen)
 - [Wenn die Steuerung nicht tut, was sie soll](#wenn-die-steuerung-nicht-tut-was-sie-soll)
@@ -460,6 +461,8 @@ hebt die Bremse die Notstromreserve auf den Ladestand. Der Akku entlädt nicht w
 Netz.
 
 - Frei gibt sie, sobald der Ladestand 3 Punkte darüber liegt, und bei Stromausfall.
+- Danach stellt sie die Reserve von vorher zurück und sieht noch nach, ob sie stimmt. So lange, meist 5 bis 15 Minuten,
+  macht „Reserve nachführen“ Pause.
 - Alle 14 Tage darf der Akku einmal ganz leer werden. Sonst stimmt der Ladestand des BMS unten nicht mehr.
 - Sie arbeitet mit der Notstromreserve. Ohne eingerichteten Notstrom hält der Wechselrichter sie nicht (an einer
   Anlage gesehen, [Voraussetzungen](#voraussetzungen)).
@@ -471,8 +474,8 @@ läuft. Nachts zieht das Haus meist zu viel. Die Kalibrierhilfe begrenzt deshalb
 Ladestand die Entladeleistung auf wenige hundert Watt. Den Rest nimmt das Haus aus dem Netz.
 
 Nach einem vollständigen Durchgang macht sie 3 Tage Pause. Sie **hilft nur**, erzwingen lässt sich die Kalibrierung
-nicht. Zellspannungen außerhalb von 2,5 bis 4,0 V zählen nicht. Ob es geklappt hat, steht im BMS-Log. Die Vorgabe „Durchgang fertig unter“ 3,14 V gilt für HVS. Bei **HVM 3,17
-V** eintragen.
+nicht. Zellspannungen außerhalb von 2,5 bis 4,0 V zählen nicht. Ob es geklappt hat, steht im BMS-Log. Die Vorgabe
+„Durchgang fertig unter“ 3,14 V gilt für HVS. Bei **HVM 3,17 V** eintragen.
 
 Hast du eine Zelle, die schon unter 2,9 V fällt? Dann lass sie aus.
 
@@ -673,7 +676,9 @@ nichts.
 | Ladesperre, Entladesperre, Lade-Bremse, Lade-Grenze, Kalibrierhilfe | Die Sperre oder Grenze bleibt stehen. |
 | Spitzen kappen, Einspeisen | Der Wert bleibt stehen. Der Akku lädt oder entlädt weiter. |
 
-Läuft Home Assistant wieder, räumt die Integration auf.
+Läuft Home Assistant wieder, räumt die Integration auf, auch nach einem Absturz: Jeden Eingriff sichert sie sofort. Nur
+wenn genau in dieser Sekunde der Strom ausfällt, kann er vergessen sein. Sieh dann nach, ob der Speicher-Steuermodus auf
+`auto` und die Notstromreserve auf ihrem alten Wert steht.
 
 **Empfehlung: den Rückfall des Wechselrichters einschalten.** Die eingebaute Integration **Fronius** (nicht
 fronius_modbus) kann das ab Home Assistant 2026.11: Geräte & Dienste → Fronius → ⋮ → **Neu konfigurieren** → „Die
@@ -686,6 +691,15 @@ Stunde nach dem Ausfall fallen.
 - Die Fronius-Integration danach **nicht deaktivieren**. Sonst springt der Steuermodus nach 60 Minuten auf `auto`, auch
   mitten im Laden.
 
+## Wenn die BYD-Sensoren kurz ausfallen
+
+Ab byd_hvs 0.9.0 sind nach jeder fehlgeschlagenen Abfrage alle BYD-Sensoren bis zur nächsten „nicht verfügbar“. Bis zu
+**15 Minuten** überbrückt 2.0 das: Was läuft, läuft weiter, und nichts Neues beginnt. Danach endet es geordnet. Schaltest
+du selbst etwas aus, gilt das sofort. Das trifft vor allem Anlagen, deren Ladestand vom BYD-Sensor kommt und nicht vom
+Wechselrichter.
+
+Laden & Halten braucht den Ladestand beim Start. Fehlt er, wartet es bis zu 3 Minuten, startet dann nicht und meldet das.
+
 ## Sicherheit
 
 - **Erst beobachten, dann aktiv.** Jede Funktion ein paar Tage auf „Beobachten“ und das Logbuch ansehen.
@@ -693,8 +707,8 @@ Stunde nach dem Ausfall fallen.
   Notstromreserve auf ihrem alten Wert?
 - **Alles beenden:** Knopf **Alles zurücksetzen** am Gerät „BYD HVS/HVM Manager“ (Einstellungen → Geräte & Dienste, nur
   für Admins) oder in der Karte „Akku-Steuerung“ **Alles zurücksetzen …**. Die Karte zeigt vorher, was beendet und
-  zurückgestellt wird, und danach, wie weit es ist. Beides beendet, was läuft, stellt jede Stufe „Aktiv“ auf „Aus“ (auch Netzladen nach Strompreis), beendet
-  Laden & Halten und stellt den Modus auf **Automatik**. Lade-Bremse, Lade-Grenze und Entlade-Bremse bleiben, wie sie
+  zurückgestellt wird, und danach, wie weit es ist. Beides beendet, was läuft, stellt jede Stufe „Aktiv“ auf „Aus“
+  (auch Netzladen nach Strompreis), beendet Laden & Halten und stellt den Modus auf **Automatik**. Lade-Bremse, Lade-Grenze und Entlade-Bremse bleiben, wie sie
   sind; „Nur beobachten“ auch. Jede Funktion räumt selbst auf, das dauert bis zu 5 Minuten. Erst dann steht im Logbuch
   „Zurückgesetzt“. Das läuft in Home Assistant weiter, auch ohne offene Seite. Den Wechselrichter stellt der Knopf nur
   über Funktionen auf „Aktiv“ zurück; sonst steht „Nicht alles zurückgesetzt: Wechselrichter“ im Logbuch. Während

@@ -204,7 +204,8 @@ Felder:
 **Tagesarchiv.** Home Assistant merkt sich Einzelwerte meist nur 10 Tage. Das Archiv sichert jede Nacht den Vortag nach
 `/config/byd_hvs_logger/archiv/`. So kannst du auch alte Tage abspielen, und „Verlauf & Bericht“ bekommt seine Werte. Ob
 es läuft, zeigt der Sensor **Tagesarchiv**: Dort steht der neueste Tag, also gestern. Der Knopf **Tagesarchiv jetzt
-schreiben** holt fehlende Tage der letzten 9 Tage nach.
+schreiben** holt fehlende Tage der letzten 9 Tage nach. Steht der Leistungssensor des Akkus in Home Assistant auf kW oder
+MW, rechnet 2.0 das um.
 
 **BMS-Log.** Der Akku führt ein eigenes Ereignislog: Laden, Ausgleich, Kalibrierung, Fehler. Die Integration liest es
 alle 3 Stunden. Dafür braucht sie die **Adresse des Akkus**. Ansehen: Knopf „BMS-Log“ in der Akku-Karte.
@@ -275,7 +276,8 @@ der Marke „exp.“.
 „gleichauf“. Nur an einer HVS geprüft.
 
 - Der Sensor lernt zuerst den Widerstand jeder Zelle. Das dauert Tage. So lange steht dort „lernt 47/100“.
-- Dann misst er beim nächsten Laden durch etwa 60 % mit höchstens 6 A. Bis dahin steht dort „wartet“.
+- Dann misst er beim nächsten Laden durch etwa 60 % mit höchstens 6 A. Bis dahin steht dort „wartet“. Die Ladung muss
+  dafür deutlich tiefer beginnen und deutlich darüber hinausgehen, sonst zählt sie nicht.
 - Er lernt am schnellsten, wenn in der Karte unten **⏱ Abfrage** auf 20 s steht. Mit 60 s dauert es etwa doppelt so
   lange. Kommen die Werte seltener als alle 80 s, lernt er nicht. Dann steht dort „Abfrage zu selten“ oder „Auslesen zu
   lang“.

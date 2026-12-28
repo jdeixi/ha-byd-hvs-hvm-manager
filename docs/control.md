@@ -22,6 +22,7 @@ Part of the [guide](guide.md) · Deutsch: [steuerung.md](steuerung.md)
 - Extras: [Charge block](#charge-block-add-a-module) · [Manual mode](#manual-mode) ·
   [Buttons in notifications](#buttons-in-notifications) · [Weekly report](#weekly-report)
 - [If Home Assistant fails](#if-home-assistant-fails)
+- [If the BYD sensors fail briefly](#if-the-byd-sensors-fail-briefly)
 - [Safety](#safety)
 - [Testing](#testing)
 - [If the control does not do what it should](#if-the-control-does-not-do-what-it-should)
@@ -161,8 +162,8 @@ entities of fronius_modbus there:
 
 ![Battery control dialog](bilder/en/55-control-dialog.png)
 
-The helpers are already filled in. **Notify:** your phone. Set it to **Active** → **Submit**. The last paragraph in the dialog
-only applies when moving from 1.x.
+The helpers are already filled in. **Notify:** your phone. Set it to **Active** → **Submit**. The last paragraph in the
+dialog only applies when moving from 1.x.
 
 ### 3. Try it
 
@@ -235,11 +236,11 @@ and 2.0 is only observing. Then nothing ends the charging, not even at the targe
 inverter to automatic. Both also exist for discharging: "Would discharge to 20 %" and "The inverter keeps discharging the
 battery".
 
-**Several inverters with a battery?** If there is more than one storage control mode, the card only notices that charging goes
-on if you have entered the three register sensors, even if you have the script `script.reset_charging`. Without them it says
-"Would charge …" although an inverter is still charging, and "Stop now" only changes the battery mode. Check it yourself then,
-and set the storage control mode to `auto` on the right inverter. With the sensors the warning appears. Without the script,
-**Reset** then asks you to switch it by hand.
+**Several inverters with a battery?** If there is more than one storage control mode, the card only notices that
+charging goes on if you have entered the three register sensors, even if you have the script `script.reset_charging`.
+Without them it says "Would charge …" although an inverter is still charging, and "Stop now" only changes the battery
+mode. Check it yourself then, and set the storage control mode to `auto` on the right inverter. With the sensors the
+warning appears. Without the script, **Reset** then asks you to switch it by hand.
 
 The sensors belong to the battery device in fronius_modbus, on the inverter that 2.0 controls. In the "BYD battery" dashboard
 you enter them in the code editor. Take the two powers in percent, not "Storage charging power" and "Storage discharging
@@ -382,8 +383,8 @@ in winter often not for weeks.
   **State of charge of the BMS (%)**: the inverter often shows 100 % a few seconds earlier. If the BMS is still at most 5 %
   short at the end, the message waits up to 3 minutes for it. If you end the charge yourself, it comes at once. The cell
   voltage in it is the one at the end of charging. If Home Assistant restarts during this time, the message comes afterwards.
-  If the state of charge cannot be read at all, it waits for about half an hour and then says that it is not known whether the
-  battery got full.
+  If the state of charge cannot be read at all, it waits for about half an hour and then says that it is not known
+  whether the battery got full.
 - **Cell protection:** from 3.45 V at the highest cell the power goes down, above 3.70 V it stops.
 
 ## Gentle grid charging
@@ -452,6 +453,8 @@ the brake raises the backup reserve to the state of charge. The battery stops di
 from the grid.
 
 - It releases as soon as the state of charge is 3 points higher, and during a power cut.
+- After that it puts the earlier reserve back and checks for a while that it is right. During this time, usually 5 to 15
+  minutes, "Follow-down reserve" pauses.
 - Every 14 days the battery may run completely empty once. Otherwise the state of charge of the BMS is no longer right
   at the bottom.
 - It works with the backup reserve. Without backup power set up, the inverter does not hold it (seen on
@@ -464,15 +467,16 @@ the house usually draws too much. So between 02:00 and 10:00 and below 30 % stat
 the discharging power to a few hundred watts. The house takes the rest from the grid.
 
 After a complete pass it pauses for 3 days. It **only helps**; the calibration cannot be forced. Cell voltages outside
-2.5 to 4.0 V do not count. The BMS log shows whether it worked. The default of 3.14 V for "Run complete below" is for HVS. For **HVM enter 3.17 V**.
+2.5 to 4.0 V do not count. The BMS log shows whether it worked. The default of 3.14 V for "Run complete below" is for
+HVS. For **HVM enter 3.17 V**.
 
 Do you have a cell that already drops below 2.9 V? Then leave it off.
 
 ## Winter care
 
 For winters with little PV and a weak module. If the battery is almost empty (up to 5 %) and the lowest cell has been
-below 3.00 V for 6 hours, it charges to 10 % via charge & hold and holds that for 24 hours. If a discharge block from the last
-charge & hold is not released yet, it waits for that.
+below 3.00 V for 6 hours, it charges to 10 % via charge & hold and holds that for 24 hours. If a discharge block from
+the last charge & hold is not released yet, it waits for that.
 
 **Not yet run on any system.** Only the manufacturer can say whether lying almost empty for long harms the cell and
 whether 10 % helps. If a warranty claim is open, ask there first.
@@ -517,33 +521,34 @@ If the battery came from 100 %, a real pass may turn out differently.
 - **Requirement:** at least two modules per tower and the cell voltages from byd_hvs. The balancing hold must use the same
   state of charge sensor as battery control. It does if the field "State of charge (%)" in the dialog is empty or shows the
   same sensor. If they differ, 2.0 says so under **Settings → Repairs** once Charge & hold is also on in 2.0 and its old
-  automation from 1.x is off. With the balancing hold set to "Off" in the card, the notice does not appear. If an old automation
-  still runs for one of the two functions, check there yourself: it must use the same sensor, too.
-  This also applies without "Find the target by itself": a difference of just 1 point can be enough for the run not to reach
-  the window or to abort.
+  automation from 1.x is off. With the balancing hold set to "Off" in the card, the notice does not appear. If an old
+  automation still runs for one of the two functions, check there yourself: it must use the same sensor, too. This also
+  applies without "Find the target by itself": a difference of just 1 point can be enough for the run not to reach the
+  window or to abort.
 - **If the battery charges in between** (sun), the gap does not count. After that, 2.0 only searches on once the state of
   charge is as low as before. It sees the charging from the battery power in the "Charge & hold" dialog.
 - **It only stops when the displayed state of charge has just dropped.** If the display stands still, the search does not
   stop: a target above the real state could charge the battery from the grid. If the state of charge comes in whole percent
   only, it therefore stops up to 1 % lower in the model.
-- **Keep the polling interval in 2.0 at 30 s.** If the values come only every 10 minutes, the more the house uses, the lower the
-  search stops: in the model (12.8 kWh) by 1 to 2 % at 400 W, 1 to 3 % at 1 kW, 2 to 4 % at 2 kW, 3 to 7 % at 3 kW. Above that
-  it often stops only at the lower limit (65 %), from about 4 kW always. With a smaller battery this happens at a lower
-  consumption already.
-- **If the display lags behind the battery,** the search cannot tell. If the value of the BMS itself lags, the inverter usually
-  works with it too and does not recharge. If it lags only in Home Assistant, for example a smoothed sensor, the target is
-  above the real state, and the inverter may recharge from the grid. So do not use a smoothed sensor here.
+- **Keep the polling interval in 2.0 at 30 s.** If the values come only every 10 minutes, the more the house uses, the
+  lower the search stops: in the model (12.8 kWh) by 1 to 2 % at 400 W, 1 to 3 % at 1 kW, 2 to 4 % at 2 kW, 3 to 7 % at
+  3 kW. Above that it often stops only at the lower limit (65 %), from about 4 kW always. With a smaller battery this
+  happens at a lower consumption already.
+- **If the display lags behind the battery,** the search cannot tell. If the value of the BMS itself lags, the inverter
+  usually works with it too and does not recharge. If it lags only in Home Assistant, for example a smoothed sensor, the
+  target is above the real state, and the inverter may recharge from the grid. So do not use a smoothed sensor here.
 - **Cell values unreadable for 15 minutes:** then a fixed target applies, the middle one of the last three found values,
   otherwise the "window", but never more than the state of charge shown. They also count as unreadable if they do not change
   in a tower for 30 minutes. If you switch the search off during a pass, the "window" always applies.
 - **The fixed target, too, only comes** once the displayed state of charge drops about 0.5 % lower than before in this pass.
   If the sun has charged in between, the battery may therefore hold lower than the "window".
 - **Single wrong values:** if the state of charge is suddenly more than 3 % below the target while lowering, for example at
-  0 %, this only counts once the value has not changed for 15 minutes. If the BMS really does correct its state of charge down
-  by that much, the inverter may recharge from the grid until it has reached the reserve again.
+  0 %, this only counts once the value has not changed for 15 minutes. If the BMS really does correct its state of
+  charge down by that much, the inverter may recharge from the grid until it has reached the reserve again.
 - **Gaps:** if 2.0 was off for a while or the state of charge drops by more than 4 % at once, the search only stops once it
-  drops again after that. Only at the lower limit does it decide in the very next minute. If Home Assistant itself was off and
-  the sensor then still shows an old value, the target can be too high. The inverter may then briefly recharge from the grid.
+  drops again after that. Only at the lower limit does it decide in the very next minute. If Home Assistant itself was
+  off and the sensor then still shows an old value, the target can be too high. The inverter may then briefly recharge
+  from the grid.
 
 ## Follow-down reserve
 
@@ -660,7 +665,9 @@ from the grid. With an electricity price sensor also roughly what it cost. If no
 | Charge block, discharge block, charge brake, charge limit, calibration aid | The block or limit stays. |
 | Cap peaks, feed-in | The value stays. The battery keeps charging or discharging. |
 
-Once Home Assistant is running again, the integration cleans up.
+Once Home Assistant is running again, the integration cleans up, even after a crash: it saves every intervention at once.
+Only if the power fails in exactly that second can it be forgotten. Then check whether the storage control mode is `auto`
+and the backup reserve is back at its old value.
 
 **Recommended: switch on the fallback of the inverter.** The built-in **Fronius** integration (not fronius_modbus) can
 do this from Home Assistant 2026.11: Devices & services → Fronius → ⋮ → **Reconfigure** → the option that resets the
@@ -672,6 +679,16 @@ power and battery limits if Home Assistant stops. The inverter then drops limits
 - **Do not disable** the Fronius integration afterwards. Otherwise the control mode jumps to `auto` after 60 minutes,
   even in the middle of charging.
 
+## If the BYD sensors fail briefly
+
+From byd_hvs 0.9.0 on, all BYD sensors are "unavailable" after every failed query until the next one. 2.0 bridges this for
+up to **15 minutes**: what is running keeps running, and nothing new starts. After that it ends in an orderly way. If you
+switch something off yourself, that takes effect at once. This mainly affects systems whose state of charge comes from the
+BYD sensor and not from the inverter.
+
+Charge & hold needs the state of charge when it starts. If it is missing, it waits for up to 3 minutes, then does not
+start and tells you so.
+
 ## Safety
 
 - **Observe first, then activate.** Leave every function on "Observe" for a few days and read the logbook.
@@ -679,12 +696,13 @@ power and battery limits if Home Assistant stops. The inverter then drops limits
   old value?
 - **Stop everything:** button **Reset everything** on the device "BYD HVS/HVM Manager" (Settings → Devices & services,
   admins only) or **Reset everything …** in the "Battery control" card. The card first shows what will be stopped and
-  reset, then how far it has got. Both stop what is running, sets every stage "Active" to "Off" (price-based grid charging too), ends
-  charge & hold and sets the mode to **Automatic**. Charge brake, charge limit and discharge brake stay as they are; so
-  does "Observe only". Every function cleans up by itself, which takes up to 5 minutes. Only then does the logbook say
-  "Reset done". It keeps running in Home Assistant, even without an open page. The button puts the inverter back only
-  through functions set to "Active"; otherwise the logbook says "Not everything reset: Inverter". It does not work
-  during backup power. By hand: mode to **Automatic**, **end** charge & hold, set the stages in the card to "Off".
+  reset, then how far it has got. Both stop what is running, set every stage "Active" to "Off" (price-based grid
+  charging too), end charge & hold and set the mode to **Automatic**. Charge brake, charge limit and discharge brake
+  stay as they are; so does "Observe only". Every function cleans up by itself, which takes up to 5 minutes. Only then
+  does the logbook say "Reset done". It keeps running in Home Assistant, even without an open page. The button puts the
+  inverter back only through functions set to "Active"; otherwise the logbook says "Not everything reset: Inverter". It
+  does not work during backup power. By hand: mode to **Automatic**, **end** charge & hold, set the stages in the card
+  to "Off".
 - What can run side by side? The functions sort that out themselves: charge & hold never starts twice, the charge brake
   has priority, and in the battery modes "Charge from grid" and "Discharge" the others stay quiet.
 - **Hardly or never run on a real system in 1.x either:** winter care, balancing hold, charge limit, cap peaks, feed-in,
