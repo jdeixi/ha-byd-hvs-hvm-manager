@@ -49,7 +49,7 @@ for (const f of fs.readdirSync(FRONT).filter((n) => n.endsWith(".js"))) {
 }
 check("alle Kartendateien byte-gleich ausgeliefert", gleich);
 const index = await (await fetch(URL0 + "/")).text();
-check("Frontend bindet den Lader ein", index.includes(`${BASIS}/${LADER}?v=${stand.stempel}`));
+check("Frontend bindet den Lader ein, unter dem Pfad seines Stands (Z-134)", new RegExp(`import\\("/${NEU}/karten/[0-9a-f]{12}/${LADER.replace(/\./g, "\\.")}\\?v=${stand.stempel}"\\)`).test(index));
 check("keine Dashboard-Ressource angelegt", !(await ha.callWS({ type: "lovelace/resources" })).some((r) => r.url.includes(NEU)));
 
 // ---- Chrome über das DevTools-Protokoll ----
@@ -245,7 +245,7 @@ const ab = await ev(abruf);
 check("Karte holt das Tagesarchiv bei 2.0 (/api/byd_hvs_manager/archiv/…)", ab.base === "byd_hvs_manager/archiv" && J(ab.tage) === J(["2026-01-02"]), J(ab));
 if (idxVorher) fs.writeFileSync(idx, idxVorher); else fs.rmSync(idx, { force: true });
 // gezählt wird der import(…): die Seite nennt die Adresse ein zweites Mal in ihrer Fehlermeldung
-const imIndex = async () => (await (await fetch(URL0 + "/")).text()).split(`import("${BASIS}/${LADER}`).length - 1;
+const imIndex = async () => (await (await fetch(URL0 + "/")).text()).split("import(").filter((z) => z.startsWith(`"/${NEU}/`) && z.includes(LADER)).length; // unter jedem Pfad
 check("Lader genau einmal im Frontend", (await imIndex()) === 1, String(await imIndex()));
 
 // Z-007: Aufräum-Liste (Optionen → „aufraeumen“) nennt das Karten-Paket von 1.x erst, wenn ein Browser dessen Lader gemeldet hat
