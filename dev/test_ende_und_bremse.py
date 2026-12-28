@@ -32,9 +32,10 @@ def check(name, ok, info=""):
     print(("✓ " if ok else "✗ ") + name + (f"  ({info})" if info != "" else ""))
 
 
-async def fall(wie: str, dauer: float, sichern_s: float) -> None:
+async def fall(wie: str, dauer: float, sichern_s: float, melden_s: float = 0) -> None:
     """``sichern_s``: so lange braucht Home Assistant zum Sichern. Dauert es länger als ein Befehl, hat die Bremse schon begrenzt, bis
-    die Akku-Steuerung nachsieht, ob ihr „auto“ ankam – dann darf sie es nicht noch einmal schreiben."""
+    die Akku-Steuerung nachsieht, ob ihr „auto“ ankam – dann darf sie es nicht noch einmal schreiben. ``melden_s``: Erst so lange nach
+    dem Befehl zeigt die Integration des Wechselrichters den neuen Steuermodus (sie fragt ihn regelmäßig ab)."""
     hass = HomeAssistant(tempfile.mkdtemp())
     hass.set_state(CoreState.running)
     hass.config_entries = SimpleNamespace(async_entries=lambda *_a, **_k: [])
@@ -58,7 +59,10 @@ async def fall(wie: str, dauer: float, sichern_s: float) -> None:
             async with leitung:
                 await asyncio.sleep(dauer)
             befehle.append((round(time.monotonic() - t0[0], 1), f"{eid.split('.')[1]}={wert}"))
-        setze(eid, wert)
+        if melden_s and eid == st.steuermodus:
+            hass.loop.call_later(melden_s, setze, eid, wert)
+        else:
+            setze(eid, wert)
 
     async def schalten(call):
         setze(call.data["entity_id"], "on" if call.service == "turn_on" else "off")
@@ -100,7 +104,7 @@ async def fall(wie: str, dauer: float, sichern_s: float) -> None:
         t.async_start()
     await asyncio.sleep(0.1)
     setze(st.modus, "Laden aus Netz")
-    await asyncio.sleep(4 * dauer + 2 * sichern_s + 0.5)  # das Laden hat wirklich begonnen: auch der Beginn sichert erst
+    await asyncio.sleep(4 * dauer + 2 * sichern_s + 2 * melden_s + 0.5)  # das Laden hat wirklich begonnen: auch der Beginn sichert erst
     # gleich nach einem 30-s-Takt der Lade-Bremse: Sonst hülfe er ihr zufällig, und die Messung sagte nichts
     while not 1 <= time.time() % 30 <= 15:
         await asyncio.sleep(0.2)
@@ -119,9 +123,9 @@ async def fall(wie: str, dauer: float, sichern_s: float) -> None:
     await asyncio.sleep(WARTEN_S)
     ende = hass.states.get(st.steuermodus).state
     zuletzt = [b for b in befehle if b[1].startswith("steuermodus")]
-    check(f"{wie}, {dauer:g} s je Befehl, {sichern_s:g} s zum Sichern: die Begrenzung der Lade-Bremse bleibt stehen",
+    check(f"{wie}, {dauer:g} s je Befehl, {sichern_s:g} s zum Sichern{f', nach {melden_s:g} s gemeldet' if melden_s else ''}: die Begrenzung der Lade-Bremse bleibt stehen",
           vorher == "charge_from_grid" and ende == "pv_charge_limit", f"{ende}: " + ", ".join(f"{t:g} s {b}" for t, b in befehle))
-    check("… gleich nach „auto“", [b[1].split("=")[1] for b in zuletzt] == ["auto", "pv_charge_limit"] and zuletzt[-1][0] <= 2 * dauer + 1,
+    check("… gleich nach „auto“", [b[1].split("=")[1] for b in zuletzt] == ["auto", "pv_charge_limit"] and zuletzt[-1][0] <= 2 * dauer + melden_s + 1,
           zuletzt[-1][0] if zuletzt else "–")
     for t in treiber:
         t.async_stop()
@@ -130,7 +134,9 @@ async def fall(wie: str, dauer: float, sichern_s: float) -> None:
 
 async def main():
     await asyncio.gather(*(fall(wie, d, s) for wie in ("Ziel", "Höchstdauer", "Von Hand") for d in (0.01, 0.4, 0.7, 3)
-                           for s in (0.1, 1.2)))
+                           for s in (0.1, 1.2)),
+                         # „auto“ kommt und geht, während noch gesichert wird: 2.0 sieht es, weil es nebenher schon darauf wartet
+                         *(fall(wie, 0.01, s, 0.4) for wie in ("Ziel", "Höchstdauer", "Von Hand") for s in (0.1, 2.5)))
 
 
 asyncio.run(main())
