@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { haTest, karteZaehlt } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "0633b8d"; // Paket 1.75.1
+const BP_COMMIT = process.env.BP_COMMIT || "a8a933c"; // Paket 1.79.1
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -172,7 +172,7 @@ const nm = async (id) => (await zustand(id)).attributes.friendly_name || id;
 const nNL = await nm(NL), nMERKER = await nm(MERKER);
 check("Probelauf Stufe 1: „würde Netz-Ladeleistung auf 1200.0“ und Merker {s: 1}",
   (await bis(async () => { const w = wuerde(await logbuch(t3)); return w.some((m) => m.includes(`würde ${nNL} auf „1200.0“`))
-    && w.some((m) => m.includes(`würde ${nMERKER} auf „{"s": 1, "p": 1200,`)); }, 70000)) !== null, J(wuerde(await logbuch(t3))));
+    && w.some((m) => m.includes(`würde ${nMERKER} auf „{"s":1,"p":1200,`)); }, 70000)) !== null, J(wuerde(await logbuch(t3))));
 await zelle(3.41);
 check("Probelauf Stufe 2: „würde … auf 600.0“",
   (await bis(async () => wuerde(await logbuch(t3)).some((m) => m.includes(`würde ${nNL} auf „600.0“`)), 70000)) !== null,
@@ -225,7 +225,7 @@ async function ablauf() {  // derselbe Ablauf für 2.0 und 1.x; gibt die Zwische
 }
 const s4 = await ablauf();
 check("Aktiv: Laden aus Netz mit 2000 W", s4.geladen);
-check("Stufe 1 (3.40 V, 30 s): 1200 W, Merker {s: 1, p: 1200}", s4.stufe1 && s4.m1?.s === 1 && s4.m1?.p === 1200 && typeof s4.m1?.t === "number", J(s4.m1));
+check("Stufe 1 (3.40 V, 30 s): 1200 W, Merker {s: 1, p: 1200, n: 1}", s4.stufe1 && s4.m1?.s === 1 && s4.m1?.p === 1200 && s4.m1?.n === 1 && typeof s4.m1?.t === "number", J(s4.m1));
 check("Stufe 2 (3.41 V): 600 W, Merker {s: 2, p: 600}", s4.stufe2 && s4.m2?.s === 2 && s4.m2?.p === 600, J(s4.m2));
 check("Steuerung schreibt 2500 W: wieder 600 W", s4.wieder);
 check("Stufen-Helfer „Nur beobachten“: 2500 W zurück, Merker bleibt", s4.zurueck && s4.m3?.s === 2, J(s4.m3));

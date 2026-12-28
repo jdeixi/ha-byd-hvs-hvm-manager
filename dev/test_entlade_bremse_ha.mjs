@@ -13,7 +13,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "0633b8d"; // Paket 1.75.1
+const BP_COMMIT = process.env.BP_COMMIT || "a8a933c"; // Paket 1.79.1
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -113,6 +113,8 @@ const automationAn = async (eid, id) => {
 // Logbuch-Zeilen der Bremse (ohne die „würde …“ des Treibers), für den Vergleich mit 1.x
 const bremsZeilen = (log) => log.filter((m) => /^(bremst|gelöst|würde bremsen|nichts zu tun|lässt leer|aufgeräumt|Achtung|Notstromreserve ließ)/.test(m));
 const reserveWerte = async () => (await geschrieben()).filter((x) => x[0] === "notstromreserve").map((x) => Number(x[1]));
+// Nach dem Lösen bleibt der Merker mindestens 5 Minuten stehen (1.x B-239): Kommt die angehobene Reserve verspätet an, räumt der Takt sie weg
+const merkerSteht = async () => { try { const x = JSON.parse(await wert(MERKER)); return x.v === 5 && x.g === 12; } catch { return false; } };
 const istReserve = async (v) => Number(await wert(RES)) === v;
 
 async function ruhe() {  // alles zurück: Zelle gut, Ladestand 12 %, Entladen 800 W, Reserve 5 %, Merker leer
@@ -192,8 +194,8 @@ try { m = JSON.parse(await wert(MERKER)); } catch { /* leer */ }
 check("Aktiv: Merker {v: 5, g: 12, t}", m.v === 5 && m.g === 12 && typeof m.t === "number", await wert(MERKER));
 await zelle(3.10);
 await nachbau({ soc: 15 });
-check("Lösen: Reserve 5 %, Eingriff aus, Merker leer", (await bis(async () => (await istReserve(5)) && (await wert(EINGRIFF)) === "off"
-  && (await wert(MERKER)) === "", 150000)) !== null, J({ res: await wert(RES), eingriff: await wert(EINGRIFF), merker: await wert(MERKER) }));
+check("Lösen: Reserve 5 %, Eingriff aus, Merker bleibt noch stehen", (await bis(async () => (await istReserve(5)) && (await wert(EINGRIFF)) === "off"
+  && (await merkerSteht()), 150000)) !== null, J({ res: await wert(RES), eingriff: await wert(EINGRIFF), merker: await wert(MERKER) }));
 await sleep(1500);
 const liste4 = await geschrieben();
 check("Schreibvorgänge: Reserve 12, dann 5", J(await reserveWerte()) === J([12, 5]), J(liste4));
@@ -202,6 +204,8 @@ check("Logbuch: „bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.98
   log4[0] === "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %", J(log4));
 check("Logbuch: „gelöst (Ladestand 15 % – wieder über der Reserve) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 3.100 V“",
   log4[log4.length - 1] === "gelöst (Ladestand 15 % – wieder über der Reserve) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 3.100 V", J(log4));
+check("5 Minuten später: der Takt leert den Merker, Reserve bleibt 5 %", (await bis(async () => (await wert(MERKER)) === "", 480000)) !== null && (await istReserve(5))
+  && J(await reserveWerte()) === J([12, 5]), J({ merker: await wert(MERKER), wr: await reserveWerte() }));
 await ruhe();
 
 // ---- 5) Stufen-Helfer auf „Aus“ während des Eingriffs: löst sofort ----
@@ -270,7 +274,7 @@ await zelle(2.98);
 await bis(async () => (await istReserve(12)) && (await wert(EINGRIFF)) === "on", 90000);
 await zelle(3.10);
 await nachbau({ soc: 15 });
-await bis(async () => (await istReserve(5)) && (await wert(EINGRIFF)) === "off" && (await wert(MERKER)) === "", 150000);
+check("1.x: gelöst, Merker bleibt noch stehen wie in 2.0", (await bis(async () => (await istReserve(5)) && (await wert(EINGRIFF)) === "off" && (await merkerSteht()), 150000)) !== null, await wert(MERKER));
 await sleep(1500);
 check("1.x: gleiche Schreibvorgänge wie 2.0", J(await geschrieben()) === J(liste4), J(await geschrieben()));
 check("1.x: gleiches Logbuch wie 2.0", J(bremsZeilen(await logbuch(t8))) === J(log4), J({ bp: bremsZeilen(await logbuch(t8)), neu: log4 }));
