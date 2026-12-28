@@ -49,7 +49,7 @@ from typing import Any
 
 from homeassistant.components.logbook import async_log_entry
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_LOGBOOK_ENTRY, EVENT_STATE_CHANGED
+from homeassistant.const import EVENT_LOGBOOK_ENTRY, EVENT_STATE_CHANGED, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import CALLBACK_TYPE, Context, Event, HomeAssistant, State, callback
 from homeassistant.exceptions import (HomeAssistantError, InvalidEntityFormatError, NoEntitySpecifiedError,
                                       ServiceNotFound, TemplateError)
@@ -128,7 +128,7 @@ class Verbund:
     @callback
     def _filter(self, data: Any) -> bool:
         eid = data.get("entity_id")
-        return eid in self.gemeldet or any(eid in t.beobachtet for t in self.treiber)
+        return eid in self.gemeldet or eid in self.schatten or any(eid in t.beobachtet for t in self.treiber)
 
     def gemeldeter_stand(self, t: Treiber, entity_id: str) -> State | None:
         """Neben einer alten Automation der Zustand, den das letzte Ereignis gemeldet hat, sonst immer der in Home Assistant.
@@ -158,6 +158,10 @@ class Verbund:
         if eid in self.gemeldet:
             self.gemeldet[eid] = neu
         if not any(eid in t.beobachtet for t in self.treiber):
+            # Z-179: Ein Merker, auf den niemand wartet. Der echte neue Wert gilt; nur kurz nicht verfügbar ist keiner.
+            if (eid in self.schatten and alt is not None and neu is not None and alt.state != neu.state
+                    and not {alt.state, neu.state} & {STATE_UNAVAILABLE, STATE_UNKNOWN}):
+                del self.schatten[eid]
             return
         sichten = {id(t): (s.zustand if (s := self.sichtbar(t, eid)) is not None else None) for t in self.treiber}
         s = self.schatten.pop(eid, None)

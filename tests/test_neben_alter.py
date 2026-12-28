@@ -140,7 +140,8 @@ class Meldungen(unittest.TestCase):
         self.assertEqual((b.welt.zustand(MODUS), set(v.gemeldet)), ("Laden", {MODUS}))
 
     def test_nur_gelesen(self):
-        """Was ein Treiber nur liest, hört der Verbund mit, meldet es aber keinem; der Schatten bleibt."""
+        """Was ein Treiber nur liest, hört der Verbund mit, meldet es aber keinem. Der Schatten fällt, sobald sich der echte
+        Wert ändert (Z-179), nicht wenn er nur kurz nicht verfügbar ist."""
         eid = "input_text.merker"
         self.st[eid] = stand("a")
         self.assertFalse(self.v._filter({"entity_id": eid}))  # noqa: SLF001
@@ -150,8 +151,21 @@ class Meldungen(unittest.TestCase):
         self.assertEqual((self.b.welt.zustand(eid), self.a.welt.zustand(eid)), ("a", "b"))
         self.v.schatten_zustand(self.b, eid, "gedacht")
         self.b.gesehen.clear()
+        for von, nach in ((alt, stand("unavailable")), (stand("unavailable"), alt), (None, alt), (alt, None), (alt, alt)):
+            self.v._zustand(types.SimpleNamespace(data={"entity_id": eid, "old_state": von, "new_state": nach}))  # noqa: SLF001
+            self.assertEqual(self.b.welt.zustand(eid), "gedacht")
         self.v._zustand(types.SimpleNamespace(data={"entity_id": eid, "old_state": alt, "new_state": self.st[eid]}))  # noqa: SLF001
-        self.assertEqual((self.b.welt.zustand(eid), self.a.welt.zustand(eid), self.b.gesehen), ("gedacht", "b", []))
+        self.assertEqual((self.b.welt.zustand(eid), self.a.welt.zustand(eid), self.b.gesehen), ("b", "b", []))
+
+    def test_nur_gedacht_nie_gelesen(self):
+        """Auch ein Merker, den 2.0 schreibt, ohne ihn je zu lesen."""
+        eid = "input_text.merker"
+        self.st[eid] = stand("a")
+        self.v.schatten[eid] = T._Schatten("gedacht", {}, JETZT, self.b, JETZT)  # noqa: SLF001
+        self.v.gemeldet.pop(eid, None)
+        self.assertTrue(self.v._filter({"entity_id": eid}))  # noqa: SLF001
+        self.v._zustand(types.SimpleNamespace(data={"entity_id": eid, "old_state": stand("a"), "new_state": stand("b")}))  # noqa: SLF001
+        self.assertNotIn(eid, self.v.schatten)
 
     def test_entfernt_und_wieder_da(self):
         alt = self.st.pop(MODUS)

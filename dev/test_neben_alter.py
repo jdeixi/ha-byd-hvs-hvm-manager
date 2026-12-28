@@ -23,6 +23,7 @@ from custom_components.byd_hvs_manager.ausloeser_treiber import AusloeserTreiber
 from custom_components.byd_hvs_manager.treiber import Verbund  # noqa: E402
 
 AN, MODUS, FOLGE = "input_boolean.an", "input_select.modus", "input_text.folge"
+MERKER = "input_text.merker"  # liest der Ablauf nur, er wartet nicht darauf
 DAUER, TAKT, UHR, UM = "input_number.dauer", "input_number.takt", "input_number.uhr", "input_datetime.um"
 fehler = gesamt = 0
 
@@ -57,6 +58,9 @@ class Kern:
                 yield Aufruf("input_select.select_option", MODUS, {"option": "Laden"})
         elif a.id == "modus":
             yield Logbuch("x", f"modus: {a.alt} → {a.neu}")
+            if a.neu == "Laden":
+                yield Logbuch("x", f"merker: {w.zustand(MERKER)}")
+                yield Aufruf("input_text.set_value", MERKER, {"value": "von 2.0"})
         elif a.id != "uhr" or w.jetzt().timestamp() >= float(w.attribut(UM, "timestamp")):
             eid = {"dauer": DAUER, "uhr": UHR}.get(a.id, TAKT)
             alt = float(w.zustand(eid))
@@ -115,7 +119,7 @@ async def main():
         h.set_state(CoreState.running)
         for dom, conf in (("input_boolean", {"an": {}}), ("input_select", {"modus": {"options": ["Automatik", "Laden"]}}),
                           ("input_number", {k: {"min": 0, "max": 100, "initial": 0} for k in ("dauer", "takt", "uhr")}),
-                          ("input_datetime", {"um": {"has_date": True, "has_time": True}}),
+                          ("input_text", {"merker": {"initial": "Anfang"}}), ("input_datetime", {"um": {"has_date": True, "has_time": True}}),
                           ("automation", [ALTE])):
             assert await async_setup_component(h, dom, {dom: conf}), dom
         await h.async_block_till_done()
@@ -132,10 +136,13 @@ async def main():
         await asyncio.sleep(0.2)
 
         dienst = h.services.async_call
-        for _ in range(3):
+        davor = []
+        for i in range(3):
             await dienst("input_datetime", "set_datetime", {"entity_id": UM, "timestamp": int(time.time()) + 2}, blocking=True)
             await dienst("input_boolean", "turn_on", {"entity_id": AN}, blocking=True)
             await asyncio.sleep(2)
+            davor.append(t.welt.zustand(MERKER))
+            await dienst("input_text", "set_value", {"entity_id": MERKER, "value": f"von der alten {i}"}, blocking=True)
             await dienst("input_select", "select_option", {"entity_id": MODUS, "option": "Automatik"}, blocking=True)
             await dienst("input_boolean", "turn_off", {"entity_id": AN}, blocking=True)
             await asyncio.sleep(0.5)
@@ -146,6 +153,17 @@ async def main():
         check("Zustand: jedes Mal der Wechsel, den 2.0 gemacht hätte", art("an") == ["an: Automatik → Laden"] * 3, art("an"))
         check("Zustand: Jeder Wechsel kommt genau einmal an", art("modus") == ["modus: Automatik → Laden", "modus: Laden → Automatik"] * 3,
               art("modus"))
+        check("Merker, auf den niemand wartet: 2.0 rechnet mit seinem eigenen, bis die alte ihn stellt (Z-179)",
+              davor == ["von 2.0"] * 3 and art("merker") == ["merker: Anfang", "merker: von der alten 0", "merker: von der alten 1"], (davor, art("merker")))
+        await dienst("input_boolean", "turn_on", {"entity_id": AN}, blocking=True)
+        await asyncio.sleep(0.3)
+        st = h.states.get(MERKER)
+        for z in ("unavailable", st.state):
+            h.states.async_set(MERKER, z, st.attributes)
+        await h.async_block_till_done()
+        check("Merker nur kurz nicht verfügbar: der eigene bleibt", t.welt.zustand(MERKER) == "von 2.0", t.welt.zustand(MERKER))
+        await dienst("input_boolean", "turn_off", {"entity_id": AN}, blocking=True)
+        await dienst("input_select", "select_option", {"entity_id": MODUS, "option": "Automatik"}, blocking=True)
         check("Dauer: dieselben Schritte wie die alte", art("dauer") == [f"dauer: {i} → {i + 1}" for i in range(3)], art("dauer"))
         check("Uhrzeit aus einem Helfer: dieselben Schritte wie die alte", art("uhr") == [f"uhr: {i} → {i + 1}" for i in range(3)], art("uhr"))
         n = int(float(h.states.get(TAKT).state))

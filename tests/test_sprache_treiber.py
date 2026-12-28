@@ -51,6 +51,7 @@ def _laden() -> dict[str, types.ModuleType]:
     ha["homeassistant.core"].callback = lambda f: f
     ha["homeassistant.components.logbook"].async_log_entry = lambda _h, *a: LOGBUCH.append(a)
     ha["homeassistant.const"].EVENT_LOGBOOK_ENTRY = "logbook_entry"
+    ha["homeassistant.const"].STATE_UNAVAILABLE, ha["homeassistant.const"].STATE_UNKNOWN = "unavailable", "unknown"
     ha["homeassistant.util"].dt = ha["homeassistant.util.dt"]
     ha["homeassistant.util.dt"].utc_from_timestamp = lambda t: datetime.fromtimestamp(t, timezone.utc)
     ha["homeassistant.util.dt"].as_local = lambda d: d
