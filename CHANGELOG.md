@@ -14,6 +14,8 @@ Behoben:
     stellen sie es richtig, auch für frühere Tage. Das Energie-Dashboard von Home Assistant zeigt weiter den falschen Betrag, am
     besten ist darum ein Sensor in €/kWh.
   - Sensoren in €/kWh und feste Preise ergeben dasselbe wie bisher.
+- **Kostal und SMA steuern:** Konnte der Gerätetest das Netzladen nicht zeigen, weil der Akku vorher schon ähnlich stark lud, nannte der
+  Hinweis ein Häkchen, das längst gesetzt war. Jetzt sagt er, wann du den Test noch einmal starten sollst.
 
 Anleitungen:
 

@@ -369,7 +369,8 @@ class KostalFrei(Basis):
         netz = {(TE.NETZLADEN, w): None for w in (500, 1500, 3000)}
         unklar = TE.NICHT_PRUEFBAR
         for modus, weg, grund in (
-                (LADEN, netz, "nicht_belegt_laden"), (LADEN, {**netz, (TE.NETZLADEN, 500): unklar}, "nicht_belegt_laden"),
+                (LADEN, netz, "nicht_belegt_laden"), (LADEN, {**netz, (TE.NETZLADEN, 500): unklar}, "laden_unklar"),
+                (LADEN, {**netz, (TE.NETZLADEN, 500): TE.UEBERSPRUNGEN}, "nicht_belegt_laden"),  # ohne Häkchen
                 (LADEN, {**netz, (TE.NETZLADEN, 500): NICHT}, "test_widerlegt"),
                 (LADEN, {**netz, (TE.NETZLADEN, 500): unklar, (TE.NETZLADEN, 3000): NICHT}, "test_widerlegt"),
                 (ENTLADEN, {(TE.ENTLADEN, 500): None}, "nicht_belegt_entladen"),
@@ -680,6 +681,8 @@ class SmaFrei(Basis):
         netz = {(TE.NETZLADEN, w): None for w in (500, 1500, 3000)}
         for modus, weg, grund in (
                 (LADEN, netz, "nicht_belegt_laden"), (LADEN, {**netz, (TE.NETZLADEN, 500): NICHT}, "test_widerlegt"),
+                (LADEN, {**netz, (TE.NETZLADEN, 500): TE.UEBERSPRUNGEN}, "nicht_belegt_laden"),  # ohne Häkchen
+                (LADEN, {**netz, (TE.NETZLADEN, 500): TE.NICHT_PRUEFBAR}, "laden_unklar"),
                 (ENTLADEN, {(TE.ENTLADEN, 500): None}, "nicht_belegt_entladen"),
                 (ENTLADEN, {(TE.ENTLADEN, 500): TE.UEBERSPRUNGEN}, "nicht_belegt_entladen"),  # ohne Häkchen
                 (ENTLADEN, {(TE.ENTLADEN, 500): TE.NICHT_PRUEFBAR}, "entladen_unklar"),  # lief, aber wie eine bloße Grenze
@@ -830,8 +833,8 @@ class Texte(unittest.TestCase):
 
     GEMEINSAM = ("haekchen_fehlt", "allein_fehlt", "probe_fehlt", "modell", "steuerung_weg", "modell_fehlt",
                  "firmware_fehlt", "test_fehlt", "kein_befehl", "nicht_in_dieser_fassung", "nicht_belegt",
-                 "nicht_belegt_laden", "nicht_belegt_entladen", "nicht_belegt_laden_sperren", "test_widerlegt",
-                 "test_widerlegt_teil_1", "rueckfall_unbelegt")
+                 "nicht_belegt_laden", "nicht_belegt_entladen", "nicht_belegt_laden_sperren", "laden_unklar",
+                 "test_widerlegt", "test_widerlegt_teil_1", "rueckfall_unbelegt")
     AUFRUFER = ("geraetetest_laeuft", "befehl_laeuft")  # lehnt ``wr_steuern`` selbst ab
     EIGENE = {KS: ("byte_reihenfolge", "wartezeit", "ui_fehlt", "beenden_unbelegt", "beenden_widerlegt", "offen_fehlt",
                    "offen_ausserhalb", "netz_nicht_erlaubt", "grenze_unbelegt", "grenze_widerlegt"),
@@ -1162,8 +1165,8 @@ class Texte(unittest.TestCase):
     def test_genannt_wird_der_teil_der_es_misst(self):
         """Sonst drückt jemand denselben Knopf immer wieder. Wo kein Test hilft, steht auch keiner."""
         teil_1 = {"nicht_belegt", "nicht_belegt_laden", "nicht_belegt_entladen", "nicht_belegt_laden_sperren",
-                  "test_widerlegt_teil_1", "test_widerlegt_entladen", "entladen_unklar", "rueckfall_unbelegt_teil_1", "offen_fehlt",
-                  "test_fehlt"}
+                  "test_widerlegt_teil_1", "test_widerlegt_entladen", "entladen_unklar", "laden_unklar", "rueckfall_unbelegt_teil_1",
+                  "offen_fehlt", "test_fehlt"}
         teil_2 = {"test_widerlegt", "beenden_unbelegt", "beenden_widerlegt", "grenze_unbelegt", "grenze_widerlegt",
                   "sperre_unbelegt", "sperre_widerlegt", "rueckfall_unbelegt"}
         for modul, wr in self.HERSTELLER.items():

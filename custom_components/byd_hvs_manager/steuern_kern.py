@@ -957,6 +957,11 @@ TEXTE: dict[str, tuple[str, str]] = {
                            "The device test has not shown yet that this command works. It only checks it with the tick "
                            "“Grid charging is allowed for me” in the dialog “{wr} device test”. Then press “Start {wr} "
                            "device test”."),
+    # Der Schritt lief, das Häkchen ist also gesetzt
+    "laden_unklar": ("Der Gerätetest konnte das noch nicht zeigen, meist weil der Akku vorher schon ähnlich stark lud. Drücke "
+                     "„{wr}-Gerätetest starten“ noch einmal, am besten am Abend.",
+                     "The device test could not show this yet, usually because the battery was already charging at a similar "
+                     "power. Press “Start {wr} device test” again, preferably in the evening."),
     "test_widerlegt": ("Im Gerätetest hat der {wr} das nicht getan. Willst du es noch einmal prüfen, drücke "
                        "„{wr}-Gerätetest Teil 2 starten“.",
                        "In the device test the {wr} did not do this. If you want to check it again, press “Start {wr} "

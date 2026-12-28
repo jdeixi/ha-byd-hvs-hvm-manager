@@ -229,6 +229,8 @@ def unbelegt(modus: str, daten: dict[str, Any], rahmen: TE.Rahmen, nur_teil_1: t
     """Warum ein nicht belegter Befehl gesperrt ist. ``nur_teil_1``: Modi, die Teil 2 des Gerätetests nicht misst."""
     if TE.widerlegt(daten, rahmen, BEFEHL[modus]):
         return "test_widerlegt_teil_1" if modus in nur_teil_1 else "test_widerlegt"
+    if modus == SK.LADEN and TE.unklar(daten, rahmen, TE.NETZLADEN):
+        return "laden_unklar"
     return NIE_GEMESSEN[modus]
 
 
