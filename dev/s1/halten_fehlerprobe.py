@@ -517,8 +517,8 @@ M = [
  ('text = "w_ziel_sperre" if self._an(w, r.merker) else "w_ziel"', 'text = "w_ziel"'),
  ('text = "w_ziel_sperre" if self._an(w, r.merker) else "w_ziel"', 'text = "w_ziel_sperre"'),
  ('"titel_nicht" if a.id == "an" else "titel", lambda', '"titel", lambda'),
- ('sperre=t["w_sperre"] if nur_lauf else "")', 'sperre="")'),
- ('sperre=t["w_sperre"] if nur_lauf else "")', 'sperre=t["w_sperre"] if sperre else "")'),
+ ('res=ganz(zahl(w.zustand(r.reserve), 0)), sperre=t["w_sperre"] if nur_lauf else "")', 'res=ganz(zahl(w.zustand(r.reserve), 0)), sperre="")'),
+ ('res=ganz(zahl(w.zustand(r.reserve), 0)), sperre=t["w_sperre"] if nur_lauf else "")', 'res=ganz(zahl(w.zustand(r.reserve), 0)), sperre=t["w_sperre"] if sperre else "")'),
  # … danach
  ('+ (60 if s.gewartet else 300):\n                hindernis', '+ 300:\n                hindernis'),
  ('+ (60 if s.gewartet else 300):\n                hindernis', '+ 60:\n                hindernis'),

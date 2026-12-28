@@ -1923,13 +1923,22 @@ def _b271(add):
       + [(at(18), BACKUP, "on", None)], eingaben=AUSFALL, soc_weg=(at(16, 5), at(40)))
     x("Ladestand kommt zurück: der Start hält neu", _mit_lage(lambda s: s.st[HOLD] == "on" and float(s.st[VORHER]) == 5 and not _unlesbar(s)), nach(),
       soc_weg=(at(16, 5), at(17)))
+    # Der gescheiterte Start wartet nach einem Moduswechsel 20 s; wird darin wieder eingeschaltet, übernimmt der neue Start (Reserve bleibt oben)
+    add("R in der Pause nach dem Moduswechsel wieder eingeschaltet", 12, _mit_lage(lambda s: s.st[HOLD] == "on" and float(s.st[VORHER]) == 5 and 5 not in [v for _, v in s.web]),
+        soc=62, ziel=60, vorher=5, reserve=60, soc_weg=(at(0, 30), at(4, 5)),
+        user_events=start_halten(120) + [(at(3, 50), MODUS, "Laden aus Netz", U), (at(4, 12), HOLD, "on", U)])
+    # In derselben Sekunde aus und wieder ein: Der erste Start merkt sich die Reserve erst, nachdem der zweite ausgelöst hat
+    x("aus und ein in einer Sekunde, dann bleibt der Ladestand weg", _mit_lage(lambda s: s.st[HOLD] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0
+                                                                          and len(s.notes) == 2 and hat(s.notes[-1][2], wieder5)),
+      start_halten(120) + [(at(1, 20), HOLD, "off", U), (at(1, 20), HOLD, "on", U)], 12, soc_weg=[(at(0, 50), at(1, 40)), (at(1, 45), at(11))], web_dauer=40)
 
 
 # ---- Zufällige Abfolgen: Ausfälle des Ladestands, Umschalten, Neustarts und Abstürze durcheinander ----
 
 ZUFALL = (*range(60), 151)
-ENG = (*range(40), 84, 97, 107, 162, 197, 241, 262, 447, 535)
-# Nicht dabei sind Folgen, in denen der Blueprint sein eigenes Ausschalten für ein fremdes hält, weil schon ein Lauf wartet (z. B. 330, 464)
+ENG = (*range(40), 84, 97, 107, 162, 197, 241, 262, 447, 535,
+       171, 407, 547)  # B-271: beim Warten ausgeschaltet, mit Entladesperre und ohne nötigen Ladestand, Ende in 1–5 min
+# Nicht dabei sind Folgen, in denen der Blueprint sein eigenes Ausschalten für ein fremdes hält, weil schon ein Lauf wartet (z. B. 330, 464, eng 62)
 
 
 def zufall(i):
