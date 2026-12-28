@@ -16,6 +16,11 @@ Behoben:
   - Sensoren in €/kWh und feste Preise ergeben dasselbe wie bisher.
 - **Kostal und SMA steuern:** Konnte der Gerätetest das Netzladen nicht zeigen, weil der Akku vorher schon ähnlich stark lud, nannte der
   Hinweis ein Häkchen, das längst gesetzt war. Jetzt sagt er, wann du den Test noch einmal starten sollst.
+- **Alte Karten kamen den neuen zuvor:** Sind die Karten von 1.x noch einzeln eingetragen, lief bei langsamem Netz manchmal die alte
+  statt der neuen. Der Browser merkt sich die Karten von 2.0 jetzt bis zum nächsten Update, damit sind sie rechtzeitig da. Nur beim
+  ersten Aufruf nach einem Update kann es noch vorkommen. Lade die Seite dann ganz neu.
+- **Nur beobachten:** Weicht 2.0 einmal von der alten Automation ab, rechnete es manchmal bis zum nächsten Neustart mit seinem eigenen
+  gedachten Merker weiter. Jetzt gilt wieder der echte, sobald ihn die alte Automation ändert.
 
 Anleitungen:
 
