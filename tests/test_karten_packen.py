@@ -4,6 +4,7 @@ import gzip
 import importlib.util
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -22,7 +23,8 @@ class Kennung(unittest.TestCase):
 
     def setUp(self):
         self._t = tempfile.TemporaryDirectory()
-        self.o = Path(self._t.name)
+        self.o = Path(self._t.name) / "manager" / "frontend"  # wie echt: Der Ordner der Integration liegt darüber
+        self.o.mkdir(parents=True)
         (self.o / "a.js").write_bytes(GROSS)
         (self.o / "b.js").write_bytes(b"//b")
         self.vorher = KP.kennung(self.o)
@@ -52,8 +54,19 @@ class Kennung(unittest.TestCase):
         os.utime(self.o / "a.js", ns=(s.st_atime_ns, s.st_mtime_ns + 10**9))
         self.assertNotEqual(KP.kennung(self.o), self.vorher)
 
+    def test_ordner_weg_und_zurueck(self):
+        """Der Rückweg per Umbenennen: An den Dateien ändert sich nichts, unter dem alten Pfad lag aber inzwischen etwas anderes."""
+        da, weg = self.o.parent, self.o.parent.with_name("manager-b23")
+        zeiten = [(p.stat().st_mtime_ns, p.stat().st_ctime_ns) for p in KP._js(self.o)]  # noqa: SLF001
+        time.sleep(0.05)  # Linux misst die Zeiten nur auf einige Millisekunden genau
+        os.rename(da, weg)
+        os.rename(weg, da)
+        self.assertEqual([(p.stat().st_mtime_ns, p.stat().st_ctime_ns) for p in KP._js(self.o)], zeiten)  # noqa: SLF001
+        self.assertNotEqual(KP.kennung(self.o), self.vorher)
+
     def test_ordner_fehlt(self):
-        self.assertEqual(KP.kennung(self.o / "weg"), KP.kennung(self.o / "weg"))
+        with self.assertRaises(OSError):  # karten.async_an nimmt dann den Pfad ohne Zwischenspeicher
+            KP.kennung(self.o / "gibt" / "es" / "nicht")
 
 
 class Packen(unittest.TestCase):
