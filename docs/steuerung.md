@@ -699,6 +699,7 @@ du selbst etwas aus, gilt das sofort. Das trifft vor allem Anlagen, deren Ladest
 Wechselrichter.
 
 Laden & Halten braucht den Ladestand beim Start. Fehlt er, wartet es bis zu 3 Minuten, startet dann nicht und meldet das.
+Stand vom Halten davor noch eine höhere Notstromreserve, stellt es sie dabei gleich zurück.
 
 ## Sicherheit
 

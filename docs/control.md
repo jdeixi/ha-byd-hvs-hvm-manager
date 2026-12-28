@@ -687,7 +687,7 @@ switch something off yourself, that takes effect at once. This mainly affects sy
 BYD sensor and not from the inverter.
 
 Charge & hold needs the state of charge when it starts. If it is missing, it waits for up to 3 minutes, then does not
-start and tells you so.
+start and tells you so. If a higher backup reserve was still set from holding before, it puts that back at once.
 
 ## Safety
 
