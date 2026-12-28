@@ -204,7 +204,7 @@ check("Logbuch: „bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.98
   log4[0] === "bremst: Notstromreserve 5 → 12 % · tiefste Zelle M2.8 2.980 V · Entladen 0.8 kW · Ladestand 12 %", J(log4));
 check("Logbuch: „gelöst (Ladestand 15 % – wieder über der Reserve) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 3.100 V“",
   log4[log4.length - 1] === "gelöst (Ladestand 15 % – wieder über der Reserve) · Notstromreserve wieder 5 % · tiefste Zelle M2.8 3.100 V", J(log4));
-check("5 Minuten später: der Takt leert den Merker, Reserve bleibt 5 %", (await bis(async () => (await wert(MERKER)) === "", 480000)) !== null && (await istReserve(5))
+check("der nächste 10-min-Takt nach 5 Minuten leert den Merker, Reserve bleibt 5 %", (await bis(async () => (await wert(MERKER)) === "", 960000)) !== null && (await istReserve(5))
   && J(await reserveWerte()) === J([12, 5]), J({ merker: await wert(MERKER), wr: await reserveWerte() }));
 await ruhe();
 

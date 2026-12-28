@@ -13,7 +13,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
-const BP_COMMIT = process.env.BP_COMMIT || "a4e868f"; // Paket 1.78.0
+const BP_COMMIT = process.env.BP_COMMIT || "a8a933c"; // Paket 1.79.1
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
 const NEU = "byd_hvs_manager", dir = process.argv[2], FAELLE = process.argv.slice(3);
@@ -250,7 +250,7 @@ if (dran("blind")) {
   await lage(77, 65);
   await takt();
   check("nicht lesbar: festes Ziel 74 aus dem Gemerkten", (await wert(ZIEL)) === "74.0" && (await merker())?.x === 0
-    && agZeilen(await logbuch(t5)).some((m) => m.startsWith("Zellwerte der Module seit 10 min nicht lesbar – festes Ziel 74 % · ")), J({ m: await merker(), log: agZeilen(await logbuch(t5)) }));
+    && agZeilen(await logbuch(t5)).some((m) => m.startsWith("Zellwerte der Module seit 15 min nicht lesbar – festes Ziel 74 % · ")), J({ m: await merker(), log: agZeilen(await logbuch(t5)) }));
   await ruhe();
   await suchend('{"a":0}');
   const t6 = await haJetzt();
