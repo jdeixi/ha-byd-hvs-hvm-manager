@@ -443,6 +443,11 @@ def widerlegt(daten: dict[str, Any], rahmen: Rahmen, befehl: str) -> bool:
     return FOLGT_NICHT in _urteile(daten, rahmen, befehl).values()
 
 
+def unklar(daten: dict[str, Any], rahmen: Rahmen, befehl: str) -> bool:
+    """Lief der Schritt zu diesem Befehl, ohne etwas zu zeigen (bei irgendeiner Leistung)? Ohne Häkchen ist er übersprungen."""
+    return NICHT_PRUEFBAR in _urteile(daten, rahmen, befehl).values()
+
+
 def hoechste_leistung(daten: dict[str, Any], rahmen: Rahmen, befehl: str) -> int | None:
     """Höchste befohlene Leistung (W), der das Gerät folgte – nur unterhalb der kleinsten, der es nicht folgte.
     Nur Netzladen und Entladen: Eine belegte Grenze von 500 W ist keine Höchstleistung."""

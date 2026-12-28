@@ -58,6 +58,13 @@ TEXTE: dict[str, tuple[str, str]] = {
                               "The device test has not shown yet that this command works. It needs the tick “Discharging at "
                               "500 W is allowed for me, also into the grid” in the dialog “SMA device test”. Then press "
                               "“Start SMA device test”."),
+    # Der Schritt lief, das Häkchen ist also gesetzt; abends geht er immer so aus (``sma_geraetetest.wie_grenze``)
+    "entladen_unklar": ("Der Gerätetest konnte das noch nicht zeigen, meist weil der Akku schon von selbst fürs Haus entlud. "
+                        "Drücke „SMA-Gerätetest starten“ noch einmal, wenn der Akku mit Sonne lädt oder das Haus weniger als "
+                        "200 W braucht.",
+                        "The device test could not show this yet, usually because the battery was already discharging for the "
+                        "house. Press “Start SMA device test” again while the sun is charging the battery or the house needs "
+                        "less than 200 W."),
     "test_widerlegt_entladen": ("Im Gerätetest hat der SMA das nicht getan. Willst du es noch einmal prüfen, drücke "
                                 "„SMA-Gerätetest starten“. Der Akku muss dabei aus der Sonne laden.",
                                 "In the device test the SMA did not do this. If you want to check it again, press “Start "
@@ -126,6 +133,8 @@ def _gesperrt(modus: str, daten: dict[str, Any], rahmen: TE.Rahmen | None) -> st
     if zu_klein or not TE.belegt(daten, rahmen, BEFEHL[modus]):
         if modus == SK.ENTLADEN and TE.widerlegt(daten, rahmen, TE.ENTLADEN):
             return "test_widerlegt_entladen"  # Teil 2 läuft ohne Sonne: Da sähe es aus wie eine bloße Grenze
+        if modus == SK.ENTLADEN and TE.unklar(daten, rahmen, TE.ENTLADEN):
+            return "entladen_unklar"
         return unbelegt(modus, daten, rahmen, SPERREN)
     return _rueckfall(modus, daten, rahmen)
 

@@ -39,6 +39,9 @@ Neu:
 
 Behoben:
 
+- **SMA steuern, „Entladen“ gesperrt:** Lief der Schritt im Gerätetest schon, konnte aber nichts zeigen, nannte der Hinweis trotzdem das
+  Häkchen, das längst gesetzt war. Jetzt sagt er, was fehlt: Teil 1 noch einmal, wenn der Akku mit Sonne lädt oder das Haus weniger
+  als 200 W braucht.
 - **Leistungssensor in kW oder MW:** Hast du ihn in Home Assistant umgestellt, nahmen Tagesarchiv und Tageslogs die Zahl trotzdem als
   Watt. Jetzt rechnen sie um. Schon geschriebene Tage ändern sich nicht.
 - **„Rückstand je Modul“** blieb leer, wenn nach einem Umbau Module mit einer anderen Zahl an Zellen im Turm steckten.

@@ -681,7 +681,8 @@ class SmaFrei(Basis):
         for modus, weg, grund in (
                 (LADEN, netz, "nicht_belegt_laden"), (LADEN, {**netz, (TE.NETZLADEN, 500): NICHT}, "test_widerlegt"),
                 (ENTLADEN, {(TE.ENTLADEN, 500): None}, "nicht_belegt_entladen"),
-                (ENTLADEN, {(TE.ENTLADEN, 500): TE.NICHT_PRUEFBAR}, "nicht_belegt_entladen"),
+                (ENTLADEN, {(TE.ENTLADEN, 500): TE.UEBERSPRUNGEN}, "nicht_belegt_entladen"),  # ohne Häkchen
+                (ENTLADEN, {(TE.ENTLADEN, 500): TE.NICHT_PRUEFBAR}, "entladen_unklar"),  # lief, aber wie eine bloße Grenze
                 (ENTLADEN, {(TE.ENTLADEN, 500): NICHT}, "test_widerlegt_entladen"),
                 (KEIN_LADEN, {(TE.LADEN_SPERREN, 0): None}, "nicht_belegt_laden_sperren"),
                 (KEIN_LADEN, {(TE.LADEN_SPERREN, 0): NICHT}, "test_widerlegt_teil_1"),
@@ -834,7 +835,7 @@ class Texte(unittest.TestCase):
     AUFRUFER = ("geraetetest_laeuft", "befehl_laeuft")  # lehnt ``wr_steuern`` selbst ab
     EIGENE = {KS: ("byte_reihenfolge", "wartezeit", "ui_fehlt", "beenden_unbelegt", "beenden_widerlegt", "offen_fehlt",
                    "offen_ausserhalb", "netz_nicht_erlaubt", "grenze_unbelegt", "grenze_widerlegt"),
-              MS: ("sperre_unbelegt", "sperre_widerlegt", "test_widerlegt_entladen", "rueckfall_unbelegt_teil_1",
+              MS: ("sperre_unbelegt", "sperre_widerlegt", "entladen_unklar", "test_widerlegt_entladen", "rueckfall_unbelegt_teil_1",
                    "rueckfall_zu_lang")}
     HERSTELLER = {KS: "Kostal", MS: "SMA"}
     KURZ = (SK.AUS, SK.BEREIT, SK.STEUERT, SK.WARTET, SK.GESTOERT, SK.GESPERRT, SK.BIS_AUTOMATIK, SK.BIS_FREIGABE)
@@ -964,7 +965,7 @@ class Texte(unittest.TestCase):
         nummern = {n for r in (KL.REGISTER, SL.REGISTER) for n, *_ in r.values()} | {*KW.ERLAUBT, *SW.ERLAUBT, SL.JA}
 
         def pruefen(modul, code, de, t):
-            self.assertEqual({int(n) for n in re.findall(r"\d{3,}", t)} & nummern, set(), t)
+            self.assertEqual({int(n) for n in re.findall(r"\d{3,}(?!\d| W)", t)} & nummern, set(), t)
             self.assertNotRegex(t, r"(?i)register|sollwert|setpoint|rückfall|fallback|belegt|proven|„auto“|“auto”|≠|byte")
             self.assertNotRegex(re.sub("[„“][^“”]*[“”]", "", t), "(?i)modbus")  # nur im Namen einer Einstellung
 
@@ -1161,7 +1162,7 @@ class Texte(unittest.TestCase):
     def test_genannt_wird_der_teil_der_es_misst(self):
         """Sonst drückt jemand denselben Knopf immer wieder. Wo kein Test hilft, steht auch keiner."""
         teil_1 = {"nicht_belegt", "nicht_belegt_laden", "nicht_belegt_entladen", "nicht_belegt_laden_sperren",
-                  "test_widerlegt_teil_1", "test_widerlegt_entladen", "rueckfall_unbelegt_teil_1", "offen_fehlt",
+                  "test_widerlegt_teil_1", "test_widerlegt_entladen", "entladen_unklar", "rueckfall_unbelegt_teil_1", "offen_fehlt",
                   "test_fehlt"}
         teil_2 = {"test_widerlegt", "beenden_unbelegt", "beenden_widerlegt", "grenze_unbelegt", "grenze_widerlegt",
                   "sperre_unbelegt", "sperre_widerlegt", "rueckfall_unbelegt"}
@@ -1201,6 +1202,7 @@ class Texte(unittest.TestCase):
                 self.assertIn(f" {SK.LEISTUNG_MIN_W} W", modul.text("leistung_klein", de))
             for code in ("rueckfall_unbelegt", "rueckfall_unbelegt_teil_1", "rueckfall_zu_lang"):
                 self.assertIn(f" {minuten} ", MS.text(code, de))
+            self.assertIn(f" {KG.LEISTUNG_W - KG.NAH_W:.0f} W", MS.text("entladen_unklar", de))  # ``wie_grenze``
             for w in (KS.OFFEN_MIN_W, KW.GRENZE_MAX_W):
                 self.assertIn(f" {w:.0f} ", KS.text("offen_ausserhalb", de))
             self.assertIn(f" {KG.ENTLADEN_ABSTAND} ", KS.text("nicht_belegt_entladen", de))
