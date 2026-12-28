@@ -735,7 +735,8 @@ Das gilt für SMA und Kostal und für beide Teile.
 Hat der Gerätetest gezeigt, dass dein Wechselrichter folgt, darf 2.0 ihn **auf deinen Befehl** steuern: aus dem Netz
 laden, ins Netz entladen, Entladen sperren, Laden sperren. Ohne die Häkchen unten ändert sich nichts.
 
-**Bisher ist das nur an nachgebauten Geräten ausprobiert, noch nie an einem echten.** Bleib beim ersten Mal dabei.
+**Bisher ist das fast nur an nachgebauten Geräten ausprobiert.** An einem echten SMA lief einmal kurz das Netzladen, an einem
+echten Kostal noch nichts. Bleib beim ersten Mal dabei.
 
 **Voraussetzungen:**
 

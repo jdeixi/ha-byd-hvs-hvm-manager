@@ -736,7 +736,8 @@ This applies to SMA and Kostal and to both parts.
 Once the device test has shown that your inverter follows, 2.0 may control it **at your command**: charge from the grid,
 discharge to the grid, block discharging, block charging. Without the ticks below nothing changes.
 
-**So far this has only been tried with simulated devices, never with a real one.** Be there yourself the first time.
+**So far this has almost only been tried with simulated devices.** On a real SMA, charging from the grid ran once for a short
+time, on a real Kostal nothing yet. Be there yourself the first time.
 
 **What you need:**
 
