@@ -812,6 +812,8 @@
     "marker {name} off": "markering {name} uit",
     "storage control mode to “auto”": "opslagregelmodus op “auto”",
     "script {name}": "script {name}",
-    "self-consumption to automatic": "eigen verbruik op automatisch"
+    "self-consumption to automatic": "eigen verbruik op automatisch",
+    "stage of {name} to “Off”": "stand van {name} op “Uit”",
+    "stage of {name} still “Active”": "stand van {name} nog op “Actief”"
   }
 }

@@ -67,7 +67,8 @@ def lade_bremse_einstellungen(options: dict[str, Any], sprache_code: str | None)
         freigabe=int(freigabe) if freigabe == int(freigabe) else freigabe,
         opt_auto=str(options.get("st_opt_auto") or STEUER_OPTIONEN["st_opt_auto"][1]),
         opt_pv_grenze=str(e["opt_pv_grenze"] or LADE_BREMSE_EINSTELLUNGEN["lb_opt_pv"][1]),
-        skript=skript, sprache=sprache(sprache_code))
+        skript=skript, sprache=sprache(sprache_code),
+        umgestellt=tuple(str(options.get(k) or STEUER_OPTIONEN[k][1]) for k in ("st_opt_laden", "st_opt_entladen")))
 
 
 class LadeBremseTreiber(AusloeserTreiber):
@@ -85,8 +86,8 @@ class LadeBremseTreiber(AusloeserTreiber):
 
     def _stand(self) -> tuple:
         o = self.entry.options
-        keys = (CONF_LADE_BREMSE_STUFE, CONF_LADE_BREMSE_SKRIPT, "st_opt_auto", *LADE_BREMSE_GEMEINSAM, *LADE_BREMSE_ROLLEN,
-                *LADE_BREMSE_EINSTELLUNGEN, *LADE_BREMSE_LADE_GRENZE)
+        keys = (CONF_LADE_BREMSE_STUFE, CONF_LADE_BREMSE_SKRIPT, "st_opt_auto", "st_opt_laden", "st_opt_entladen",
+                *LADE_BREMSE_GEMEINSAM, *LADE_BREMSE_ROLLEN, *LADE_BREMSE_EINSTELLUNGEN, *LADE_BREMSE_LADE_GRENZE)
         return tuple(str(o.get(k)) for k in keys)
 
     def _bauen(self) -> bool:

@@ -14,7 +14,13 @@ Die Karte von 1.x macht das im Browser, solange die Seite offen ist. In 2.0 läu
 - **Wechselrichter weicht ab:** Speicher-Steuermodus nicht „auto“, ohne dass Lade-Bremse, Kalibrierhilfe oder die
   Lade-Grenze das erklären.
 - **Offen** (Endkontrolle): Modus nicht „Automatik“, was noch läuft, Sperre, „Reserve vorher“ noch gesetzt (Laden &
-  Halten stellt die Notstromreserve noch zurück), Wechselrichter weicht ab.
+  Halten stellt die Notstromreserve noch zurück), Wechselrichter weicht ab, eine Stufe steht noch auf „Aktiv“.
+- **Stufen** (1.x B-255): Ließ sich eine nicht umstellen und steht sie seither unverändert auf „Aktiv“, gibt es einen zweiten
+  Versuch, danach ist sie „offen“. Stellt der Nutzer sie selbst wieder auf „Aktiv“, bleibt sie so.
+- **Merker der drei Sperren** (Ladesperre, Entladesperre, Kalibrierhilfe; 1.x B-242): An ihnen erkennt die Funktion, dass sie noch
+  lösen muss, und versucht es immer wieder. Sie gehen erst aus, wenn der Steuermodus lesbar ist und nicht mehr sperrt
+  (``sperrt``). Ohne sie bliebe der Akku gesperrt, sobald der Wechselrichter mit der Sperre zurückkommt.
+- **Kein „auto“** gegen eine Sperre, die Laden & Halten gerade hält, etwa neu gestartet während des Ablaufs (``halten_sperrt``).
 """
 
 from __future__ import annotations
@@ -41,7 +47,9 @@ BLEIBEN = {"brk": "lb_stufe", "charge_cap": "lg_stufe", "dis": "eb_stufe"}
 MAX_S = 300  # Endkontrolle höchstens 5 min (wie AKS_RS_MAX)
 KARENZ_S = 60  # nach dem Umstellen: so lange ohne Lauf, bevor nachgeholfen wird
 NACH_HILFE_S = 60  # so lange nach dem Nachhelfen, dann „nicht alles“
+NOCHMAL_S = 20  # so lange nach einer abgelehnten Stufe: zweiter Versuch
 TAKT_S = 3
+FEHLT = ("unavailable", "unknown", "none", "")
 
 NAMEN = {
     "de": {"charge": "Akku-Modus „{modus}“", "hold": "Laden & Halten", "zp": "Zeitplan", "full": "Vollladen",
@@ -71,13 +79,14 @@ TEXTE = {
            "fehlgeschlagen": "Nicht alles zurückgesetzt: {liste}. Bitte Wechselrichter und Automationen ansehen.",
            "notstrom": "Abgebrochen: Notstrom", "nichts": "nichts", "h_merker": "Merker {name} aus",
            "h_modus": "Steuermodus auf „auto“", "h_skript": "Skript {name}", "h_eig": "Eigenverbrauch auf Automatik",
-           "stufe": "{name} {stufe}"},
+           "stufe": "{name} {stufe}", "h_stufe": "Stufe von {name} auf „Aus“", "w_stufe": "Stufe von {name} noch „Aktiv“"},
     "en": {"titel": "Reset everything", "start": "Reset started · running: {lief} · stages before: {stufen}",
            "fertig": "Reset done", "nachgeholfen": "Reset done · also set: {liste}",
            "fehlgeschlagen": "Not everything reset: {liste}. Please check the inverter and automations.",
            "notstrom": "Cancelled: backup power", "nichts": "nothing", "h_merker": "marker {name} off",
            "h_modus": "storage control mode to “auto”", "h_skript": "script {name}",
-           "h_eig": "self-consumption to automatic", "stufe": "{name} {stufe}"},
+           "h_eig": "self-consumption to automatic", "stufe": "{name} {stufe}", "h_stufe": "stage of {name} to “Off”",
+           "w_stufe": "stage of {name} still “Active”"},
 }
 
 
@@ -91,7 +100,14 @@ class Rollen:
     vorher: str | None = None  # „Reserve vorher“ von Laden & Halten (≥ 5 = stellt noch zurück)
     st_merker: str | None = None  # Sperre beim Halten
     ls_merker: str | None = None  # Ladesperre
+    ls_schalter: str | None = None  # Schalter „Laden sperren“ (eine Dauer-Einstellung)
     steuermodus: str | None = None
+    trocken: bool = False  # Kostal/SMA, die nie schreiben: Am Wechselrichter kann keine Sperre stehen
+    opt_auto: str = "auto"
+    opt_erzwungen: tuple[str, ...] = ("charge_from_grid", "discharge_to_grid")
+    opt_laden_sperren: str = "block_charging"
+    opt_entladen_sperren: str = "block_discharging"
+    opt_kalib: str = "discharge_limit"
     bremse: str | None = None  # Lade-Bremse greift ein
     eb_eingriff: str | None = None  # Entlade-Bremse greift ein
     vl_eingriff: str | None = None
@@ -219,8 +235,73 @@ def wr_weicht_ab(z: Zustand, r: Rollen) -> bool:
     """Speicher-Steuermodus nicht „auto“, ohne dass Lade-Bremse, Kalibrierhilfe oder Lade-Grenze es erklären (wie _rsInv
     ohne Steuerregister)."""
     v = z(r.steuermodus) if r.steuermodus else None
-    return (bool(v) and v not in ("auto", "unavailable", "unknown") and not _an(z, r.bremse) and not _an(z, r.kalib)
+    return (bool(v) and v not in (r.opt_auto, "unavailable", "unknown") and not _an(z, r.bremse) and not _an(z, r.kalib)
             and not lade_grenze_begrenzt(z, r))
+
+
+def sperrt(z: Zustand, a: Attribut, r: Rollen, opt: str) -> bool | None:
+    """Steht der Wechselrichter noch auf dieser Option? Falsch nur, wenn es sicher ist; None = nicht zu sagen (nicht lesbar, oder
+    die Option heißt dort anders)."""
+    if r.trocken:
+        return False
+    v = (z(r.steuermodus) if r.steuermodus else None) or ""
+    if v in FEHLT:
+        return None
+    if v == opt:
+        return True
+    return False if v == r.opt_auto or opt in (a(r.steuermodus, "options") or []) else None
+
+
+def marken(z: Zustand, r: Rollen) -> list[tuple[str, str, str]]:
+    """Merker, an denen eine Sperre oder Grenze am Wechselrichter hängt und die an sind: [(Helfer, Schlüssel, Option)]."""
+    alle = ((r.kalib, "cal", r.opt_kalib), (r.ls_merker, "hold", r.opt_laden_sperren), (r.st_merker, "hold", r.opt_entladen_sperren))
+    return [(eid, k, opt) for eid, k, opt in alle if eid and z(eid) == "on"]
+
+
+def halten_sperrt(z: Zustand, a: Attribut, r: Rollen) -> bool:
+    """Laden & Halten läuft, und an seinem Merker hängt eine Sperre, die nicht sicher weg ist: Es ist seine. Die Ladesperre der
+    Automationen vor 1.79.0 setzt den Merker erst nach dem Sperren; darum zählt auch ihr Schalter „Laden sperren“ – ist der
+    Steuermodus nicht eindeutig, nur, wenn nichts erzwungen lädt oder entlädt."""
+    if not _an(z, r.halten):
+        return False
+    if any(k == "hold" and sperrt(z, a, r, opt) is not False for _, k, opt in marken(z, r)):
+        return True
+    x = sperrt(z, a, r, r.opt_laden_sperren) if _an(z, r.ls_schalter) else False
+    return x is True or (x is None and z(r.steuermodus or "") not in r.opt_erzwungen)
+
+
+@dataclass
+class Stufe:
+    """Eine Stufe, die auf „Aus“ gehen soll."""
+
+    k: str
+    eid: str
+    seit: Any  # ``last_changed`` vor dem Umstellen; None = gerade nicht lesbar
+    versuche: int = 1
+    abgelehnt: float | None = None  # wann (monotone Uhr)
+
+
+def offene_stufen(z: Zustand, seit: Callable[[str], Any], stufen: list[Stufe]) -> list[Stufe]:
+    """Die Stufen, die seit dem Umstellen unverändert auf „Aktiv“ stehen (oder gerade nicht lesbar sind). Stand eine einmal anders,
+    ist sie erledigt – stellt sie danach jemand auf „Aktiv“, bleibt sie so."""
+    offene = []
+    for s in stufen:
+        if (z(s.eid) or "") in FEHLT:
+            s.seit = None
+        elif z(s.eid) != AKTIV or (s.seit is not None and seit(s.eid) != s.seit):
+            continue
+        else:
+            s.seit = seit(s.eid)
+        offene.append(s)
+    return offene
+
+
+STUFE_OFFEN = "stufe:"  # Vorsatz in den Listen des Ablaufs; ``schluessel`` nimmt ihn für die Karte weg
+
+
+def schluessel(keys: list[str]) -> list[str]:
+    """Für den Stand (Karte): Schlüssel der Funktionen, jeder einmal."""
+    return list(dict.fromkeys(k.removeprefix(STUFE_OFFEN) for k in keys))
 
 
 def offen(z: Zustand, r: Rollen) -> tuple[list[str], list[str]]:
@@ -244,6 +325,8 @@ def wert(w: str | None, sprache: str) -> str:
 
 
 def name(k: str, sprache: str, modus: str | None = None) -> str:
+    if k.startswith(STUFE_OFFEN):
+        return texte(TEXTE, __name__, sprache)["w_stufe"].format(name=name(k.removeprefix(STUFE_OFFEN), sprache))
     n = texte(NAMEN, __name__, sprache)
     return n[k].format(modus=wert(modus, sprache)) if k in n else k
 
@@ -272,11 +355,11 @@ class Stand:
 
 
 def entscheiden(t: float, t0: float, ruhe_seit: float | None, karenz: float, hilfe_t: float | None,
-                f: list[str], i: list[str], beschaeftigt: bool) -> str:
+                f: list[str], i: list[str], beschaeftigt: bool, eben: bool = False) -> str:
     """Ein Schritt der Endkontrolle (wie _rsStep): „fertig“, „warten“, „nachhelfen“ oder „fehlgeschlagen“.
 
     ``ruhe_seit``: seit wann nichts mehr läuft (F leer, niemand beschäftigt), sonst None. ``hilfe_t``: wann nachgeholfen
-    wurde (None = noch nicht)."""
+    wurde (None = noch nicht). ``eben``: Gerade ging noch ein Merker aus – vor „fehlgeschlagen“ noch einmal ansehen."""
     alles = f + i
     if not alles and not beschaeftigt:
         return "fertig"
@@ -284,6 +367,6 @@ def entscheiden(t: float, t0: float, ruhe_seit: float | None, karenz: float, hil
         if alles and (t - t0 >= MAX_S or (ruhe_seit is not None and t - ruhe_seit >= karenz)):
             return "nachhelfen"
         return "warten"
-    if alles and t - hilfe_t >= NACH_HILFE_S:
+    if alles and t - hilfe_t >= NACH_HILFE_S and not eben:
         return "fehlgeschlagen"
     return "warten"

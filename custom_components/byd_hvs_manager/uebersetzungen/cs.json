@@ -817,6 +817,8 @@
     "marker {name} off": "příznak {name} vypnut",
     "storage control mode to “auto”": "režim řízení úložiště na „auto“",
     "script {name}": "skript {name}",
-    "self-consumption to automatic": "vlastní spotřeba na automatiku"
+    "self-consumption to automatic": "vlastní spotřeba na automatiku",
+    "stage of {name} to “Off”": "stupeň {name} na „Vypnuto“",
+    "stage of {name} still “Active”": "stupeň {name} je stále „Aktivní“"
   }
 }

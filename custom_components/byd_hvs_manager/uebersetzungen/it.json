@@ -812,6 +812,8 @@
     "marker {name} off": "marcatore {name} spento",
     "storage control mode to “auto”": "modalità di controllo dell’accumulo su «auto»",
     "script {name}": "script {name}",
-    "self-consumption to automatic": "autoconsumo su Automatico"
+    "self-consumption to automatic": "autoconsumo su Automatico",
+    "stage of {name} to “Off”": "livello di {name} su «Spento»",
+    "stage of {name} still “Active”": "livello di {name} ancora su «Attivo»"
   }
 }

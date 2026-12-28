@@ -26,6 +26,10 @@ Bremse beim Lösen an sie zurück – nur die PV-Ladebegrenzung auf deren Grenze
 Steuermodus bleibt, kein Skript. Steht der Steuermodus beim Bremsen schon auf „PV-Ladebegrenzung“, setzt sie ihren
 Merker trotzdem (sonst gäbe sie beim Lösen nicht frei, und die Lade-Grenze sähe keinen Eingriff).
 
+**Am Ende von „Laden aus Netz“ oder „Entladen“ (nur 2.0, 1.x B-269):** Der Wechsel auf „Automatik“ löst die Lade-Bremse aus, bevor
+„auto“ der Akku-Steuerung beim Wechselrichter ist. Schriebe sie gleich, höbe „auto“ ihre Begrenzung bis zum nächsten Takt wieder auf. Darum
+wartet sie, bis der Steuermodus den beendeten Modus verlassen hat (``umgestellt``), höchstens ``UMSTELLEN_S`` nach dem Wechsel.
+
 **Zwei Stufen:** Die Stufe der Lade-Bremse ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur
 beobachten``, ``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt
 (Blueprint oder 2.0) und ob 2.0 schreibt.
@@ -53,6 +57,7 @@ from .ablauf import (
     Lauf,
     Logbuch,
     Pause,
+    Warte,
     Welt,
     ganz,
     ist_zahl,
@@ -66,6 +71,7 @@ from .sprachen import komma, logsprache, texte
 AUTOMATIK = "Automatik"
 NICHT_DA = ("unavailable", "unknown", "none", "")
 AUS, BEOBACHTEN, AKTIV = "Aus", "Nur beobachten", "Aktiv"  # Werte des Helfers „Stufe der Lade-Bremse“ (auch englisch)
+UMSTELLEN_S = 10  # so lange nach dem Wechsel auf „Automatik“ hat „auto“ der Akku-Steuerung Vorrang
 RUHE_S = 600  # so lange nicht geladen: lösen (1.x B-190); ohne gültige Zellspannung erst nach KURZ_S (B-238)
 
 TEXTE = {
@@ -144,6 +150,7 @@ class LadeBremseEinstellungen:
     opt_pv_grenze: str = "pv_charge_limit"
     skript: str | None = None  # Dienst nach dem Lösen (in 1.x „Zusätzliche Aktionen nach dem Lösen“)
     sprache: str = "de"
+    umgestellt: tuple[str, ...] = ()  # Optionen für „Laden“ und „Entladen“: davon stellt die Akku-Steuerung auf „auto“ zurück
 
 
 def _runden1(x: float) -> float:
@@ -186,6 +193,10 @@ class LadeBremse:
     def _ruhe(self, w: Welt) -> bool:
         return ist_zahl(w.zustand(self.r.leistung)) and watt(w, self.r.leistung) > -50
 
+    def _stellt_um(self, w: Welt) -> bool:
+        """„Automatik“, aber der Wechselrichter lädt oder entlädt noch: „auto“ der Akku-Steuerung ist unterwegs."""
+        return w.zustand(self.r.modus) == AUTOMATIK and w.zustand(self.r.steuermodus) in self.e.umgestellt
+
     def schnappschuss(self, w: Welt, a: Ausloeser) -> Ausloeser | None:
         """Bedingung des Blueprints: der Takt nur, wenn die Zelle hoch ist oder die Bremse schon greift; „ruhe“ nur, wenn sie
         greift."""
@@ -196,6 +207,9 @@ class LadeBremse:
         return None
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:
+        seit = _seit(w, self.r.modus)
+        if self._stellt_um(w) and seit is not None and seit < UMSTELLEN_S:
+            yield Warte(lambda: not self._stellt_um(w), max(UMSTELLEN_S - seit, 1))
         eingriff = w.zustand(self.r.eingriff) == "on"
         yield from self._lauf(w, a)
         # auch das Ende gleich sichern, sonst gälte der Eingriff nach einem Absturz als noch offen (B-251)

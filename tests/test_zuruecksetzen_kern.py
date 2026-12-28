@@ -82,7 +82,7 @@ class Stufen(unittest.TestCase):
         noetig = set(ZK.STUFEN.values()) | set(ZK.BLEIBEN.values()) | {
             "st_modus", "st_halten", "st_handbetrieb", "lh_vorher", "lh_werte", "st_merker", "ls_merker", "st_steuermodus",
             "st_bremse", "eb_eingriff", "vl_eingriff", "eb_kalib", "zp_merker", "ws_merker", "ag_merker", "nz_merker",
-            "lg_stufe", "lg_merker", "nz_optimierung", "nz_einspeisung"}
+            "lg_stufe", "lg_merker", "nz_optimierung", "nz_einspeisung", "lh_ladesperre"}
         self.assertEqual(noetig - alle, set())
         self.assertEqual(set(C.HALTEN_LISTEN.values()), {"backup", "netzstatus"})
 
@@ -179,6 +179,95 @@ class Offen(unittest.TestCase):
         self.assertFalse(ZK.bremse_greift(Welt().zustand, rollen()))
 
 
+class Sperren(unittest.TestCase):
+    """Merker der Sperren erst aus, wenn der Wechselrichter nicht mehr sperrt (Z-185, 1.x B-242)."""
+
+    OPT = {"options": ["auto", "block_charging", "block_discharging", "charge_from_grid", "discharge_limit"]}
+
+    def welt(self, wr, options=None, **z):
+        w = Welt(**{**z, "select.wr_steuermodus": wr})
+        w.a["select.wr_steuermodus"] = self.OPT if options is None else {"options": options}
+        return w
+
+    def test_sperrt(self) -> None:
+        for wr, soll in (("block_charging", True), ("auto", False), ("block_discharging", False), ("charge_from_grid", False),
+                         ("unavailable", None), ("unknown", None), ("none", None), ("", None)):
+            with self.subTest(wr):
+                w = self.welt(wr)
+                self.assertIs(ZK.sperrt(w.zustand, w.attribut, rollen(), "block_charging"), soll)
+        w = self.welt("Laden aus", options=["Automatik", "Laden aus"])  # heißt dort anders: nicht zu sagen
+        self.assertIsNone(ZK.sperrt(w.zustand, w.attribut, rollen(), "block_charging"))
+        self.assertIs(ZK.sperrt(w.zustand, w.attribut, rollen(opt_auto="Laden aus"), "block_charging"), False)
+        w = self.welt("auto", options=[])  # „auto“ ist immer sicher
+        self.assertIs(ZK.sperrt(w.zustand, w.attribut, rollen(), "block_charging"), False)
+
+    def test_sperrt_ohne_auswahl(self) -> None:
+        w = Welt()
+        self.assertIsNone(ZK.sperrt(w.zustand, w.attribut, rollen(steuermodus=None), "block_charging"))
+        self.assertIsNone(ZK.sperrt(w.zustand, w.attribut, rollen(steuermodus="select.weg"), "block_charging"))
+        self.assertIs(ZK.sperrt(w.zustand, w.attribut, rollen(steuermodus=None, trocken=True), "block_charging"), False)
+
+    def test_marken(self) -> None:
+        w = Welt(**{"input_boolean.akku_kalibrierhilfe_eingriff": "on", "input_boolean.akku_ladesperre_eingriff": "on",
+                    "input_boolean.akku_halten_sperre_eingriff": "on", "input_boolean.akku_vollladen_eingriff": "on"})
+        self.assertEqual(ZK.marken(w.zustand, rollen()), [
+            ("input_boolean.akku_kalibrierhilfe_eingriff", "cal", "discharge_limit"),
+            ("input_boolean.akku_ladesperre_eingriff", "hold", "block_charging"),
+            ("input_boolean.akku_halten_sperre_eingriff", "hold", "block_discharging")])
+        self.assertEqual(ZK.marken(Welt().zustand, rollen()), [])
+        self.assertEqual(ZK.marken(w.zustand, rollen(kalib=None, ls_merker=None, st_merker=None)), [])
+
+    def test_halten_sperrt(self) -> None:
+        r = rollen(ls_schalter="input_boolean.laden_sperren")
+        an = {"input_boolean.akku_laden_halten": "on"}
+        ls, st = {"input_boolean.akku_ladesperre_eingriff": "on"}, {"input_boolean.akku_halten_sperre_eingriff": "on"}
+        s = {"input_boolean.laden_sperren": "on"}
+        k = {"input_boolean.akku_kalibrierhilfe_eingriff": "on"}
+        for wr, z, soll in (("block_charging", ls, False),  # Laden & Halten ist aus: gehört ihm nicht mehr
+                            ("block_charging", {**an, **ls}, True), ("unavailable", {**an, **ls}, True), ("auto", {**an, **ls}, False),
+                            ("block_discharging", {**an, **st}, True), ("block_discharging", {**an, **ls}, False), ("block_charging", an, False),
+                            ("discharge_limit", {**an, **k}, False),
+                            ("block_charging", {**an, **s}, True), ("auto", {**an, **s}, False), ("unavailable", {**an, **s}, True),
+                            ("block_charging", s, False)):
+            with self.subTest(wr=wr, z=z):
+                w = self.welt(wr, **z)
+                self.assertIs(ZK.halten_sperrt(w.zustand, w.attribut, r), soll)
+        # Option heißt dort anders: Der Schalter allein zählt, außer es lädt gerade erzwungen
+        for wr, soll in (("Laden aus", True), ("charge_from_grid", False)):
+            w = self.welt(wr, options=["Laden aus", "charge_from_grid"], **an, **s)
+            self.assertIs(ZK.halten_sperrt(w.zustand, w.attribut, r), soll)
+
+
+class StufenOffen(unittest.TestCase):
+    """Stufen, die sich nicht umstellen ließen (Z-191, 1.x B-255)."""
+
+    def test_offen_bis_sie_einmal_anders_stand(self) -> None:
+        z, seit = {"s.a": "Aktiv"}, {"s.a": 1}
+        L = [ZK.Stufe("zp", "s.a", 1)]
+        self.assertEqual(ZK.offene_stufen(z.get, seit.get, L), L)
+        seit["s.a"] = 2  # war dazwischen anders, jetzt wieder „Aktiv“: Das hat jemand gewollt
+        self.assertEqual(ZK.offene_stufen(z.get, seit.get, L), [])
+        z["s.a"], seit["s.a"] = "Aus", 1
+        self.assertEqual(ZK.offene_stufen(z.get, seit.get, L), [])
+
+    def test_nicht_lesbar_bleibt_offen(self) -> None:
+        for fehlt in ("unavailable", "unknown", None):
+            z, seit = {"s.a": fehlt}, {"s.a": 5}
+            L = ZK.offene_stufen(z.get, seit.get, [ZK.Stufe("zp", "s.a", 1)])
+            self.assertEqual([s.k for s in L], ["zp"])
+            z["s.a"], seit["s.a"] = "Aktiv", 7  # wieder da, immer noch „Aktiv“
+            L = ZK.offene_stufen(z.get, seit.get, L)
+            self.assertEqual([(s.k, s.seit) for s in L], [("zp", 7)])
+            z["s.a"], seit["s.a"] = "Nur beobachten", 8
+            self.assertEqual(ZK.offene_stufen(z.get, seit.get, L), [])
+
+    def test_name_und_schluessel(self) -> None:
+        keys = ["hold", "zp", "stufe:zp", "stufe:full"]
+        self.assertEqual(ZK.schluessel(keys), ["hold", "zp", "full"])
+        self.assertEqual(ZK.liste(keys[2:], "de"), "Stufe von Zeitplan noch „Aktiv“, Stufe von Vollladen noch „Aktiv“")
+        self.assertEqual(ZK.liste(keys[3:], "en"), "stage of Full charge still “Active”")
+
+
 class Notstrom(unittest.TestCase):
     def test_listen(self) -> None:
         r = rollen(backup=["binary_sensor.backup"], netzstatus=["sensor.netz"])
@@ -217,6 +306,8 @@ class Takt(unittest.TestCase):
         self.assertEqual(ZK.entscheiden(330, 0, None, 60, 300, ["hold"], [], False), "warten")
         self.assertEqual(ZK.entscheiden(360, 0, None, 60, 300, ["hold"], [], False), "fehlgeschlagen")
         self.assertEqual(ZK.entscheiden(340, 0, 320, 60, 300, [], [], False), "fertig")
+        # gerade ging noch ein Merker aus: vor „fehlgeschlagen“ noch einmal ansehen
+        self.assertEqual(ZK.entscheiden(360, 0, None, 60, 300, ["hold"], [], False, True), "warten")
 
 
 class Texte(unittest.TestCase):

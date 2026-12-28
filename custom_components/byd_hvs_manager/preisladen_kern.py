@@ -24,6 +24,10 @@ Netzladungen zugleich: Wer Laden & Halten schon laufen sieht, setzt aus.
 **Stufe:** nur im Menü von 2.0 (kein Helfer). „Nur beobachten“ schreibt nichts; ins Logbuch kommt, was er täte. Die
 Stufe während eines Blocks umgestellt: Laden & Halten läuft bis zum Blockende weiter.
 
+**Absturz von Home Assistant** (1.x B-251): Selbst sichert er mit Absicht nicht, wie der Zeitplan. Am Beginn sichert Laden & Halten, sobald
+Merker, Ziel und Schalter stehen; früher wäre es ein halber Stand. Geht das Ende hier verloren, steht der Merker noch auf „an“ und Laden &
+Halten auf „aus“: Das Ziel kommt dann nach dem Start zurück.
+
 **Preisliste:** ein Attribut des Preis-Sensors mit Einträgen (Beginn, optional Ende, Preis) oder zwei Zahlenlisten für
 heute und morgen. Bekannte Formate erkennt ``preisliste`` selbst; das Attribut lässt sich einstellen.
 """

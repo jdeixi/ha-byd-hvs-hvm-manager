@@ -8,9 +8,12 @@ Der Knopf der Karte lief im Browser und nur, solange die Seite offen war. Hier l
    neu ein und bricht dessen Lauf ab – dann räumt niemand auf.
 4. Laden & Halten aus – als Person (Context mit Benutzer, ohne parent_id): Das zählt immer, auch wenn gerade ein Ende läuft
 5. Akku-Modus „Automatik“
-6. Eigenverbrauch zurück auf „auto“ (vorher 20 W), wenn er ohne Grund auf „manual“ steht; eine übrig gebliebene Freigabe
+6. Alles sichern (1.x B-251): Home Assistant sichert Helfer sonst nur alle 15 min, nach einem Absturz liefe es wieder. Erst hier:
+   „Laden & Halten“ aus, der Modus aber noch „Laden aus Netz“ wäre ein halber Stand. Am Ende noch einmal
+7. Eigenverbrauch zurück auf „auto“ (vorher 20 W), wenn er ohne Grund auf „manual“ steht; eine übrig gebliebene Freigabe
    „Entladesperre nur für den nächsten Start“ (Schlüssel „e“ in den Feineinstellungen von Laden & Halten) kommt heraus
-7. Endkontrolle alle 3 s bis 5 min, 60 s Karenz, einmal nachhelfen, 60 s danach „nicht alles“
+8. Endkontrolle alle 3 s bis 5 min, 60 s Karenz, einmal nachhelfen, 60 s danach „nicht alles“. Eine abgelehnte Stufe bekommt nach
+   20 s einen zweiten Versuch. Die Merker der drei Sperren gehen erst aus, wenn der Wechselrichter nicht mehr sperrt (Z-185)
 
 In den Wechselrichter schreibt der Ablauf nur über den Treiber der Funktion (``Treiber.nachhelfen``): Steuermodus und
 Skript über die Akku-Steuerung, Eigenverbrauch über „Spitzen kappen und Einspeisen“, und nur, wenn deren „Aktiv“ wirkt.
@@ -38,9 +41,9 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.util import dt as dt_util
 
 from . import zuruecksetzen_kern as ZK
-from .ablauf import Aufruf, sprache
-from .const import (CONF_PREISLADEN_STUFE, CONF_STEUER_SKRIPT, DOMAIN, HALTEN_LISTEN, ROLLEN_TABELLEN, STUFE_AKTIV,
-                    STUFE_AUS)
+from .ablauf import SICHERN, Aufruf, sprache
+from .const import (CONF_PREISLADEN_STUFE, CONF_STEUER_SKRIPT, DOMAIN, HALTEN_LISTEN, KALIB_TEXTE, LADESPERRE_OPTIONEN, ROLLEN_TABELLEN,
+                    STEUER_OPTIONEN, STUFE_AKTIV, STUFE_AUS)
 from .halten import _liste
 from .sprachen import texte
 from .treiber import Treiber
@@ -62,13 +65,20 @@ def rollen(hass: HomeAssistant, entry: ConfigEntry) -> ZK.Rollen:
     # Wechselrichter nichts ab. Mitgezählt, endete der Ablauf immer mit „nicht alles zurückgesetzt: Wechselrichter“.
     steuermodus = _rolle(o, "st_steuermodus")
     wr = getattr(getattr(entry, "runtime_data", None), "wr", None)
-    if wr is not None and wr.trocken(steuermodus):
+    trocken = wr is not None and bool(wr.trocken(steuermodus))
+    if trocken:
         steuermodus = None
+    opt = {k: str(o.get(k) or v[1]) for k, v in (STEUER_OPTIONEN | KALIB_TEXTE).items()}
     return ZK.Rollen(
         modus=_rolle(o, "st_modus"), halten=_rolle(o, "st_halten"), handbetrieb=_rolle(o, "st_handbetrieb"),
-        vorher=_rolle(o, "lh_vorher"), lh_werte=_rolle(o, "lh_werte"), st_merker=_rolle(o, "st_merker"), ls_merker=_rolle(o, "ls_merker"),
-        steuermodus=steuermodus, bremse=_rolle(o, "st_bremse"), eb_eingriff=_rolle(o, "eb_eingriff"),
-        vl_eingriff=_rolle(o, "vl_eingriff"), vl_merker=_rolle(o, "vl_merker"), kalib=_rolle(o, "eb_kalib"), zp_merker=_rolle(o, "zp_merker"),
+        vorher=_rolle(o, "lh_vorher"), lh_werte=_rolle(o, "lh_werte"),
+        st_merker=_rolle(o, "st_merker"), ls_merker=_rolle(o, "ls_merker"),
+        ls_schalter=_rolle(o, "lh_ladesperre"), steuermodus=steuermodus, trocken=trocken, opt_auto=opt["st_opt_auto"],
+        opt_erzwungen=(opt["st_opt_laden"], opt["st_opt_entladen"]), opt_entladen_sperren=opt["st_opt_sperren"],
+        opt_kalib=opt["kh_opt_grenze"], opt_laden_sperren=str(o.get("ls_opt_sperren") or LADESPERRE_OPTIONEN["ls_opt_sperren"]),
+        bremse=_rolle(o, "st_bremse"), eb_eingriff=_rolle(o, "eb_eingriff"),
+        vl_eingriff=_rolle(o, "vl_eingriff"), vl_merker=_rolle(o, "vl_merker"), kalib=_rolle(o, "eb_kalib"),
+        zp_merker=_rolle(o, "zp_merker"),
         ws_merker=_rolle(o, "ws_merker"), ag_merker=_rolle(o, "ag_merker"), nz_merker=_rolle(o, "nz_merker"),
         lg_stufe=_rolle(o, "lg_stufe"), lg_merker=_rolle(o, "lg_merker"), optimierung=_rolle(o, "nz_optimierung"),
         preis_merker=merker_id(hass, entry.entry_id),
@@ -89,6 +99,8 @@ class Zuruecksetzen:
         self._task: asyncio.Task | None = None
         self._zuhoerer: list[Callable[[], None]] = []
         self._log_eid: str | None = None  # Logbuch-Zeilen hängen am Knopf
+        self._stufen: list[ZK.Stufe] = []  # auf „Aus“ gestellt, aber (noch) auf „Aktiv“
+        self._marken: set[str] = set()  # Merker der Sperren, die beim Nachhelfen an waren
 
     # ---- von außen ------------------------------------------------------------------------------------------------
 
@@ -137,6 +149,10 @@ class Zuruecksetzen:
         s = self.hass.states.get(eid)
         return s.state if s is not None else None
 
+    def _seit(self, eid: str) -> Any:
+        s = self.hass.states.get(eid)
+        return s.last_changed if s is not None else None
+
     def _a(self, eid: str, key: str) -> Any:
         s = self.hass.states.get(eid)
         return s.attributes.get(key) if s is not None else None
@@ -163,6 +179,48 @@ class Zuruecksetzen:
             _LOGGER.info("Alles zurücksetzen: %s ging nicht (%s)", dienst, err)
             return False
         return True
+
+    async def _sichern(self) -> None:
+        # ohne Benutzer: Den Dienst dürfen sonst nur Admins rufen, und den Knopf am Gerät drückt vielleicht eine Automation
+        await self._rufen(SICHERN.dienst, {}, Context())
+
+    async def _stufe_aus(self, s: ZK.Stufe, ctx: Context) -> bool:
+        ok = await self._rufen("input_select.select_option", {"entity_id": s.eid, "option": ZK.AUS}, ctx)
+        if not ok:
+            s.abgelehnt = time.monotonic()
+        elif s.k not in self.stand.gestellt:
+            self.stand.gestellt.append(s.k)
+        return ok
+
+    def _stufen_offen(self) -> list[ZK.Stufe]:
+        self._stufen = ZK.offene_stufen(self._z, self._seit, self._stufen)
+        return self._stufen
+
+    async def _stufen_nochmal(self, ctx: Context, warten: float = 0) -> list[str]:
+        """Stufen, die noch auf „Aktiv“ stehen, ein zweites Mal auf „Aus“ (nur einmal je Ablauf). Antwort: die umgestellten."""
+        ok = []
+        for s in list(self._stufen_offen()):
+            if s.versuche < 2 and (not warten or (s.abgelehnt is not None and time.monotonic() - s.abgelehnt >= warten)):
+                s.versuche = 2
+                if await self._stufe_aus(s, ctx):
+                    ok.append(s.k)
+        return ok
+
+    async def _marken_aus(self, r: ZK.Rollen, erledigt: list[str]) -> int:
+        """Merker der Sperren ausschalten, sobald sicher ist, dass die Sperre weg ist (Z-185). Nur die vom Nachhelfen, und nie die von
+        Laden & Halten, wenn es inzwischen neu läuft. Antwort: wie viele es waren."""
+        an, n = ZK.marken(self._z, r), 0
+        self._marken &= {eid for eid, _, _ in an}  # geht einer aus und wieder an, gehört er zu einer neuen Sperre
+        for eid, k, opt in an:
+            if (eid not in self._marken or (k == "hold" and r.halten and self._z(r.halten) == "on")
+                    or ZK.sperrt(self._z, self._a, r, opt) is not False):
+                continue
+            if await self._rufen("input_boolean.turn_off", {"entity_id": eid}, Context()):
+                self._marken.discard(eid)
+                n += 1
+                if (text := self._t("h_merker", name=ZK.name(k, self._sprache()))) not in erledigt:
+                    erledigt.append(text)
+        return n
 
     def _treiber_von(self, name: str) -> Any:
         return getattr(self.entry.runtime_data, name, None)
@@ -222,15 +280,15 @@ class Zuruecksetzen:
         self._log(self._t("start", lief=", ".join(was) or self._t("nichts"), stufen=", ".join(vorher) or self._t("nichts")))
 
         geschrieben = False
+        self._marken = set()
+        self._stufen = [ZK.Stufe(k, eid, self._seit(eid)) for k, eid in stufen]
         # Handbetrieb zuerst (B-118), sonst stellt die Akku-Steuerung nicht zurück
         if r.handbetrieb and ZK._zahl(self._a(r.handbetrieb, "timestamp")) > time.time():
             geschrieben = await self._rufen("input_datetime.set_datetime",
                                             {"entity_id": r.handbetrieb, "timestamp": int(time.time())}, ctx) or geschrieben
         # Stufen, dann Laden & Halten, dann der Modus: so sperrt die Akku-Steuerung beim Wechsel auf „Automatik“ nicht neu
-        for k, eid in stufen:
-            if await self._rufen("input_select.select_option", {"entity_id": eid, "option": ZK.AUS}, ctx):
-                geschrieben = True
-                self.stand.gestellt.append(k)
+        for s in list(self._stufen):
+            geschrieben = await self._stufe_aus(s, ctx) or geschrieben
         if r.halten and self._z(r.halten) == "on":
             geschrieben = await self._rufen("input_boolean.turn_off", {"entity_id": r.halten}, ctx) or geschrieben
         if modus and modus != ZK.AUTOMATIK:
@@ -241,11 +299,13 @@ class Zuruecksetzen:
         # Übrig, wenn die Karte beim Start abbrach (1.x B-206). Zählt nicht als umgestellt; sonst nimmt es der nächste Start heraus
         if r.lh_werte and (werte := ZK.ohne_e(self._z, r)) is not None:
             await self._rufen("input_text.set_value", {"entity_id": r.lh_werte, "value": werte}, ctx)
+        if geschrieben:
+            await self._sichern()
         self._melden()
 
         # Endkontrolle
         t0 = time.monotonic()
-        karenz = ZK.KARENZ_S if geschrieben else 0
+        karenz = ZK.KARENZ_S if geschrieben or stufen else 0
         ruhe_seit: float | None = None
         hilfe_t: float | None = None
         while True:
@@ -260,12 +320,17 @@ class Zuruecksetzen:
                     self.entry, options={**self.entry.options, CONF_PREISLADEN_STUFE: STUFE_AUS})
                 self.stand.gestellt.append("preis")
                 preis_aktiv = False
+            if hilfe_t is None and await self._stufen_nochmal(ctx, ZK.NOCHMAL_S):
+                ruhe_seit = None  # ihre Funktion räumt erst jetzt auf: ab hier neu warten
+            eben = hilfe_t is not None and await self._marken_aus(r, self.stand.nachgeholfen) > 0
             f, i = ZK.offen(self._z, r)  # solange Netzladen nach Strompreis noch lädt, steht es als „preis“ darin
+            i += [ZK.STUFE_OFFEN + s.k for s in self._stufen_offen()]
             besch = jetzt - t0 < ZK.MAX_S and self._beschaeftigt(r)
             ruhe_seit = None if (f or besch) else (ruhe_seit or jetzt)
-            self.stand.offen = f + i
-            schritt = ZK.entscheiden(jetzt, t0, ruhe_seit, karenz, hilfe_t, f, i, besch)
+            self.stand.offen = ZK.schluessel(f + i)
+            schritt = ZK.entscheiden(jetzt, t0, ruhe_seit, karenz, hilfe_t, f, i, besch, eben)
             if schritt == "fertig":
+                await self._sichern()
                 self._ende("nachgeholfen" if self.stand.nachgeholfen else "fertig", [])
                 return
             if schritt == "fehlgeschlagen":
@@ -278,20 +343,26 @@ class Zuruecksetzen:
             await asyncio.sleep(ZK.TAKT_S)
 
     async def _nachhelfen(self, r: ZK.Rollen) -> list[str]:
-        """Einmal je Ablauf (wie _rsHelp): Merker aus; ohne Bremse und ohne begrenzende Lade-Grenze Steuermodus auf
-        „auto“ und das Skript; Eigenverbrauch auf „auto“. Wechselrichter nur über die Treiber (Stufe „Aktiv“)."""
+        """Einmal je Ablauf (wie _rsHelp): Stufen noch einmal; Merker aus; ohne Bremse, ohne begrenzende Lade-Grenze und ohne eine
+        Sperre, die Laden & Halten gerade hält, Steuermodus auf „auto“ und das Skript; Eigenverbrauch auf „auto“. Wechselrichter nur
+        über die Treiber (Stufe „Aktiv“). Die Merker der Sperren gehen aus, sobald der Wechselrichter frei ist (auch noch danach in der
+        Endkontrolle, darum dieselbe Liste)."""
         sp, ctx, erledigt = self._sprache(), Context(), []
         if ZK.notstrom(self._z, r, self.hass.states.async_entity_ids("binary_sensor"))[0]:
             return erledigt
-        for eid, k in ((r.vl_eingriff, "full"), (r.kalib, "cal"), (r.st_merker, "hold"), (r.ls_merker, "hold")):
-            if eid and self._z(eid) == "on" and await self._rufen("input_boolean.turn_off", {"entity_id": eid}, ctx):
-                erledigt.append(self._t("h_merker", name=ZK.name(k, sp)))
+        # zuerst die Stufen, sonst schaltete die Funktion gleich wieder
+        erledigt += [self._t("h_stufe", name=ZK.name(k, sp)) for k in await self._stufen_nochmal(ctx)]
+        if (r.vl_eingriff and self._z(r.vl_eingriff) == "on"  # hält nichts am Wechselrichter
+                and await self._rufen("input_boolean.turn_off", {"entity_id": r.vl_eingriff}, ctx)):
+            erledigt.append(self._t("h_merker", name=ZK.name("full", sp)))
+        self._marken = {eid for eid, _, _ in ZK.marken(self._z, r)}
+        await self._marken_aus(r, erledigt)
         steuerung = self._treiber_von("steuerung")
         if (r.steuermodus and not ZK.bremse_greift(self._z, r) and not ZK.lade_grenze_begrenzt(self._z, r)
-                and self._z(r.steuermodus) not in (None, "auto", "unavailable", "unknown")):
-            auto = str(self.entry.options.get("st_opt_auto") or "auto")
+                and not ZK.halten_sperrt(self._z, self._a, r)
+                and self._z(r.steuermodus) not in (None, r.opt_auto, "unavailable", "unknown")):
             ok = None if steuerung is None else await steuerung.nachhelfen(
-                Aufruf("select.select_option", r.steuermodus, {"option": auto}, weiter=True))
+                Aufruf("select.select_option", r.steuermodus, {"option": r.opt_auto}, weiter=True))
             if ok:  # None: Akku-Steuerung nicht „Aktiv“ – nichts geschrieben, bleibt „offen“
                 erledigt.append(self._t("h_modus"))
                 skript = str(self.entry.options.get(CONF_STEUER_SKRIPT) or "").strip()
@@ -308,7 +379,7 @@ class Zuruecksetzen:
     def _ende(self, phase: str, offen: list[str], modus: str | None = None) -> None:
         sp = self._sprache()
         self.stand.phase, self.stand.ende = phase, dt_util.now().isoformat(timespec="seconds")
-        self.stand.offen = list(offen)
+        self.stand.offen = ZK.schluessel(offen)
         if phase == "fertig":
             self._log(self._t("fertig"))
         elif phase == "nachgeholfen":

@@ -812,6 +812,8 @@
     "marker {name} off": "marcador {name} desligado",
     "storage control mode to “auto”": "modo de controlo do armazenamento em «auto»",
     "script {name}": "script {name}",
-    "self-consumption to automatic": "autoconsumo em automático"
+    "self-consumption to automatic": "autoconsumo em automático",
+    "stage of {name} to “Off”": "nível de {name} em «Desligado»",
+    "stage of {name} still “Active”": "nível de {name} ainda em «Ativo»"
   }
 }

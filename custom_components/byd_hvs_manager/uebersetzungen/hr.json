@@ -817,6 +817,8 @@
     "marker {name} off": "oznaka {name} na isključeno",
     "storage control mode to “auto”": "način upravljanja spremnikom na „auto”",
     "script {name}": "skripta {name}",
-    "self-consumption to automatic": "vlastita potrošnja na automatski način"
+    "self-consumption to automatic": "vlastita potrošnja na automatski način",
+    "stage of {name} to “Off”": "razina {name} na „Isključeno”",
+    "stage of {name} still “Active”": "razina {name} još je „Aktivno”"
   }
 }
