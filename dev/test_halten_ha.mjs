@@ -17,7 +17,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "d9b92de"; // Paket 1.79.0
+const BP_COMMIT = process.env.BP_COMMIT || "a8a933c"; // Paket 1.79.1 (28.12., vor der Veröffentlichung)
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -338,7 +338,8 @@ async function b085() {
   o.fv_1 = await lage(); await zurueck();
   o.fv_2 = await lage(); o.fv_res = await reserveListe(); o.fv_m = await texte();
   await ruhe();
-  // qa: ein, aus, ein, aus in 11 s, während der Start noch auf die Reserve wartet → der zweite Start beginnt nicht
+  // qa: ein, aus, ein, aus in 11 s, während der Start noch auf die Reserve wartet → der zweite Start beginnt nicht, und
+  // ab 1.79.1 (B-271) hört das zweite Ende auf, wenn schon alles zurückgestellt ist
   await ohneNachholen(150);
   await nachbau({ soc: 70, verzoegern: { notstromreserve: 20 }, liste_leeren: true }); await svc("nachbau_handy", "leeren"); await bisIn(7200);
   await halten_an(true); await sleep(5000); await halten_an(false); await sleep(3000); await halten_an(true); await sleep(3000); await halten_an(false);
@@ -361,8 +362,8 @@ check("6f fv: Zurückschreiben wirkt erst nach dem Wiedereinschalten → hält 6
       `zurückgeschrieben ${b6f.fv_zurueck} ${J(b6f.fv_1)}`);
 check("6f fv: danach aus → Reserve 5, „vorher“ 0; Reserve geschrieben 5, 60, 5", J(b6f.fv_2) === L("off", 5, 0) && J(b6f.fv_res) === J([5, 60, 5]),
       `${J(b6f.fv_2)} ${J(b6f.fv_res)}`);
-check("6f qa: ein, aus, ein, aus → der zweite Start beginnt nicht (Reserve geschrieben 60, 5, 5), Ende 5 %", J(b6f.qa) === L("off", 5, 0)
-      && J(b6f.qa_res) === J([60, 5, 5]), `${J(b6f.qa)} ${J(b6f.qa_res)}`);
+check("6f qa: ein, aus, ein, aus → der zweite Start beginnt nicht (Reserve geschrieben 60, 5), Ende 5 %", J(b6f.qa) === L("off", 5, 0)
+      && J(b6f.qa_res) === J([60, 5]), `${J(b6f.qa)} ${J(b6f.qa_res)}`);
 
 // ---- 6h) ab 1.74.0 (B-187): „aus“ durch andere – der Knopf „Jetzt beenden“ (in 2.0 dieselbe parent_id) oder eine Automation.
 //          Bis 1.73.2 lief das Laden weiter, und die Reserve blieb bis zum Nachholen (bis zu 15 min) oben.
