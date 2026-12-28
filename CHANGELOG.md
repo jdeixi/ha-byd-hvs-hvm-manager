@@ -82,8 +82,8 @@ Behoben:
   Laden & Halten oder die Kalibrierhilfe gesperrt hatte. Die Sperre blieb, und nichts löste sie mehr. Jetzt bleibt das gemerkt, bis sie weg
   ist. Lässt sich eine Stufe nicht ausschalten, versucht es 2.0 noch einmal und nennt sie sonst unter „nicht alles“.
 - **„Rückstand je Modul“** maß manchmal fast 0 Ah, obwohl ein Modul zurücklag. Das passierte, wenn eine Ladung erst bei rund 60 %
-  begann. Solche Ladungen zählen nicht mehr. Ein so entstandener Wert von früher bleibt gespeichert, die nächsten Messungen gleichen
-  ihn aus.
+  begann. Solche Ladungen zählen nicht mehr, auch dann nicht, wenn der Ladestrom später noch einmal kurz einbricht. Ein so entstandener
+  Wert von früher bleibt gespeichert, die nächsten Messungen gleichen ihn aus.
 - **Karte „Akku-Steuerung“:** Der Prüfstand sagte „kein Eingriff nötig“, auch wenn die Funktion beim Beobachten eingegriffen hätte. Jetzt
   steht dort „schaltet nicht“ oder an wie vielen Tagen sie eingegriffen hätte. Änderst du bei Lastspitzen, Einspeisen oder Lade-Grenze zwei
   Werte schnell nacheinander, bleiben jetzt beide. Mit `hold: false` und eingeblendetem Zeitplan stürzt sie nicht mehr ab.

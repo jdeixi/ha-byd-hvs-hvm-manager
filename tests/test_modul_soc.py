@@ -479,6 +479,49 @@ class MessregelTest(unittest.TestCase):
         finally:
             M.VORLAUF_AH = alt
 
+    def delle(self, u0, steigung, delle_ab, tief, erholung=0.0, versatz=None, je=32, module=5, ah=9.0):
+        """4,6 A alle 20 s; ab ``delle_ab`` Ah etwa 10 Minuten nur 1,3 A und ``tief`` mV weniger; ``erholung``: so viele Ah klingt
+        der Spannungseinbruch nach einem Entladen ab."""
+        versatz = versatz or (0.5,) + (0.0,) * (module - 1)
+        out, q = [], 0.0
+        while q < ah:
+            in_delle = delle_ab <= q < delle_ab + 0.22
+            i = -1.3 if in_delle else -4.6
+            q += -i * 20 / 3600 if out else 0
+            ab = (22 * max(0.0, 1 - q / erholung) if erholung else 0) + (tief if in_delle else 0)
+            out.append({"t": len(out) * 20.0, "f": True, "i": i, "soc": 70, "bal": None,
+                        "c": [u0 + steigung * (q - versatz[m]) - ab for m in range(module) for _ in range(je)]})
+        return out
+
+    def test_vorlauf_bis_zum_ersten_ueberschreiten(self):
+        """Aus 1.x 1.6.1 (B-275): Beginnt eine Ladung über der Stufe und bricht der Strom später ein, liegt die Mitte der Kreuzungen
+        weit hinten. Sie zählt trotzdem nicht."""
+        for ab in (1.7, 3.3, 5.0):
+            for tief in (9, 16):
+                with self.subTest(ab=ab, tief=tief):
+                    self.assertEqual(self.messen(self.delle(3351, 0.8, ab, tief, 0.45), module=5), (None, "zellen"))
+        self.assertEqual(self.messen(self.delle(3351, 0.8, 5.0, 16, 0.45, je=16, module=3), je=16), (None, "zellen"))
+
+    def test_vorlauf_grenze_mit_delle_danach(self):
+        """Eine Stufe: 1 Ah bei der HVS, bei der HVM auf ihre Zelle umgerechnet (2,16 Ah). Ein zu frühes Modul genügt."""
+        alt = M.STUFEN
+        try:
+            M.STUFEN = (3338.0,)
+            for je, module, vor, zaehlt in ((32, 5, 0.9, False), (32, 5, 1.1, True), (16, 3, 2.0, False), (16, 3, 2.4, True)):
+                with self.subTest(je=je, vor=vor):
+                    res = self.messen(self.delle(3338 - 4 * vor, 4.0, vor + 1.2, 9, je=je, module=module), je=je, module=module)
+                    self.assertEqual(res[0] is not None, zaehlt, res)
+            frueh = self.delle(3332, 4.0, 2.0, 14, versatz=(0.0, -0.8, 0.0, 0.0, 0.0))  # Modul 2: Stufe schon nach 0,7 Ah
+            self.assertEqual(self.messen(frueh, module=5), (None, "zellen"))
+        finally:
+            M.STUFEN = alt
+
+    def test_delle_nach_dem_vorlauf_stoert_nicht(self):
+        res, warum = self.messen(self.delle(3318, 4.0, 99.0, 0), module=5)
+        self.assertIsNone(warum)
+        self.assertAlmostEqual(res["ah"][0], 0.5, delta=0.06)
+        self.assertIsNotNone(self.messen(self.delle(3318, 4.0, 5.8, 9), module=5)[0])
+
     def test_alter_stand_trennt_den_dauerverlust_einmal(self):
         """Übernommen aus 1.x bis 1.5.5 oder von 2.0 bis b21: kein Merker. Ein Stand mit Merker (1.6.0) bleibt, wie er ist."""
         gut = json_rund(M.lauf(D.recorder(JETZT), "byd", None, JETZT))
