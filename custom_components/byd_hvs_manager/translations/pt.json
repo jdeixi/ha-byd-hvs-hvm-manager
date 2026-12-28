@@ -19,7 +19,7 @@
       },
       "umzug": {
         "title": "Transferir da 1.x",
-        "description": "A integração complementar da 1.x («{titel}») está desativada. O BYD HVS/HVM Manager pode transferir dela:\n\n- **Definições:** consulta, registo BMS, endereço da bateria, contadores da bateria, registos diários, fontes\n- **Estado:** quando o registo BMS foi lido pela última vez (para não voltar a lê-lo logo de seguida), arquivo diário\n- **{anzahl} entidades com os mesmos IDs:** o histórico, as estatísticas, os painéis e as automações continuam a funcionar\n- **Avisos:** limiares, destino e link das automações de blueprint «Cell warning»/«Early warning» da 1.x, se houver exatamente uma de cada. O nível fica em «Observar (não enviar nada)» – mude para «Ativo» só quando as antigas estiverem desligadas, senão cada notificação chega em duplicado.\n\nDepois, não volte a ativar a 1.x; elimine-a mais tarde em Dispositivos & serviços. O arquivo diário e os ficheiros do registo BMS ficam onde estão.",
+        "description": "A integração complementar da 1.x («{titel}») está desativada. O BYD HVS/HVM Manager pode transferir dela:\n\n- **Definições:** consulta, registo BMS, endereço da bateria, contadores da bateria, registos diários, fontes\n- **Estado:** quando o registo BMS foi lido pela última vez (para não voltar a lê-lo logo de seguida), arquivo diário\n- **{anzahl} entidades com os mesmos IDs:** o histórico, as estatísticas, os painéis e as automações continuam a funcionar\n- **Avisos:** limiares, destino e link das automações de blueprint «Cell warning»/«Early warning» da 1.x, se houver exatamente uma de cada. O nível fica em «Observar (não enviar nada)» – mude para «Ativo» só quando as antigas estiverem desligadas, senão cada notificação chega em duplicado.\n\nDepois, não volte a ativar a 1.x; elimine-a mais tarde em Dispositivos & serviços. O arquivo diário e os ficheiros do registo BMS ficam onde estão.\n\n**Na última janela, não escolha uma área** e deixe o nome do dispositivo como está. Caso contrário, o Home Assistant dá novos nomes aos sensores. Escolha a área depois, na página do dispositivo.",
         "data": {
           "uebernehmen": "Transferir definições, estado e entidades"
         },
@@ -29,7 +29,7 @@
       },
       "umzug2": {
         "title": "Migração a partir do «Fronius Battery Manager»",
-        "description": "Até à 2.0.0b10, esta integração chamava-se **{alt}** («{titel}»). Ainda está configurada aqui. Depois de confirmar, tudo passa para o BYD HVS/HVM Manager:\n\n- **Definições:** todas as funções e todos os níveis, exatamente como até agora\n- **Estado:** registo BMS, arquivo diário, atraso por módulo, avisos\n- **{anzahl} entidades com os mesmos IDs:** o histórico, as estatísticas, os painéis e as automações continuam a funcionar\n- **Dispositivo:** a área, o nome e as automações do dispositivo mantêm-se\n\nPara isso, a entrada antiga é desativada, não eliminada. O arquivo diário e os ficheiros do registo BMS ficam onde estão. Depois aparece em **Correções** um aviso com o qual pode remover a versão antiga."
+        "description": "Até à 2.0.0b10, esta integração chamava-se **{alt}** («{titel}»). Ainda está configurada aqui. Depois de confirmar, tudo passa para o BYD HVS/HVM Manager:\n\n- **Definições:** todas as funções e todos os níveis, exatamente como até agora\n- **Estado:** registo BMS, arquivo diário, atraso por módulo, avisos\n- **{anzahl} entidades com os mesmos IDs:** o histórico, as estatísticas, os painéis e as automações continuam a funcionar\n- **Dispositivo:** a área, o nome e as automações do dispositivo mantêm-se\n\nPara isso, a entrada antiga é desativada, não eliminada. O arquivo diário e os ficheiros do registo BMS ficam onde estão. Depois aparece em **Correções** um aviso com o qual pode remover a versão antiga.\n\n**Na última janela, não altere a área nem o nome do dispositivo.** Caso contrário, o Home Assistant dá novos nomes aos sensores."
       }
     },
     "error": {
@@ -1215,6 +1215,25 @@
         "abort": {
           "alt2_laeuft": "A versão antiga voltou a ser ativada. Não foi removido nada. Desative-a primeiro e depois tente de novo.",
           "ordner_fremd": "A entrada antiga foi removida. A pasta custom_components/fronius_battery_manager fica: não é a versão antiga desta integração. Por favor, veja o que contém."
+        }
+      }
+    },
+    "namen_geaendert": {
+      "title": "O Home Assistant mudou o nome dos sensores",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Nomes dos sensores",
+            "description": "{anzahl} sensores têm um nome diferente do que tinham na mudança. O Home Assistant altera-os se, depois de adicionar a integração, se escolher uma área ou se mudar o nome do dispositivo. O histórico e as estatísticas continuam lá. Mas as automações, os modelos e os painéis com os nomes antigos já não encontram os sensores.\n\nHoje → na mudança:\n{liste}",
+            "menu_options": {
+              "zurueck": "Recuperar os nomes antigos (recomendado)",
+              "behalten": "Manter os nomes novos, não voltar a perguntar"
+            }
+          }
+        },
+        "abort": {
+          "nichts_umbenannt": "Todos os sensores têm os mesmos nomes que na mudança. Não há nada a fazer.",
+          "name_belegt": "Estes nomes antigos pertencem agora a outra coisa. Os restantes foram recuperados.\n\n{liste}"
         }
       }
     }

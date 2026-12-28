@@ -19,7 +19,7 @@
       },
       "umzug": {
         "title": "Take over from 1.x",
-        "description": "The companion integration from 1.x (“{titel}”) is disabled. BYD HVS/HVM Manager can take it over:\n\n- **Settings:** polling, BMS log, battery address, battery meters, daily logs, sources\n- **State:** when the BMS log was last read (so it does not read again right away), daily archive\n- **{anzahl} entities with the same IDs:** history, statistics, dashboards and automations keep working\n- **Warnings:** thresholds, target and link from the 1.x blueprint automations “Cell warning”/“Early warning”, if there is exactly one of each. The stage stays “Observe (send nothing)” – set “Active” only after switching the old automations off, otherwise every message arrives twice.\n\nAfterwards do not switch 1.x on again; delete it later under Devices & services. The daily archive and the BMS log files stay where they are.",
+        "description": "The companion integration from 1.x (“{titel}”) is disabled. BYD HVS/HVM Manager can take it over:\n\n- **Settings:** polling, BMS log, battery address, battery meters, daily logs, sources\n- **State:** when the BMS log was last read (so it does not read again right away), daily archive\n- **{anzahl} entities with the same IDs:** history, statistics, dashboards and automations keep working\n- **Warnings:** thresholds, target and link from the 1.x blueprint automations “Cell warning”/“Early warning”, if there is exactly one of each. The stage stays “Observe (send nothing)” – set “Active” only after switching the old automations off, otherwise every message arrives twice.\n\nAfterwards do not switch 1.x on again; delete it later under Devices & services. The daily archive and the BMS log files stay where they are.\n\n**Do not choose an area in the last window** and leave the device name as it is. Otherwise Home Assistant gives the sensors new names. Choose the area afterwards on the device page.",
         "data": {
           "uebernehmen": "Take over settings, state and entities"
         },
@@ -29,7 +29,7 @@
       },
       "umzug2": {
         "title": "Switch over from “Fronius Battery Manager”",
-        "description": "Up to 2.0.0b10 this integration was called **{alt}** (“{titel}”). It is still set up here. After you confirm, BYD HVS/HVM Manager takes over everything:\n\n- **Settings:** all functions and stages, exactly as before\n- **State:** BMS log, daily archive, lag per module, warnings\n- **{anzahl} entities with the same IDs:** history, statistics, dashboards and automations keep working\n- **Device:** area, name and device automations stay\n\nThe old entry is switched off for this, not deleted. The daily archive and the BMS log files stay where they are. Afterwards a notice under **Repairs** lets you remove the old version."
+        "description": "Up to 2.0.0b10 this integration was called **{alt}** (“{titel}”). It is still set up here. After you confirm, BYD HVS/HVM Manager takes over everything:\n\n- **Settings:** all functions and stages, exactly as before\n- **State:** BMS log, daily archive, lag per module, warnings\n- **{anzahl} entities with the same IDs:** history, statistics, dashboards and automations keep working\n- **Device:** area, name and device automations stay\n\nThe old entry is switched off for this, not deleted. The daily archive and the BMS log files stay where they are. Afterwards a notice under **Repairs** lets you remove the old version.\n\n**Do not change the area or the device name in the last window.** Otherwise Home Assistant gives the sensors new names."
       }
     },
     "error": {
@@ -1215,6 +1215,25 @@
         "abort": {
           "alt2_laeuft": "The old version is switched on again. Nothing was removed. Switch it off first, then try again.",
           "ordner_fremd": "The old entry is removed. The folder custom_components/fronius_battery_manager stays: it is not the old version of this integration. Please check it yourself."
+        }
+      }
+    },
+    "namen_geaendert": {
+      "title": "Home Assistant has renamed the sensors",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Names of the sensors",
+            "description": "{anzahl} sensors have different names than at the move. Home Assistant renames them if you choose an area or change the device name after adding the integration. History and statistics are still there. But automations, templates and dashboards with the old names no longer find the sensors.\n\nToday → at the move:\n{liste}",
+            "menu_options": {
+              "zurueck": "Bring back the old names (recommended)",
+              "behalten": "Keep the new names, do not ask again"
+            }
+          }
+        },
+        "abort": {
+          "nichts_umbenannt": "All sensors have the names they had at the move. There is nothing to do.",
+          "name_belegt": "Something else now has these old names. The others have been brought back.\n\n{liste}"
         }
       }
     }

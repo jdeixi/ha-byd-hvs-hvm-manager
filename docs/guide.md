@@ -902,10 +902,15 @@ The move takes over the settings, the state and the entities of the companion in
 History, statistics, dashboards and your automations carry on.
 
 1. Do you have the automation **"Akku – BMS-Log lesen"** (read BMS log)? Switch it off. Otherwise two places read the
-   log.
+   log. Do you use **"Cap peaks without web access"** (1.x from 1.79.0 on)? In the "Battery
+   control" card set the stage of "Peak loads" to **Off**, **wait four minutes** and only then switch the automation
+   off. Otherwise the inverter can stay on "block discharging". 2.0 does not have this function.
 2. **Settings → Devices & services → BYD HVS/HVM Logger** → ⋮ → **Disable**. **Do not delete it:** 2.0 can only take
    over from a disabled 1.x.
 3. **Add integration** → "BYD HVS/HVM Manager". **"Take over from 1.x"** appears. Leave the box ticked → **Submit**.
+   In the last window **do not choose an area** and leave the device name as it is. Otherwise Home Assistant gives the
+   sensors new names ([what then?](#home-assistant-has-renamed-the-sensors)). Choose the area afterwards on the device
+   page.
 4. **Uninstall** the 1.x **card package** ("HA BYD HVS/HVM Logger – Karten") in the Marketplace. 2.0 brings all cards
    itself. More under [Clean up](#clean-up).
 5. **Fully reload** the page in the browser: Ctrl+F5 (Mac: Cmd+Shift+R), in the app **Settings → Companion app →
@@ -925,6 +930,19 @@ After that:
   (**Configure → General** or “⏱ Polling” in the card) and set the interval in byd_hvs back to 600 s. If it already
   has a number and byd_hvs is at 30 to 60 s: set byd_hvs back to 600 s.
 
+### Home Assistant has renamed the sensors
+
+This happens if you choose an area in the last window while adding the integration. Or if you change the device name, even
+later on the device page. (You may choose an area there; the names stay.) `sensor.byd_hvs_hvm_logger_…` then becomes
+`sensor.living_room_byd_hvs_hvm_manager_…`. History and statistics stay, and the cards still find the sensors. Your own
+automations, templates and dashboards with the old names no longer do. The same goes for the 1.x automations that have
+them as a default: discharge brake, balancing hold, weekly report and early warning.
+
+2.0 remembers the names at the move. If at least three sensors have a different name, a notice appears under **Settings →
+Repairs**. There you choose **Bring back the old names** or **Keep the new names**. If something else has one of the old
+names by now, the result lists it. If you moved with 2.0.0b21 or older, 2.0 does not know the old names. Then rename the
+sensors back yourself (open the sensor → cogwheel → entity ID).
+
 ### Switch functions over
 
 One function at a time, preferably battery control first:
@@ -932,8 +950,10 @@ One function at a time, preferably battery control first:
 1. Choose the stage **Observe only** in the menu. For a few days compare in the logbook what 2.0 would have done with
    what the old automation did. Lines from 2.0 end with "(observed only)" or "(2.0 is observing)" unless they already
    say so. Small differences are normal: a line from 2.0 can also appear one minute before the line of the old
-   automation. Functions set to "Active" in the card then say in grey "Old automation in control, 2.0 observes" when you
-   open them. That is how it should be. Battery control and charge & hold do not have this note.
+   automation. The dialogs **Charge & hold** and **Brakes** contain several functions, each with its own stage: set the
+   charge block, the discharge brake and the charge limit as well. Functions set to "Active" in the card then say in
+   grey "Old automation in control, 2.0 observes" when you open them. That is how it should be. Battery control and
+   charge & hold do not have this note.
 2. Switch the old automation off (**Settings → Automations & scenes**). Do not delete it yet. Only do this while the
    battery mode is "Automatic" and nothing is charging, holding or braking. Otherwise nobody ends it. For charging from
    the grid the card then shows a warning, and **Reset** ends it. With several inverters with a battery the warning needs
@@ -971,7 +991,9 @@ to remove it; older cards report every card in orange as "loaded more than once"
 
 - In the Marketplace open the card package → **Uninstall**. The Marketplace removes the resource itself.
 - If you added the cards by hand (e.g. `/local/…`): under **Settings → Dashboards → ⋮ → Resources** delete the line with
-  `ha-byd-hvs-hvm-logger.js`.
+  `ha-byd-hvs-hvm-logger.js`. If you added the cards one by one, delete every line that the "Package" window reports as
+  "loaded more than once", for example `akku-zellen-card.js`. Until then the message is harmless: only one of the two
+  cards ever runs. If you go back to 1.x, you need the lines again.
 - Then fully reload the page (see above).
 
 If a browser has loaded the package, the list names it with version and time (kept until the next Home Assistant

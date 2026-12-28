@@ -69,7 +69,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from . import (adresse, archiv_core, archiv_import, archiv_reader, befehle, bmslog_core, bmslog_reader, health, karten,
-               modul_soc, nebeneinander, pruefung, recorder_lesen, repairs, sprachen, umzug, wr_lesen, wr_steuern)
+               modul_soc, namen, nebeneinander, pruefung, recorder_lesen, repairs, sprachen, umzug, wr_lesen, wr_steuern)
 from . import tuerme
 from .meldetexte import Meldetext, als_json, aus_fehler, aus_json, in_sprache, mit_art, verbinden
 from .const import (ARCHIV_AT, ARCHIV_CATCHUP, ARCHIV_DIR, ARCHIV_NOTIFY_ID, ARCHIV_SERVICE, ARCHIV_SOURCES,
@@ -225,6 +225,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Version von 2.0 am Gerät („Firmware“ auf der Geräteseite): sonst zeigt HA sie nirgends (Anleitung „Nach jedem Update“)
     dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={(DOMAIN, entry.entry_id)},
                                            sw_version=str((await async_get_integration(hass, DOMAIN)).version or ""))
+    entry.async_on_unload(namen.async_beobachten(hass, entry))  # nach dem Umzug: hat HA die Sensoren umbenannt? (Z-199)
     hinweise.async_start()  # Hinweise unter „Reparaturen“ (ab 0.8.0): prüft erst nach dem Start von HA
     steuerung.async_start()  # Akku-Steuerung (2.0, Baustein 1): Stufe „aus“ = tut nichts
     halten.async_start()  # Laden & Halten (2.0, Baustein 1): eigene Stufe, Vorgabe „aus“
@@ -269,6 +270,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.runtime_data.modul_soc.stop()
     if entry.runtime_data.hinweise is not None:
         entry.runtime_data.hinweise.async_stop(entfernen=bool(entry.disabled_by))  # nur neu geladen: Hinweise bleiben
+    if entry.disabled_by:
+        ir.async_delete_issue(hass, DOMAIN, namen.ISSUE)
     if entry.runtime_data.kennzahlen is not None:
         entry.runtime_data.kennzahlen.async_stop()
     if entry.runtime_data.warnungen is not None:
@@ -319,6 +322,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     Steuern auch."""
     alle_entfernen(hass)
     ir.async_delete_issue(hass, DOMAIN, repairs.ISSUE)
+    ir.async_delete_issue(hass, DOMAIN, namen.ISSUE)
     await (await async_testspeicher(hass)).async_loeschen()  # auch, wenn sich die Datei nicht laden ließ
     await wr_steuern.async_entfernen(hass, entry.entry_id)
 

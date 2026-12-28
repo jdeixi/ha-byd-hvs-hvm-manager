@@ -484,7 +484,8 @@ class _Faelle:
             f, namen = self.remove_entry()
             await f(hass, types.SimpleNamespace(entry_id="x"))
             namen["alle_entfernen"].assert_called_once_with(hass)  # wie bisher
-            namen["ir"].async_delete_issue.assert_called_once()
+            weg = [ruf.args[2] for ruf in namen["ir"].async_delete_issue.call_args_list]  # Gerätetest und umbenannte Sensoren
+            self.assertEqual(weg, [namen["repairs"].ISSUE, namen["namen"].ISSUE])
             self.assertNotIn(self.TS.SPEICHER, hass.data)
         self.stumm()
         for ladefehler, datei in ((None, self.voll()), (OSError("x"), self.voll()), (None, {"version": 2, "data": {}})):

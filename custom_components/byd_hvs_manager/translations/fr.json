@@ -19,7 +19,7 @@
       },
       "umzug": {
         "title": "Reprendre depuis 1.x",
-        "description": "L’intégration complémentaire de 1.x (« {titel} ») est désactivée. BYD HVS/HVM Manager peut la reprendre :\n\n- **Réglages :** interrogation, journal BMS, adresse de la batterie, compteurs de la batterie, journaux quotidiens, sources\n- **État :** date de la dernière lecture du journal BMS (pour ne pas le relire aussitôt), archive journalière\n- **{anzahl} entités avec les mêmes ID :** l’historique, les statistiques, les tableaux de bord et les automatisations continuent de fonctionner\n- **Avertissements :** seuils, destinataire et lien repris des automatisations de blueprint « Cell warning »/« Early warning » de 1.x, s’il en existe exactement une de chaque. Le niveau reste sur « Observation (ne rien envoyer) » – ne passez à « Actif » qu’une fois les anciennes automatisations désactivées, sinon chaque notification arrive en double.\n\nEnsuite, ne réactivez pas 1.x ; supprimez-la plus tard dans Appareils et services. L’archive journalière et les fichiers du journal BMS restent où ils sont.",
+        "description": "L’intégration complémentaire de 1.x (« {titel} ») est désactivée. BYD HVS/HVM Manager peut la reprendre :\n\n- **Réglages :** interrogation, journal BMS, adresse de la batterie, compteurs de la batterie, journaux quotidiens, sources\n- **État :** date de la dernière lecture du journal BMS (pour ne pas le relire aussitôt), archive journalière\n- **{anzahl} entités avec les mêmes ID :** l’historique, les statistiques, les tableaux de bord et les automatisations continuent de fonctionner\n- **Avertissements :** seuils, destinataire et lien repris des automatisations de blueprint « Cell warning »/« Early warning » de 1.x, s’il en existe exactement une de chaque. Le niveau reste sur « Observation (ne rien envoyer) » – ne passez à « Actif » qu’une fois les anciennes automatisations désactivées, sinon chaque notification arrive en double.\n\nEnsuite, ne réactivez pas 1.x ; supprimez-la plus tard dans Appareils et services. L’archive journalière et les fichiers du journal BMS restent où ils sont.\n\n**Dans la dernière fenêtre, ne choisissez pas de pièce** et laissez le nom de l’appareil tel quel. Sinon, Home Assistant donne de nouveaux noms aux capteurs. Choisissez la pièce ensuite, sur la page de l’appareil.",
         "data": {
           "uebernehmen": "Reprendre les réglages, l’état et les entités"
         },
@@ -29,7 +29,7 @@
       },
       "umzug2": {
         "title": "Passage depuis « Fronius Battery Manager »",
-        "description": "Jusqu’à la version 2.0.0b10, cette intégration s’appelait **{alt}** (« {titel} »). Elle est encore configurée ici. Une fois que vous aurez confirmé, BYD HVS/HVM Manager reprendra tout :\n\n- **Réglages :** toutes les fonctions et tous les niveaux, exactement comme jusqu’à présent\n- **État :** journal BMS, archive journalière, retard par module, avertissements\n- **{anzahl} entités avec les mêmes ID :** l’historique, les statistiques, les tableaux de bord et les automatisations continuent de fonctionner\n- **Appareil :** la pièce, le nom et les automatisations de l’appareil sont conservés\n\nPour cela, l’ancienne configuration est désactivée, pas supprimée. L’archive journalière et les fichiers du journal BMS restent où ils sont. Ensuite, un avis apparaît sous **Corrections** : il vous permet de supprimer l’ancienne version."
+        "description": "Jusqu’à la version 2.0.0b10, cette intégration s’appelait **{alt}** (« {titel} »). Elle est encore configurée ici. Une fois que vous aurez confirmé, BYD HVS/HVM Manager reprendra tout :\n\n- **Réglages :** toutes les fonctions et tous les niveaux, exactement comme jusqu’à présent\n- **État :** journal BMS, archive journalière, retard par module, avertissements\n- **{anzahl} entités avec les mêmes ID :** l’historique, les statistiques, les tableaux de bord et les automatisations continuent de fonctionner\n- **Appareil :** la pièce, le nom et les automatisations de l’appareil sont conservés\n\nPour cela, l’ancienne configuration est désactivée, pas supprimée. L’archive journalière et les fichiers du journal BMS restent où ils sont. Ensuite, un avis apparaît sous **Corrections** : il vous permet de supprimer l’ancienne version.\n\n**Dans la dernière fenêtre, ne modifiez ni la pièce ni le nom de l’appareil.** Sinon, Home Assistant donne de nouveaux noms aux capteurs."
       }
     },
     "error": {
@@ -1215,6 +1215,25 @@
         "abort": {
           "alt2_laeuft": "L’ancienne version est de nouveau activée. Rien n’a été supprimé. Désactivez-la d’abord, puis réessayez.",
           "ordner_fremd": "L’ancienne configuration est supprimée. Le dossier custom_components/fronius_battery_manager reste en place : ce n’est pas l’ancienne version de cette intégration. Veuillez vérifier vous-même."
+        }
+      }
+    },
+    "namen_geaendert": {
+      "title": "Home Assistant a renommé les capteurs",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Noms des capteurs",
+            "description": "{anzahl} capteurs portent un autre nom qu’au moment de la reprise. Home Assistant les renomme si, après l’ajout, on choisit une pièce ou si l’on modifie le nom de l’appareil. L’historique et les statistiques sont toujours là. Mais les automatisations, les modèles et les tableaux de bord avec les anciens noms ne trouvent plus les capteurs.\n\nAujourd’hui → lors de la reprise :\n{liste}",
+            "menu_options": {
+              "zurueck": "Rétablir les anciens noms (recommandé)",
+              "behalten": "Garder les nouveaux noms, ne plus demander"
+            }
+          }
+        },
+        "abort": {
+          "nichts_umbenannt": "Tous les capteurs portent le même nom qu’au moment de la reprise. Il n’y a rien à faire.",
+          "name_belegt": "Ces anciens noms sont désormais utilisés par autre chose. Les autres ont été rétablis.\n\n{liste}"
         }
       }
     }

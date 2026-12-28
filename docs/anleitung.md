@@ -902,10 +902,14 @@ Der Umzug übernimmt Einstellungen, Zustand und Entitäten der Begleit-Integrati
 Verlauf, Statistik, Dashboards und deine Automationen laufen weiter.
 
 1. Hast du die Automation **„Akku – BMS-Log lesen“**? Dann ausschalten. Sonst lesen zwei Stellen das Log.
+   Nutzt du **„Spitzen kappen ohne Web-Zugang“** (1.x ab 1.79.0)? In der Karte „Akku-Steuerung“ die
+   Stufe von „Lastspitzen“ auf **Aus** stellen, **vier Minuten warten** und erst dann die Automation ausschalten. Sonst
+   kann der Wechselrichter auf „Entladen sperren“ stehen bleiben. 2.0 hat diese Funktion nicht.
 2. **Einstellungen → Geräte & Dienste → BYD HVS/HVM Logger** → ⋮ → **Deaktivieren**. **Nicht löschen:** Nur aus einer
    deaktivierten 1.x kann 2.0 übernehmen.
 3. **Integration hinzufügen** → „BYD HVS/HVM Manager“. Es erscheint **„Von 1.x übernehmen“**. Den Haken lassen →
-   **OK**.
+   **OK**. Im letzten Fenster **keinen Raum wählen** und den Gerätenamen lassen. Sonst gibt Home Assistant den Sensoren
+   neue Namen ([was dann?](#home-assistant-hat-die-sensoren-umbenannt)). Den Raum wählst du danach auf der Geräteseite.
 4. Das **Karten-Paket** von 1.x („HA BYD HVS/HVM Logger – Karten“) im Marketplace **deinstallieren**. 2.0 bringt alle
    Karten selbst mit. Mehr unter [Aufräumen](#aufräumen).
 5. Die Seite im Browser **ganz neu laden**: Strg+F5 (Mac: Cmd+Shift+R), in der App **Einstellungen → Companion App →
@@ -925,6 +929,20 @@ Danach gilt:
   (**Konfigurieren → Allgemein** oder in der Karte „⏱ Abfrage“) und stell das Intervall bei byd_hvs zurück auf 600 s.
   Steht es schon auf einer Zahl und byd_hvs auf 30 bis 60 s: byd_hvs zurück auf 600 s.
 
+### Home Assistant hat die Sensoren umbenannt
+
+Das passiert, wenn du im letzten Fenster beim Hinzufügen einen Raum wählst. Oder wenn du den Gerätenamen änderst, auch
+später auf der Geräteseite. (Einen Raum darfst du dort wählen, dabei bleiben die Namen.) Aus
+`sensor.byd_hvs_hvm_logger_…` wird dann `sensor.wohnzimmer_byd_hvs_hvm_manager_…`. Verlauf und Statistik bleiben, und die
+Karten finden die Sensoren weiter. Eigene Automationen, Vorlagen und Dashboards mit den alten Namen finden sie nicht
+mehr. Dasselbe gilt für die Automationen aus 1.x, die sie als Vorgabe haben: Entlade-Bremse, Ausgleichs-Halten,
+Wochenbericht und Frühwarnung.
+
+2.0 merkt sich die Namen beim Umzug. Heißen mindestens drei Sensoren anders, kommt ein Hinweis unter **Einstellungen →
+Reparaturen**. Dort wählst du **Alte Namen zurückholen** oder **Neue Namen behalten**. Hat inzwischen etwas anderes einen
+der alten Namen, steht er im Ergebnis. Bist du mit 2.0.0b21 oder älter umgezogen, kennt 2.0 die alten Namen nicht. Dann
+benennst du die Sensoren selbst zurück (Sensor öffnen → Zahnrad → Entitäts-ID).
+
 ### Funktionen umstellen
 
 Für jede Funktion einzeln, am besten zuerst die Akku-Steuerung:
@@ -932,8 +950,10 @@ Für jede Funktion einzeln, am besten zuerst die Akku-Steuerung:
 1. Im Menü die Stufe **Nur beobachten** wählen. Ein paar Tage im Logbuch vergleichen, was 2.0 getan hätte und was die
    alte Automation getan hat. Zeilen von 2.0 tragen den Zusatz „(nur beobachtet)“ oder „(2.0 beobachtet)“, wenn sie es
    nicht schon selbst sagen. Kleine Unterschiede sind normal: Eine Zeile von 2.0 kann auch eine Minute vor der Zeile der
-   alten Automation stehen. Bei Funktionen, die in der Karte auf „Aktiv“ stehen, steht dort beim Öffnen grau „Alte
-   Automation steuert, 2.0 beobachtet“. So soll es sein. Akku-Steuerung und Laden & Halten haben diesen Hinweis nicht.
+   alten Automation stehen. Die Dialoge **Laden & Halten** und **Bremsen** haben mehrere Funktionen, jede mit eigener
+   Stufe: Stell auch die Ladesperre, die Entlade-Bremse und die Lade-Grenze um. Bei Funktionen, die in der Karte auf
+   „Aktiv“ stehen, steht dort beim Öffnen grau „Alte Automation steuert, 2.0 beobachtet“. So soll es sein.
+   Akku-Steuerung und Laden & Halten haben diesen Hinweis nicht.
 2. Die alte Automation ausschalten (**Einstellungen → Automationen & Szenen**). Noch nicht löschen. Nur, wenn der
    Akku-Modus auf „Automatik“ steht und gerade nichts lädt, hält oder bremst. Sonst beendet es niemand. Beim Netzladen
    warnt die Karte dann, und **Zurücksetzen** beendet es. Mit mehreren Wechselrichtern mit Akku braucht die Warnung die
@@ -972,7 +992,9 @@ Entfernen; ältere Karten melden stattdessen jede Karte orange als „mehrfach g
 
 - Im Marketplace das Karten-Paket öffnen → **Deinstallieren**. Die Ressource nimmt der Marketplace dabei selbst heraus.
 - Hattest du die Karten von Hand eingetragen (etwa `/local/…`): unter **Einstellungen → Dashboards → ⋮ → Ressourcen**
-  die Zeile mit `ha-byd-hvs-hvm-logger.js` löschen.
+  die Zeile mit `ha-byd-hvs-hvm-logger.js` löschen. Hast du die Karten einzeln eingetragen, löschst du jede Zeile, die
+  im Fenster „Paket“ „mehrfach geladen“ meldet, etwa `akku-zellen-card.js`. Bis dahin ist die Meldung harmlos: Es läuft
+  immer nur eine der beiden Karten. Auf dem Rückweg zu 1.x brauchst du die Zeilen wieder.
 - Danach die Seite ganz neu laden (siehe oben).
 
 Hat ein Browser das Paket geladen, nennt es die Liste mit Fassung und Uhrzeit (gemerkt bis zum nächsten Neustart von

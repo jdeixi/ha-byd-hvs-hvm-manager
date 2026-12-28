@@ -250,8 +250,10 @@ def _gemeinsam_vorgabe(opt: str) -> str | None:
     return STEUER_ROLLEN[opt][1] if opt in STEUER_ROLLEN else HALTEN_ROLLEN[opt][1]
 
 
-def _halten_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
-    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Laden & Halten“, sonst Vorgabe des Blueprints."""
+def _halten_schema(o: dict[str, Any], vorgaben: dict[str, Any], alte_ls: list[str] | None = None) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Laden & Halten“, sonst Vorgabe des Blueprints.
+    ``alte_ls``: eingeschaltete alte Ladesperren. Steht die eigene dann noch auf „Aus“, ist ihr Abschnitt aufgeklappt –
+    sonst übersieht man ihre Stufe beim Umzug (Z-200)."""
 
     def wert(opt: str, vorgabe: Any = None) -> Any:
         return o.get(opt, vorgaben.get(opt, vorgabe))
@@ -287,7 +289,8 @@ def _halten_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
         vol.Required("entitaeten"): section(vol.Schema(ent), {"collapsed": False}),
         vol.Required("notstrom"): section(vol.Schema(notstrom), {"collapsed": True}),
         vol.Required("erweitert"): section(vol.Schema(erweitert), {"collapsed": True}),
-        vol.Required("ladesperre"): section(vol.Schema(ls), {"collapsed": True}),
+        vol.Required("ladesperre"): section(vol.Schema(ls), {
+            "collapsed": not alte_ls or o.get(CONF_LADESPERRE_STUFE, STUFE_AUS) != STUFE_AUS}),
     })
 
 
@@ -1229,7 +1232,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         alte_ls = altbestand.alte_ladesperre(self.hass) or []
         return self.async_show_form(
             step_id="laden_halten", data_schema=_halten_schema(
-                tuerme.gezeigt(self.hass, {**o, **_flach(user_input)} if user_input else o), tuerme.gezeigt(self.hass, vorgaben)),
+                tuerme.gezeigt(self.hass, {**o, **_flach(user_input)} if user_input else o), tuerme.gezeigt(self.hass, vorgaben), alte_ls),
             errors=errors, description_placeholders={"alte": ", ".join(alte) if alte else "–",
                                                      "alte_ls": ", ".join(alte_ls) if alte_ls else "–"})
 

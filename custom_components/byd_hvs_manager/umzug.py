@@ -16,6 +16,7 @@ Vorgänger derselben Integration.
   (gleiche Schlüssel wie in 1.x). Vom 1.x-Gerät gelöst: Bis HA 2024.x löscht das Entfernen eines Geräts alle
   Entitäten daran, auch fremde. „Deaktiviert, weil der Eintrag deaktiviert ist“ wird aufgehoben, „vom Nutzer
   deaktiviert“ bleibt.
+- **Namen merken** (Z-199, ``namen.py``): Benennt HA die Sensoren gleich danach um, bietet 2.0 die alten Namen wieder an.
 - **Warnungen** (Z-038, ``altbestand.py``): im Dialog aus den Blueprint-Automationen „Zellwarnung“/„Frühwarnung“ von
   1.x als Vorgaben; die Stufe bleibt „Nur beobachten“.
 
@@ -47,6 +48,7 @@ from homeassistant.helpers.entity import entity_sources
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from . import namen
 from .const import ALT_DOMAIN, DOMAIN, LEGACY_DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -171,7 +173,7 @@ def _geraet_umhaengen(hass: HomeAssistant, entry: ConfigEntry, geraet: dr.Device
     return "umgehängt"
 
 
-async def _ausfuehren2(hass: HomeAssistant, entry: ConfigEntry, alt_id: str) -> dict[str, Any]:
+async def _ausfuehren2(hass: HomeAssistant, entry: ConfigEntry, alt_id: str) -> tuple[dict[str, Any], list[str]]:
     """Vom alten Namen (Z-067): Zustand, Entitäten, Gerät."""
     stores = await _stores(hass, ALT_DOMAIN, STORES_2)
     geraet = _geraet_alt(hass, alt_id)
@@ -181,7 +183,7 @@ async def _ausfuehren2(hass: HomeAssistant, entry: ConfigEntry, alt_id: str) -> 
                 "geraet": geraet_stand}
     _LOGGER.info("Umstieg vom alten Namen (%s): %s Entitäten übernommen (IDs bleiben), Zustand %s, Gerät %s, "
                  "übersprungen %s", ALT_DOMAIN, len(uebernommen), stores or "–", geraet_stand, uebersprungen or "–")
-    return ergebnis
+    return ergebnis, uebernommen
 
 
 async def async_ausfuehren(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any] | None:
@@ -190,8 +192,9 @@ async def async_ausfuehren(hass: HomeAssistant, entry: ConfigEntry) -> dict[str,
     if not alt_id or entry.data.get(ERLEDIGT):
         return None
     if entry.data.get(QUELLE) == "2.0":
-        ergebnis = await _ausfuehren2(hass, entry, alt_id)
-        hass.config_entries.async_update_entry(entry, data={**entry.data, ERLEDIGT: ergebnis})
+        ergebnis, uebernommen = await _ausfuehren2(hass, entry, alt_id)
+        hass.config_entries.async_update_entry(entry, data={**entry.data, ERLEDIGT: ergebnis,
+                                                            namen.GEMERKT: namen.gemerkt(hass, entry, uebernommen)})
         return ergebnis
     stores = await _stores(hass)
     uebernommen, uebersprungen = _entitaeten(hass, entry, alt_id)
@@ -204,5 +207,6 @@ async def async_ausfuehren(hass: HomeAssistant, entry: ConfigEntry) -> dict[str,
     if gemerkt := entry.data.get(VORGABEN):
         _LOGGER.info("Umzug von 1.x, Steuerung: Eingaben gemerkt für %s (Stufen bleiben „Aus“)",
                      ", ".join(f"{art} ({len(werte)})" for art, werte in sorted(gemerkt.items())))
-    hass.config_entries.async_update_entry(entry, data={**entry.data, ERLEDIGT: ergebnis})
+    hass.config_entries.async_update_entry(entry, data={**entry.data, ERLEDIGT: ergebnis,
+                                                        namen.GEMERKT: namen.gemerkt(hass, entry, uebernommen)})
     return ergebnis

@@ -19,7 +19,7 @@
       },
       "umzug": {
         "title": "Prevziať z 1.x",
-        "description": "Sprievodná integrácia z 1.x („{titel}“) je zakázaná. BYD HVS/HVM Manager ju môže prevziať:\n\n- **Nastavenia:** dopytovanie, log BMS, adresa batérie, merače batérie, denné logy, zdroje\n- **Stav:** kedy sa log BMS naposledy čítal (aby sa hneď nečítal znova), denný archív\n- **Entity s rovnakými ID ({anzahl}):** história, štatistika, ovládacie panely a automatizácie fungujú ďalej\n- **Upozornenia:** prahy, príjemca a odkaz z automatizácií „Cell warning“/„Early warning“ vytvorených z blueprintov 1.x, ak z každej existuje práve jedna. Stupeň zostane „Sledovať (nič neposiela)“ – na „Aktívne“ ho prepnite, až keď budú staré automatizácie vypnuté, inak príde každé oznámenie dvakrát.\n\nIntegráciu z 1.x potom už nezapínajte, neskôr ju vymažte v časti Zariadenia a služby. Denný archív a súbory s logom BMS zostanú tam, kde sú.",
+        "description": "Sprievodná integrácia z 1.x („{titel}“) je zakázaná. BYD HVS/HVM Manager ju môže prevziať:\n\n- **Nastavenia:** dopytovanie, log BMS, adresa batérie, merače batérie, denné logy, zdroje\n- **Stav:** kedy sa log BMS naposledy čítal (aby sa hneď nečítal znova), denný archív\n- **Entity s rovnakými ID ({anzahl}):** história, štatistika, ovládacie panely a automatizácie fungujú ďalej\n- **Upozornenia:** prahy, príjemca a odkaz z automatizácií „Cell warning“/„Early warning“ vytvorených z blueprintov 1.x, ak z každej existuje práve jedna. Stupeň zostane „Sledovať (nič neposiela)“ – na „Aktívne“ ho prepnite, až keď budú staré automatizácie vypnuté, inak príde každé oznámenie dvakrát.\n\nIntegráciu z 1.x potom už nezapínajte, neskôr ju vymažte v časti Zariadenia a služby. Denný archív a súbory s logom BMS zostanú tam, kde sú.\n\n**V poslednom okne nevyberajte žiadnu oblasť** a názov zariadenia nechajte, ako je. Inak dá Home Assistant senzorom nové názvy. Oblasť vyberte až potom na stránke zariadenia.",
         "data": {
           "uebernehmen": "Prevziať nastavenia, stav a entity"
         },
@@ -29,7 +29,7 @@
       },
       "umzug2": {
         "title": "Prechod z integrácie „Fronius Battery Manager“",
-        "description": "Do verzie 2.0.0b10 vrátane sa táto integrácia volala **{alt}** („{titel}“). Tu je ešte nastavená. Po potvrdení prevezme BYD HVS/HVM Manager všetko:\n\n- **Nastavenia:** všetky funkcie a stupne, presne ako doteraz\n- **Stav:** log BMS, denný archív, zaostávanie podľa modulu, upozornenia\n- **Entity s rovnakými ID ({anzahl}):** história, štatistika, ovládacie panely a automatizácie fungujú ďalej\n- **Zariadenie:** oblasť, názov a automatizácie zariadenia zostanú\n\nStarý záznam sa pritom len vypne, nevymaže sa. Denný archív a súbory s logom BMS zostanú tam, kde sú. Potom sa v časti **Opravy** objaví upozornenie, pomocou ktorého starú verziu odstránite."
+        "description": "Do verzie 2.0.0b10 vrátane sa táto integrácia volala **{alt}** („{titel}“). Tu je ešte nastavená. Po potvrdení prevezme BYD HVS/HVM Manager všetko:\n\n- **Nastavenia:** všetky funkcie a stupne, presne ako doteraz\n- **Stav:** log BMS, denný archív, zaostávanie podľa modulu, upozornenia\n- **Entity s rovnakými ID ({anzahl}):** história, štatistika, ovládacie panely a automatizácie fungujú ďalej\n- **Zariadenie:** oblasť, názov a automatizácie zariadenia zostanú\n\nStarý záznam sa pritom len vypne, nevymaže sa. Denný archív a súbory s logom BMS zostanú tam, kde sú. Potom sa v časti **Opravy** objaví upozornenie, pomocou ktorého starú verziu odstránite.\n\n**V poslednom okne nemeňte oblasť ani názov zariadenia.** Inak dá Home Assistant senzorom nové názvy."
       }
     },
     "error": {
@@ -1215,6 +1215,25 @@
         "abort": {
           "alt2_laeuft": "Stará verzia je znova zapnutá. Nič sa neodstránilo. Najprv ju vypnite, potom to skúste ešte raz.",
           "ordner_fremd": "Starý záznam je odstránený. Priečinok custom_components/fronius_battery_manager zostáva: nie je to stará verzia tejto integrácie. Pozrite sa naň, prosím, sami."
+        }
+      }
+    },
+    "namen_geaendert": {
+      "title": "Home Assistant premenoval senzory",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Názvy senzorov",
+            "description": "Počet senzorov, ktoré sa volajú inak ako pri prevzatí: {anzahl}. Home Assistant ich premenuje, keď sa po pridaní vyberie oblasť alebo zmení názov zariadenia. História a štatistika zostali zachované. Automatizácie, šablóny a ovládacie panely so starými názvami však senzory už nenájdu.\n\nDnes → pri prevzatí:\n{liste}",
+            "menu_options": {
+              "zurueck": "Vrátiť staré názvy (odporúčané)",
+              "behalten": "Ponechať nové názvy, už sa nepýtať"
+            }
+          }
+        },
+        "abort": {
+          "nichts_umbenannt": "Všetky senzory sa volajú rovnako ako pri prevzatí. Netreba nič robiť.",
+          "name_belegt": "Tieto staré názvy medzitým používa niečo iné. Ostatné sú vrátené.\n\n{liste}"
         }
       }
     }

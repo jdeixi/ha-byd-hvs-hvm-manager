@@ -19,7 +19,7 @@
       },
       "umzug": {
         "title": "Przejmij z 1.x",
-        "description": "Integracja towarzysząca z 1.x („{titel}”) jest dezaktywowana. BYD HVS/HVM Manager może ją przejąć:\n\n- **Ustawienia:** odpytywanie, log BMS, adres baterii, liczniki baterii, logi dzienne, źródła\n- **Stan:** kiedy ostatnio odczytano log BMS (aby nie odczytywać go od razu ponownie), archiwum dzienne\n- **Encje z tymi samymi ID ({anzahl}):** historia, statystyka, panele i automatyzacje działają dalej\n- **Ostrzeżenia:** progi, odbiorca i link z automatyzacji „Cell warning”/„Early warning” utworzonych z blueprintów 1.x, jeśli jest dokładnie po jednej. Poziom pozostaje „Obserwuj (nic nie wysyłaj)” – ustaw „Aktywny” dopiero, gdy stare będą wyłączone, inaczej każde powiadomienie przyjdzie podwójnie.\n\nPotem nie włączaj ponownie 1.x, a później usuń ją w sekcji Urządzenia oraz usługi. Archiwum dzienne i pliki logu BMS pozostają tam, gdzie są.",
+        "description": "Integracja towarzysząca z 1.x („{titel}”) jest dezaktywowana. BYD HVS/HVM Manager może ją przejąć:\n\n- **Ustawienia:** odpytywanie, log BMS, adres baterii, liczniki baterii, logi dzienne, źródła\n- **Stan:** kiedy ostatnio odczytano log BMS (aby nie odczytywać go od razu ponownie), archiwum dzienne\n- **Encje z tymi samymi ID ({anzahl}):** historia, statystyka, panele i automatyzacje działają dalej\n- **Ostrzeżenia:** progi, odbiorca i link z automatyzacji „Cell warning”/„Early warning” utworzonych z blueprintów 1.x, jeśli jest dokładnie po jednej. Poziom pozostaje „Obserwuj (nic nie wysyłaj)” – ustaw „Aktywny” dopiero, gdy stare będą wyłączone, inaczej każde powiadomienie przyjdzie podwójnie.\n\nPotem nie włączaj ponownie 1.x, a później usuń ją w sekcji Urządzenia oraz usługi. Archiwum dzienne i pliki logu BMS pozostają tam, gdzie są.\n\n**W ostatnim oknie nie wybieraj obszaru** i pozostaw nazwę urządzenia bez zmian. W przeciwnym razie Home Assistant nada czujnikom nowe nazwy. Obszar wybierz później na stronie urządzenia.",
         "data": {
           "uebernehmen": "Przejmij ustawienia, stan i encje"
         },
@@ -29,7 +29,7 @@
       },
       "umzug2": {
         "title": "Przejście z „Fronius Battery Manager”",
-        "description": "Do wersji 2.0.0b10 włącznie ta integracja nazywała się **{alt}** („{titel}”). Jest tu jeszcze skonfigurowana. Po potwierdzeniu BYD HVS/HVM Manager przejmie wszystko:\n\n- **Ustawienia:** wszystkie funkcje i poziomy, dokładnie tak jak dotąd\n- **Stan:** log BMS, archiwum dzienne, zaległość na moduł, ostrzeżenia\n- **Encje z tymi samymi ID ({anzahl}):** historia, statystyka, panele i automatyzacje działają dalej\n- **Urządzenie:** obszar, nazwa i automatyzacje urządzenia pozostają\n\nStary wpis zostanie w tym celu wyłączony, a nie usunięty. Archiwum dzienne i pliki logu BMS pozostają tam, gdzie są. Potem w sekcji **Problemy** pojawi się komunikat, za pomocą którego usuniesz starą wersję."
+        "description": "Do wersji 2.0.0b10 włącznie ta integracja nazywała się **{alt}** („{titel}”). Jest tu jeszcze skonfigurowana. Po potwierdzeniu BYD HVS/HVM Manager przejmie wszystko:\n\n- **Ustawienia:** wszystkie funkcje i poziomy, dokładnie tak jak dotąd\n- **Stan:** log BMS, archiwum dzienne, zaległość na moduł, ostrzeżenia\n- **Encje z tymi samymi ID ({anzahl}):** historia, statystyka, panele i automatyzacje działają dalej\n- **Urządzenie:** obszar, nazwa i automatyzacje urządzenia pozostają\n\nStary wpis zostanie w tym celu wyłączony, a nie usunięty. Archiwum dzienne i pliki logu BMS pozostają tam, gdzie są. Potem w sekcji **Problemy** pojawi się komunikat, za pomocą którego usuniesz starą wersję.\n\n**W ostatnim oknie nie zmieniaj obszaru ani nazwy urządzenia.** W przeciwnym razie Home Assistant nada czujnikom nowe nazwy."
       }
     },
     "error": {
@@ -1215,6 +1215,25 @@
         "abort": {
           "alt2_laeuft": "Stara wersja jest znów włączona. Niczego nie usunięto. Najpierw ją wyłącz, potem spróbuj jeszcze raz.",
           "ordner_fremd": "Stary wpis został usunięty. Folder custom_components/fronius_battery_manager pozostaje: to nie jest stara wersja tej integracji. Sprawdź go samodzielnie."
+        }
+      }
+    },
+    "namen_geaendert": {
+      "title": "Home Assistant zmienił nazwy czujników",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Nazwy czujników",
+            "description": "Liczba czujników, które nazywają się inaczej niż przy przejęciu: {anzahl}. Home Assistant zmienia nazwy, gdy po dodaniu wybierze się obszar lub zmieni nazwę urządzenia. Historia i statystyka nadal są. Automatyzacje, szablony i panele ze starymi nazwami nie znajdują już jednak czujników.\n\nDziś → przy przejęciu:\n{liste}",
+            "menu_options": {
+              "zurueck": "Przywróć stare nazwy (zalecane)",
+              "behalten": "Zachowaj nowe nazwy, nie pytaj więcej"
+            }
+          }
+        },
+        "abort": {
+          "nichts_umbenannt": "Wszystkie czujniki nazywają się tak jak przy przejęciu. Nie trzeba nic robić.",
+          "name_belegt": "Te stare nazwy należą teraz do czegoś innego. Pozostałe zostały przywrócone.\n\n{liste}"
         }
       }
     }

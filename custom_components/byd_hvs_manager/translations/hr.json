@@ -19,7 +19,7 @@
       },
       "umzug": {
         "title": "Preuzmi iz 1.x",
-        "description": "Prateća integracija iz 1.x („{titel}”) je onemogućena. BYD HVS/HVM Manager može je preuzeti:\n\n- **Postavke:** očitavanje, BMS zapis, adresa baterije, brojila baterije, dnevni zapisnici, izvori\n- **Stanje:** kad je BMS zapis zadnji put pročitan (da se ne čita odmah ponovno), dnevni arhiv\n- **Entiteti s istim ID-ovima ({anzahl}):** povijest, statistika, nadzorne ploče i automatizacije rade i dalje\n- **Upozorenja:** pragovi, primatelj i poveznica iz blueprint automatizacija „Cell warning”/„Early warning” verzije 1.x, ako postoji točno po jedna. Razina ostaje „Promatraj (ništa ne šalje)” – na „Aktivno” je postavite tek kad su stare automatizacije isključene, inače svaka obavijest stiže dvaput.\n\nVerziju 1.x nakon toga nemojte ponovno uključivati, a kasnije je izbrišite pod Uređaji i usluge. Dnevni arhiv i datoteke BMS zapisa ostaju gdje jesu.",
+        "description": "Prateća integracija iz 1.x („{titel}”) je onemogućena. BYD HVS/HVM Manager može je preuzeti:\n\n- **Postavke:** očitavanje, BMS zapis, adresa baterije, brojila baterije, dnevni zapisnici, izvori\n- **Stanje:** kad je BMS zapis zadnji put pročitan (da se ne čita odmah ponovno), dnevni arhiv\n- **Entiteti s istim ID-ovima ({anzahl}):** povijest, statistika, nadzorne ploče i automatizacije rade i dalje\n- **Upozorenja:** pragovi, primatelj i poveznica iz blueprint automatizacija „Cell warning”/„Early warning” verzije 1.x, ako postoji točno po jedna. Razina ostaje „Promatraj (ništa ne šalje)” – na „Aktivno” je postavite tek kad su stare automatizacije isključene, inače svaka obavijest stiže dvaput.\n\nVerziju 1.x nakon toga nemojte ponovno uključivati, a kasnije je izbrišite pod Uređaji i usluge. Dnevni arhiv i datoteke BMS zapisa ostaju gdje jesu.\n\n**U zadnjem prozoru nemojte birati područje** i ostavite naziv uređaja kakav jest. Inače Home Assistant senzorima daje nove nazive. Područje odaberite poslije na stranici uređaja.",
         "data": {
           "uebernehmen": "Preuzmi postavke, stanje i entitete"
         },
@@ -29,7 +29,7 @@
       },
       "umzug2": {
         "title": "Prelazak s integracije „Fronius Battery Manager”",
-        "description": "Do verzije 2.0.0b10 ova se integracija zvala **{alt}** („{titel}”). Ovdje je još postavljena. Nakon potvrde BYD HVS/HVM Manager preuzima sve:\n\n- **Postavke:** sve funkcije i razine, točno kao dosad\n- **Stanje:** BMS zapis, dnevni arhiv, zaostatak po modulu, upozorenja\n- **Entiteti s istim ID-ovima ({anzahl}):** povijest, statistika, nadzorne ploče i automatizacije rade i dalje\n- **Uređaj:** područje, naziv i automatizacije uređaja ostaju\n\nStari se unos pritom isključuje, ali se ne briše. Dnevni arhiv i datoteke BMS zapisa ostaju gdje jesu. Nakon toga se pod **Popravci** pojavljuje napomena pomoću koje uklanjate staru verziju."
+        "description": "Do verzije 2.0.0b10 ova se integracija zvala **{alt}** („{titel}”). Ovdje je još postavljena. Nakon potvrde BYD HVS/HVM Manager preuzima sve:\n\n- **Postavke:** sve funkcije i razine, točno kao dosad\n- **Stanje:** BMS zapis, dnevni arhiv, zaostatak po modulu, upozorenja\n- **Entiteti s istim ID-ovima ({anzahl}):** povijest, statistika, nadzorne ploče i automatizacije rade i dalje\n- **Uređaj:** područje, naziv i automatizacije uređaja ostaju\n\nStari se unos pritom isključuje, ali se ne briše. Dnevni arhiv i datoteke BMS zapisa ostaju gdje jesu. Nakon toga se pod **Popravci** pojavljuje napomena pomoću koje uklanjate staru verziju.\n\n**U zadnjem prozoru nemojte mijenjati ni područje ni naziv uređaja.** Inače Home Assistant senzorima daje nove nazive."
       }
     },
     "error": {
@@ -1215,6 +1215,25 @@
         "abort": {
           "alt2_laeuft": "Stara verzija ponovno je uključena. Ništa nije uklonjeno. Najprije je isključite, a zatim pokušajte ponovno.",
           "ordner_fremd": "Stari je unos uklonjen. Mapa custom_components/fronius_battery_manager ostaje: to nije stara verzija ove integracije. Pogledajte je sami."
+        }
+      }
+    },
+    "namen_geaendert": {
+      "title": "Home Assistant je preimenovao senzore",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Nazivi senzora",
+            "description": "Broj senzora koji se zovu drukčije nego pri preuzimanju: {anzahl}. Home Assistant ih preimenuje ako se nakon dodavanja odabere područje ili promijeni naziv uređaja. Povijest i statistika i dalje su tu. No automatizacije, predlošci i nadzorne ploče sa starim nazivima više ne pronalaze senzore.\n\nDanas → pri preuzimanju:\n{liste}",
+            "menu_options": {
+              "zurueck": "Vrati stare nazive (preporučeno)",
+              "behalten": "Zadrži nove nazive, ne pitaj više"
+            }
+          }
+        },
+        "abort": {
+          "nichts_umbenannt": "Svi se senzori zovu kao pri preuzimanju. Ne treba ništa učiniti.",
+          "name_belegt": "Te stare nazive u međuvremenu ima nešto drugo. Ostali su vraćeni.\n\n{liste}"
         }
       }
     }

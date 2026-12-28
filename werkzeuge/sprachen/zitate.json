@@ -379,7 +379,9 @@
   "Modul getauscht am": "dialog:options/step/allgemein/data/modul_getauscht_am",
   "Schwächstes Modul": "dialog:entity/sensor/schwaechstes_modul/name",
   "Ausgleich aufgeholt": "dialog:entity/sensor/ausgleich_aufgeholt/name",
-  "Rückstand je Modul": "dialog:entity/sensor/modul_rueckstand/name"
+  "Rückstand je Modul": "dialog:entity/sensor/modul_rueckstand/name",
+  "Im letzten Fenster keinen Raum wählen": "frei",
+  "Im letzten Fenster Raum und Gerätenamen nicht ändern.": "frei"
  },
  "an_stelle": {
   "dialog:options/step/steuerung/description": {
@@ -637,6 +639,8 @@
   "Zahnrad",
   "Dialog bestätigen",
   "die genannten Sensoren aktivieren",
-  "Akku-Zellen-Karte"
+  "Akku-Zellen-Karte",
+  "Heute",
+  "beim Umzug"
  ]
 }

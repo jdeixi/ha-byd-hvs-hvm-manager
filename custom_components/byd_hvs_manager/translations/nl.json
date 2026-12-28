@@ -19,7 +19,7 @@
       },
       "umzug": {
         "title": "Overnemen van 1.x",
-        "description": "De begeleidende integratie uit 1.x (“{titel}”) is uitgeschakeld. BYD HVS/HVM Manager kan het volgende overnemen:\n\n- **Instellingen:** pollinginterval, BMS-log, adres van de batterij, energiemeters van de batterij, daglogs, bronnen\n- **Toestand:** wanneer het BMS-log voor het laatst is gelezen (zodat het niet meteen opnieuw wordt gelezen), dagarchief\n- **{anzahl} entiteiten met dezelfde ID’s:** geschiedenis, statistieken, dashboards en automatiseringen werken gewoon door\n- **Waarschuwingen:** drempels, ontvanger en link uit de blueprintautomatiseringen “Cell warning”/“Early warning” van 1.x, als er van elk precies één is. De stand blijft “Observeren (niets verzenden)” – zet hem pas op “Actief” als de oude automatiseringen uit staan, anders komt elke melding dubbel.\n\nSchakel 1.x daarna niet weer in en verwijder het later onder Apparaten en diensten. Het dagarchief en de BMS-logbestanden blijven waar ze zijn.",
+        "description": "De begeleidende integratie uit 1.x (“{titel}”) is uitgeschakeld. BYD HVS/HVM Manager kan het volgende overnemen:\n\n- **Instellingen:** pollinginterval, BMS-log, adres van de batterij, energiemeters van de batterij, daglogs, bronnen\n- **Toestand:** wanneer het BMS-log voor het laatst is gelezen (zodat het niet meteen opnieuw wordt gelezen), dagarchief\n- **{anzahl} entiteiten met dezelfde ID’s:** geschiedenis, statistieken, dashboards en automatiseringen werken gewoon door\n- **Waarschuwingen:** drempels, ontvanger en link uit de blueprintautomatiseringen “Cell warning”/“Early warning” van 1.x, als er van elk precies één is. De stand blijft “Observeren (niets verzenden)” – zet hem pas op “Actief” als de oude automatiseringen uit staan, anders komt elke melding dubbel.\n\nSchakel 1.x daarna niet weer in en verwijder het later onder Apparaten en diensten. Het dagarchief en de BMS-logbestanden blijven waar ze zijn.\n\n**Kies in het laatste venster geen ruimte** en laat de apparaatnaam zoals hij is. Anders geeft Home Assistant de sensoren nieuwe namen. Kies de ruimte daarna op de apparaatpagina.",
         "data": {
           "uebernehmen": "Instellingen, toestand en entiteiten overnemen"
         },
@@ -29,7 +29,7 @@
       },
       "umzug2": {
         "title": "Overstap van “Fronius Battery Manager”",
-        "description": "Tot en met 2.0.0b10 heette deze integratie **{alt}** (“{titel}”). Ze is hier nog ingesteld. Na je bevestiging neemt BYD HVS/HVM Manager alles over:\n\n- **Instellingen:** alle functies en standen, precies zoals voorheen\n- **Toestand:** BMS-log, dagarchief, achterstand per module, waarschuwingen\n- **{anzahl} entiteiten met dezelfde ID’s:** geschiedenis, statistieken, dashboards en automatiseringen werken gewoon door\n- **Apparaat:** ruimte, naam en apparaatautomatiseringen blijven behouden\n\nDe oude integratie wordt daarvoor uitgeschakeld, niet verwijderd. Het dagarchief en de BMS-logbestanden blijven waar ze zijn. Daarna verschijnt onder **Reparaties** een melding waarmee je de oude versie verwijdert."
+        "description": "Tot en met 2.0.0b10 heette deze integratie **{alt}** (“{titel}”). Ze is hier nog ingesteld. Na je bevestiging neemt BYD HVS/HVM Manager alles over:\n\n- **Instellingen:** alle functies en standen, precies zoals voorheen\n- **Toestand:** BMS-log, dagarchief, achterstand per module, waarschuwingen\n- **{anzahl} entiteiten met dezelfde ID’s:** geschiedenis, statistieken, dashboards en automatiseringen werken gewoon door\n- **Apparaat:** ruimte, naam en apparaatautomatiseringen blijven behouden\n\nDe oude integratie wordt daarvoor uitgeschakeld, niet verwijderd. Het dagarchief en de BMS-logbestanden blijven waar ze zijn. Daarna verschijnt onder **Reparaties** een melding waarmee je de oude versie verwijdert.\n\n**Wijzig in het laatste venster de ruimte en de apparaatnaam niet.** Anders geeft Home Assistant de sensoren nieuwe namen."
       }
     },
     "error": {
@@ -1215,6 +1215,25 @@
         "abort": {
           "alt2_laeuft": "De oude versie is weer ingeschakeld. Er is niets verwijderd. Schakel de oude versie eerst uit en probeer het dan opnieuw.",
           "ordner_fremd": "De vermelding van de oude integratie is verwijderd. De map custom_components/fronius_battery_manager blijft staan: dat is niet de oude versie van deze integratie. Bekijk de map zelf."
+        }
+      }
+    },
+    "namen_geaendert": {
+      "title": "Home Assistant heeft de sensoren hernoemd",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Namen van de sensoren",
+            "description": "{anzahl} sensoren heten anders dan bij de overname. Home Assistant hernoemt ze als je na het toevoegen een ruimte kiest of de apparaatnaam wijzigt. Geschiedenis en statistieken zijn er nog. Maar automatiseringen, sjablonen en dashboards met de oude namen vinden de sensoren niet meer.\n\nVandaag → bij de overname:\n{liste}",
+            "menu_options": {
+              "zurueck": "Oude namen terughalen (aanbevolen)",
+              "behalten": "Nieuwe namen houden, niet meer vragen"
+            }
+          }
+        },
+        "abort": {
+          "nichts_umbenannt": "Alle sensoren heten zoals bij de overname. Je hoeft niets te doen.",
+          "name_belegt": "Deze oude namen zijn inmiddels van iets anders. De overige zijn teruggehaald.\n\n{liste}"
         }
       }
     }

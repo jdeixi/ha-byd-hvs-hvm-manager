@@ -19,7 +19,7 @@
       },
       "umzug": {
         "title": "Von 1.x übernehmen",
-        "description": "Die Begleit-Integration aus 1.x („{titel}“) ist deaktiviert. BYD HVS/HVM Manager kann sie übernehmen:\n\n- **Einstellungen:** Abfrage, BMS-Log, Adresse des Akkus, Akku-Zähler, Tageslogs, Quellen\n- **Zustand:** wann das BMS-Log zuletzt gelesen wurde (damit es nicht gleich wieder liest), Tagesarchiv\n- **{anzahl} Entitäten mit denselben IDs:** Verlauf, Statistik, Dashboards und Automationen laufen weiter\n- **Warnungen:** Schwellen, Ziel und Link aus den Blueprint-Automationen „Zellwarnung“/„Frühwarnung“ von 1.x, wenn es je genau eine gibt. Die Stufe bleibt „Beobachten (nichts senden)“ – erst auf „Aktiv“, wenn die alten aus sind, sonst kommt jede Meldung doppelt.\n\n1.x danach nicht wieder einschalten, später unter Geräte & Dienste löschen. Tagesarchiv und BMS-Log-Dateien bleiben, wo sie sind.",
+        "description": "Die Begleit-Integration aus 1.x („{titel}“) ist deaktiviert. BYD HVS/HVM Manager kann sie übernehmen:\n\n- **Einstellungen:** Abfrage, BMS-Log, Adresse des Akkus, Akku-Zähler, Tageslogs, Quellen\n- **Zustand:** wann das BMS-Log zuletzt gelesen wurde (damit es nicht gleich wieder liest), Tagesarchiv\n- **{anzahl} Entitäten mit denselben IDs:** Verlauf, Statistik, Dashboards und Automationen laufen weiter\n- **Warnungen:** Schwellen, Ziel und Link aus den Blueprint-Automationen „Zellwarnung“/„Frühwarnung“ von 1.x, wenn es je genau eine gibt. Die Stufe bleibt „Beobachten (nichts senden)“ – erst auf „Aktiv“, wenn die alten aus sind, sonst kommt jede Meldung doppelt.\n\n1.x danach nicht wieder einschalten, später unter Geräte & Dienste löschen. Tagesarchiv und BMS-Log-Dateien bleiben, wo sie sind.\n\n**Im letzten Fenster keinen Raum wählen** und den Gerätenamen lassen. Sonst gibt Home Assistant den Sensoren neue Namen. Den Raum wählst du danach auf der Geräteseite.",
         "data": {
           "uebernehmen": "Einstellungen, Zustand und Entitäten übernehmen"
         },
@@ -29,7 +29,7 @@
       },
       "umzug2": {
         "title": "Umstieg von „Fronius Battery Manager“",
-        "description": "Bis 2.0.0b10 hieß diese Integration **{alt}** („{titel}“). Sie ist hier noch eingerichtet. Nach dem Bestätigen übernimmt BYD HVS/HVM Manager alles:\n\n- **Einstellungen:** alle Funktionen und Stufen, genau wie bisher\n- **Zustand:** BMS-Log, Tagesarchiv, Rückstand je Modul, Warnungen\n- **{anzahl} Entitäten mit denselben IDs:** Verlauf, Statistik, Dashboards und Automationen laufen weiter\n- **Gerät:** Raum, Name und Geräte-Automationen bleiben\n\nDer alte Eintrag wird dafür ausgeschaltet, nicht gelöscht. Tagesarchiv und BMS-Log-Dateien bleiben, wo sie sind. Danach erscheint unter **Reparaturen** ein Hinweis, mit dem du die alte Fassung entfernst."
+        "description": "Bis 2.0.0b10 hieß diese Integration **{alt}** („{titel}“). Sie ist hier noch eingerichtet. Nach dem Bestätigen übernimmt BYD HVS/HVM Manager alles:\n\n- **Einstellungen:** alle Funktionen und Stufen, genau wie bisher\n- **Zustand:** BMS-Log, Tagesarchiv, Rückstand je Modul, Warnungen\n- **{anzahl} Entitäten mit denselben IDs:** Verlauf, Statistik, Dashboards und Automationen laufen weiter\n- **Gerät:** Raum, Name und Geräte-Automationen bleiben\n\nDer alte Eintrag wird dafür ausgeschaltet, nicht gelöscht. Tagesarchiv und BMS-Log-Dateien bleiben, wo sie sind. Danach erscheint unter **Reparaturen** ein Hinweis, mit dem du die alte Fassung entfernst.\n\n**Im letzten Fenster Raum und Gerätenamen nicht ändern.** Sonst gibt Home Assistant den Sensoren neue Namen."
       }
     },
     "error": {
@@ -1215,6 +1215,25 @@
         "abort": {
           "alt2_laeuft": "Die alte Fassung ist wieder eingeschaltet. Es wurde nichts entfernt. Erst ausschalten, dann noch einmal.",
           "ordner_fremd": "Der alte Eintrag ist entfernt. Der Ordner custom_components/fronius_battery_manager bleibt: Er ist nicht die alte Fassung dieser Integration. Bitte selbst ansehen."
+        }
+      }
+    },
+    "namen_geaendert": {
+      "title": "Home Assistant hat die Sensoren umbenannt",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Namen der Sensoren",
+            "description": "{anzahl} Sensoren heißen anders als beim Umzug. Home Assistant benennt sie um, wenn man nach dem Hinzufügen einen Raum wählt oder den Gerätenamen ändert. Verlauf und Statistik sind noch da. Automationen, Vorlagen und Dashboards mit den alten Namen finden die Sensoren aber nicht mehr.\n\nHeute → beim Umzug:\n{liste}",
+            "menu_options": {
+              "zurueck": "Alte Namen zurückholen (empfohlen)",
+              "behalten": "Neue Namen behalten, nicht mehr fragen"
+            }
+          }
+        },
+        "abort": {
+          "nichts_umbenannt": "Alle Sensoren heißen wie beim Umzug. Es ist nichts zu tun.",
+          "name_belegt": "Diese alten Namen hat inzwischen etwas anderes. Die übrigen sind zurückgeholt.\n\n{liste}"
         }
       }
     }

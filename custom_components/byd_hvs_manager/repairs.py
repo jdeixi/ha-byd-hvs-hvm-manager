@@ -1,4 +1,5 @@
-"""Reparatur „alte Fassung entfernen“ nach dem Umstieg vom alten Namen (Z-067).
+"""Reparaturen mit Knopf: „alte Fassung entfernen“ nach dem Umstieg vom alten Namen (Z-067) und „Namen zurückholen“ (Z-199,
+siehe ``namen.py``).
 
 Bis 2.0.0b10 hieß 2.0 „Fronius Battery Manager“ (``fronius_battery_manager``). Ein Update über den Marketplace legt die
 neue Fassung in einen neuen Ordner; der alte Ordner und der (nach dem Umstieg ausgeschaltete) alte Eintrag bleiben
@@ -26,6 +27,7 @@ from homeassistant.components.repairs import RepairsFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 
+from . import namen
 from .const import ALT_DOMAIN, ALT_REPO, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -96,6 +98,39 @@ class AltEntfernen(RepairsFlow):
         return self.async_create_entry(data={})
 
 
+class NamenZurueck(RepairsFlow):
+    """Home Assistant hat die Sensoren umbenannt: die Namen von vorher zurückholen oder die neuen behalten."""
+
+    def __init__(self, entry_id: str) -> None:
+        self._entry_id = entry_id
+
+    async def async_step_init(self, user_input: dict[str, str] | None = None) -> data_entry_flow.FlowResult:
+        entry = self.hass.config_entries.async_get_entry(self._entry_id)
+        anders = namen.umbenannte(self.hass, entry) if entry else []
+        if not anders:
+            ir.async_delete_issue(self.hass, DOMAIN, namen.ISSUE)
+            return self.async_abort(reason="nichts_umbenannt")
+        return self.async_show_menu(step_id="init", menu_options=["zurueck", "behalten"], description_placeholders={
+            "anzahl": str(len(anders)), "liste": _namen(anders)})
+
+    async def async_step_zurueck(self, user_input: dict[str, str] | None = None) -> data_entry_flow.FlowResult:
+        if entry := self.hass.config_entries.async_get_entry(self._entry_id):
+            if rest := namen.async_zurueckholen(self.hass, entry):
+                return self.async_abort(reason="name_belegt", description_placeholders={"liste": _namen(rest)})
+        return self.async_create_entry(data={})
+
+    async def async_step_behalten(self, user_input: dict[str, str] | None = None) -> data_entry_flow.FlowResult:
+        if entry := self.hass.config_entries.async_get_entry(self._entry_id):
+            namen.async_behalten(self.hass, entry)
+        return self.async_create_entry(data={})
+
+
+def _namen(paare: list[tuple[str, str]]) -> str:
+    return "\n".join(f"- `{jetzt}` → `{alt}`" for jetzt, alt in paare)
+
+
 async def async_create_fix_flow(hass: HomeAssistant, issue_id: str, data: dict[str, Any] | None) -> RepairsFlow:
     """Von HA aufgerufen, wenn der Nutzer unter „Reparaturen“ auf den Hinweis klickt."""
+    if issue_id == namen.ISSUE:
+        return NamenZurueck(str((data or {}).get("entry_id")))
     return AltEntfernen()
