@@ -308,9 +308,10 @@ battery there yet.
 **Test status:** Reading, "Observe only" and both parts of the device test have run on a real Kostal Plenticore and a
 real SMA Sunny Tripower Smart Energy. On both, all four commands worked in the device test: charging, discharging,
 "Block charging" and "Block discharging". "Block charging" can only be checked while the battery is charging from the
-sun. "Discharging" on the SMA can be checked then too, or while the house uses less than 200 W. Of the control by
-hand, only charging from the grid has run on a real device so far, once for a short time on an SMA. The rest of it and
-reading a Sungrow have only been tried with simulated devices.
+sun. "Discharging" on the SMA can be checked then too, or while the house uses less than 200 W. So far only two real
+SMA inverters have been controlled by hand: on one, charging from the grid ran briefly, on the other, charging from
+the grid, discharging and "Block discharging" ran for about 20 minutes. All of it worked. Everything else, including
+controlling the Kostal and reading a Sungrow, has only run on simulated devices.
 
 ### SMA
 
@@ -740,8 +741,9 @@ This applies to SMA and Kostal and to both parts.
 Once the device test has shown that your inverter follows, 2.0 may control it **at your command**: charge from the grid,
 discharge to the grid, block discharging, block charging. Without the ticks below nothing changes.
 
-**So far this has almost only been tried with simulated devices.** On a real SMA, charging from the grid ran once for a short
-time, on a real Kostal nothing yet. Be there yourself the first time.
+**So far this has almost only been tried with simulated devices.** It worked on two real SMA inverters: on one,
+charging from the grid ran briefly, on the other, charging from the grid, discharging and "Block discharging" ran for
+about 20 minutes. On a real Kostal nothing has run yet. Be there yourself the first time.
 
 **What you need:**
 

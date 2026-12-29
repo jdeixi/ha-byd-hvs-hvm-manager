@@ -30,11 +30,13 @@ directly. Without Fronius, 2.0 already runs on two real systems, with Kostal and
 been checked separately there yet. One exception in the control: "Follow-down reserve" takes any number in %, untested
 and not on Sungrow, SMA or GoodWe ([more](docs/control.md#follow-down-reserve)).
 
-**SMA, Kostal Plenticore or Sungrow SH-RT (test):** 2.0 can read them. At your command it can also control SMA and Kostal:
-charge from the grid, discharge, block charging or discharging. This is off by default. It only works after a device
-test, which briefly writes something, and only with your ticks. The device test has already run on one real Kostal and
-one real SMA. Of the control, only charging from the grid has run once for a short time on a real SMA, everything else only
-on simulated devices ([more](docs/guide.md#other-inverters-test)).
+**SMA, Kostal Plenticore or Sungrow SH-RT (test):** 2.0 can read them. At your command it can also control SMA and
+Kostal: charge from the grid, discharge, block charging or discharging. This is off by default. It only works after a
+device test, which briefly writes something, and only with your ticks. The device test has already run on one real
+Kostal and one real SMA. So far only two real SMA inverters have been controlled by hand: on one, charging from the
+grid ran briefly, on the other, charging from the grid, discharging and "Block discharging" ran for about 20 minutes.
+All of it worked. Everything else, including controlling the Kostal, has only run on simulated devices
+([more](docs/guide.md#other-inverters-test)).
 
 ![Energy flow: the whole system in one picture](docs/bilder/en/56-energy-flow.png)
 

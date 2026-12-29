@@ -312,9 +312,10 @@ noch nicht.
 **Stand der Tests:** Lesen, „Nur beobachten“ und beide Teile des Gerätetests liefen schon an einem echten Kostal
 Plenticore und einem echten SMA Sunny Tripower Smart Energy. An beiden haben im Gerätetest alle vier Befehle gewirkt:
 Laden, Entladen, „Laden sperren“ und „Entladen sperren“. „Laden sperren“ lässt sich nur prüfen, während der Akku mit
-Sonne lädt. „Entladen“ beim SMA geht dann auch, oder wenn das Haus weniger als 200 W braucht. Vom Steuern von Hand
-lief an einem echten Gerät erst einmal kurz das Netzladen, an einem SMA. Alles andere davon und das Lesen eines
-Sungrow sind nur an nachgebauten Geräten ausprobiert.
+Sonne lädt. „Entladen“ beim SMA geht dann auch, oder wenn das Haus weniger als 200 W braucht. Von Hand gesteuert
+wurden bisher nur zwei echte SMA: An einem lief kurz das Netzladen, am anderen rund 20 Minuten lang Laden aus dem
+Netz, Entladen und „Entladen sperren“. Alles hat gewirkt. Alles andere, auch das Steuern des Kostal und das Lesen
+eines Sungrow, lief nur an nachgebauten Geräten.
 
 ### SMA
 
@@ -739,8 +740,9 @@ Das gilt für SMA und Kostal und für beide Teile.
 Hat der Gerätetest gezeigt, dass dein Wechselrichter folgt, darf 2.0 ihn **auf deinen Befehl** steuern: aus dem Netz
 laden, ins Netz entladen, Entladen sperren, Laden sperren. Ohne die Häkchen unten ändert sich nichts.
 
-**Bisher ist das fast nur an nachgebauten Geräten ausprobiert.** An einem echten SMA lief einmal kurz das Netzladen, an einem
-echten Kostal noch nichts. Bleib beim ersten Mal dabei.
+**Bisher ist das fast nur an nachgebauten Geräten ausprobiert.** An zwei echten SMA hat es gewirkt: An einem lief kurz
+das Netzladen, am anderen rund 20 Minuten lang Laden aus dem Netz, Entladen und „Entladen sperren“. An einem echten
+Kostal lief noch nichts. Bleib beim ersten Mal dabei.
 
 **Voraussetzungen:**
 

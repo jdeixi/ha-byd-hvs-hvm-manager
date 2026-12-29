@@ -31,11 +31,12 @@ direkt. Ohne Fronius läuft 2.0 schon an zwei echten Anlagen, mit Kostal und mit
 nicht eigens geprüft. Ausnahme in der Steuerung: „Reserve nachführen“ nimmt jede Zahl in %, ungetestet und nicht bei
 Sungrow, SMA und GoodWe ([mehr](docs/steuerung.md#reserve-nachführen)).
 
-**SMA, Kostal Plenticore oder Sungrow SH-RT (Test):** 2.0 kann sie lesen. SMA und Kostal kann es auf deinen Befehl auch
-steuern: aus dem Netz laden, entladen, Laden oder Entladen sperren. Ab Werk ist das aus. Es geht erst nach einem
-Gerätetest, der kurz etwas schreibt, und nur mit deinen Häkchen. Der Gerätetest lief schon an je einem echten Kostal und
-SMA, vom Steuern bisher nur einmal kurz das Netzladen an einem echten SMA, sonst alles nur an nachgebauten Geräten
-([mehr](docs/anleitung.md#andere-wechselrichter-test)).
+**SMA, Kostal Plenticore oder Sungrow SH-RT (Test):** 2.0 kann sie lesen. SMA und Kostal kann es auf deinen Befehl
+auch steuern: aus dem Netz laden, entladen, Laden oder Entladen sperren. Ab Werk ist das aus. Es geht erst nach einem
+Gerätetest, der kurz etwas schreibt, und nur mit deinen Häkchen. Der Gerätetest lief schon an je einem echten Kostal
+und SMA. Von Hand gesteuert wurden bisher nur zwei echte SMA: An einem lief kurz das Netzladen, am anderen rund 20
+Minuten lang Laden aus dem Netz, Entladen und „Entladen sperren“. Alles hat gewirkt. Alles andere, auch das Steuern
+des Kostal, lief nur an nachgebauten Geräten ([mehr](docs/anleitung.md#andere-wechselrichter-test)).
 
 ![Energiefluss: die ganze Anlage in einem Bild](docs/bilder/de/56-energiefluss.png)
 

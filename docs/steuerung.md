@@ -92,7 +92,7 @@ Meldungen und Wochenbericht.
 und es geht nur „Nur beobachten“. Einrichten: Anleitung → [SMA](anleitung.md#sma) bzw.
 [Kostal](anleitung.md#akku-steuerung-nur-beobachten-test). Nach dem Gerätetest kannst du 2.0 mit Häkchen erlauben, wirklich
 zu schreiben. Dann gehen **Laden aus Netz** und **Entladen** von Hand, bisher fast nur an nachgebauten Geräten ausprobiert:
-An einem echten SMA lief einmal kurz das Netzladen
+an zwei echten SMA nur kurz, an einem echten Kostal noch nicht
 ([Kostal oder SMA steuern](anleitung.md#kostal-oder-sma-steuern-von-hand-test)). Die anderen Funktionen auf dieser Seite
 schreiben dort weiter nichts.
 
