@@ -53,6 +53,8 @@ await teil2({
     ["netzladen_1500", "ergebnis", "folgt"], ["netzladen_3000", "ergebnis", "folgt"], ["entladen", "ergebnis", "folgt"],
     ["rueckgabe", "rueckfall", "faellt_zurueck"], ["entladen_sperren", "ergebnis", "folgt"],
     ["freigeben", "ergebnis", "folgt"]],
+  // der letzte Befehl gilt da noch: Das Logbuch sagt, ab wann der Kostal wieder auf „Intern“ darf (Z-214)
+  fertig: /^fertig\. Stell den Kostal erst ab \d\d:\d\d Uhr wieder auf intern, sonst /,
   schreibfolge(n, check) {
     const W = n.geschrieben_werte, je = (reg) => folge(W.filter(([r]) => r === reg).map(([, w]) => w));
     check("nur 1034/1038/1040 geschrieben, keine Seriennummer gelesen",

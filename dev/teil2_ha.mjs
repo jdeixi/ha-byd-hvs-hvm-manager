@@ -393,8 +393,8 @@ export async function teil2(H) {
   const lb = await logbuch(t1);
   check("Logbuch: Start, Schritte, fertig",
     lb.some((z) => /startet/.test(z)) && lb.some((z) => new RegExp(`/${H.schritte.length} „`).test(z)) &&
-    lb.some((z) => z === "fertig"),
-    J(lb.filter((z) => /„|fertig|startet/.test(z))).slice(0, 1500));
+    lb.some((z) => (H.fertig || /^fertig$/).test(z)),
+    J(lb.filter((z) => /fertig|startet/.test(z))).slice(0, 1500));
   H.logbuch?.(lb, check);
 
   // ---- 8) Neustart, Adresse ----
