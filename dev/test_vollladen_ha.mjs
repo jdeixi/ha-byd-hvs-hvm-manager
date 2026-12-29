@@ -262,14 +262,15 @@ check("Start: Laden aus Netz, Eingriff an", gestartet !== null, J(await helferWe
 check("Start: Ziel 100, 1500 W, 10 h", J(await helferWerte()) === J({ ziel: "100.0", leistung: "1500.0", dauer: "10.0", modus: "Laden aus Netz", eingriff: "on" }),
   J(await helferWerte()));
 let m = await merker();
-check("Start: Merker {z: 80, p: 2000, d: 2, t, ps: 1500, ds: 10}", m && m.z === 80 && m.p === 2000 && m.d === 2 && typeof m.t === "number" && m.ps === 1500 && m.ds === 10,
+check("Start: Merker {z: 80, p: 2000, d: 2, t, ps: 1500, ds: 10, r}", m && typeof m.r === "number" && m.z === 80 && m.p === 2000 && m.d === 2 && typeof m.t === "number" && m.ps === 1500 && m.ds === 10,
   await wert(MERKER));
 const p4a = await pushes();
 check("Push „Akku – Vollladen“: seit 20 Tagen, etwa 1.3 kWh, 1500 W, höchstens 10 h, Endleistung 500 W",
   p4a.length === 1 && p4a[0].title === "Akku – Vollladen" && p4a[0].message === "Der Akku war seit 20 Tagen nicht voll. Lädt jetzt aus dem Netz auf 100 % – "
   + "etwa 1.3 kWh, mit 1500 W, höchstens 10 h. Nur noch 500 W, sobald die Spannung der höchsten Zelle hoch steigt.", J(p4a));
 await zelle(3.47);
-check("höchste Zelle 3.47 V: Leistung 500 W", (await bis(async () => (await wert(LEISTUNG)) === "500.0", 90000)) !== null, await wert(LEISTUNG));
+// Gleich nach dem Start bis zu 2 Minuten: Eine Minute nach dem Beginn sieht 2.0 selbst nach und wartet dann noch eine (B-264), „zelle“ steht dahinter an
+check("höchste Zelle 3.47 V: Leistung 500 W", (await bis(async () => (await wert(LEISTUNG)) === "500.0", 150000)) !== null, await wert(LEISTUNG));
 await nachbau({ soc: 100 });
 check("voll (2 min): Automatik, Werte zurück, Eingriff aus", (await bis(async () => J(await helferWerte())
   === J({ ziel: "80.0", leistung: "2000.0", dauer: "2.0", modus: "Automatik", eingriff: "off" }), 200000)) !== null, J(await helferWerte()));
@@ -542,12 +543,12 @@ await bis(async () => (await wert(MODUS)) === "Laden aus Netz" && (await wert(EI
 const h9 = await helferWerte();
 const m9 = await merker();
 await zelle(3.47);
-await bis(async () => (await wert(LEISTUNG)) === "500.0", 90000);
+await bis(async () => (await wert(LEISTUNG)) === "500.0", 150000);
 await nachbau({ soc: 100 });
 await bis(async () => J(await helferWerte()) === J({ ziel: "80.0", leistung: "2000.0", dauer: "2.0", modus: "Automatik", eingriff: "off" }), 200000);
 await sleep(1500);
 check("1.x: gleiche Helferwerte beim Start wie 2.0", J(h9) === J({ ziel: "100.0", leistung: "1500.0", dauer: "10.0", modus: "Laden aus Netz", eingriff: "on" }), J(h9));
-check("1.x: gleicher Merker beim Start wie 2.0", m9 && J(Object.keys(m9)) === J(["z", "p", "d", "t", "ps", "ds"]) && m9.z === 80 && m9.ps === 1500 && m9.ds === 10, J(m9));
+check("1.x: gleicher Merker beim Start wie 2.0", m9 && J(Object.keys(m9)) === J(["z", "p", "d", "t", "ps", "ds", "r"]) && m9.z === 80 && m9.ps === 1500 && m9.ds === 10, J(m9));
 check("1.x: gleiches Ende (Merker nur {t})", J(Object.keys((await merker()) || {})) === J(["t"]), await wert(MERKER));
 check("1.x: gleiches Logbuch wie 2.0", J(vlZeilen(await logbuch(t9))) === J(log4), J({ bp: vlZeilen(await logbuch(t9)), neu: log4 }));
 check("1.x: gleiche Pushes wie 2.0", J((await pushes()).map((x) => [x.title, x.message])) === J(p4.map((x) => [x.title, x.message])),

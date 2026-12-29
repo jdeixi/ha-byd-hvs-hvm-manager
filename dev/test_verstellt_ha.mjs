@@ -238,7 +238,8 @@ if (GRUPPE === "bremse") {
   await sleep(3000);
   await svc("input_text", "set_value", { entity_id: EB_MERKER, value: '{"v": 5, "g"' });
   await zeige(ZMIN, "3.10", { unit_of_measurement: "V" }); await nachbau({ soc: 15 });
-  check("Merker im Eingriff beschädigt: gibt trotzdem frei", await bis(async () => (await wert(EB_EINGRIFF)) === "off", 200000), `Reserve ${await res()} „${await wert(EB_MERKER)}“`);
+  // „erholt“ braucht den Merker; ohne ihn gibt der nächste Takt frei
+  check("Merker im Eingriff beschädigt: gibt beim nächsten Takt trotzdem frei", await bis(async () => (await wert(EB_EINGRIFF)) === "off", 660000), `Reserve ${await res()} „${await wert(EB_MERKER)}“`);
   const h = await imLogbuch(ab, /^Achtung: Der Merker der Entlade-Bremse ist leer oder beschädigt.*von Hand/);
   check("… und sagt, dass die Reserve von Hand zurückmuss", !!h, String(h));
 
@@ -252,6 +253,6 @@ if (GRUPPE === "bremse") {
 }
 
 await vollladen("aus"); await bremsen("aus");
-console.log(`\n${ok} ✓, ${fail} ✗`);
+console.log(`\n${ok} bestanden, ${fail} fehlgeschlagen`);
 ha.close();
 process.exit(fail ? 1 : 0);
