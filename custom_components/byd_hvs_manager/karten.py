@@ -9,9 +9,9 @@ Commit des Karten-Pakets). Sie werden so geladen, wie es die Prüfer des Katalog
 Der Pfad gehört zu genau einem Stand der Dateien (Z-134): ``/byd_hvs_manager/karten/<Kennung>/…``. Darum darf der Browser
 sie behalten (``cache_headers=True``) und fragt nicht bei jedem Aufruf für jede Datei nach. Sonst kämen alte Kopien derselben
 Karten aus ``/local`` oder dem Paket von 1.x, die er behalten darf, manchmal vor unseren dran, und die zuerst geladene gilt.
-- Die Kennung kommt aus Größe und Zeiten der Dateien und des Ordners (``karten_packen.kennung``), nicht aus ihrem Inhalt: Nach einem Update liegen bis zum
-  Neustart neue Dateien unter dem alten Pfad, und wer dann eine Seite öffnet, behält sie dort. Ginge man später auf die alte
-  Version zurück, wäre ihr Inhalt wieder derselbe, der Pfad darf es aber nicht sein.
+- Die Kennung kommt aus Größe und Zeiten der Dateien und des Ordners (``karten_packen.kennung``), nicht aus ihrem Inhalt: Nach
+  einem Update liegen bis zum Neustart neue Dateien unter dem alten Pfad, und wer dann eine Seite öffnet, behält sie dort.
+  Ginge man später auf die alte Version zurück, wäre ihr Inhalt wieder derselbe, der Pfad darf es aber nicht sein.
 - Pfad und Adresse gelten bis zum Neustart von Home Assistant, auch wenn der Eintrag neu geladen wird: Karten und Python
   gehören zusammen.
 - ``/byd_hvs_manager/frontend/…`` bleibt ohne Zwischenspeicher da. Dorthin geht auch jede Kennung von früher (``AlterStand``):
