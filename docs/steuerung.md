@@ -59,6 +59,7 @@ Die meisten Funktionen haben zwei Schalter:
 | **Karte** | Aus / Beobachten / Aktiv | der tägliche Schalter |
 
 Geschaltet wird nur, wenn **beide** auf „Aktiv“ stehen. Bei „Beobachten“ steht im Logbuch, was die Funktion getan hätte.
+Fehlt Vollladen oder Entlade-Bremse der Helfer, in dem sie sich die alten Werte merken, steht stattdessen der Grund da.
 
 So fängst du an: im **Menü „Aktiv“**, in der **Karte „Beobachten“**. Nach ein paar Tagen das Logbuch ansehen. Passt es,
 in der Karte auf „Aktiv“.

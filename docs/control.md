@@ -59,6 +59,7 @@ Most functions have two switches:
 | **Card** | Off / Observe / Active | the everyday switch |
 
 It only switches when **both** are on "Active". On "Observe" the logbook shows what the function would have done.
+If full charge or the discharge brake lacks the helper in which it stores the old values, it shows the reason instead.
 
 How to start: **"Active" in the menu**, **"Observe" in the card**. Look at the logbook after a few days. If it looks
 right, set the card to "Active".
