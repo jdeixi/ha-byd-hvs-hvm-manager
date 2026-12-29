@@ -549,6 +549,9 @@ Vor dem Test:
    Oberfläche heißt es etwa „Timeout of ext. battery control“. **Nicht** die Wartezeit unter „Netz- und Anlagenschutz →
    Anfahrbedingungen“ nehmen: Die gilt nach einem Netzfehler. 2.0 braucht mindestens 30 Sekunden, weil es alle
    10 Sekunden neu schreibt, für Teil 2 und zum [Steuern](#kostal-oder-sma-steuern-von-hand-test) mindestens 60.
+   **Wieder auf „Intern“ stellen:** erst, wenn nach dem Ende des Tests (auch nach einem Abbruch) oder des Steuerns die
+   Wartezeit und eine Minute dazu vorbei sind. Sonst bleiben vielleicht beide Grenzen (1038, 1040) für „Extern“ auf 0
+   stehen, und der Akku lädt und entlädt dort nicht mehr. Das kam einmal vor, die Ursache ist noch nicht sicher.
 2. Nichts anderes darf gleichzeitig den Akku steuern (evcc, ein anderes Modbus-Programm, Änderungen über die
    Kostal-Integration).
 3. **Konfigurieren → Kostal-Gerätetest:** „Gerätetest erlauben“ und „Ich bin beim Test dabei …“ anhaken, die Version der

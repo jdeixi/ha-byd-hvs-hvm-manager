@@ -546,6 +546,9 @@ Before the test:
    180 s there). Do **not** use the waiting time under grid and system protection → start-up conditions: that one
    applies after a grid fault. 2.0 needs at least 30 seconds, because it writes again every 10 seconds, and at least 60
    for part 2 and for [control](#control-kostal-or-sma-by-hand-test).
+   **Switching back to internal control:** only once the timeout plus one minute has passed after the end of the test
+   (also after an abort) or of controlling. Otherwise both limits (1038, 1040) may stay at 0 for external control, and
+   the battery neither charges nor discharges there any more. This happened once, the cause is not certain yet.
 2. Nothing else may control the battery at the same time (evcc, another Modbus program, changes via the Kostal
    integration).
 3. **Configure → Kostal device test:** tick "Allow the device test" and "I am there during the test …", enter the version of
