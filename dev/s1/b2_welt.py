@@ -50,6 +50,10 @@ class DienstFehler(Exception):
     """Fehler eines Dienstaufrufs (wie ``HomeAssistantError``): ``continue_on_error`` bzw. ``Aufruf.weiter`` fangen ihn."""
 
 
+class HartFehler(DienstFehler):
+    """Beendet den Lauf auch mit ``continue_on_error`` (wie ``vol.Invalid``), etwa ein Wert außerhalb der Grenzen eines input_number."""
+
+
 def zeit(x):
     return x if isinstance(x, datetime) or x is None else T0 + timedelta(seconds=x)
 
@@ -128,7 +132,7 @@ class Welt:
                 assert not ent and not data, (a, ent, data)
                 return
             self._dienst(a, ent, data)
-        except AssertionError:
+        except (AssertionError, HartFehler):
             raise
         except Exception as e:  # noqa: BLE001 – wie HA: Fehler des Dienstes
             raise DienstFehler(f"{type(e).__name__}: {e}") from e
@@ -375,7 +379,7 @@ class KernAusfuehrer:
                     self.welt.dienst(req.dienst, req.entity_id, dict(req.daten))
                     wert = True
                 except DienstFehler as e:
-                    if not req.weiter:
+                    if not req.weiter or isinstance(e, HartFehler):
                         self.welt.abbruch(str(e))
                         gen.close()
                         return
@@ -782,6 +786,11 @@ class BlueprintAusfuehrer:
                     yield from self.seq(step["then"], dict(ctx))
                 elif step.get("else"):
                     yield from self.seq(step["else"], dict(ctx))
+            elif "repeat" in step and "for_each" in step["repeat"]:  # ab 1.79.4: die Liste gilt vom Beginn an, wie in HA
+                liste = self.render(step["repeat"]["for_each"], ctx)
+                assert isinstance(liste, list), f"for_each ohne Liste: {liste!r}"  # HA bräche den Lauf ab
+                for i, x in enumerate(liste, 1):
+                    yield from self.seq(step["repeat"]["sequence"], dict(ctx, repeat=St(index=i, first=i == 1, last=i == len(liste), item=x)))
             elif "repeat" in step:
                 r, i = step["repeat"], 0
                 while True:
@@ -818,6 +827,8 @@ class BlueprintAusfuehrer:
                 if step.get("continue_on_error"):
                     try:
                         self.action(step, ctx)
+                    except HartFehler:
+                        raise
                     except DienstFehler as e:
                         self.welt.fehlversuch(str(e))
                 else:

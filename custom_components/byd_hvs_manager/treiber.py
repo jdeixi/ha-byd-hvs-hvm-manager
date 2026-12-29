@@ -183,12 +183,17 @@ class Verbund:
 
     @callback
     def schatten_setzen(self, t: Treiber, s: Aufruf) -> None:
-        """Was der Aufruf schreiben würde, in den Schatten legen und den beobachtenden Treibern als Änderung zeigen."""
+        """Was der Aufruf schreiben würde, in den Schatten legen und den beobachtenden Treibern als Änderung zeigen.
+
+        Ändert der Dienst auch in Home Assistant nichts, bleibt es dabei: Die Entität gibt es nicht, oder der Text ist zu lang für den
+        Helfer. Sonst sähe der Ablauf seinen Merker als gespeichert an und schriebe Eingriffe auf, die es mit „Aktiv“ nicht gäbe (Z-212)."""
         eid = s.entity_id
         if not eid:
             return
         st = self.hass.states.get(eid)
         vorher = self.schatten.get(eid)
+        if st is None and vorher is None:
+            return
         attrs = dict(vorher.attrs) if vorher else (dict(st.attributes) if st is not None else {})
         d = s.daten
         if s.dienst in ("select.select_option", "input_select.select_option"):
@@ -203,6 +208,8 @@ class Verbund:
             neu = "on" if s.dienst.endswith("_on") else "off"
         elif s.dienst in ("input_text.set_value", "text.set_value"):  # Merker (JSON): sonst fände der Probelauf nie zum Lösen
             neu = str(d["value"])
+            if isinstance(laenge := attrs.get("max"), (int, float)) and len(neu) > laenge:
+                return
         else:
             return
         self.schatten_zustand(t, eid, neu, attrs)

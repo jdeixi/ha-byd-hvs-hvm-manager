@@ -829,6 +829,16 @@
   },
   "karte:pv-ertrag-card:s.next.abs": {
    "a": "312"
+  },
+  "python:vollladen_kern:Target, power or maximum duration of the battery control could not be changed – nothing started.{zurueck} New attempt in {n} at the earliest.": {
+   "zurueck": " Die drei Werte sind wieder wie vorher.",
+   "n": "3 Tagen"
+  },
+  "python:vollladen_kern:Target, power and maximum duration of the battery control cannot be stored – nothing started. The helper {helfer} (at least 100 characters) must exist for this.": {
+   "helfer": "input_text.akku_vollladen_merker"
+  },
+  "python:vollladen_kern: Not restored yet: {was}. This is tried again every 10 minutes, for 12 hours at most.": {
+   "was": "Ziel, Leistung"
   }
  },
  "stuecke": {
@@ -939,7 +949,13 @@
   "python:geraetetest_sma:, battery {akku_w:.0f} W": "3/7 „Netzladen 500 W, dann nicht mehr schreiben“: folgt, Akku -500 W – fällt von selbst zurück, nach 109 s",
   "python:geraetetest_sma:, after {dauer_s:.0f} s": "8/8 „Rückfall ohne Schreiben“: folgt, nach 109 s",
   "python:geraetetest_sma:, then wait at most {dauer_s:.0f} s": "8/8 „Rückfall ohne Schreiben“: 41259 = 1438, 40793 = 0 W, 40795 = 10000 W, 40797 = 0 W, 40799 = 0 W, 40801 = 0 W, einmal, dann höchstens 220 s warten",
-  "python:geraetetest_teil2:after {dauer_s} s": "4/11 „Nach dem Halten loslassen“: gemessen, Akku 1500 W – der Wechselrichter regelt danach wieder selbst, nach 97 s"
+  "python:geraetetest_teil2:after {dauer_s} s": "4/11 „Nach dem Halten loslassen“: gemessen, Akku 1500 W – der Wechselrichter regelt danach wieder selbst, nach 97 s",
+  "python:vollladen_kern: The three values are back to what they were.": "Ziel, Leistung oder Höchstdauer der Akku-Steuerung ließen sich nicht einstellen – nichts gestartet. Die drei Werte sind wieder wie vorher. Neuer Versuch frühestens in 3 Tagen.",
+  "python:vollladen_kern: Not restored yet: {was}. This is tried again every 10 minutes, for 12 hours at most.": "Der Akku ist voll (100 %). Der Ladestand des BMS ist jetzt am genauesten. Noch nicht zurückgestellt: Ziel, Leistung. Das wird alle 10 Minuten versucht, höchstens 12 Stunden lang.",
+  "python:vollladen_kern: Please check target, power and maximum duration of the battery control: the previous values are not known.": "Beendet ohne 100 % (Ladestand 62 %). Neuer Versuch frühestens in 3 Tagen. Bitte Ziel, Leistung und Höchstdauer der Akku-Steuerung prüfen: Die Werte von vorher sind nicht bekannt.",
+  "python:vollladen_kern:target": "Noch nicht zurückgestellt: Ziel, Leistung.",
+  "python:vollladen_kern:power": "Noch nicht zurückgestellt: Ziel, Leistung.",
+  "python:vollladen_kern:maximum duration": "Noch nicht zurückgestellt: Höchstdauer."
  },
  "mehrzahl": {
   "python:vollladen_kern:{n} days": "n",

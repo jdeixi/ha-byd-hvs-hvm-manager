@@ -1,5 +1,29 @@
 # Änderungen
 
+## 2.0.0b24 (Vorabversion, nicht an einer Anlage getestet)
+
+Nach dem Update: Home Assistant neu starten. Am besten nicht, während das Vollladen oder die Entlade-Bremse gerade eingreift.
+
+Behoben:
+
+- **Vollladen, Start klappt nicht:** Nahm ein Helfer seinen Wert nicht an, meldete das Vollladen „nicht gestartet“, ließ aber das Ziel
+  auf 100 % und die eigene Leistung und Höchstdauer stehen. Der nächste Versuch hielt diese Werte dann für deine. Jetzt stellt es alles
+  zurück, bevor es das meldet. Sind die drei Werte gerade nicht lesbar oder fehlt der Helfer „Akku Vollladen Merker“, startet es gar
+  nicht erst und sagt es dir.
+- **Vollladen, Zurückstellen am Ende klappt nicht:** War ein Helfer in diesem Moment nicht lesbar, blieb zum Beispiel das Ziel auf
+  100 %, und die Meldung sagte trotzdem „wieder wie vorher“. Jetzt nennt sie, was noch fehlt, und das Vollladen versucht es alle 10
+  Minuten wieder, höchstens 12 Stunden lang. Was du inzwischen selbst verstellt hast, bleibt. Dasselbe gilt, wenn Home Assistant
+  mittendrin neu startet.
+- **Vollladen, Zelle schon vorher zu hoch:** Lag die höchste Zelle schon beim Start über der Bremsspannung (Vorgabe 3,45 V), senkte das
+  Vollladen die Leistung nicht, und über der Abbruchspannung (Vorgabe 3,70 V) brach es nicht ab. Das BMS schützt die Zellen in jedem Fall
+  selbst. Jetzt greift beides nach etwa zwei Minuten.
+- **Entlade-Bremse ohne Merker:** Fehlte der Helfer „Akku Entlade-Bremse Merker“ oder war er zu kurz, hob sie die Notstromreserve an und
+  stellte sie nie zurück. Jetzt greift sie dann nicht ein und schreibt den Grund ins Logbuch. Geht der Merker erst während eines
+  Eingriffs verloren, gibt sie trotzdem frei, kennt den alten Wert aber nicht: Dann steht im Logbuch, dass du die Reserve von Hand
+  einstellen musst.
+- **Nur beobachten:** Fehlte so ein Merker-Helfer oder war er zu kurz, tat 2.0 so, als wäre der Wert gespeichert, und schrieb Eingriffe
+  auf, die es mit „Aktiv“ nicht gäbe. Jetzt steht auch beim Beobachten der Grund da.
+
 ## 2.0.0b23 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite einmal ganz neu laden (Strg+F5, Mac: Cmd+Shift+R; in der App

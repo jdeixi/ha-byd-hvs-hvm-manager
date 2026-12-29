@@ -167,6 +167,21 @@ class Meldungen(unittest.TestCase):
         self.v._zustand(types.SimpleNamespace(data={"entity_id": eid, "old_state": stand("a"), "new_state": stand("b")}))  # noqa: SLF001
         self.assertNotIn(eid, self.v.schatten)
 
+    def test_was_der_dienst_nicht_schreibt(self):
+        """Fehlt der Helfer oder ist der Text zu lang für ihn, schreibt auch Home Assistant nichts – gedacht wird dann auch nichts (Z-212)."""
+        eid = "input_text.merker"
+        self.st["input_text.kurz"], self.st["input_text.genau"] = stand("a", max=9), stand("a", max=10)
+
+        def denke(dienst, e, **daten):
+            self.v.schatten_setzen(self.b, T.Aufruf(dienst, e, daten))
+            return self.b.welt.gibt_es(e), self.b.welt.zustand(e)
+        self.assertEqual(denke("input_text.set_value", eid, value="0123456789"), (False, "unknown"))
+        self.assertEqual(denke("input_boolean.turn_on", "input_boolean.weg"), (False, "unknown"))
+        self.assertEqual(denke("input_text.set_value", "input_text.kurz", value="0123456789"), (True, "a"))
+        self.assertEqual(denke("input_text.set_value", "input_text.genau", value="0123456789"), (True, "0123456789"))
+        self.st[eid] = stand("a")  # ohne Angabe zur Länge
+        self.assertEqual(denke("input_text.set_value", eid, value="0123456789"), (True, "0123456789"))
+
     def test_entfernt_und_wieder_da(self):
         alt = self.st.pop(MODUS)
         self.assertEqual(self.b.welt.zustand(MODUS), "unknown")

@@ -386,7 +386,13 @@ in winter often not for weeks.
   voltage in it is the one at the end of charging. If Home Assistant restarts during this time, the message comes afterwards.
   If the state of charge cannot be read at all, it waits for about half an hour and then says that it is not known
   whether the battery got full.
-- **Cell protection:** from 3.45 V at the highest cell the power goes down, above 3.70 V it stops.
+- **Your values come back:** at the end the full charge sets target, power and maximum duration of the battery control back to
+  what they were, also if the start fails. If a value cannot be restored right then, the message names it, and the full charge
+  tries again every 10 minutes, for up to 12 hours. What you have changed yourself in the meantime stays. The values are stored
+  in the helper "Battery full charge memory" (at least 100 characters). If it is missing or the values cannot be read, the full
+  charge does not start and tells you.
+- **Cell protection:** from 3.45 V at the highest cell the power goes down, above 3.70 V it stops. If the cell was already
+  above that before charging, both act after about two minutes.
 
 ## Gentle grid charging
 
@@ -456,6 +462,10 @@ from the grid.
 - It releases as soon as the state of charge is 3 points higher, and during a power cut.
 - After that it puts the earlier reserve back and checks for a while that it is right. During this time, usually 5 to 15
   minutes, "Follow-down reserve" pauses.
+- It stores the earlier reserve in the helper "Battery discharge brake memory" (at least 60 characters). If the helper is
+  missing or too short, the brake does not act and writes the reason to the logbook. If the stored value is lost while the
+  brake is acting, it still releases, but does not know the old value: the logbook then says that you have to set the reserve
+  by hand.
 - Every 14 days the battery may run completely empty once. Otherwise the state of charge of the BMS is no longer right
   at the bottom.
 - It works with the backup reserve. Without backup power set up, the inverter does not hold it (seen on

@@ -394,7 +394,13 @@ oft wochenlang nicht.
   höchstens 5 %, wartet die Meldung bis zu 3 Minuten darauf. Beendest du es selbst, kommt sie sofort. Die Zellspannung darin
   ist die vom Ende des Ladens. Startet Home Assistant in dieser Zeit neu, kommt die Meldung danach. Ist der Ladestand gar nicht
   lesbar, wartet sie etwa eine halbe Stunde und sagt dann, dass nicht bekannt ist, ob der Akku voll wurde.
-- **Zellschutz:** Ab 3,45 V an der höchsten Zelle geht die Leistung herunter, über 3,70 V bricht es ab.
+- **Deine Werte kommen zurück:** Ziel, Leistung und Höchstdauer der Akku-Steuerung stellt das Vollladen am Ende wieder so
+  ein wie vorher, auch wenn der Start nicht klappt. Lässt sich ein Wert gerade nicht zurückstellen, nennt ihn die Meldung,
+  und es versucht das alle 10 Minuten wieder, höchstens 12 Stunden lang. Was du inzwischen selbst verstellt hast, bleibt.
+  Gemerkt werden die Werte im Helfer „Akku Vollladen Merker“ (mindestens 100 Zeichen). Fehlt er oder sind die Werte nicht
+  lesbar, startet das Vollladen nicht und sagt es dir.
+- **Zellschutz:** Ab 3,45 V an der höchsten Zelle geht die Leistung herunter, über 3,70 V bricht es ab. Lag die Zelle schon
+  vor dem Laden darüber, greift beides nach etwa zwei Minuten.
 
 ## Sanftes Netzladen
 
@@ -464,6 +470,9 @@ Netz.
 - Frei gibt sie, sobald der Ladestand 3 Punkte darüber liegt, und bei Stromausfall.
 - Danach stellt sie die Reserve von vorher zurück und sieht noch nach, ob sie stimmt. So lange, meist 5 bis 15 Minuten,
   macht „Reserve nachführen“ Pause.
+- Die Reserve von vorher merkt sie sich im Helfer „Akku Entlade-Bremse Merker“ (mindestens 60 Zeichen). Fehlt er oder ist er
+  zu kurz, greift sie nicht ein und schreibt den Grund ins Logbuch. Geht der Merker während eines Eingriffs verloren, gibt
+  sie trotzdem frei, kennt den alten Wert aber nicht: Dann steht im Logbuch, dass du die Reserve von Hand einstellen musst.
 - Alle 14 Tage darf der Akku einmal ganz leer werden. Sonst stimmt der Ladestand des BMS unten nicht mehr.
 - Sie arbeitet mit der Notstromreserve. Ohne eingerichteten Notstrom hält der Wechselrichter sie nicht (an einer
   Anlage gesehen, [Voraussetzungen](#voraussetzungen)).

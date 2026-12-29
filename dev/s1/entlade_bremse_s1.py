@@ -7,11 +7,14 @@ Die Welt: Der Akku entlädt mit ``last`` Watt, solange der Ladestand über der N
 Reserve hält; mit ``leckt`` entlädt er trotzdem weiter). Tiefste Zelle, Ladestand und Schalter setzen die Szenarien.
 Der Wechselrichter übernimmt die Reserve nach 1 s; in ``modbus_verloren`` scheitert das Schreiben, in ``haengt`` geht es
 still verloren. Mit ``einheit`` (kW, MW) liefert der Leistungssensor seine Werte in dieser Einheit.
+``ohne`` nennt Helfer, die es nicht gibt, ``merker_max`` die Länge des Text-Helfers. In beiden Fällen schreibt Home Assistant nichts und
+meldet es nur im Protokoll (1.x B-253).
 """
 from __future__ import annotations
 
 from datetime import timedelta
 import json
+import os
 from pathlib import Path
 import random
 import sys
@@ -91,6 +94,9 @@ class Welt(B.Welt):
         self._leistung()
 
     def _dienst(self, a, ent, data):
+        if ent not in self.st:  # gibt es nicht: nur eine Warnung im Protokoll
+            assert ent in (RES, EINGRIFF, MERKER), (a, ent)
+            return
         if a == "number.set_value":
             assert ent == RES, f"{a} auf {ent!r}"
             if self.st[ent] in ("unavailable", "unknown"):
@@ -103,8 +109,9 @@ class Welt(B.Welt):
         elif a in ("input_boolean.turn_on", "input_boolean.turn_off"):
             self.set(ent, "on" if a.endswith("on") else "off", None, parent="eb")
         elif a == "input_text.set_value":
-            assert isinstance(data["value"], str), data
-            self.set(ent, data["value"], None, parent="eb")
+            assert isinstance(data["value"], str) and len(data["value"]) <= 60, data  # so lang ist der Helfer im Paket
+            if len(data["value"]) <= self.kw.get("merker_max", 60):  # zu lang: HA schreibt nichts, nur eine Warnung
+                self.set(ent, data["value"], None, parent="eb")
         else:
             raise AssertionError("unbekannte Aktion " + a)
 
@@ -126,7 +133,7 @@ def reserven(s):
 
 
 def merker(s):
-    return s.st[MERKER]
+    return s.st.get(MERKER, "")
 
 
 TIEF = [(20, ZMIN, "2.98", None)]  # tiefste Zelle fällt; „tief“ nach 60 s (t = 80), gebremst ab t = 81
@@ -243,8 +250,8 @@ def szenarien():
     add("21 Akku lädt: keine Bremse", 4, c21, last=-500, ereignisse=TIEF)
 
     def c22(s):
-        return not s.spur, f"Spur {s.spur[:3]}"
-    add("22 Merker kein JSON: die Automation läuft nicht", 4, c22, merker="{kaputt", ereignisse=TIEF)
+        return reserven(s)[:1] == [12] and merker(s).startswith('{"v": 5, "g": 12, "t"'), f"Spur {s.spur[:3]}"
+    add("22 Merker kein JSON: gilt als leer, bremst (1.x B-253)", 4, c22, merker="{kaputt", ereignisse=TIEF)
 
     def c23(s):
         b = [x[0] for x in s.spur if x[1] == "dienst" and x[2] == "number.set_value"]
@@ -486,6 +493,70 @@ def szenarien():
     add("58 viele Umstellungen während des Wartens: keine geht verloren", 9, lambda s: (s.st[EINGRIFF] == "off", f"{s.spur}"), traege=100,
         ereignisse=TIEF + [(200, STUFE, "Aus", U)] + [(205 + 5 * i, STUFE, ("Aktiv", "Aus")[i % 2], U) for i in range(9)] + [(255, ZMIN, "3.05", None)])
 
+    # ---- Ohne Merker kein Eingriff, beschädigter Merker (1.x B-253, 1.79.4) ----
+    KEIN = ("Achtung: bremst nicht", "Warning: not braking")
+    HAND = ("Bitte von Hand einstellen", "Please set it by hand")
+
+    def c_nicht(n=1, merker_="", am=(80,)):
+        def pruef(s):
+            wann = [x[0] for x in s.spur if x[1] == "logbuch" and any(k in x[3] for k in KEIN)]
+            return (not reserven(s) and s.st[RES] == "5.0" and s.st.get(EINGRIFF, "off") == "off" and merker(s) == merker_ and len(wann) == n
+                    and tuple(wann) == tuple(am) and not logs(s, "bremst:", "brakes:")), f"{wann} {s.spur}"
+        return pruef
+    add("61 Merker-Helfer fehlt: bremst nicht und sagt es", 9, c_nicht(), ereignisse=TIEF, ohne=[MERKER])
+    add("61b Merker-Helfer zu kurz", 9, c_nicht(), ereignisse=TIEF, merker_max=20)
+    add("61c … einer passt noch gerade", 4, lambda s: (reserven(s) == [12] and s.st[EINGRIFF] == "on", f"{s.spur}"), ereignisse=TIEF, merker_max=34)
+    add("61d Helfer für den Eingriff fehlt: auch der Merker bleibt leer", 9, c_nicht(), ereignisse=TIEF, ohne=[EINGRIFF])
+    add("61e beide fehlen", 9, c_nicht(), ereignisse=TIEF, ohne=[EINGRIFF, MERKER])
+    add("61f ohne Eingriff-Helfer: Eine Reserve von Hand räumt niemand weg", 31, lambda s: (
+        not reserven(s) and s.st[RES] == "12.0" and merker(s) == "", f"{s.spur}"), ereignisse=TIEF + [(300, RES, "12.0", U)], ohne=[EINGRIFF])
+    add("61g Zelle schon beim Beginn tief: Der Takt sagt es einmal je Stunde", 125, c_nicht(3, am=(61, 1800, 5400)), zelle=2.95, ohne=[MERKER])  # Beginn 15:30
+    add("61h Umstellung auf Aktiv bei tiefer Zelle: sagt es sofort", 9, c_nicht(am=(200,)), zelle=2.95, stufe="Aus", ohne=[MERKER],
+        ereignisse=[(200, STUFE, "Aktiv", U)])
+    alt_ = mk(g=9, vor=600)
+    add("61i Helfer zu kurz, der Merker von vorher steht noch da: bremst nicht, er bleibt", 4, c_nicht(merker_=alt_), merker=alt_, merker_max=20,
+        ereignisse=TIEF)
+    add("61j Merker schon mit denselben Werten da, der Helfer nimmt nichts mehr an: bremst", 4, lambda s: (
+        reserven(s) == [12] and s.st[EINGRIFF] == "on" and merker(s) == mk(vor=100), f"{s.spur}"), merker=mk(vor=100), merker_max=20, ereignisse=TIEF)
+    add("61k Merker beginnt nur ähnlich (12 statt 120)", 4, c_nicht(merker_=mk(g=120, vor=100)), merker=mk(g=120, vor=100), merker_max=20, ereignisse=TIEF)
+    for i, kaputt in enumerate(('{"v": 5, "g"', "", "{kaputt}", '{"v": 5, "g": 12, "t": }', '["v", 5]', '{"v": 5, "g": 12,}', '{"v": 5 "g": 12}', "unbekannt")):
+        leer_ = kaputt if kaputt and not kaputt.startswith("{") else ""
+        add(f"62{'abcdefgh'[i]} Merker geht im Eingriff verloren ({kaputt or 'leer'}): löst bei steigendem Ladestand und bittet um Einstellen von Hand", 21, lambda s: (
+            reserven(s) == [12] and s.st[EINGRIFF] == "off" and merker(s) == "" and len(logs(s, "gelöst", "released")) == 1
+            and len(logs(s, *HAND)) == 1 and bool(logs(s, "Sie steht jetzt auf 12 %.", "It is now at 12 %.")), f"{s.logbuch}"),
+            ereignisse=TIEF + [(200, MERKER, kaputt, U), (300, ZMIN, "3.10", None), (301, SOC, "15", None)], last_ab=[(300, -500)])
+    add("62i … bei 14 % noch nicht (die Reserve steht auf 12 %)", 11, lambda s: (
+        s.st[EINGRIFF] == "on" and not logs(s, "gelöst", "released"), f"{s.logbuch}"),
+        ereignisse=TIEF + [(200, MERKER, "", U), (300, ZMIN, "3.10", None), (301, SOC, "14.9", None)], last_ab=[(300, -500)])
+    add("62j … Laden & Halten übernimmt: der Hinweis kommt mit „Nach Laden & Halten“", 9, lambda s: (
+        reserven(s) == [12] and s.st[EINGRIFF] == "off" and len(logs(s, "Nach Laden & Halten bitte von Hand", "After charge & hold, please set it by hand")) == 1,
+        f"{s.logbuch}"), ereignisse=TIEF + [(200, MERKER, "", U), (300, HALTEN, "on", U)])
+    add("62k … Reserve nicht lesbar: ohne ihren Wert", 9, lambda s: (
+        s.st[EINGRIFF] == "off" and len(logs(s, *HAND)) == 1 and not logs(s, "Sie steht jetzt", "It is now at"), f"{s.logbuch}"),
+        ereignisse=TIEF + [(200, MERKER, "", U), (250, RES, "unavailable", None), (300, STUFE, "Aus", U)])
+    add("62l … Reserve nicht lesbar, Ladestand steigt: bleibt im Eingriff", 11, lambda s: (
+        s.st[EINGRIFF] == "on" and not logs(s, *HAND), f"{s.logbuch}"),
+        ereignisse=TIEF + [(200, MERKER, "", U), (250, RES, "unavailable", None), (300, ZMIN, "3.10", None), (301, SOC, "15", None)], last_ab=[(300, -500)])
+    add("62n … Reserve nicht lesbar, Ladestand über 30 %: löst trotzdem", 11, lambda s: (
+        s.st[EINGRIFF] == "off" and len(logs(s, *HAND)) == 1, f"{s.logbuch}"),
+        ereignisse=TIEF + [(200, MERKER, "", U), (250, RES, "unavailable", None), (300, ZMIN, "3.10", None), (301, SOC, "31", None)], last_ab=[(300, -500)])
+    add("62m Merker heil: kein Hinweis beim Lösen", 21, lambda s: (
+        reserven(s) == [12, 5] and not logs(s, *HAND), f"{s.logbuch}"), ereignisse=TIEF + [(300, ZMIN, "3.10", None), (300, SOC, "15", None)], last_ab=[(300, -500)])
+    add("63 beschädigter Merker ohne Eingriff: Der Takt leert ihn", 11, lambda s: (merker(s) == "" and not reserven(s), f"{s.spur}"), merker='{"v": 7, "g"')
+    add("63b … auch während Laden & Halten", 11, lambda s: (merker(s) == "", f"{s.spur}"), merker='{"v": 7, "g"', halten="on")
+    add("63c … beim Start sofort", 4, lambda s: (merker(s) == "" and s.spur[0][0] == 5, f"{s.spur}"), merker='{"v": 7, "g"', neustart=[5])
+    add("63d … ein anderer Text ohne Klammer bleibt liegen", 11, lambda s: (merker(s) == "notiz" and not s.spur, f"{s.spur}"), merker="notiz")
+    add("63e … und bremst danach mit richtigem Merker", 15, lambda s: (
+        reserven(s) == [12] and merker(s).startswith('{"v": 5, "g": 12, "t"'), f"{s.spur}"), merker='{"v": 7, "g"', ereignisse=[(700, ZMIN, "2.98", None)])
+    add("63f … im selben Takt leeren und bremsen", 11, lambda s: (
+        reserven(s) == [12] and s.spur[0][4]["value"] == "" and merker(s).startswith('{"v": 5, "g": 12, "t"'), f"{s.spur}"), merker='{"v": 7, "g"', zelle=2.95, kalib="on",
+        ereignisse=[(500, KALIB, "off", None)])
+    add("63g … im Eingriff leert ihn der Takt nicht", 11, lambda s: (
+        merker(s) == '{"v": 7, "g"' and s.st[EINGRIFF] == "on", f"{s.spur}"), merker='{"v": 7, "g"', eingriff="on", reserve="12.0")
+    add("63h ein leeres Wörterbuch gilt ebenso als beschädigt", 11, lambda s: (merker(s) == "", f"{s.spur}"), merker="{}")
+    add("64 Merker mit Abständen und Zahl als Text: lesbar", 11, lambda s: (reserven(s) == [5] and bool(logs(s, "aufgeräumt", "cleaned up")), f"{s.spur}"),
+        merker='  { "v" : 5 , "g" : 12, "t" : "%d" } ' % (int(B.T0.timestamp()) - 3600), reserve="12.0", soc=40)
+
     # ---- Zufallsfolgen (fest vorgegeben): Zelle, Ladestand, Laden & Halten, Umstellungen und träge Schreibwege durcheinander ----
     for i in range(70):
         z = random.Random(500 + i)
@@ -578,6 +649,8 @@ def pruefen(laut=False):
                 if laut:
                     print(f"ok  {sz['name']} [{sprache}]: {msg}")
                 continue
+            if os.environ.get("FP_KURZ"):  # Fehlerprobe: Der erste Unterschied genügt
+                return False
             print(f"FEHLER {sz['name']} [{sprache}]" + ("" if e_ok else f" – Erwartung verfehlt: {msg}"))
             if ist["zustaende"] != soll["zustaende"]:
                 print(f"   Zustände: Kern {ist['zustaende']}\n             Blueprint {soll['zustaende']}")

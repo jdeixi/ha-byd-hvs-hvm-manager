@@ -5,14 +5,17 @@
 
 Die Welt: Start 15:30 (UTC), Prüfzeit 15:32. Im Akku-Modus „Laden aus Netz“ steigt der Ladestand um ``rate`` Punkte je
 Sekunde (Vorgabe 0,05); die Akku-Steuerung (hier nachgebildet) schaltet auf „Automatik“, sobald der Ziel-Ladestand
-erreicht ist. Die Helfer übernehmen Werte sofort; ``haengt`` nennt Helfer, die das Schreiben still verlieren. Werte
-außerhalb von min/max eines input_number sind ein Fehler wie in HA.
+erreicht ist. Die Helfer übernehmen Werte sofort; ``haengt`` nennt Helfer, die das Schreiben still verlieren (``klemmt`` nur in einem
+Zeitraum: Helfer, von, bis). Werte außerhalb von min/max eines input_number beenden den Lauf wie in HA. Fehlende und nicht verfügbare Helfer und
+zu lange Texte (``merker_max``) schreibt Home Assistant nicht und meldet es nur im Protokoll.
 """
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 import json
+import os
 from pathlib import Path
+import random
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -58,7 +61,7 @@ class Welt(B.Welt):
             self.set(e, v, None, init=True)
         self.set(ZULETZT, ts_text(zts) if isinstance(z, (int, float)) else z, None, init=True)
         self.attrs[ZULETZT] = {"timestamp": zts}
-        self.attrs[ZIEL] = {"min": 0.0, "max": 100.0}
+        self.attrs[ZIEL] = {"min": 0.0, "max": float(k.get("ziel_max", 100))}
         self.attrs[LEISTUNG] = {"min": float(k.get("leistung_min", 0)), "max": float(k.get("leistung_max", 12800))}
         self.attrs[DAUER] = {"min": float(k.get("dauer_min", 0)), "max": float(k.get("dauer_max", 12))}
         for name, e in (("sanft", SANFT), ("vorher", VORHER), ("sperre", SPERRE)):
@@ -72,6 +75,7 @@ class Welt(B.Welt):
             for d in (self.st, self.attrs, self.changed, self.updated, self.reported, self.ctx):
                 d.pop(e, None)
         self.haengt = set(k.get("haengt", ()))
+        self.klemmt = [(e, B.zeit(a), B.zeit(b)) for e, a, b in k.get("klemmt", ())]
         self.steuerung = k.get("steuerung", True)
 
     def _soc_text(self):
@@ -91,17 +95,17 @@ class Welt(B.Welt):
             t = self._soc_text()
             if t != self.st[SOC]:
                 self.set(SOC, t, None)
-            if self.steuerung and float(self.st[SOC]) >= float(self.st[ZIEL]):
+            if self.steuerung and B._flt(self.st[SOC], -1) >= B._flt(self.st.get(ZIEL), 1e9):
                 self.set(MODUS, "Automatik", None, parent="steuerung")
 
     def _dienst(self, a, ent, data):
-        if ent in self.haengt:
-            return
+        if ent in self.haengt or any(e == ent and a <= self.now < b for e, a, b in self.klemmt) or self.st.get(ent, "unavailable") == "unavailable":
+            return  # auch: gibt es nicht oder gerade nicht verfügbar
         if a == "input_number.set_value":
             v = float(data["value"])
             at = self.attrs.get(ent, {})
             if not at.get("min", -1e9) <= v <= at.get("max", 1e9):
-                raise ValueError(f"Invalid value for {ent}: {v} (range {at.get('min')} - {at.get('max')})")
+                raise B.HartFehler(f"ValueError: Invalid value for {ent}: {v} (range {at.get('min')} - {at.get('max')})")
             self.set(ent, str(v), None, parent="vl")
         elif a == "input_datetime.set_datetime":
             ts = float(data["timestamp"])
@@ -112,8 +116,9 @@ class Welt(B.Welt):
         elif a in ("input_boolean.turn_on", "input_boolean.turn_off"):
             self.set(ent, "on" if a.endswith("on") else "off", None, parent="vl")
         elif a == "input_text.set_value":
-            assert isinstance(data["value"], str), data
-            self.set(ent, data["value"], None, parent="vl")
+            assert isinstance(data["value"], str) and len(data["value"]) <= 100, data  # so lang ist der Helfer im Paket
+            if len(data["value"]) <= self.kw.get("merker_max", 100):  # zu lang: HA schreibt nichts, nur eine Warnung
+                self.set(ent, data["value"], None, parent="vl")
         else:
             raise AssertionError("unbekannte Aktion " + a)
 
@@ -226,7 +231,8 @@ def szenarien():
     add("14 jemand stellt auf Automatik", 6, c14, rate=0.01, ereignisse=[(200, MODUS, "Automatik", U)])
 
     def c15(s):
-        return (anlaesse(s) == ["fehler"] and s.st[EINGRIFF] == "off" and s.st[MODUS] == "Automatik" and s.st[MERKER].startswith('{"z":')), \
+        return (anlaesse(s) == ["fehler"] and s.st[EINGRIFF] == "off" and s.st[MODUS] == "Automatik" and set(json.loads(s.st[MERKER])) == {"t"}
+                and (s.st[ZIEL], s.st[LEISTUNG], s.st[DAUER]) == ("80.0", "2000.0", "2.0")), \
             f"{anlaesse(s)} {s.st}"
     add("15 Höchstdauer lässt sich nicht setzen: nicht gestartet", 11, c15, haengt=[DAUER])
 
@@ -255,8 +261,8 @@ def szenarien():
     add("20 voll ohne Eingriff (PV): nur merken", 5, c20, zuletzt=2, ereignisse=[(60, SOC, "100", None)])
 
     def c21(s):
-        return bool(s.errors), f"Fehler {s.errors}"
-    add("21 Merker kein JSON: der Lauf endet mit Fehler", 11, c21, merker="{kaputt")
+        return not s.errors and anlaesse(s) == ["start", "ende"], f"Fehler {s.errors} {anlaesse(s)}"
+    add("21 Merker kein JSON: gilt als leer, startet (1.x B-264)", 11, c21, merker="{kaputt")
 
     def c22(s):
         return (s.st[LEISTUNG] == "1800.0" and anlaesse(s) == ["start", "ende"]), f"{s.st[LEISTUNG]} {anlaesse(s)}"
@@ -339,8 +345,8 @@ def szenarien():
         ereignisse=[(200, WERTE, '{"p": 1000}', U)])
 
     def c39(s):
-        return bool(s.fehlversuche) and s.st[EINGRIFF] == "off", f"{s.fehlversuche} {s.errors}"
-    add("39 Ziel vorher 150 (ungültig): Zurückstellen scheitert, weiter", 6, c39, ziel=150, rate=0.01,
+        return not s.fehlversuche and not s.errors and s.st[EINGRIFF] == "off" and s.st[ZIEL] == "100.0", f"{s.fehlversuche} {s.errors} {s.st[ZIEL]}"
+    add("39 Ziel vorher 150 (ungültig): auf die Grenze des Helfers begrenzt (1.x B-264)", 6, c39, ziel=150, rate=0.01,
         ereignisse=[(200, MODUS, "Automatik", U)])
 
     def c40(s):  # bis 1.x 1.78.1: keine (B-194)
@@ -756,15 +762,15 @@ def szenarien():
     add("109s Absturz genau zwischen Text-Merker und Eingriff-Schalter: räumt beim Start fertig auf, wie ein neues Ende", 9,
         c_nach((210, "nicht", "98")), **rest(60, neustart=[30], eingriff="on"))
     add("109q zur Prüfzeit fällig: der neue Start räumt die alte offene Meldung weg", 9, lambda s: (
-        anlaesse(s) == ["start"] and set(json.loads(s.st[MERKER])) == {"z", "p", "d", "t", "ps", "ds"}, f"{anlaesse(s)} {s.st[MERKER]}"),
+        anlaesse(s) == ["start"] and set(json.loads(s.st[MERKER])) == {"z", "p", "d", "t", "ps", "ds", "r"}, f"{anlaesse(s)} {s.st[MERKER]}"),
         **{**rest(5 * 86400, soc=60), "eingaben": {}})
 
     # ---- 1.x B-233 (1.79.0): Ladestand am Ende des Ladens nicht lesbar – warten statt „Ladestand unavailable“ melden ----
-    def c_ohne(*soll, merk="twc", text=(), **kw):
+    def c_ohne(*soll, merk="twc", text=(), stelle=0, **kw):
         """Wie ``c_ende``; ``merk`` = Schlüssel im Text-Merker beim Aufräumen, ``text`` = einer davon steht in der Meldung."""
         def c(s):
             ok, was = c_ende(*soll, **kw)(s)
-            erst = json.loads(schreib(s, MERKER)[0])
+            erst = json.loads(schreib(s, MERKER)[stelle])
             m = meldung(s, "ende")
             return (ok and "".join(erst) == merk and (not text or any(x in m for x in text)) and "–" not in m.split(".")[0]
                     and not any(x in m for x in ("unknown", "unavailable", "None"))), f"{was}, gemerkt {erst}, {m!r}"
@@ -785,9 +791,9 @@ def szenarien():
     add("110g … kommt nicht wieder: nach einer halben Stunde ohne ihn, einmal", 62, c_ohne((2400, "unlesbar", "?"), text=("in 3 Tagen", "in 3 days")), **unlesbar())
     add("110h … kommt im Warten nur kurz: bleibt offen, der Takt meldet den Stand von dann", 22, c_ohne((1200, "dann", "96")),
         **unlesbar((50, SOC, "98", None), (150, SOC, "unavailable", None), (1000, SOC, "96", None)))
-    add("110i … höchste Zelle auch nicht lesbar: „–“ gemerkt, die Klammer entfällt", 9, c_ohne((190, "nicht", "98"), text=("(Ladestand 98 %).", "(state of charge 98 %).")),
+    add("110i … höchste Zelle auch nicht lesbar: ohne sie gemerkt, die Klammer entfällt", 9, c_ohne((190, "nicht", "98"), merk="tw", text=("(Ladestand 98 %).", "(state of charge 98 %).")),
         **unlesbar((40, SOC, "98", None), zelle="unavailable"))
-    add("110j nur die höchste Zelle nicht lesbar: ohne sie melden", 9, c_ohne((190, "nicht", "98"), merk="twsc", text=("(Ladestand 98 %).", "(state of charge 98 %).")),
+    add("110j nur die höchste Zelle nicht lesbar: ohne sie melden", 9, c_ohne((190, "nicht", "98"), merk="tws", text=("(Ladestand 98 %).", "(state of charge 98 %).")),
         **spaeter(zelle="unknown"))
     add("110k … und Neustart im Warten: „Beendet bei 98 %“ ohne Zelle", 9, lambda s: (
         enden(s) == [(240, "offen", "98")] and meldung(s, "ende").startswith(("Beendet bei 98 %. ", "Ended at 98 %. ")), f"{meldung(s, 'ende')!r}"),
@@ -798,7 +804,7 @@ def szenarien():
     add("110m schon als voll gemerkt, Ladestand nicht lesbar: gleich „voll“, ohne Zahl", 9, c_ohne((10, "voll", "?"), merk="t"),
         **unlesbar(zuletzt=ts_text(B.T0.timestamp() - 600)))
     add("110n über der Abbruchspannung, Ladestand nicht lesbar: wartet, die Zelle vom Abbruch", 9,
-        c_ohne((250, "nicht", "97"), frei=70, text=("höchste Zelle 3.72 V)", "highest cell 3.72 V)")),
+        c_ohne((250, "nicht", "97"), stelle=1, frei=70, text=("höchste Zelle 3.72 V)", "highest cell 3.72 V)")),
         **{**LAEDT, "soc": "unknown", "ereignisse": [(10, ZMAX, "3.72", None), (100, ZMAX, "3.41", None), (130, SOC, "97", None)]})
     add("110o Ende, während Home Assistant aus ist, Sensor beim Start noch weg: wartet", 9, c_ohne((80, "voll", "100"), voll=80, frei=60),
         **unlesbar((80, SOC, "100", None), (150, SOC, "99", None)), ha_aus=[(5, 60)])
@@ -844,7 +850,7 @@ def szenarien():
         **ohne_s(2400, modus="Laden aus Netz", ziel=90, leistung=3000, dauer=4))
     add("111p höchste Zelle am Ende nicht lesbar, jetzt schon: die Klammer entfällt trotzdem", 9, lambda s: (
         c_nach((30, "offen", "98"))(s)[0] and "3.35" not in meldung(s, "ende"), f"{meldung(s, 'ende')!r}"),
-        **rest(4000, neustart=[30], merker=json.dumps({"t": int(B.T0.timestamp()) - 9000, "w": int(B.T0.timestamp()) - 4000, "s": 98, "c": "–"})))
+        **rest(4000, neustart=[30], merker=json.dumps({"t": int(B.T0.timestamp()) - 9000, "w": int(B.T0.timestamp()) - 4000, "s": 98, "c": "–"}, ensure_ascii=False)))  # so schrieb es 1.79.3
     add("111q … dasselbe ohne „c“ im Text-Merker", 9, lambda s: (
         c_nach((30, "offen", "98"))(s)[0] and "3.35" not in meldung(s, "ende"), f"{meldung(s, 'ende')!r}"),
         **rest(4000, neustart=[30], merker=json.dumps({"t": int(B.T0.timestamp()) - 9000, "w": int(B.T0.timestamp()) - 4000, "s": 98})))
@@ -908,6 +914,270 @@ def szenarien():
         **spaeter(soc=94))
     add("113c Ende bei 98 %, 100 % nach 60 s: zweimal gesichert", 3, lambda s: (
         [x[0] for x in s.spur if x[1] == "dienst" and x[2] == B.SICHERN] == [10, 70], f"{s.spur}"), **spaeter((70, SOC, "100", None), soc=98))
+
+    # ---- 1.x B-246 (1.79.4): Der Start misslingt – was schon eingestellt war, kommt zurück ----
+    WIEDER = ("sind wieder wie vorher", "are back to what they were")
+    OFFEN = ("Noch nicht zurückgestellt: ", "Not restored yet: ")
+    HAND = ("Achtung: nicht zurückgestellt: ", "Warning: not restored: ")
+    NACH = ("nachträglich zurückgestellt", "restored afterwards")
+    VORHER3, WACHE3 = ("80.0", "2000.0", "2.0"), ("100.0", "1500.0", "10.0")
+    T = int(B.T0.timestamp())
+
+    def drei(s):
+        return tuple(s.st.get(e) for e in (ZIEL, LEISTUNG, DAUER))
+
+    def hat(m, teile):
+        return any(x in m for x in teile)
+
+    def schluessel(s):
+        try:
+            return "".join(json.loads(s.st.get(MERKER) or "{}"))
+        except ValueError:
+            return "kaputt"
+
+    def c_fehler(sek, *, text=WIEDER, werte=VORHER3, merk="t", zeilen=0, ziel=None):
+        """Nicht gestartet: eine Meldung zur Sekunde ``sek``, am Ende ``werte`` und die Schlüssel ``merk`` im Merker."""
+        def c(s):
+            m = [x for x in s.spur if x[1] == "meldung"]
+            return (len(m) == 1 and m[0][0] == sek and m[0][2] == "fehler" and hat(m[0][4], text) and drei(s) == werte and schluessel(s) == merk
+                    and s.st[EINGRIFF] == "off" and not schreib(s, MODUS) and len(logs(s)) == zeilen and not s.errors
+                    and (ziel is None or schreib(s, ZIEL) == ziel)), f"{m} {drei(s)} {s.st.get(MERKER)} {logs(s)} {s.errors} {schreib(s, ZIEL)}"
+        return c
+    add("114 Ziel-Helfer geht nur bis 95 %: gar nicht erst schreiben, Meldung, alles wie vorher", 11, c_fehler(150, ziel=[]), ziel_max=95)
+    add("114b Leistung lässt sich nicht einstellen: Ziel und Höchstdauer zurück", 11, c_fehler(150, ziel=[100, 80.0]), haengt=[LEISTUNG])
+    add("114c Ziel lässt sich nicht einstellen", 11, c_fehler(150), haengt=[ZIEL])
+    add("114d keiner lässt sich einstellen", 11, c_fehler(150), haengt=[ZIEL, LEISTUNG, DAUER])
+    KLEMMT = [[DAUER, 0, 3600], [ZIEL, 140, 700]]
+    add("114e auch das Zurückstellen klemmt: sagt es und merkt es sich", 9, c_fehler(150, text=[o + z + "." for o, z in zip(OFFEN, ("Ziel", "target"))],
+        werte=("100.0", "2000.0", "2.0"), merk="ztpsdsr"), klemmt=KLEMMT)
+    add("114f … der zweite Takt danach holt es nach", 21, c_fehler(150, text=OFFEN, zeilen=1), klemmt=KLEMMT)
+    HALB = dict(klemmt=[[DAUER, 0, 130]], ha_aus=[[130, 200]])  # Neustart, während der Wächter auf die Werte wartet
+
+    def c_halb(sek, werte=VORHER3, merk="t"):
+        return lambda s: (drei(s) == werte and schluessel(s) == merk and not anlaesse(s) and s.st[EINGRIFF] == "off" and not schreib(s, MODUS)
+                          and [x[0] for x in s.spur if x[1] == "logbuch" and hat(x[3], NACH)] == ([sek] if sek else []) and len(logs(s)) == bool(sek),
+                          f"{drei(s)} {s.st[MERKER]} {s.spur}")
+    add("114g Neustart mitten im Einstellen: der Start stellt zurück", 11, c_halb(200), **HALB)
+    add("114h … nur neu geladen (kein Start): der Takt", 11, c_halb(600), klemmt=[[ZIEL, 130, 599]], ziel=100, leistung=1500, dauer=10, zuletzt=1,
+        merker=json.dumps({"z": 80.0, "p": 2000.0, "d": 2.0, "t": T - 60, "ps": 1500.0, "ds": 10.0, "r": T - 60}))
+    add("114i … nicht während Laden & Halten, danach schon", 21, c_halb(1200), **HALB, ereignisse=[(190, HALTEN, "on", U), (900, HALTEN, "off", U)])
+    add("114j … nicht während „Entladen“", 11, c_halb(None, ("100.0", "1500.0", "2.0"), "zpdtpsdsr"), **HALB, ereignisse=[(190, MODUS, "Entladen", U)])
+
+    def nachholen(alter, **kw):
+        return {**dict(ziel=100, leistung=1500, dauer=10, zuletzt=1,
+                       merker=json.dumps({"z": 80.0, "p": 2000.0, "d": 2.0, "t": T - alter, "ps": 1500.0, "ds": 10.0, "r": T - alter})), **kw}
+    add("114k genau 12 Stunden alt: noch zurückstellen", 11, c_halb(600), **nachholen(42600))
+    add("114l älter als 12 Stunden: nichts mehr verstellen, nur sagen", 21, lambda s: (
+        drei(s) == WACHE3 and schluessel(s) == "t" and len(logs(s)) == 1 and hat(logs(s)[0], [h + x for h, x in zip(
+            HAND, ("Ziel, Leistung, Höchstdauer – bitte von Hand", "target, power, maximum duration – please set by hand"))]), f"{drei(s)} {logs(s)}"), **nachholen(42601))
+    add("114m … alles schon von Hand gerichtet: still", 21, lambda s: (
+        drei(s) == ("90.0", "3000.0", "4.0") and schluessel(s) == "t" and not logs(s), f"{drei(s)} {logs(s)}"), **nachholen(50000, ziel=90, leistung=3000, dauer=4))
+    add("114n nicht zu alt, alles schon von Hand gerichtet: still", 11, lambda s: (
+        drei(s) == ("90.0", "3000.0", "4.0") and schluessel(s) == "t" and not logs(s) and not schreib(s, ZIEL), f"{drei(s)} {logs(s)}"),
+        **nachholen(60, ziel=90, leistung=3000, dauer=4))
+    add("114o … oder schon wie vorher: still", 11, lambda s: (
+        drei(s) == VORHER3 and schluessel(s) == "t" and not logs(s) and not schreib(s, ZIEL), f"{drei(s)} {logs(s)}"), **nachholen(60, ziel=80, leistung=2000, dauer=2))
+    add("114p Merker von früher ohne „r“: bleibt liegen", 21, lambda s: (not s.spur, f"{s.spur}"), ziel=100, zuletzt=1, neustart=[30],
+        merker=json.dumps({"z": 80.0, "p": 2000.0, "d": 2.0, "t": T - 60, "ps": 1500.0, "ds": 10.0}))
+    add("114q „r“ im Merker, der Eingriff steht noch: der Zweig für das Ende räumt auf", 11, lambda s: (
+        drei(s) == VORHER3 and anlaesse(s) == ["ende"] and s.st[EINGRIFF] == "off", f"{drei(s)} {anlaesse(s)}"), **nachholen(60, eingriff="on"))
+    add("114r „zuletzt voll“ noch leer und etwas offen: erst das eine, dann das andere", 21, lambda s: (
+        drei(s) == VORHER3 and [x[0] for x in s.spur if x[3] == ZULETZT] == [1200], f"{s.spur}"), **nachholen(60, zuletzt="2026-12-01 00:00:00"))
+
+    add("114s Ziel war schon vorher 100 %, der Rest von Hand gerichtet: still", 11, lambda s: (
+        drei(s) == ("100.0", "3000.0", "4.0") and schluessel(s) == "t" and not logs(s), f"{drei(s)} {logs(s)}"),
+        **nachholen(60, leistung=3000, dauer=4, merker=json.dumps({"z": 100.0, "p": 2000.0, "d": 2.0, "t": T - 60, "ps": 1500.0, "ds": 10.0, "r": T - 60})))
+
+    # ---- 1.x B-264 (1.79.4): Werte von vorher nicht lesbar oder nicht zu merken – nicht starten ----
+    LESEN, MERKEN = ("sind nicht lesbar – nichts gestartet. Neuer Versuch frühestens in 3 Tagen", "cannot be read – nothing started. New attempt in 3 days"), \
+        ("lassen sich nicht merken – nichts gestartet. Dafür muss der Helfer input_text.akku_vollladen_merker (mindestens 100 Zeichen)",
+         "cannot be stored – nothing started. The helper input_text.akku_vollladen_merker (at least 100 characters)")
+    for nr, ent, name in (("115", ZIEL, "Ziel"), ("115b", LEISTUNG, "Leistung"), ("115c", DAUER, "Höchstdauer")):
+        w3 = tuple("unavailable" if e == ent else v for e, v in zip((ZIEL, LEISTUNG, DAUER), VORHER3))
+        add(f"{nr} {name} zur Prüfzeit nicht lesbar: nach 1 Minute Meldung, nicht gestartet", 11, c_fehler(180, text=LESEN, werte=w3, ziel=[]),
+            ereignisse=[(60, ent, "unavailable", None)])
+        add(f"{nr}x Helfer {name} fehlt: ebenso", 11, c_fehler(180, text=LESEN, werte=tuple(None if x == "unavailable" else x for x in w3), ziel=[]), ohne=[ent])
+    WEG = (60, LEISTUNG, "unavailable", None)
+
+    def c_spaet(sek):
+        return lambda s: (anlaesse(s) == ["start"] and [x[0] for x in s.spur if x[1] == "meldung"] == [sek] and drei(s) == WACHE3
+                          and json.loads(s.st[MERKER])["p"] == 2100 and json.loads(s.st[MERKER])["t"] == T + 120, f"{s.spur}")
+    add("115d Leistung nach 30 s wieder da: startet mit dem echten Wert", 5, c_spaet(150), rate=0, ereignisse=[WEG, (150, LEISTUNG, "2100.0", None)])
+    add("115e … nach 59 s", 5, c_spaet(179), rate=0, ereignisse=[WEG, (179, LEISTUNG, "2100.0", None)])
+    for nr, was, ev in (("115f", "Laden & Halten beginnt", (140, HALTEN, "on", U)), ("115g", "„Entladen“ gewählt", (140, MODUS, "Entladen", U)),
+                        ("115h", "Stufe Aus", (140, STUFE, "Aus", U)), ("115i", "Stufe „Nur erinnern“", (140, STUFE, "Nur erinnern", U)),
+                        ("115j", "jemand lädt selbst", (140, MODUS, "Laden aus Netz", U))):
+        add(f"{nr} Leistung kurz nicht lesbar, inzwischen {was}: nicht gestartet", 5, lambda s: (
+            s.st[EINGRIFF] == "off" and "fehler" not in anlaesse(s) and "start" not in anlaesse(s) and drei(s) == VORHER3 and not schreib(s, MERKER), f"{s.spur}"),
+            rate=0, soc=60, ereignisse=[WEG, ev, (150, LEISTUNG, "2000.0", None)])
+    add("115k „Nur erinnern“: Die Meldung wartet nicht auf die Helfer", 4, lambda s: (
+        [(x[0], x[2]) for x in s.spur if x[1] == "meldung"] == [(120, "erinnerung")], f"{s.spur}"), stufe="Nur erinnern", ereignisse=[WEG])
+    add("115l noch gesperrt und Leistung nicht lesbar: keine Meldung, Abstand bleibt", 5, lambda s: (
+        not anlaesse(s) and s.st[MERKER] == '{"t":%d}' % int(vor_tagen(1)) and len(logs(s)) == 1, f"{s.spur}"), ereignisse=[WEG], merker='{"t":%d}' % int(vor_tagen(1)))
+    add("116 Merker-Helfer fehlt: nicht gestartet, nichts verstellt", 11, c_fehler(120, text=MERKEN, merk="", ziel=[]), ohne=[MERKER])
+    add("116b Merker-Helfer zu kurz", 11, c_fehler(120, text=MERKEN, merk="", ziel=[]), merker_max=40)
+    laenge = len('{"z":80.0,"p":2000.0,"d":2.0,"t":1796830320,"ps":1500.0,"ds":10.0,"r":1796830320}')
+    add("116c … um ein Zeichen zu kurz", 11, c_fehler(120, text=MERKEN, merk="", ziel=[]), merker_max=laenge - 1)
+    add("116d … gerade lang genug", 5, lambda s: (anlaesse(s) == ["start"] and schluessel(s) == "zpdtpsdsr", f"{s.spur}"), rate=0, merker_max=laenge)
+    add("116e nicht lesbar und zu kurz: die Meldung nennt das Lesen", 11, c_fehler(180, text=LESEN, werte=("80.0", "unavailable", "2.0")), ereignisse=[WEG], merker_max=40)
+
+    # ---- 1.x B-264: Das Zurückstellen am Ende misslingt ----
+    def c_ende2(*texte_, werte=VORHER3, merk="t", zeilen=(), minus=()):
+        """Eine Ende-Meldung mit einem der Texte, am Ende ``werte``, ``merk`` und Logbuch-Zeilen zu ``zeilen``."""
+        def c(s):
+            m = meldung(s, "ende")
+            z = [x[0] for x in s.spur if x[1] == "logbuch"]
+            return (anlaesse(s) == ["ende"] and hat(m, texte_) and not (minus and hat(m, minus)) and drei(s) == werte and schluessel(s) == merk
+                    and z == list(zeilen) and s.st[EINGRIFF] == "off" and not s.errors), f"{m!r} {drei(s)} {s.st[MERKER]} {z} {logs(s)} {s.errors}"
+        return c
+
+    def grenzen(ent, wert, lo, hi, sek=5):
+        return (sek, ent, {"state": wert, "attrs": {"min": lo, "max": hi}}, U)
+
+    def endet(*ereignisse, **kw):
+        return {**LAEDT, "soc": 60, "ereignisse": [FERTIG, *ereignisse], **kw}
+    add("117 Leistung geht nur noch bis 1800 W: darauf begrenzt statt abgebrochen", 4, c_ende2(*WIEDER, werte=("80.0", "1800.0", "2.0")), **endet(grenzen(LEISTUNG, "1500.0", 0.0, 1800.0)))
+    add("117b Mindestwert der Höchstdauer inzwischen 3 h: ebenso", 4, c_ende2(*WIEDER, werte=("80.0", "2000.0", "3.0")), **endet(grenzen(DAUER, "10.0", 3.0, 12.0)))
+    nur = lambda de, en: [OFFEN[0] + de + ". Das wird alle 10 Minuten versucht, höchstens 12 Stunden lang.",  # noqa: E731
+                          OFFEN[1] + en + ". This is tried again every 10 minutes, for 12 hours at most."]
+    ZWEG = (5, ZIEL, "unavailable", None)
+    add("117c Ziel am Ende nicht lesbar: ehrliche Meldung, gemerkt", 9, c_ende2(*nur("Ziel", "target"), werte=("unavailable", "2000.0", "2.0"), merk="zpsdstr", minus=WIEDER), **endet(ZWEG))
+    add("117d … bei 100 % wieder da: der nächste Takt holt es nach", 21, c_ende2(*OFFEN, zeilen=(1200,)), **endet(ZWEG, (700, ZIEL, "100.0", None)))
+    add("117e … mit einem anderen Wert wieder da: der gilt", 21, c_ende2(*OFFEN, werte=("90.0", "2000.0", "2.0")), **endet(ZWEG, (700, ZIEL, "90.0", None)))
+    add("117f alle drei nicht lesbar", 9, c_ende2(*nur("Ziel, Leistung, Höchstdauer", "target, power, maximum duration"), werte=("unavailable",) * 3, merk="zpdpsdstr"),
+        **endet(ZWEG, (5, LEISTUNG, "unavailable", None), (5, DAUER, "unavailable", None)))
+    LWEG = (5, LEISTUNG, "unavailable", None)
+    add("117g nur die Leistung ist offen: ein neues Ziel von 100 % bleibt", 41, c_ende2(*nur("Leistung", "power"), werte=("100.0", "2000.0", "2.0"), zeilen=(2400,)),
+        **endet(LWEG, (300, ZIEL, "100.0", U), (2000, LEISTUNG, "1500.0", None)))
+    add("117h zwei offen, einer kommt früher zurück: danach gilt für ihn, was jemand einstellt", 41, c_ende2(
+        *nur("Ziel, Leistung", "target, power"), werte=("100.0", "2000.0", "2.0"), zeilen=(2400,)),
+        **endet(ZWEG, LWEG, (300, ZIEL, "100.0", None), (900, ZIEL, "100.0", U), (2000, LEISTUNG, "1500.0", None)))
+    add("117i … der Merker kennt danach nur noch den Rest", 11, c_ende2(*OFFEN, werte=("80.0", "unavailable", "2.0"), merk="ppsdstr"), **endet(ZWEG, LWEG, (300, ZIEL, "100.0", None)))
+    add("117j Zurückstellen geht still verloren: offen, der Takt holt es nach", 21, c_ende2(*nur("Leistung, Höchstdauer", "power, maximum duration"), zeilen=(1200,)),
+        **endet(), klemmt=[[LEISTUNG, 0, 700], [DAUER, 0, 700]])
+    add("117k Helfer für die Höchstdauer gibt es nicht mehr: nicht offen", 11, c_ende2(*WIEDER, werte=("80.0", "2000.0", None)), **endet(), ohne=[DAUER])
+    add("117l von Hand Verstelltes bleibt und ist nicht offen", 11, c_ende2(*WIEDER, werte=("90.0", "3000.0", "2.0")), **endet((5, ZIEL, "90.0", U), (6, LEISTUNG, "3000.0", U)))
+    add("117m Ziel war schon vorher 100 %: nicht offen", 11, c_ende2(*WIEDER, werte=("100.0", "2000.0", "2.0")),
+        **endet(merker=json.dumps({"z": 100.0, "p": 2000.0, "d": 2.0, "t": T - 7200, "ps": 1500.0, "ds": 10.0})))
+    add("117n offen und auf die 100 % des BMS warten: beides", 9, c_ende2(*OFFEN, werte=("unavailable", "2000.0", "2.0"), merk="zpsdstr"), **endet(ZWEG, soc=98))
+    add("117o … BMS nach 60 s bei 100 %", 9, lambda s: (
+        c_ende2(*OFFEN, werte=("unavailable", "2000.0", "2.0"), merk="zpsdstr")(s)[0] and hat(meldung(s, "ende"), ("ist voll (100 %)", "is full (100 %)")), f"{s.spur}"),
+        **endet(ZWEG, (70, SOC, "100", None), soc=98))
+    add("117p … Neustart im Warten: Die Werte kommen zurück, die Meldung entfällt", 21, lambda s: (
+        drei(s) == VORHER3 and not anlaesse(s) and schluessel(s) == "t" and len(logs(s)) == 1, f"{drei(s)} {s.spur}"),
+        **endet(ZWEG, (700, ZIEL, "100.0", None), soc=98), ha_aus=[[60, 90]])
+    add("117q offen und Ladestand nicht lesbar: nach 3 Minuten trotzdem melden", 9, lambda s: (
+        c_ende2(*OFFEN, werte=("unavailable", "2000.0", "2.0"), merk="zpsdstr")(s)[0] and hat(meldung(s, "ende"), ("ist nicht lesbar", "cannot be read"))
+        and [x[0] for x in s.spur if x[1] == "meldung"] == [190], f"{s.spur}"), **endet(ZWEG, soc="unknown"))
+    add("117r bleibt nicht lesbar: nach 12 Stunden aufgeben", 11, lambda s: (
+        len(logs(s)) == 1 and hat(logs(s)[0], HAND) and schluessel(s) == "t", f"{s.spur}"), **nachholen(43000, ereignisse=[ZWEG]))
+
+    add("117s … nur noch das Ziel offen, nicht lesbar: ebenso, nennt nur das Ziel", 11, lambda s: (
+        len(logs(s)) == 1 and hat(logs(s)[0], [HAND[0] + "Ziel –", HAND[1] + "target –"]) and schluessel(s) == "t", f"{logs(s)} {s.st[MERKER]}"),
+        **nachholen(43000, leistung=2000, dauer=2, ereignisse=[ZWEG]))
+    # Leistung und Höchstdauer stehen auf dem heute eingestellten Wert, gemerkt ist der vom Beginn (Einstellung inzwischen geändert)
+    add("117t Einstellung im Laden geändert: auch die neuen Werte sind eigene", 4, c_ende2(*WIEDER), **endet(
+        merker=json.dumps({"z": 80.0, "p": 2000.0, "d": 2.0, "t": T - 7200, "ps": 1800.0, "ds": 8.0})))
+    add("117u Leistung steht auf der Endleistung, der Helfer geht inzwischen erst ab 800 W: zurückstellen", 4, c_ende2(*WIEDER),
+        **endet(grenzen(LEISTUNG, "500.0", 800.0, 12800.0)))
+
+    # ---- 1.x B-264: Merker im Laden beschädigt oder leer ----
+    PRUEFEN = ("Bitte Ziel, Leistung und Höchstdauer der Akku-Steuerung prüfen: Die Werte von vorher sind nicht bekannt.",
+               "Please check target, power and maximum duration of the battery control: the previous values are not known.")
+    VOLL = ("ist voll", "war voll", "is full", "was full")
+    for i, kaputt in enumerate(('{"z": 80.0, "p"', "", "{kaputt}", '{"z":80.0,"p":2000.0,}', "[1, 2]")):
+        add(f"118{'abcde'[i]} Merker im Laden verloren ({kaputt or 'leer'}): räumt auf, ohne falsche Aussagen", 6, lambda s: (
+            c_ende2(*PRUEFEN, werte=WACHE3, minus=(*WIEDER, *VOLL))(s)[0] and json.loads(s.st[MERKER])["t"] == T + 10, f"{s.spur}"), **endet(merker=kaputt, zuletzt=2))
+    add("118f … über der Abbruchspannung endet es trotzdem", 6, lambda s: (
+        anlaesse(s) == ["ende"] and schreib(s, MODUS) == ["Automatik"] and hat(meldung(s, "ende"), PRUEFEN), f"{s.spur}"),
+        **{**LAEDT, "soc": 60, "merker": '{"z": 80.0, "p"', "ereignisse": [(10, ZMAX, "3.72", None)]})
+    add("118g … und der Akku ist voll: „zuletzt voll“ stimmt", 6, lambda s: (
+        anlaesse(s) == ["ende"] and hat(meldung(s, "ende"), VOLL) and schreib(s, ZULETZT)[:1] == [T + 10], f"{s.spur}"), **endet(merker="", soc=100, ereignisse=[FERTIG]))
+    add("118h Merker nur mit dem Ziel: der Rest bleibt, wie er ist", 6, c_ende2(*WIEDER, werte=("80.0", "1500.0", "10.0")), **endet(merker=json.dumps({"z": 80.0, "t": T - 7200})))
+    add("118i Merker mit Text statt Zahl: gilt nicht als Wert von vorher", 6, c_ende2(*PRUEFEN, werte=WACHE3), **endet(merker=json.dumps({"z": "80", "t": T - 7200})))
+    add("118j nach dem Verlust erst wieder nach dem Abstand", 5, lambda s: (
+        not anlaesse(s) and len(logs(s)) == 1 and hat(logs(s)[0], ("weniger als 3 Tagen", "less than 3 days")), f"{s.spur}"), merker='{"t":%d}' % (T - 86400))
+
+    # ---- 1.x B-264: höchste Zelle schon vor dem Laden über einer Schwelle ----
+    def c_zelle(watt, sek=(), modus="Laden aus Netz", texte_=("Ladeleistung auf 500 W gesenkt", "charging power lowered to 500 W"), q=True):
+        def c(s):
+            z = [(x[0], x[3]) for x in s.spur if x[1] == "logbuch"]
+            return (s.st[LEISTUNG] == watt and s.st[MODUS] == modus and [x[0] for x in z] == list(sek) and all(hat(x[1], texte_) for x in z)
+                    and ("q" in schluessel(s)) == (q and bool(sek))), f"{s.st[LEISTUNG]} {s.st[MODUS]} {z} {s.st[MERKER]}"
+        return c
+    HOCH = dict(rate=0, zelle=3.5)
+    add("119 über der Bremsspannung: 1 Minute nach dem Beginn nachsehen, nach 1 weiteren senken", 21, c_zelle("500.0", (240,)), **HOCH)
+    add("119b unter der Schwelle: nichts", 21, c_zelle("1500.0"), rate=0, zelle=3.45)
+    add("119c „Sanftes Netzladen“ aktiv: nicht senken", 21, c_zelle("1500.0"), **HOCH, sanft="Aktiv")
+    add("119d über der Abbruchspannung: beenden, auch bei „Sanftes Netzladen“", 9, lambda s: (
+        c_zelle("2000.0", (240,), "Automatik", ("beendet: höchste Zelle 3.72 V über 3.7 V", "ended: highest cell 3.72 V above 3.7 V"), q=False)(s)[0]
+        and anlaesse(s) == ["start", "ende"], f"{s.spur}"), rate=0, zelle=3.72, sanft="Aktiv")
+    add("119e fällt in der Minute unter die Schwelle: nichts", 9, c_zelle("1500.0"), **HOCH, ereignisse=[(220, ZMAX, "3.44", None)])
+    add("119f in der Minute jemand auf Automatik: nur das Ende", 9, lambda s: (
+        anlaesse(s) == ["start", "ende"] and not logs(s) and s.st[LEISTUNG] == "2000.0", f"{s.spur}"), **HOCH, ereignisse=[(220, MODUS, "Automatik", U)])
+    add("119g Leistung schon von Hand geändert: bleibt", 21, c_zelle("1800.0"), **HOCH, ereignisse=[(150, LEISTUNG, "1800.0", U)])
+    add("119h … erst in der Minute geändert: bleibt", 21, c_zelle("1800.0"), **HOCH, ereignisse=[(220, LEISTUNG, "1800.0", U)])
+    add("119i nach dem Senken von Hand wieder auf den Startwert: bleibt, keine Zeile je Takt", 41, c_zelle("1500.0", (240,)), **HOCH, ereignisse=[(400, LEISTUNG, "1500.0", U)])
+    add("119j … gesenkt hat der Auslöser „zelle“: ebenso", 41, c_zelle("1500.0", (260,)), rate=0, zelle=3.4,
+        ereignisse=[(200, ZMAX, "3.5", None), (400, LEISTUNG, "1500.0", U)])
+    add("119k … am Ende alles wie vorher", 21, lambda s: (drei(s) == VORHER3 and hat(meldung(s, "ende"), WIEDER) and schluessel(s) == "t", f"{s.spur}"),
+        **HOCH, ereignisse=[(400, LEISTUNG, "1500.0", U), (900, MODUS, "Automatik", ST)])
+    add("119l Mindestwert des Helfers über der Endleistung: keine Wiederholung", 41, c_zelle("1500.0"), **HOCH, leistung_min=1500)
+    add("119m Mindestwert dazwischen: darauf senken, einmal", 41, c_zelle("800.0", (240,)), **HOCH, leistung_min=800)
+    add("119n steigt in der Minute über die Abbruchspannung: erst senken, dann beendet der Auslöser", 9, lambda s: (
+        [x[0] for x in s.spur if x[1] == "logbuch"] == [240, 270] and anlaesse(s) == ["start", "ende"], f"{s.spur}"), **HOCH, ereignisse=[(210, ZMAX, "3.72", None)])
+    add("119o erst beim Takt: „Sanftes Netzladen“ inzwischen aus", 21, c_zelle("500.0", (660,)), **HOCH, sanft="Aktiv", ereignisse=[(400, SANFT, "Aus", U)])
+    add("119p Merker ohne „ps“ (von früher): nicht senken", 21, c_zelle("1500.0"), **{**LAEDT, "soc": 60, "zelle": 3.4,
+        "merker": json.dumps({"z": 80.0, "p": 2000.0, "d": 2.0, "t": T - 60}), "sanft": "Aktiv", "ereignisse": [(5, ZMAX, "3.5", None), (400, SANFT, "Aus", U)]})
+    add("119q … der Auslöser „zelle“ senkt trotzdem, ohne „q“", 9, lambda s: (
+        s.st[LEISTUNG] == "500.0" and schluessel(s) == "zpdt" and len(logs(s)) == 1, f"{s.spur}"), **{**LAEDT, "soc": 60, "zelle": 3.4,
+        "merker": json.dumps({"z": 80.0, "p": 2000.0, "d": 2.0, "t": T - 60}), "ereignisse": [(5, ZMAX, "3.5", None)]})
+    add("119r Zelle nicht lesbar: nichts", 21, c_zelle("1500.0"), rate=0, zelle="unavailable")
+    add("119s lädt nicht (mehr): nachsehen tut nichts", 11, lambda s: (not logs(s), f"{s.spur}"), rate=0, zelle=3.72, stufe="Aus")
+    add("119t beide Schwellen gleich hoch: beenden geht vor", 9, lambda s: (
+        anlaesse(s) == ["start", "ende"] and len(logs(s)) == 1 and hat(logs(s)[0], ("beendet:", "ended:")), f"{s.spur}"), rate=0, zelle=3.58, werte='{"w": 3.55, "v": 3.55}')
+
+    add("119u Zelle über der Abbruchspannung, aber es lädt nicht mehr: Der Takt räumt auf", 21, c_ende2(*WIEDER), **{**LAEDT, "soc": 60, "zelle": 3.72, "modus": "Automatik"})
+
+    # ---- Zufallsfolgen (fest vorgegeben): Helfer fallen aus, klemmen, jemand stellt um, Merker kaputt, Neustarts ----
+    for i in range(70):
+        z = random.Random(900 + i)
+        ereig, sek = [], 0
+        while sek < 44 * 60:
+            sek += z.randint(5, 260)
+            art = z.random()
+            if art < 0.3:
+                ent = z.choice([ZIEL, LEISTUNG, DAUER])
+                ereig.append([sek, ent, z.choice(["unavailable", "unavailable", *{ZIEL: ["100.0", "80.0", "90.0"], LEISTUNG: ["1500.0", "500.0", "2000.0"],
+                                                                                 DAUER: ["10.0", "2.0", "4.0"]}[ent]]), z.choice([None, U])])
+            elif art < 0.45:
+                ereig.append([sek, ZMAX, z.choice(["3.3", "3.44", "3.5", "3.5", "3.72", "unavailable"]), None])
+            elif art < 0.6:
+                ereig.append([sek, SOC, z.choice(["60", "95", "98", "99", "100", "unavailable"]), None])
+            elif art < 0.75:
+                ereig.append([sek, MODUS, z.choice(["Automatik", "Automatik", "Automatik", "Laden aus Netz", "Entladen"]), z.choice([None, U])])
+            elif art < 0.83:
+                ereig.append([sek, HALTEN, z.choice(["on", "off", "off"]), U])
+            elif art < 0.88:
+                ereig.append([sek, STUFE, z.choice(["Aktiv", "Aktiv", "Aus", "Nur erinnern"]), U])
+            elif art < 0.92:
+                ereig.append([sek, MERKER, z.choice(["", "{kaputt", '{"z": 80.0, "p"']), U])
+            elif art < 0.96:
+                ereig.append([sek, SANFT, z.choice(["Aktiv", "Aus"]), U])
+            else:
+                ereig.append([sek, EINGRIFF, "off", U])
+        kw = dict(rate=0, soc=z.choice([60, 95, 98]), zelle=z.choice([3.4, 3.4, 3.5]), sanft=z.choice(["Aus", "Aus", "Aktiv"]), ereignisse=ereig,
+                  zuletzt=z.choice([20, 20, 2]))
+        if z.random() < 0.5:
+            kw["klemmt"] = [[z.choice([ZIEL, LEISTUNG, DAUER]), a, a + z.randint(20, 1500)] for a in (z.randint(100, 1800), z.randint(100, 1800))]
+        if z.random() < 0.3:
+            kw["ha_aus"] = [[a, a + z.randint(20, 400)] for a in (z.randint(100, 2000),)]
+        if z.random() < 0.5:  # lädt schon
+            kw.update(modus="Laden aus Netz", eingriff="on", ziel=100, leistung=1500, dauer=10, steuerung=False, merker=json.dumps(
+                {"z": 80.0, "p": 2000.0, "d": 2.0, "t": T - 7200, "ps": 1500.0, "ds": 10.0, **({"r": T - 7200} if z.random() < 0.7 else {})}))
+        elif z.random() < 0.4:
+            kw.update(nachholen(z.choice([60, 40000, 42000]), zuletzt=2))
+        add(f"z{i} Zufallsfolge", 45, lambda s: (not s.errors, f"{drei(s)} {anlaesse(s)} {s.errors}"), **kw)
     return R
 
 
@@ -978,6 +1248,8 @@ def pruefen(laut=False):
                 if laut:
                     print(f"ok  {sz['name']} [{sprache}]: {msg}")
                 continue
+            if os.environ.get("FP_KURZ"):  # Fehlerprobe: Der erste Unterschied genügt
+                return False
             print(f"FEHLER {sz['name']} [{sprache}]" + ("" if e_ok else f" – Erwartung verfehlt: {msg}"))
             if ist["zustaende"] != soll["zustaende"]:
                 print(f"   Zustände: Kern {ist['zustaende']}\n             Blueprint {soll['zustaende']}")
