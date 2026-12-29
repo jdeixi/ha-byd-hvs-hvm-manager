@@ -1,7 +1,7 @@
 """Winter-Schonung (schwache Zelle nicht lange fast leer liegen lassen) ohne Home Assistant – Baustein 4 (Z-035).
 
 Übertragen aus dem Blueprint ``fronius_akku_winter_schonung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand
-``d9b92de`` (Paket 1.79.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
+``a32128d`` (Paket 1.79.5). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
 und Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Liegt der Akku fast leer (Ladestand höchstens 5 %) und die tiefste Zelle dabei viele Stunden unter der Schwelle (3,00 V,
@@ -198,7 +198,7 @@ class WinterSchonung:
         last = 0 if UNBEKANNT.search(self._st(w, r.voll_zuletzt)) else zahl(self._attr(w, r.voll_zuletzt, "timestamp"), 0)
         # 1.x 1.70.1: Tage wie der Wächter (B-155) ab dem Start seiner letzten Ladung, wenn er sie selbst voll geladen hat
         m = self._st(w, r.voll_merker)
-        v = zahl(json.loads(m).get("t", 0), 0) if m.startswith("{") else 0  # kein JSON: Fehler, kein Lauf (wie in HA)
+        v = zahl((json.loads(m) if WERTE_MUSTER.match(m) else {}).get("t", 0), 0)  # beschädigt zählt wie leer (1.x B-283)
         bezug = v if v > 0 and v - 60 <= last <= v + 46800 else last
         tage = zahl(self._st(w, r.voll_tage), 14)
         skip = zahl(self._attr(w, r.voll_aussetzen, "timestamp"), 0)

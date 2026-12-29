@@ -505,10 +505,14 @@ def szenarien():  # noqa: C901, PLR0915
     add("106 alle 1 Tag, letzter Versuch vor 20 h schlug fehl: Sperre „Neuer Versuch“ (3 Tage), startet", 11, c_start,
         merker=zaehlt(7), v_stufe="Aktiv", v_tage="1.0", v_merker=vm(PZ - 20 * STD), v_zuletzt=PZ - 26 * STD)
 
-    def c107(s):
-        return (an(s) == 0 and not s.logbuch and s.st[MERKER] == zaehlt(7)), f"Merker {s.st[MERKER]}, Logbuch {logs(s)}"
-    add("107 Merker des Wächters kein JSON (beginnt mit „{“): kein Lauf", 11, c107, merker=zaehlt(7), v_stufe="Aktiv",
-        v_merker="{kaputt")
+    # 1.x 1.79.5 (B-283): Ein beschädigter Merker des Wächters zählt wie keiner (vorher kein Lauf)
+    GESTERN = dict(merker=zaehlt(7), v_stufe="Aktiv", v_tage="1.0", v_zuletzt=PZ - TAG + 3 * STD)
+    add("107 Merker des Wächters kein JSON (beginnt mit „{“): zählt wie keiner, startet", 11, c_start, v_merker="{kaputt", **GESTERN)
+    add("107a Merker des Wächters abgeschnitten: zählt wie keiner, startet", 11, c_start, v_merker=f'{{"t": {PZ - TAG}, "z"', **GESTERN)
+    add("107b Merker des Wächters mit einer Liste darin: zählt wie keiner, startet", 11, c_start,
+        v_merker=f'{{"t": {PZ - TAG}, "x": [1]}}', **GESTERN)
+    add("107c Merker des Wächters mit allen Werten: zählt, setzt aus", 11, c11,
+        v_merker=f'{{"z": 80.0, "p": 2000.0, "d": 2.0, "t": {PZ - TAG}, "ps": 1500.0, "ds": 10.0, "r": {PZ - TAG}, "q": 1}}', **GESTERN)
     add("108 alle 1 Tag, voll 30 s vor dem Start des Wächters: zählt ab dem Start (10 s zu kurz), startet", 11, c_start,
         merker=zaehlt(7), v_stufe="Aktiv", v_tage="1.0", v_merker=vm(PZ - TAG + 1810), v_zuletzt=PZ - TAG + 1780)
     add("109 alle 1 Tag, voll 12 h 59 min nach dem Start des Wächters: zählt ab dem Start, setzt aus", 11, c11, merker=zaehlt(7),

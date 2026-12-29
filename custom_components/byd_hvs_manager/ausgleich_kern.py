@@ -1,7 +1,7 @@
 """Ausgleichs-Halten (Akku einmal ins Ausgleichsfenster fahren und dort halten) ohne Home Assistant – Baustein 5 (Z-036).
 
-Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a2f6ff9``
-(Paket 1.78.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+Übertragen aus dem Blueprint ``fronius_akku_ausgleich(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a32128d``
+(Paket 1.79.5). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Zur Startzeit (17:00) lädt sie über „Laden & Halten“ aus dem Netz bis zum oberen Ziel (80 %), senkt dort das Ziel aufs
@@ -311,7 +311,7 @@ class Ausgleich:
         last = 0 if UNBEKANNT.search(self._st(w, r.voll_zuletzt)) else zahl(self._attr(w, r.voll_zuletzt, "timestamp"), 0)
         # 1.x 1.70.1: Tage wie der Wächter (B-155) ab dem Start seiner letzten Ladung, wenn er sie selbst voll geladen hat
         m = self._st(w, r.voll_merker)
-        v = zahl(json.loads(m).get("t", 0), 0) if m.startswith("{") else 0  # kein JSON: Fehler, kein Lauf (wie in HA)
+        v = zahl((json.loads(m) if WERTE_MUSTER.match(m) else {}).get("t", 0), 0)  # beschädigt zählt wie leer (1.x B-283)
         bezug = v if v > 0 and v - 60 <= last <= v + 46800 else last
         tage = zahl(self._st(w, r.voll_tage), 14)
         skip = zahl(self._attr(w, r.voll_aussetzen, "timestamp"), 0)

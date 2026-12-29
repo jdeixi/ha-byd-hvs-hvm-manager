@@ -399,7 +399,7 @@ oft wochenlang nicht.
   ein wie vorher, auch wenn der Start nicht klappt. Lässt sich ein Wert gerade nicht zurückstellen, nennt ihn die Meldung,
   und es versucht das alle 10 Minuten wieder, höchstens 12 Stunden lang. Was du inzwischen selbst verstellt hast, bleibt.
   Gemerkt werden die Werte im Helfer „Akku Vollladen Merker“ (mindestens 100 Zeichen). Fehlt er oder sind die Werte nicht
-  lesbar, startet das Vollladen nicht und sagt es dir.
+  lesbar, startet das Vollladen nicht und sagt es dir. Ist der Text darin beschädigt, zählt er als leer.
 - **Zellschutz:** Ab 3,45 V an der höchsten Zelle geht die Leistung herunter, über 3,70 V bricht es ab. Lag die Zelle schon
   vor dem Laden darüber, greift beides nach etwa zwei Minuten.
 

@@ -391,7 +391,7 @@ in winter often not for weeks.
   what they were, also if the start fails. If a value cannot be restored right then, the message names it, and the full charge
   tries again every 10 minutes, for up to 12 hours. What you have changed yourself in the meantime stays. The values are stored
   in the helper "Battery full charge memory" (at least 100 characters). If it is missing or the values cannot be read, the full
-  charge does not start and tells you.
+  charge does not start and tells you. If the text in it is damaged, it counts as empty.
 - **Cell protection:** from 3.45 V at the highest cell the power goes down, above 3.70 V it stops. If the cell was already
   above that before charging, both act after about two minutes.
 

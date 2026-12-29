@@ -21,6 +21,8 @@ Behoben:
   stellte sie nie zurück. Jetzt greift sie dann nicht ein und schreibt den Grund ins Logbuch. Geht der Merker erst während eines
   Eingriffs verloren, gibt sie trotzdem frei, kennt den alten Wert aber nicht: Dann steht im Logbuch, dass du die Reserve von Hand
   einstellen musst.
+- **Zeitplan, Winter-Schonung und Ausgleichs-Halten:** War der Text im Helfer „Akku Vollladen Merker“ beschädigt, liefen die drei nicht mehr, bis
+  das Vollladen ihn wieder schrieb. Jetzt zählt er dann als leer.
 - **Nur beobachten:** Fehlte so ein Merker-Helfer oder war er zu kurz, tat 2.0 so, als wäre der Wert gespeichert, und schrieb Eingriffe
   auf, die es mit „Aktiv“ nicht gäbe. Jetzt steht auch beim Beobachten der Grund da.
 

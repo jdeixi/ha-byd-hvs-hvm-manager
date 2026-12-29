@@ -132,8 +132,9 @@ M = [
  ('return x and last > 0 and self._st(w, r.voll_stufe) == AKTIV', 'return x and self._st(w, r.voll_stufe) == AKTIV'),
  # 1.x 1.70.1: ab dem Start der letzten Ladung des Wächters, 30 min Spielraum
  ('m = self._st(w, r.voll_merker)\n', 'm = "unknown"\n'),
- ('v = zahl(json.loads(m).get("t", 0), 0) if m.startswith("{") else 0', 'v = 0'),
- ('v = zahl(json.loads(m).get("t", 0), 0) if m.startswith("{") else 0', 'v = zahl(json.loads(m).get("t", 0), 0) if m.startswith("{") and m.endswith("}") else 0'),
+ ('v = zahl((json.loads(m) if WERTE_MUSTER.match(m) else {}).get("t", 0), 0)', 'v = 0'),
+ ('v = zahl((json.loads(m) if WERTE_MUSTER.match(m) else {}).get("t", 0), 0)', 'v = zahl((json.loads(m) if m.startswith("{") and m.endswith("}") else {}).get("t", 0), 0)'),
+ ('v = zahl((json.loads(m) if WERTE_MUSTER.match(m) else {}).get("t", 0), 0)', 'v = zahl((json.loads(m) if m.startswith("{") else {}).get("t", 0), 0)'),
  ('bezug = v if v > 0 and v - 60 <= last <= v + 46800 else last', 'bezug = last'),
  ('bezug = v if v > 0 and v - 60 <= last <= v + 46800 else last', 'bezug = v if v > 0 else last'),
  ('bezug = v if v > 0 and v - 60 <= last <= v + 46800 else last', 'bezug = v if v > 0 and v <= last <= v + 46800 else last'),
