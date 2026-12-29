@@ -27,6 +27,8 @@ const nachbau = async () => (await dienst("kostal_wr", "zustand", {}, true)).res
 const zustand = async (id) => (await ha.callWS({ type: "get_states" })).find((s) => s.entity_id === id);
 const bis = async (f, ms = 20000) => { const t = Date.now(); for (;;) { const v = await f(); if (v || Date.now() - t > ms) return v; await sleep(1000); } };
 const haJetzt = async () => (await (await ha.fetchWithAuth("/api/template", { method: "POST", headers: { "Content-Type": "application/json" }, body: J({ template: "{{ utcnow().isoformat() }}" }) })).text()).trim();
+/** Wartet auf die Zeile: HA schreibt das Logbuch mit einigen Sekunden Verzug. → [gefunden, alle Zeilen] */
+const zeile = async (ab, muster) => { let alle = []; const da = await bis(async () => { alle = await logbuch(ab); return alle.some((y) => muster.test(y)); }, 20000); return [!!da, J(alle.slice(-4))]; };
 const logbuch = async (ab) => (await ha.callWS({ type: "logbook/get_events", start_time: ab })).map((x) => x.message || "");
 
 check("Nachbau Kostal läuft", (await nachbau()) !== undefined);
@@ -104,7 +106,7 @@ let s, x, z;
 // ---- Ablehnen, ohne zu schreiben ----
 await frischeProbe();
 x = await zurueck();
-check("Grenzen offen: abgelehnt, nichts zurückzustellen", x && /es gibt nichts zurückzustellen|nothing to reset/.test(grund(x)), x ? grund(x) : "nicht abgelehnt");
+check("Grenzen offen: abgelehnt, nichts zurückzustellen", x && /nichts zurückzustellen|nothing to reset/.test(grund(x)), x ? grund(x) : "nicht abgelehnt");
 await setzen({ schreiben_erlaubt: true, wartezeit_s: 30, grenzen_bleiben: true, werte: { 582: ["s16", -1500] } });
 await zu();
 x = await zurueck();
@@ -115,7 +117,8 @@ check("Grenzen 0: der Gerätetest nennt den Knopf", x && /Kostal-Grenzen zurück
 check("… bis hier nichts geschrieben", (await geschrieben()).length === 0);
 
 // ---- Teil 1 ohne Netzladen und ohne Entladen: Grenzen sind das Letzte, was er schreibt ----
-await setzen({ werte: { 1038: ["f32", 5000], 1040: ["f32", 5000] } });
+// Mindest-Ladestand 50 % bei 57 %: genug zum Starten (5 Punkte), zu wenig für „Entladen“ (10 Punkte)
+await setzen({ werte: { 1038: ["f32", 5000], 1040: ["f32", 5000], 1042: ["f32", 50] } });
 const t1 = await haJetzt();
 x = await starten();
 check("Teil 1 ohne Netzladen: gestartet", x === null, x ? grund(x) : "");
@@ -124,15 +127,17 @@ check("während des Laufs: Knopf abgelehnt", x && ABGELEHNT.test(grund(x)), x ? 
 s = await bis(async () => { const y = await zustand(SENSOR); return y && y.state !== "laeuft" ? y : null; }, 420000);
 check("… fertig", s?.state === "fertig", s ? `${s.state} ${J(s.attributes.protokoll.slice(-1))}` : "läuft noch");
 z = await geschrieben();
-const nur500 = !z.some(([g]) => g === 1034);
-check("… am Ende stehen die Grenzen von vorher im Kostal", J(z.slice(-2)) === J([[1038, 5000], [1040, 5000]]) ||
-  J(z.slice(-3)) === J([[1034, 0], [1038, 5000], [1040, 5000]]), J(z.slice(-5)));
+check("… er schrieb nie einen Sollwert (1034)", z.length > 6 && !z.some(([g]) => g === 1034), J(z.slice(-5)));
+check("… zuletzt 500/500 aus dem Schritt „Grenzen“, dann genau einmal die Grenzen von vorher",
+  J(z.slice(-4)) === J([[1038, 500], [1040, 500], [1038, 5000], [1040, 5000]]), J(z.slice(-6)));
+let [da, alle] = await zeile(t1, /^einmal 1038\/1040 wie vorher geschrieben, danach nichts mehr$/);
+check("… das steht im Logbuch", da, alle);
 s = await urteil("stehen");
 check("… danach nachgesehen: beide offen", s && s.laden_w === 5000 && s.entladen_w === 5000 && !!s.zeit, J(s));
 check("… dabei nichts mehr geschrieben", (await geschrieben()).length === z.length);
-let lb = await logbuch(t1);
-check("… Logbuch: Ergebnis des Nachsehens", lb.some((y) => /^Grenzen geprüft: 1038 = 5000 W, 1040 = 5000 W, beide sind wieder offen/.test(y)), J(lb.slice(-4)));
-console.log(`  (Lauf nur mit Grenzen: ${nur500})`);
+[da, alle] = await zeile(t1, /^Grenzen geprüft: 1038 = 5000 W, 1040 = 5000 W, beide sind wieder offen/);
+check("… Logbuch: Ergebnis der Prüfung", da, alle);
+await setzen({ werte: { 1042: ["f32", 5] } });
 
 // ---- Knopf: Grenzen stehen auf 0 ----
 await neueProbe();
@@ -142,9 +147,8 @@ x = await zurueck();
 check("Knopf bei 0/0: angenommen", x === null, x ? grund(x) : "");
 z = (await geschrieben()).slice(vorher);
 check("… schreibt genau einmal 1034 = 0, 1038/1040 = 5000", J(z) === J([[1034, 0], [1038, 5000], [1040, 5000]]), J(z));
-lb = await logbuch(t2);
-check("… Logbuch: was geschrieben wurde und ab wann „Intern“ geht", lb.some((y) =>
-  /^Grenzen zurückstellen: einmal 1034 = 0 W, 1038 = 5000 W, 1040 = 5000 W geschrieben\..*Stell den Kostal erst ab \d\d:\d\d Uhr wieder auf intern/.test(y)), J(lb));
+[da, alle] = await zeile(t2, /^Grenzen zurückstellen: einmal 1034 = 0 W, 1038 = 5000 W, 1040 = 5000 W geschrieben\..*Stell den Kostal erst ab \d\d:\d\d Uhr wieder auf intern/);
+check("… Logbuch: was geschrieben wurde und ab wann „Intern“ geht", da, alle);
 s = await zustand(SENSOR);
 check("… Protokoll des letzten Tests unverändert, Sensor nennt die Uhrzeit", J(s.attributes.protokoll) === protokoll && !!s.attributes.grenzen?.intern_ab, J(s.attributes.grenzen));
 x = await zurueck();
@@ -169,7 +173,8 @@ await sleep(35000);
 await zu();
 s = await urteil("klein");
 check("… wieder 0/0: Urteil „klein“", s && s.laden_w === 0 && s.entladen_w === 0, J(s));
-check("… Logbuch: zu wenig, mit dem Knopf", (await logbuch(t3)).some((y) => /^Grenzen geprüft: 1038 = 0 W, 1040 = 0 W\. Das ist zu wenig, .*„Kostal-Grenzen zurückstellen“/.test(y)));
+[da, alle] = await zeile(t3, /^Grenzen geprüft: 1038 = 0 W, 1040 = 0 W\. Das ist zu wenig, .*„Kostal-Grenzen zurückstellen“/);
+check("… Logbuch: zu wenig, mit dem Knopf", da, alle);
 
 // ---- Gerät lehnt ab; auf „Intern“; normaler Benutzer ----
 await neueProbe();
