@@ -16,7 +16,8 @@ vorne, liefe er in den Sperr-Schritten mit und verfälschte sie.
 4. Netzladen: 1034 = −500 W (1038/1040 = Werte von vorher) – nur wenn Netzladen erlaubt ist (Dialog)
 5. Entladen: 1034 = +500 W (1038/1040 = Werte von vorher) – nur wenn der Ladestand deutlich über 1042 liegt
 6. Zurück auf automatisch: nichts mehr schreiben, die Wartezeit (Web-Portal) plus ``NACHLAUF_S`` abwarten, dann messen.
-   Der letzte Sollwert gilt bis dahin weiter – genau daran sieht man, ob der Wechselrichter wieder selbst regelt.
+   Der letzte Sollwert gilt bis dahin weiter – genau daran sieht man, ob der Wechselrichter wieder selbst regelt. Liefen
+   4 und 5 nicht, stehen die Grenzen da noch auf 500 W: Dann einmal 1038/1040 = Werte von vorher (Z-214).
 
 **1042 (Mindest-Ladestand, „Halten“) wird nie geschrieben:** Am G1 zeigt es die Einstellung aus dem Web-Portal; ob ein
 geschriebener Wert nach der Wartezeit verfällt, ist unbelegt.
@@ -33,6 +34,11 @@ entlud (``nachpruefen``). Die Grenze zählt nur, wenn der Akku wirklich an ihr s
 **Abbruch** (Knopf, Ladestand außerhalb ``SOC_ABBRUCH``, Lesefehler, Ausnahme beim Schreiben, Zurücklesen passt nicht,
 eine Funktion auf „Aktiv“, Neuladen): sofort aufhören; einmal ``rueckweg`` schreiben (1034 = 0, 1038/1040 = Werte von
 vorher), dann nichts mehr. Bis die Wartezeit abläuft, gilt dieser letzte Befehl.
+
+**Grenzen danach** (Z-214): An einem Kostal standen 1038 und 1040 nach einem Lauf auf 0, sobald er auf „Extern“ stand, und
+der Akku tat nichts mehr. Darum liest 2.0 sie nach jedem Lauf noch einmal, wenn die Wartezeit und ``NACHLAUF_S`` vorbei sind
+(``grenzen_urteil``), und der Knopf „Kostal-Grenzen zurückstellen“ schreibt einmal ``rueckweg``
+(``grenzen_vorbedingungen``).
 
 Was davon gespeichert wird, bildet ``ergebnisse`` aus dem Protokoll (``testergebnisse``), an manchen Stellen strenger als die
 Anzeige: Als belegt gilt nur, was kein Zufall (Sonne, Last) erklärt. Teil 2 steht in ``kostal_teil2``.
@@ -77,6 +83,8 @@ WIDERLEGT_S = 60  # in kürzeren Schritten ist ein Akku, der folgt, vielleicht n
 
 FOLGT, FOLGT_NICHT, NICHT_PRUEFBAR, UEBERSPRUNGEN, ABGEBROCHEN = (
     "folgt", "folgt_nicht", "nicht_pruefbar", "uebersprungen", "abgebrochen")
+# Stehen 1038 und 1040 nach einem Lauf wieder offen? (``grenzen_urteil``)
+STEHEN, KLEIN, NICHT_EXTERN, NICHT_LESBAR = "stehen", "klein", "nicht_extern", "nicht_lesbar"
 LADEN_SPERREN, ENTLADEN_SPERREN, GRENZEN, NETZLADEN, ENTLADEN, ZURUECK = (
     "laden_sperren", "entladen_sperren", "grenzen", "netzladen", "entladen", "zurueck")
 SCHRITTE = (LADEN_SPERREN, ENTLADEN_SPERREN, GRENZEN, NETZLADEN, ENTLADEN, ZURUECK)
@@ -143,9 +151,16 @@ TEXTE: dict[str, tuple[str, str]] = {
                         "the minimum state of charge (1042) is too high for the test: lower it in the web portal, start "
                         "again and set it back after the test"),
     "grenzen_klein": ("die höchste Lade- oder Entladeleistung (1038, 1040) liegt bei 500 W oder darunter: prüfen, ob ein "
-                      "anderes Programm sie gerade begrenzt, und später neu starten",
+                      "anderes Programm sie gerade begrenzt, sonst „Kostal-Grenzen zurückstellen“ drücken und später neu "
+                      "starten",
                       "the maximum charging or discharging power (1038, 1040) is at or below 500 W: check whether another "
-                      "program is limiting it right now, and start again later"),
+                      "program is limiting it right now, otherwise press “Reset Kostal limits” and start again later"),
+    "grenzen_stehen": ("die Grenzen (1038, 1040) sind offen: Es gibt nichts zurückzustellen",
+                       "the limits (1038, 1040) are open: there is nothing to reset"),
+    "offen_unbekannt": ("2.0 kennt die Grenzen von vorher nicht, weil hier noch kein Gerätetest zu Ende lief: den Kostal auf "
+                        "intern stellen und bitte melden",
+                        "2.0 does not know the earlier limits because no device test has finished here yet: switch the "
+                        "Kostal to internal control and please report"),
     "grenzen_gross": ("1038 oder 1040 liegt über 20 kW oder ist keine Zahl: bitte melden",
                       "1038 or 1040 is above 20 kW or not a number: please report"),
     "aktiv": ("eine Funktion der Akku-Steuerung steht auf „Aktiv“: auf „Nur beobachten“ oder „Aus“ stellen und neu starten",
@@ -275,6 +290,48 @@ def rueckweg(vorher: dict[str, Any]) -> dict[int, float]:
 
 
 VORHER = ("soc", "akku_w", "steuerung", "soc_genau", "min_soc", "lade_max_w", "entlade_max_w", "sollwert_w")
+
+
+def grenze_klein(gelesen: float, offen: float) -> bool:
+    """Ist diese Grenze (1038 oder 1040) noch zu? So klein lässt sie ein Schritt stehen, oder sie liegt unter der Hälfte von
+    vorher. Etwas weniger ist in Ordnung: Am G1 hängt sie an der Akkuspannung."""
+    return gelesen <= min(GRENZE_MIN_W + TOL_W, offen - TOL_W) or gelesen < offen / 2
+
+
+def grenzen_urteil(offen: tuple[float, float], gelesen: Mapping[str, Any]) -> str:
+    """Stehen 1038 und 1040 wieder offen? ``gelesen``: ``GRENZEN_LESEN`` aus einer Verbindung. Auf „Intern“ sagt der Kostal
+    dazu nichts: Dort sahen sie auch dann normal aus, als sie auf „Extern“ bei 0 standen."""
+    if gelesen.get("steuerung") not in (None, STEUERUNG_MODBUS):
+        return NICHT_EXTERN
+    werte = [gelesen.get(k) for k in ("lade_max_w", "entlade_max_w")]
+    if (any(gelesen.get(k) is None for k in GRENZEN_LESEN) or not all(math.isfinite(w) for w in werte)
+            or not wortfolge_geprueft(dict(gelesen))):
+        return NICHT_LESBAR
+    return KLEIN if any(grenze_klein(w, o) for w, o in zip(werte, offen)) else STEHEN
+
+
+GRENZEN_LESEN = ("soc", "soc_genau", "steuerung", "lade_max_w", "entlade_max_w")
+
+
+def grenzen_vorbedingungen(offen: tuple[float, float] | None, frisch: Mapping[str, Any] | None,
+                           fehler: str | None) -> list[str]:
+    """Warum „Kostal-Grenzen zurückstellen“ gerade nichts schreibt (leer = darf). ``frisch``: eben gelesen
+    (``GRENZEN_LESEN``). Der Ladestand ist hier egal: Offene Grenzen gelten auch ohne Befehl."""
+    if frisch is None or fehler is not None:
+        return ["keine_verbindung"]
+    if frisch.get("steuerung") is not None and frisch["steuerung"] != STEUERUNG_MODBUS:
+        return ["nicht_modbus"]
+    if any(frisch.get(k) is None for k in GRENZEN_LESEN):
+        return ["nicht_lesbar"]
+    if not wortfolge_geprueft(dict(frisch)):
+        return ["wortfolge"]
+    bekannt = offen is not None and all(GRENZE_MIN_W < x <= GRENZE_MAX_W for x in offen)
+    # ohne die Werte von vorher zählt nur, ob sie über den 500 W stehen, die ein Schritt höchstens stehen lässt
+    if (urteil_ := grenzen_urteil(offen if bekannt else (2 * GRENZE_MIN_W,) * 2, frisch)) == KLEIN:
+        if not bekannt:
+            return ["offen_unbekannt"]
+        return []
+    return ["grenzen_stehen" if urteil_ == STEHEN else "nicht_lesbar"]
 
 
 def minimum_zu_hoch(min_soc: float | None, abstand: float) -> bool:

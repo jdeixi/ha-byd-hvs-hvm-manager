@@ -145,39 +145,56 @@ class Gesehen:
     attribute: dict[str, Any]
     diagnose: dict[str, Any]
     knopf: tuple[list[str], str | None]  # Codes und Text, wenn „starten“ gleich danach nicht geht
+    grenzen: tuple[str | None, ...] = ()  # was „Kostal-Grenzen zurückstellen“ zeigt, je Druck
 
 
-async def start_druecken(gt: Any, teil: int) -> str | None:
-    """Der echte Knopf „Gerätetest starten“ als Admin. → der Fehler, den Home Assistant zeigt"""
+async def druecken(gt: Any, klasse: Any, teil: int, nicht_moeglich: str) -> str | None:
+    """Der echte Knopf als Admin. → der Fehler, den Home Assistant zeigt"""
     async def admin(_id: str) -> Any:
         return SimpleNamespace(is_admin=True)
     wr = SimpleNamespace(geraetetest=gt)
     wr.geraetetest_text = partial(WL.WrLesen.geraetetest_text, wr)
-    k = BT.GeraetetestStartButton.__new__(BT.GeraetetestStartButton)
+    k = klasse.__new__(klasse)
     k.hass = SimpleNamespace(config=gt.hass.config, auth=SimpleNamespace(async_get_user=admin))
     k._context, k._teil = SimpleNamespace(user_id="admin"), teil  # noqa: SLF001
     k._entry = SimpleNamespace(runtime_data=SimpleNamespace(wr=wr))  # noqa: SLF001
     try:
         await k.async_press()
     except BT.ServiceValidationError as err:
-        assert err.angaben["translation_key"] == "geraetetest_nicht_moeglich", err.angaben
+        assert err.angaben["translation_key"] == nicht_moeglich, err.angaben
         return err.angaben["translation_placeholders"]["gruende"]
-    await gt.async_abbrechen()  # noch im Vorlauf: schreibt nichts
     return None
+
+
+async def start_druecken(gt: Any, teil: int) -> str | None:
+    text = await druecken(gt, BT.GeraetetestStartButton, teil, "geraetetest_nicht_moeglich")
+    if text is None:
+        await gt.async_abbrechen()  # noch im Vorlauf: schreibt nichts
+    return text
+
+
+async def grenzen_druecken(gt: Any) -> str | None:
+    return await druecken(gt, BT.KostalGrenzenButton, 1, "kostal_grenzen_nicht_moeglich")
 
 
 def in_sprache(lauf: Any, modul: Any, sp: str, fall: dict[str, Any]) -> Gesehen:
     """``lauf``: ``KostalLauf().lauf`` oder ``SmaLauf().lauf``, mit allem, was dort für jeden Lauf gilt."""
     fall, aus, logbuch = dict(fall), {}, []
-    stellen, teil = fall.pop("stellen", None), fall.pop("teil", 2)
+    stellen, teil, grenzen = fall.pop("stellen", None), fall.pop("teil", 2), fall.pop("grenzen", ())
 
     def alles(nb: Any, gt: Any, wr: Any) -> None:
-        gt.hass.config.language = sp
+        aus["nb"], gt.hass.config.language = nb, sp
         if stellen is not None:
             stellen(nb, gt, wr)
 
     async def danach(neu: Callable[[], Any]) -> None:
-        gt = neu()
+        gt, nb = neu(), aus.pop("nb")
+        texte = []
+        for warten, tun in grenzen:
+            await asyncio.sleep(warten)
+            tun(nb, gt)
+            texte.append(await grenzen_druecken(gt))
+        aus["grenzen"] = tuple(texte)
         text = await start_druecken(gt, teil)
         aus["knopf"] = (list(gt.gruende) if text is not None else [], text)
     with mock.patch.object(modul, "async_log_entry", lambda _h, name, text, *_a: logbuch.append((name, text))):
@@ -236,11 +253,30 @@ def fehler_im_ablauf(_nb: Any, gt: Any) -> None:
 
 HAELT = umlegen(wartezeit_s=1e6)
 NIE, JA = (("netzladen", "faellt_nicht_zurueck"),), (("netzladen", "faellt_zurueck"),)
+def grenzen(laden_w: float = 0.0, danach: Any = None) -> Any:
+    """So stehen 1038 und 1040 am Kostal, sobald seine Wartezeit vorbei ist."""
+    def tun(nb: Any, gt: Any) -> None:
+        nb.werte.update({KA.LADEN: ("f32", laden_w), KA.ENTLADEN: ("f32", 5000.0)})
+        if danach is not None:
+            danach(nb, gt)
+    return tun
+
+
+def spaeter(s: float, tun: Any) -> Any:
+    return lambda nb, gt: asyncio.get_running_loop().call_later(s, tun, nb, gt)
+
+
+def abbrechen_dann(tun: Any) -> dict[str, Any]:
+    return {"stellen": beim("netzladen", 2, lambda nb, gt: (abbrechen(nb, gt), tun(nb, gt)))}
+
+
 KOSTAL: dict[str, dict[str, Any]] = {
     "Teil 1": {"teil": 1},
     "Teil 2": {},
     "Teil 1, der letzte Befehl gilt weiter": {"teil": 1, "stellen": HAELT},
     "Teil 1, Rückfall nicht geprüft": {"teil": 1, "stellen": beim("zurueck", 3, lambda nb, _g: nb.last(570))},
+    "Teil 1, nur Grenzen": {"teil": 1, "kt_netzladen": False,
+                            "stellen": lambda nb, *_a: nb.werte.update({1042: ("f32", 49.0)})},
     "Teil 2, fällt nie zurück": {"stellen": HAELT},
     "Teil 2, regelt nach dem Rückweg": {"stellen": lambda nb, *_a: nb.nur_in("rueckgabe", "freigeben", fest_w=500.0)},
     "Teil 2, läuft nach der Rückgabe erst an": {"stellen": lambda nb, *_a: nb.bei.extend([
@@ -257,6 +293,15 @@ KOSTAL: dict[str, dict[str, Any]] = {
     "Rückweg halb abgelehnt": {"stellen": beim("netzladen", 2, lambda nb, gt: (abbrechen(nb, gt),
                                                                              lehnt_nur_ab(nb, KA.ENTLADEN)))},
     "Rückweg stand schon da": {"stellen": beim("freigeben", 4, abbrechen, HAELT)},
+    "Grenzen bleiben zu": {**abbrechen_dann(spaeter(140, grenzen())), "grenzen": (
+        (10, lambda *_a: None), (400, lambda *_a: None), (400, grenzen(5000.0))),
+                           "danach_schreiben": 3},
+    "Grenzen, Register abgelehnt": {**abbrechen_dann(spaeter(140, grenzen())), "grenzen": (
+        (400, lambda nb, _gt: lehnt_nur_ab(nb, KA.LADEN)),), "danach_schreiben": 3},
+    "Grenzen, Verbindung weg": {**abbrechen_dann(spaeter(140, grenzen())), "grenzen": (
+        (400, lambda nb, _gt: nb.setzen(stumm_nach=len(nb.geschrieben_werte) + 1)),), "danach_schreiben": 1},
+    "danach auf Intern": abbrechen_dann(spaeter(140, lambda nb, _gt: nb.werte.update({1080: ("u16", 0)}))),
+    "danach ohne Antwort": abbrechen_dann(spaeter(140, lambda *_a: weg(1000))),
     "nimmt nichts an": {"stellen": umlegen(ausnahme_schreiben=4)},
     "liest sich anders zurück": {"stellen": lambda nb, *_a: nb.nach_schreiben.append(
         ("netzladen", KA.ENTLADEN, lambda: nb.befehl.update({KA.SOLL: -2000.0})))},
@@ -295,7 +340,8 @@ def gelaufen(hersteller: str) -> dict[str, dict[str, Gesehen]]:
 def ohne_zeit(o: Any) -> Any:
     """Uhrzeiten sind von Lauf zu Lauf verschieden."""
     if isinstance(o, dict):
-        return {k: ohne_zeit(v) for k, v in o.items() if k not in ("zeit", "start", "ende", "schritt_ende", "datum")}
+        return {k: ohne_zeit(v) for k, v in o.items() if k not in ("zeit", "start", "ende", "schritt_ende", "datum",
+                                                                    "intern_ab")}
     return [ohne_zeit(v) for v in o] if isinstance(o, (list, tuple)) else o
 
 
@@ -397,6 +443,20 @@ class Ablauf(unittest.TestCase):
                     self.assertEqual(aussen(text), set(), text)
                     self.assertNotEqual(ohne_uhr(en_text), ohne_uhr(je["de"].knopf[1]))
         self.assertLessEqual({"noch_im_nachlauf", "steht_noch", "netzladen_noetig", "ui_fehlt"}, gesehen)
+
+    def test_knopf_grenzen(self) -> None:
+        """Ebenso „Kostal-Grenzen zurückstellen“."""
+        gezeigt = {name: [je[sp].grenzen for sp in SPRACHEN] for _h, name, je in alle_faelle() if je["en"].grenzen}
+        self.assertEqual({name: [t is not None for t in en] for name, (_de, en, _pruef) in gezeigt.items()}, {
+            "Grenzen bleiben zu": [True, False, True], "Grenzen, Register abgelehnt": [True],
+            "Grenzen, Verbindung weg": [True]})
+        for name, (de, en, pruef) in gezeigt.items():
+            for t_de, t_en, t in zip(de, en, pruef):
+                with self.subTest(name, text=t_en):
+                    self.assertEqual(ohne_uhr(ohne_klammern(t)), ohne_uhr(t_en))
+                    if t is not None:
+                        self.assertEqual(aussen(t), set(), t)
+                        self.assertNotEqual(ohne_uhr(t_de), ohne_uhr(t_en))
 
     def test_attribute(self) -> None:
         """Gründe und Hinweis sind übersetzt, das Protokoll darunter und alle Codes nicht."""

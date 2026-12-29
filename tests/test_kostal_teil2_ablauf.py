@@ -62,7 +62,7 @@ class KostalLauf(Ablauf):
     erlaubt = (SOLL, LADEN, ENTLADEN)
 
     def lauf(self, stellen=None, *, last=LAST_W, mit_speicher=True, rahmen=None, fehler=False, teil=2, danach=None,
-             **options) -> Lauf:
+             danach_schreiben=0, **options) -> Lauf:
         def alles(nb, gt, wr):
             nb.wartezeit_s = float(WARTEZEIT_S)
             nb.last(last)
@@ -73,9 +73,12 @@ class KostalLauf(Ablauf):
                    rahmen or TE.rahmen_kostal({"zustand": "bestanden", **PROBE}, o.get("kt_ui"), o.get("wr_anlage")),
                    alles, mit_speicher, teil, danach)
         self.assertEqual(x.nb.serien, 0)
+        self.ganz(x)
+        return self.immer(x, fehler, danach_schreiben)
+
+    def ganz(self, x: Lauf) -> None:
         for r in x.rueckwege():
             self.assertEqual(r.versuche, [SOLL, LADEN, ENTLADEN])
-        return self.immer(x, fehler)
 
     def fertig(self, stellen=None, **kw) -> Lauf:
         x = self.lauf(stellen, **kw)

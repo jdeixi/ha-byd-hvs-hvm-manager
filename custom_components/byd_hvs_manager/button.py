@@ -1,8 +1,11 @@
 """Knöpfe „BMS-Log jetzt lesen“, „Tagesarchiv jetzt schreiben“, „Tageslogs von heute schreiben“ und (2.0) „Test-Push“,
 „Alles zurücksetzen“ (Z-046) und – nur mit Kostal oder SMA und dem Häkchen im Dialog – „Gerätetest starten/abbrechen“ und
-„Gerätetest Teil 2 starten“ (Z-079), „Steuerung sofort beenden“ und „Steuerung wieder freigeben“ (Stufe 5)."""
+„Gerätetest Teil 2 starten“ (Z-079), beim Kostal „Grenzen zurückstellen“ (Z-214), „Steuerung sofort beenden“ und „Steuerung
+wieder freigeben“ (Stufe 5)."""
 
 from __future__ import annotations
+
+from typing import Any
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
@@ -11,7 +14,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .ablauf import sprache
-from .const import DOMAIN
+from .const import DOMAIN, WR_TYP_KOSTAL
 from .entity import IdMixin, device_info
 
 
@@ -25,6 +28,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     if wr is not None and wr.geraetetest is not None and wr.geraetetest.erlaubt:  # Stufe 4 (Z-079)
         async_add_entities([GeraetetestStartButton(entry, wr.typ), GeraetetestStartButton(entry, wr.typ, teil=2),
                             GeraetetestStoppButton(entry, wr.typ)])
+        if wr.typ == WR_TYP_KOSTAL:
+            async_add_entities([KostalGrenzenButton(entry)])
     if wr is not None and wr.steuern is not None and wr.steuern.erlaubt:  # Kostal/SMA steuern (Stufe 5)
         async_add_entities([WrSteuerungBeendenButton(entry, wr.typ), WrSteuerungFreigebenButton(entry, wr.typ)])
 
@@ -142,6 +147,7 @@ class GeraetetestStartButton(IdMixin, ButtonEntity):
 
     _attr_has_entity_name = True
     _attr_icon = "mdi:play-circle-outline"
+    _nur_admin, _nicht_moeglich = "geraetetest_nur_admin", "geraetetest_nicht_moeglich"
 
     def __init__(self, entry: ConfigEntry, typ: str, teil: int = 1) -> None:
         self._entry, self._teil = entry, teil
@@ -153,14 +159,31 @@ class GeraetetestStartButton(IdMixin, ButtonEntity):
         user_id = self._context.user_id if self._context else None
         user = await self.hass.auth.async_get_user(user_id) if user_id is not None else None
         if user is None or not user.is_admin:
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="geraetetest_nur_admin")
-        wr = self._entry.runtime_data.wr
-        gruende = await wr.geraetetest.async_starten(teil=self._teil)
-        if gruende:
-            sp = sprache(self.hass.config.language)
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="geraetetest_nicht_moeglich",
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key=self._nur_admin)
+        if gruende := await self._druecken(self._entry.runtime_data.wr.geraetetest):
+            sp, wr = sprache(self.hass.config.language), self._entry.runtime_data.wr
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key=self._nicht_moeglich,
                                          translation_placeholders={"gruende": "; ".join(
                                              wr.geraetetest_text(g, sp, self._teil) for g in gruende)})
+
+    async def _druecken(self, geraetetest: Any) -> list[str]:
+        return await geraetetest.async_starten(teil=self._teil)
+
+
+class KostalGrenzenButton(GeraetetestStartButton):
+    """„Kostal-Grenzen zurückstellen“ (Z-214): Stehen 1038 oder 1040 nach einem Gerätetest auf 0, schreibt 2.0 sie einmal so,
+    wie sie vorher waren. Nur Admins, wie beim Start."""
+
+    _attr_icon = "mdi:arrow-expand-vertical"
+    _nur_admin, _nicht_moeglich = "kostal_grenzen_nur_admin", "kostal_grenzen_nicht_moeglich"
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        super().__init__(entry, WR_TYP_KOSTAL)
+        self._attr_translation_key = "kostal_grenzen_zurueck"
+        self._attr_unique_id = f"{entry.entry_id}_kostal_grenzen_zurueck"
+
+    async def _druecken(self, geraetetest: Any) -> list[str]:
+        return await geraetetest.async_grenzen_zurueck()
 
 
 class GeraetetestStoppButton(IdMixin, ButtonEntity):

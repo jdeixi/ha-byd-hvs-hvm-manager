@@ -144,7 +144,9 @@
   "zeit": "20.12. 14:30",
   "zeitplan_links": "- [Akku Vollladen](/config/automation/edit/…)",
   "zelle": "M2.8",
-  "ziel": "80"
+  "ziel": "80",
+  "laden_w": "5000 W",
+  "entladen_w": "5000 W"
  },
  "je_gruppe": {
   "karte:haus-grundlast-card": {
@@ -839,6 +841,12 @@
   },
   "python:vollladen_kern: Not restored yet: {was}. This is tried again every 10 minutes, for 12 hours at most.": {
    "was": "Ziel, Leistung"
+  },
+  "python:geraetetest:the Kostal refused {register}": {
+   "register": "1038"
+  },
+  "python:geraetetest:wrote {satz} once": {
+   "satz": "1034 = 0 W, 1038 = 5000 W, 1040 = 5000 W"
   }
  },
  "stuecke": {
@@ -955,7 +963,12 @@
   "python:vollladen_kern: Please check target, power and maximum duration of the battery control: the previous values are not known.": "Beendet ohne 100 % (Ladestand 62 %). Neuer Versuch frühestens in 3 Tagen. Bitte Ziel, Leistung und Höchstdauer der Akku-Steuerung prüfen: Die Werte von vorher sind nicht bekannt.",
   "python:vollladen_kern:target": "Noch nicht zurückgestellt: Ziel, Leistung.",
   "python:vollladen_kern:power": "Noch nicht zurückgestellt: Ziel, Leistung.",
-  "python:vollladen_kern:maximum duration": "Noch nicht zurückgestellt: Höchstdauer."
+  "python:vollladen_kern:maximum duration": "Noch nicht zurückgestellt: Höchstdauer.",
+  "python:geraetetest:Reset limits: ": "Grenzen zurückstellen: einmal 1034 = 0 W, 1038 = 5000 W, 1040 = 5000 W geschrieben. Der Akku steht jetzt bis zum Ende der Wartezeit (180 s) still.",
+  "python:geraetetest:wrote {satz} once": "Grenzen zurückstellen: einmal 1034 = 0 W, 1038 = 5000 W, 1040 = 5000 W geschrieben. Der Akku steht jetzt bis zum Ende der Wartezeit (180 s) still.",
+  "python:geraetetest:. The battery now stands still until the {frist} ends.": "Grenzen zurückstellen: einmal 1034 = 0 W, 1038 = 5000 W, 1040 = 5000 W geschrieben. Der Akku steht jetzt bis zum Ende der Wartezeit (180 s) still.",
+  "python:geraetetest:the Kostal refused {register}": "Grenzen zurückstellen: der Kostal lehnte 1038 ab. Der Akku steht jetzt bis zum Ende der Wartezeit (180 s) still.",
+  "python:geraetetest:not everything was written, the connection was lost": "Grenzen zurückstellen: nicht ganz geschrieben, die Verbindung war weg. Der Akku steht jetzt bis zum Ende der Wartezeit (180 s) still."
  },
  "mehrzahl": {
   "python:vollladen_kern:{n} days": "n",

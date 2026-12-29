@@ -335,6 +335,8 @@ class WrLesen:
             await self.async_probe()
             if self._gestoppt:  # während der ersten Probe entladen: keinen Takt mehr anlegen
                 return
+            if self.geraetetest is not None:
+                self.geraetetest.async_start()
             self._unsubs.append(async_track_time_interval(self.hass, self._takt, timedelta(seconds=WR_TAKT_S)))
         self._unsubs.append(async_at_started(self.hass, _gestartet))
 

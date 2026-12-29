@@ -2235,6 +2235,24 @@ class MitGeraetetest(Fall):
                 await a.bis_folge(befehl(typ, KEIN_ENTLADEN))
         self.je(los, faelle(typ=TYPEN))
 
+    def test_nach_grenzen_zurueckstellen_von_vorn(self):
+        """Danach steht am Kostal ein Satz, der nicht von der Steuerung ist: Der Takt beginnt neu wie nach einem Gerätetest."""
+        async def los():
+            async with Anlage("kostal") as a:
+                gt, alt = a.wr.geraetetest, a.takt
+                gt._melden()  # noqa: SLF001
+                self.assertIs(a.takt, alt)
+                for _ in range(2):
+                    gt.zurueckgestellt, davor = datetime.now(timezone.utc), a.takt
+                    gt._melden()  # noqa: SLF001
+                    self.assertIsNot(a.takt, davor)
+                    davor = a.takt
+                    gt._melden()  # noqa: SLF001
+                    self.assertIs(a.takt, davor)
+                await a.befehl(KEIN_ENTLADEN)
+                self.assertEqual(await gt.async_grenzen_zurueck(), ["wird_gesteuert"])
+        asyncio.run(los())
+
     def test_gleichzeitig(self):
         """Beide im selben Augenblick: Genau einer bekommt den Wechselrichter."""
         async def los(typ, steuern_zuerst):

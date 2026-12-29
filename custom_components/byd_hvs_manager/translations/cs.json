@@ -960,7 +960,7 @@
       },
       "kostal_geraetetest": {
         "title": "Test zařízení Kostal (fáze 4)",
-        "description": "**Test, jen když jste na místě.** Po stisku tlačítka 2.0 poprvé krátce zapíše do střídače Kostal: v každém kroku nejvýše **500 W** (část 2 nabíjí i výkonem 1500 a 3000 W, ale jen když zaškrtnete políčko, které to povoluje), jen registry 1034 (požadovaný výkon baterie), 1038 a 1040 (limit nabíjení a vybíjení) – nikdy minimální stav nabití (1042) ani nastavení. Kroky: blokovat nabíjení, blokovat vybíjení, limity 500 W, nabíjení ze sítě 500 W, vybíjení 500 W, zpět na automatiku. 2.0 přitom měří výkon baterie (582) a zapisuje protokol. Řízení baterie přitom musí být na „Sledovat“ nebo „Vypnuto“.\n\n**Před testem:** Na střídači Kostal musí být řízení baterie nastaveno na „External via protocol (Modbus TCP)“ (přístup pro instalačního technika ve webovém portálu). Zadejte **časový limit** externího řízení, který je tam nastavený („Timeout of ext. battery control [s]“ přímo pod tím, např. 180 s): po jeho uplynutí převezme řízení zase sám Kostal. Nic jiného nesmí současně řídit baterii (evcc, jiný program Modbus, změny přes integraci Kostal).\n\n**Spuštění:** nejdřív **„Spustit zkušební čtení Kostal“**, pak do 10 minut **„Spustit test zařízení Kostal“** (jen administrátoři). Test se spustí jen při stavu nabití 30–80 % a jen když zkušební čtení potvrdilo pořadí slov. **„Přerušit test zařízení Kostal“** zapisování okamžitě zastaví. Výsledek je v senzoru **„Test zařízení Kostal“** (atributy) a v deníku. Po testu zaškrtnutí „Povolit test zařízení“ zase zrušte.\n\n**Část 2** je samostatný běh s tlačítkem **„Spustit test zařízení Kostal, část 2“**. Ověřuje, co se stane při přechodu z jednoho příkazu na další, například když po nabíjení ze sítě hned následuje blokování vybíjení. Se 120 s na krok a časovým limitem 180 s trvá nejvýše asi 40 minut. I tato část se spustí jen při stavu nabití 30–80 % a musí to být alespoň {soc_min}. Vyžaduje zaškrtnuté „U mě je povoleno nabíjení ze sítě“ a baterii, která se už předtím vybíjí výkonem alespoň 800 W: spusťte ji večer bez slunce a zapněte spotřebič s příkonem alespoň 1 kW.{soc_hinweis}\n\n2.0 si výsledky pamatuje jen pro tento konkrétní střídač. Později smí řídit jen to, co se zde prokázalo (dialog „Řídit střídač Kostal“). Pokud se změní firmware, verze UI nebo adresa, výsledky smaže a test je potřeba udělat znovu.",
+        "description": "**Test, jen když jste na místě.** Po stisku tlačítka 2.0 poprvé krátce zapíše do střídače Kostal: v každém kroku nejvýše **500 W** (část 2 nabíjí i výkonem 1500 a 3000 W, ale jen když zaškrtnete políčko, které to povoluje), jen registry 1034 (požadovaný výkon baterie), 1038 a 1040 (limit nabíjení a vybíjení) – nikdy minimální stav nabití (1042) ani nastavení. Kroky: blokovat nabíjení, blokovat vybíjení, limity 500 W, nabíjení ze sítě 500 W, vybíjení 500 W, zpět na automatiku. 2.0 přitom měří výkon baterie (582) a zapisuje protokol. Řízení baterie přitom musí být na „Sledovat“ nebo „Vypnuto“.\n\n**Před testem:** Na střídači Kostal musí být řízení baterie nastaveno na „External via protocol (Modbus TCP)“ (přístup pro instalačního technika ve webovém portálu). Zadejte **časový limit** externího řízení, který je tam nastavený („Timeout of ext. battery control [s]“ přímo pod tím, např. 180 s): po jeho uplynutí převezme řízení zase sám Kostal. Nic jiného nesmí současně řídit baterii (evcc, jiný program Modbus, změny přes integraci Kostal).\n\n**Spuštění:** nejdřív **„Spustit zkušební čtení Kostal“**, pak do 10 minut **„Spustit test zařízení Kostal“** (jen administrátoři). Test se spustí jen při stavu nabití 30–80 % a jen když zkušební čtení potvrdilo pořadí slov. **„Přerušit test zařízení Kostal“** zapisování okamžitě zastaví. Výsledek je v senzoru **„Test zařízení Kostal“** (atributy) a v deníku. V deníku je uvedeno, odkdy se Kostal smí vrátit na interní řízení a zda jsou jeho limity (1038, 1040) zase uvolněné. Pokud nejsou, stiskněte **„Obnovit limity Kostal“**. Teprve potom zaškrtnutí „Povolit test zařízení“ zase zrušte.\n\n**Část 2** je samostatný běh s tlačítkem **„Spustit test zařízení Kostal, část 2“**. Ověřuje, co se stane při přechodu z jednoho příkazu na další, například když po nabíjení ze sítě hned následuje blokování vybíjení. Se 120 s na krok a časovým limitem 180 s trvá nejvýše asi 40 minut. I tato část se spustí jen při stavu nabití 30–80 % a musí to být alespoň {soc_min}. Vyžaduje zaškrtnuté „U mě je povoleno nabíjení ze sítě“ a baterii, která se už předtím vybíjí výkonem alespoň 800 W: spusťte ji večer bez slunce a zapněte spotřebič s příkonem alespoň 1 kW.{soc_hinweis}\n\n2.0 si výsledky pamatuje jen pro tento konkrétní střídač. Později smí řídit jen to, co se zde prokázalo (dialog „Řídit střídač Kostal“). Pokud se změní firmware, verze UI nebo adresa, výsledky smaže a test je potřeba udělat znovu.",
         "data": {
           "kt_erlaubt": "Povolit test zařízení",
           "kt_bestaetigt": "Jsem při testu na místě a nic jiného baterii neřídí",
@@ -1648,6 +1648,9 @@
       "kostal_geraetetest_stopp": {
         "name": "Přerušit test zařízení Kostal"
       },
+      "kostal_grenzen_zurueck": {
+        "name": "Obnovit limity Kostal"
+      },
       "kostal_steuerung_beenden": {
         "name": "Ihned ukončit řízení střídače Kostal"
       },
@@ -1768,6 +1771,12 @@
     },
     "geraetetest_nicht_moeglich": {
       "message": "Test zařízení se nespustí: {gruende}"
+    },
+    "kostal_grenzen_nur_admin": {
+      "message": "Limity Kostal mohou obnovit jen administrátoři."
+    },
+    "kostal_grenzen_nicht_moeglich": {
+      "message": "Limity nebyly obnoveny: {gruende}"
     },
     "wr_steuern_abgelehnt": {
       "message": "Nepřijato: {grund}"

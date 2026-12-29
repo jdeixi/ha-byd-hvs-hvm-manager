@@ -525,7 +525,7 @@ limit). Never the minimum state of charge (1042), never settings. The steps of p
 | Limits 500 W | both limits 500 W | the battery charges or discharges with about 500 W (475–650 W) |
 | Grid charging 500 W | setpoint −500 W | the battery charges with 250–800 W |
 | Discharging 500 W | setpoint +500 W | the battery discharges with 250–800 W |
-| Back to automatic | nothing any more | the Kostal regulates by itself again after its timeout |
+| Back to automatic | nothing any more. If only blocks and limits ran before, the limits from before once | the Kostal regulates by itself again after its timeout |
 
 If the battery does not charge at all before "Block charging", the result is "cannot be checked" (the same for
 discharging). If battery power before the test was already close to 500 W (charging or discharging with 200–800 W),
@@ -548,12 +548,14 @@ Before the test:
    applies after a grid fault. 2.0 needs at least 30 seconds, because it writes again every 10 seconds, and at least 60
    for part 2 and for [control](#control-kostal-or-sma-by-hand-test).
    **Switching back to internal control:** only once the timeout plus one minute has passed after the end of the test
-   (also after an abort) or of controlling. Otherwise both limits (1038, 1040) may stay at 0 for external control, and
-   the battery neither charges nor discharges there any more. This happened once, the cause is not certain yet.
+   (also after an abort) or of controlling. After the device test, the logbook gives the time. Otherwise both limits (1038,
+   1040) may stay at 0 for external control, and the battery neither charges nor discharges there any more. This happened
+   once, the cause is not certain yet. What helps then is explained under
+   [Limits after the Kostal device test](#limits-after-the-kostal-device-test).
 2. Nothing else may control the battery at the same time (evcc, another Modbus program, changes via the Kostal
    integration).
 3. **Configure → Kostal device test:** tick "Allow the device test" and "I am there during the test …", enter the version of
-   the user interface (UI, e.g. 01.30.12092) and the timeout from the web portal, save. 2.0 then creates three buttons and
+   the user interface (UI, e.g. 01.30.12092) and the timeout from the web portal, save. 2.0 then creates four buttons and
    the sensor **Kostal device test**.
 
 The test:
@@ -562,7 +564,8 @@ The test:
 2. Within 10 minutes, button **Start Kostal device test** (admins only). It only starts with 30–80 % state of charge, at
    least 5 points above the minimum state of charge (1042), a confirmed byte order and battery control set to Modbus.
    The charge and discharge limits (1038, 1040) must be above 500 W: if they are lower, another program may be limiting
-   them right now. Otherwise a message says what is missing. If the minimum state of charge is above 75 %, the test
+   them right now. If not, the button [Reset Kostal limits](#limits-after-the-kostal-device-test) helps. Otherwise a message
+   says what is missing. If the minimum state of charge is above 75 %, the test
    never starts. Then lower it in the web portal for the test and set it back afterwards, preferably to well below 70 %:
    otherwise there is no room for the step "Discharging" and for part 2.
 3. With the defaults the test takes about 12 minutes plus the timeout (about 15 minutes with 180 s). The sensor shows
@@ -572,7 +575,8 @@ The test:
    command, measurements are missing twice in a row, reading back the setpoint (1034) shows something else, or HA reloads.
    If 1038/1040 read back something else, the log notes it (`zurueck_abweichend`) and the test goes on. What applies after
    an abort and when you can start again is explained under [If a device test aborts](#if-a-device-test-aborts).
-5. After the test, first [save the log](#device-test-results). Then untick "Allow the device test" again, which removes the
+5. After the test, first [save the log](#device-test-results) and wait until the logbook says whether the
+   [limits are open again](#limits-after-the-kostal-device-test). Then untick "Allow the device test" again, which removes the
    buttons and the sensor. If you go straight on to part 2, untick it after part 2.
 
 Please report the log (attribute `protokoll` of the sensor). 2.0 does not read a serial number here either.
@@ -605,7 +609,8 @@ The test:
 3. Button **Start Kostal device test part 2** (admins only). Otherwise the same conditions apply as for part 1. 2.0 first
    measures for 30 seconds. If the battery discharges with less than 800 W during that time, part 2 ends without writing
    anything. The logbook gives the reason.
-4. After that, save and report this log too, then untick "Allow the device test".
+4. After that, save and report this log too, wait until the logbook says whether the
+   [limits are open again](#limits-after-the-kostal-device-test), then untick "Allow the device test".
 
 The steps, together at most about 40 minutes with the defaults and a timeout of 180 s, including the wait at the end:
 
@@ -648,6 +653,37 @@ at most once, then nothing. Part 2 aborts by itself for the same reasons as part
 - The battery charges or discharges with over 500 W more than expected twice in a row.
 - The setpoint (1034) shows a value that is not from 2.0 twice in a row. Then another program controls the battery too, e.g.
   evcc: switch it off for the test.
+
+#### Limits after the Kostal device test
+
+The Kostal has two limits: 1038 for charging and 1040 for discharging. If they are at 0 with "External via protocol (Modbus
+TCP)", the battery neither charges nor discharges there. With internal control everything looks normal meanwhile. So after every
+test that wrote something, also after an abort, 2.0 takes care of it:
+
+1. **Time in the logbook:** it says "Do not switch the Kostal back to internal control before …". That is the timeout plus 1
+   minute. If the sentence is missing, that time has already passed.
+2. **Checking:** after that, 2.0 reads both limits once and puts the result into the logbook and the sensor (attribute
+   `grenzen`). If the Kostal does not answer, it tries up to three times. It writes nothing while doing so.
+
+| The logbook says | What to do |
+|---|---|
+| "both are open again" | nothing. You may switch the Kostal back to internal control |
+| "That is too low" | leave the Kostal on external control and press the button **Reset Kostal limits** |
+| "Limits not checked" | the reason is given, usually the Kostal is already on internal control. If the battery later does not charge or discharge with external control, press the button |
+
+**Button "Reset Kostal limits"** (admins only, only with the tick "Allow the device test"): it writes 1034 = 0 exactly once and
+sets both limits to the values they had before the last test. The battery then stands still until the timeout ends. After that 2.0
+checks again. **The button has not been tried on a real Kostal yet.**
+
+The button writes nothing and gives the reason if
+
+- a test is running, 2.0 is controlling the Kostal or the last command is still in effect,
+- the Kostal does not answer or is not set to "External via protocol (Modbus TCP)",
+- both limits are already open,
+- 2.0 does not know the earlier values because no test has finished here yet.
+
+If Home Assistant restarts during the waiting time, the check does not take place. You can still press the button. If it does not
+help, switch the Kostal to internal control and please report it.
 
 ### If a device test aborts
 

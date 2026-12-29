@@ -960,7 +960,7 @@
       },
       "kostal_geraetetest": {
         "title": "Kostal-Gerätetest (Stufe 4)",
-        "description": "**Test, nur wenn du dabei bist.** Auf Knopfdruck schreibt 2.0 zum ersten Mal kurz an den Kostal: je Schritt höchstens **500 W** (Teil 2 lädt mit eigenem Häkchen auch mit 1500 und 3000 W), nur die Register 1034 (Sollwert Akku-Leistung), 1038 und 1040 (Lade- und Entladegrenze) – nie den Mindest-Ladestand (1042) oder Einstellungen. Schritte: Laden sperren, Entladen sperren, Grenzen 500 W, Netzladen 500 W, Entladen 500 W, zurück auf automatisch. 2.0 misst dabei die Akku-Leistung (582) und schreibt ein Protokoll. Die Akku-Steuerung muss dabei auf „Nur beobachten“ oder „Aus“ stehen.\n\n**Vor dem Test:** Am Kostal muss die Batteriesteuerung auf „Extern über Protokoll (Modbus TCP)“ stehen (Installateur-Zugang im Web-Portal). Trag die dort eingestellte **Wartezeit** der externen Steuerung ein („Timeout ext. Batteriesteuerung [s]“ direkt darunter, z. B. 180 s): Danach übernimmt der Kostal wieder selbst. Nichts anderes darf gleichzeitig den Akku steuern (evcc, ein anderes Modbus-Programm, Änderungen über die Kostal-Integration).\n\n**Start:** zuerst **„Kostal-Lese-Probe starten“**, dann innerhalb von 10 Minuten **„Kostal-Gerätetest starten“** (nur Admins). Er startet nur bei 30–80 % Ladestand und nur, wenn die Lese-Probe die Wortfolge bestätigt hat. **„Kostal-Gerätetest abbrechen“** hört sofort auf zu schreiben. Das Ergebnis steht im Sensor **„Kostal-Gerätetest“** (Attribute) und im Logbuch. Nach dem Test das Häkchen „Gerätetest erlauben“ wieder herausnehmen.\n\n**Teil 2** ist ein eigener Lauf mit dem Knopf **„Kostal-Gerätetest Teil 2 starten“**. Er prüft, was beim Wechsel von einem Befehl zum nächsten geschieht, zum Beispiel wenn auf Netzladen gleich eine Entladesperre folgt. Mit 120 s je Schritt und 180 s Wartezeit dauert er höchstens rund 40 Minuten. Auch er startet nur bei 30–80 % Ladestand, und es müssen mindestens {soc_min} sein. Er braucht „Netzladen ist bei mir erlaubt“ und einen Akku, der schon vorher mit mindestens 800 W entlädt: Starte ihn abends ohne Sonne und schalte einen Verbraucher mit mindestens 1 kW ein.{soc_hinweis}\n\n2.0 merkt sich die Ergebnisse für genau diesen Wechselrichter. Steuern darf es später nur, was hier belegt ist (Dialog „Kostal steuern“). Ändern sich Firmware, UI-Version oder Adresse, löscht es sie, und der Test ist noch einmal nötig.",
+        "description": "**Test, nur wenn du dabei bist.** Auf Knopfdruck schreibt 2.0 zum ersten Mal kurz an den Kostal: je Schritt höchstens **500 W** (Teil 2 lädt mit eigenem Häkchen auch mit 1500 und 3000 W), nur die Register 1034 (Sollwert Akku-Leistung), 1038 und 1040 (Lade- und Entladegrenze) – nie den Mindest-Ladestand (1042) oder Einstellungen. Schritte: Laden sperren, Entladen sperren, Grenzen 500 W, Netzladen 500 W, Entladen 500 W, zurück auf automatisch. 2.0 misst dabei die Akku-Leistung (582) und schreibt ein Protokoll. Die Akku-Steuerung muss dabei auf „Nur beobachten“ oder „Aus“ stehen.\n\n**Vor dem Test:** Am Kostal muss die Batteriesteuerung auf „Extern über Protokoll (Modbus TCP)“ stehen (Installateur-Zugang im Web-Portal). Trag die dort eingestellte **Wartezeit** der externen Steuerung ein („Timeout ext. Batteriesteuerung [s]“ direkt darunter, z. B. 180 s): Danach übernimmt der Kostal wieder selbst. Nichts anderes darf gleichzeitig den Akku steuern (evcc, ein anderes Modbus-Programm, Änderungen über die Kostal-Integration).\n\n**Start:** zuerst **„Kostal-Lese-Probe starten“**, dann innerhalb von 10 Minuten **„Kostal-Gerätetest starten“** (nur Admins). Er startet nur bei 30–80 % Ladestand und nur, wenn die Lese-Probe die Wortfolge bestätigt hat. **„Kostal-Gerätetest abbrechen“** hört sofort auf zu schreiben. Das Ergebnis steht im Sensor **„Kostal-Gerätetest“** (Attribute) und im Logbuch. Das Logbuch sagt, ab wann der Kostal wieder auf intern darf und ob seine Grenzen (1038, 1040) wieder offen sind. Sind sie es nicht, drücke **„Kostal-Grenzen zurückstellen“**. Erst danach das Häkchen „Gerätetest erlauben“ wieder herausnehmen.\n\n**Teil 2** ist ein eigener Lauf mit dem Knopf **„Kostal-Gerätetest Teil 2 starten“**. Er prüft, was beim Wechsel von einem Befehl zum nächsten geschieht, zum Beispiel wenn auf Netzladen gleich eine Entladesperre folgt. Mit 120 s je Schritt und 180 s Wartezeit dauert er höchstens rund 40 Minuten. Auch er startet nur bei 30–80 % Ladestand, und es müssen mindestens {soc_min} sein. Er braucht „Netzladen ist bei mir erlaubt“ und einen Akku, der schon vorher mit mindestens 800 W entlädt: Starte ihn abends ohne Sonne und schalte einen Verbraucher mit mindestens 1 kW ein.{soc_hinweis}\n\n2.0 merkt sich die Ergebnisse für genau diesen Wechselrichter. Steuern darf es später nur, was hier belegt ist (Dialog „Kostal steuern“). Ändern sich Firmware, UI-Version oder Adresse, löscht es sie, und der Test ist noch einmal nötig.",
         "data": {
           "kt_erlaubt": "Gerätetest erlauben",
           "kt_bestaetigt": "Ich bin beim Test dabei, und nichts anderes steuert den Akku",
@@ -1648,6 +1648,9 @@
       "kostal_geraetetest_stopp": {
         "name": "Kostal-Gerätetest abbrechen"
       },
+      "kostal_grenzen_zurueck": {
+        "name": "Kostal-Grenzen zurückstellen"
+      },
       "kostal_steuerung_beenden": {
         "name": "Kostal-Steuerung sofort beenden"
       },
@@ -1768,6 +1771,12 @@
     },
     "geraetetest_nicht_moeglich": {
       "message": "Der Gerätetest startet nicht: {gruende}"
+    },
+    "kostal_grenzen_nur_admin": {
+      "message": "Die Kostal-Grenzen können nur Administratoren zurückstellen."
+    },
+    "kostal_grenzen_nicht_moeglich": {
+      "message": "Die Grenzen sind nicht zurückgestellt: {gruende}"
     },
     "wr_steuern_abgelehnt": {
       "message": "Nicht angenommen: {grund}"

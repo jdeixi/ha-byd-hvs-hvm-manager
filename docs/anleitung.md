@@ -529,7 +529,7 @@ Entladegrenze). Nie den Mindest-Ladestand (1042), nie Einstellungen. Die Schritt
 | Grenzen 500 W | beide Grenzen 500 W | der Akku mit rund 500 W lädt oder entlädt (475–650 W) |
 | Netzladen 500 W | Sollwert −500 W | der Akku mit 250–800 W lädt |
 | Entladen 500 W | Sollwert +500 W | der Akku mit 250–800 W entlädt |
-| Zurück auf automatisch | nichts mehr | der Kostal nach seiner Wartezeit wieder selbst regelt |
+| Zurück auf automatisch | nichts mehr. Kamen davor nur Sperren und Grenzen dran, einmal die Grenzen von vorher | der Kostal nach seiner Wartezeit wieder selbst regelt |
 
 Lädt der Akku vor „Laden sperren“ gar nicht, heißt das Ergebnis „nicht prüfbar“ (beim Entladen genauso). Lag die
 Akkuleistung vor dem Test schon nahe an 500 W (200–800 W laden bzw. entladen), sind „Netzladen“ bzw. „Entladen“ nicht
@@ -551,12 +551,14 @@ Vor dem Test:
    Anfahrbedingungen“ nehmen: Die gilt nach einem Netzfehler. 2.0 braucht mindestens 30 Sekunden, weil es alle
    10 Sekunden neu schreibt, für Teil 2 und zum [Steuern](#kostal-oder-sma-steuern-von-hand-test) mindestens 60.
    **Wieder auf „Intern“ stellen:** erst, wenn nach dem Ende des Tests (auch nach einem Abbruch) oder des Steuerns die
-   Wartezeit und eine Minute dazu vorbei sind. Sonst bleiben vielleicht beide Grenzen (1038, 1040) für „Extern“ auf 0
-   stehen, und der Akku lädt und entlädt dort nicht mehr. Das kam einmal vor, die Ursache ist noch nicht sicher.
+   Wartezeit und eine Minute dazu vorbei sind. Nach dem Gerätetest nennt das Logbuch die Uhrzeit. Sonst bleiben vielleicht
+   beide Grenzen (1038, 1040) für „Extern“ auf 0 stehen, und der Akku lädt und entlädt dort nicht mehr. Das kam einmal vor,
+   die Ursache ist noch nicht sicher. Was dann hilft, steht unter
+   [Grenzen nach dem Kostal-Gerätetest](#grenzen-nach-dem-kostal-gerätetest).
 2. Nichts anderes darf gleichzeitig den Akku steuern (evcc, ein anderes Modbus-Programm, Änderungen über die
    Kostal-Integration).
 3. **Konfigurieren → Kostal-Gerätetest:** „Gerätetest erlauben“ und „Ich bin beim Test dabei …“ anhaken, die Version der
-   Oberfläche (UI, z. B. 01.30.12092) und die Wartezeit aus dem Web-Portal eintragen, speichern. 2.0 legt dann drei Knöpfe
+   Oberfläche (UI, z. B. 01.30.12092) und die Wartezeit aus dem Web-Portal eintragen, speichern. 2.0 legt dann vier Knöpfe
    und den Sensor **Kostal-Gerätetest** an.
 
 Der Test:
@@ -565,7 +567,8 @@ Der Test:
 2. Innerhalb von 10 Minuten Knopf **Kostal-Gerätetest starten** (nur Admins). Er startet nur bei 30–80 % Ladestand und
    mindestens 5 Punkte über dem Mindest-Ladestand (1042), mit bestätigter Byte-Reihenfolge und wenn die
    Batteriesteuerung auf Modbus steht. Lade- und Entladegrenze (1038, 1040) müssen über 500 W liegen: Steht dort
-   weniger, begrenzt sie vielleicht gerade ein anderes Programm. Sonst sagt eine Meldung, was fehlt. Liegt der
+   weniger, begrenzt sie vielleicht gerade ein anderes Programm. Wenn nicht, hilft der Knopf
+   [Kostal-Grenzen zurückstellen](#grenzen-nach-dem-kostal-gerätetest). Sonst sagt eine Meldung, was fehlt. Liegt der
    Mindest-Ladestand über 75 %, startet der Test nie. Stell ihn dann im Web-Portal für den Test tiefer und danach wieder
    zurück, am besten deutlich unter 70 %: Sonst bleibt für den Schritt „Entladen“ und für Teil 2 kein Platz.
 3. Der Test dauert mit der Vorgabe rund 12 Minuten plus die Wartezeit (mit 180 s etwa 15 Minuten). Der Sensor zeigt den Schritt, die Attribute das
@@ -576,7 +579,8 @@ Der Test:
    anderes steht oder HA neu lädt. Zeigen 1038/1040 beim Zurücklesen etwas anderes, steht das im Protokoll
    (`zurueck_abweichend`), und der Test läuft weiter. Was nach einem Abbruch gilt und wann du neu starten kannst, steht
    unter [Wenn ein Gerätetest abbricht](#wenn-ein-gerätetest-abbricht).
-5. Nach dem Test zuerst [das Protokoll sichern](#ergebnisse-der-gerätetests). Dann das Häkchen „Gerätetest erlauben“ wieder
+5. Nach dem Test zuerst [das Protokoll sichern](#ergebnisse-der-gerätetests) und warten, bis im Logbuch steht, ob die
+   [Grenzen wieder offen sind](#grenzen-nach-dem-kostal-gerätetest). Dann das Häkchen „Gerätetest erlauben“ wieder
    herausnehmen, damit verschwinden Knöpfe und Sensor. Machst du gleich mit Teil 2 weiter, dann erst nach diesem.
 
 Bitte das Protokoll (Attribut `protokoll` des Sensors) melden. Eine Seriennummer liest 2.0 auch hier nicht.
@@ -607,7 +611,8 @@ Der Test:
 3. Knopf **Kostal-Gerätetest Teil 2 starten** (nur Admins). Sonst gelten dieselben Bedingungen wie für Teil 1. 2.0 misst
    zuerst 30 Sekunden. Entlädt der Akku dabei mit weniger als 800 W, endet Teil 2, ohne etwas zu schreiben. Den Grund nennt
    das Logbuch.
-4. Danach auch dieses Protokoll sichern und melden, dann das Häkchen herausnehmen.
+4. Danach auch dieses Protokoll sichern und melden, warten, bis im Logbuch steht, ob die
+   [Grenzen wieder offen sind](#grenzen-nach-dem-kostal-gerätetest), dann das Häkchen herausnehmen.
 
 Die Schritte, mit den Vorgaben und 180 s Wartezeit zusammen höchstens rund 40 Minuten, das Warten am Schluss mitgezählt:
 
@@ -651,6 +656,37 @@ kommen drei:
 - Der Akku lädt oder entlädt zweimal hintereinander mit über 500 W mehr, als zu erwarten ist.
 - Im Sollwert (1034) steht zweimal hintereinander ein Wert, der nicht von 2.0 ist. Dann steuert ein anderes Programm mit,
   z. B. evcc: Schalte es für den Test aus.
+
+#### Grenzen nach dem Kostal-Gerätetest
+
+Der Kostal hat zwei Grenzen: 1038 fürs Laden und 1040 fürs Entladen. Stehen sie auf „Extern über Protokoll (Modbus TCP)“ bei 0,
+lädt und entlädt der Akku dort nicht. Auf „Intern“ sieht dabei alles normal aus. Darum kümmert sich 2.0 nach jedem Test, der
+etwas geschrieben hat, auch nach einem Abbruch:
+
+1. **Uhrzeit im Logbuch:** Dort steht „Stell den Kostal erst ab … Uhr wieder auf intern“. Das ist die Wartezeit plus 1 Minute.
+   Fehlt der Satz, ist diese Zeit schon vorbei.
+2. **Nachsehen:** Danach liest 2.0 die beiden Grenzen einmal und schreibt das Ergebnis ins Logbuch und in den Sensor
+   (Attribut `grenzen`). Antwortet der Kostal nicht, versucht es das bis zu dreimal. Geschrieben wird dabei nichts.
+
+| Im Logbuch steht | Zu tun |
+|---|---|
+| „beide sind wieder offen“ | nichts. Du darfst den Kostal wieder auf „Intern“ stellen |
+| „Das ist zu wenig“ | den Kostal auf „Extern“ lassen und den Knopf **Kostal-Grenzen zurückstellen** drücken |
+| „Grenzen nicht geprüft“ | der Grund steht dabei, meist steht der Kostal schon auf „Intern“. Lädt oder entlädt der Akku später auf „Extern“ nicht, den Knopf drücken |
+
+**Knopf „Kostal-Grenzen zurückstellen“** (nur Admins, nur mit dem Häkchen „Gerätetest erlauben“): Er schreibt genau einmal
+1034 = 0 und in beide Grenzen die Werte, die vor dem letzten Test dort standen. Der Akku steht dann still, bis die Wartezeit um
+ist. Danach sieht 2.0 wieder nach. **An einem echten Kostal ist der Knopf noch nicht ausprobiert.**
+
+Der Knopf schreibt nichts und nennt den Grund, wenn
+
+- gerade ein Test läuft, 2.0 den Kostal steuert oder der letzte Befehl noch gilt,
+- der Kostal nicht antwortet oder nicht auf „Extern über Protokoll (Modbus TCP)“ steht,
+- beide Grenzen schon offen sind,
+- 2.0 die Werte von vorher nicht kennt, weil hier noch kein Test zu Ende lief.
+
+Startet Home Assistant während der Wartezeit neu, fällt das Nachsehen aus. Den Knopf kannst du trotzdem drücken. Hilft er nicht,
+stell den Kostal auf „Intern“ und melde es bitte.
 
 ### Wenn ein Gerätetest abbricht
 

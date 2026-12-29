@@ -11,6 +11,9 @@ Den Plan, die Vorbedingungen und das Urteil macht ``kostal_geraetetest`` (ohne H
   Solange der Test läuft, liest der Takt nicht selbst (der Test füllt die Sensoren).
 - **Jeder Ausgang hört auf zu schreiben:** Knopf „abbrechen“, „Alles zurücksetzen“, Neuladen/Beenden von 2.0, eine
   Ausnahme, ein Abbruch-Grund. Danach einmal ``rueckweg`` (1034 = 0, 1038/1040 wie vorher), dann nichts mehr.
+- **Nach jedem Lauf, der etwas schrieb,** sagt das Logbuch, ab wann der Kostal wieder auf „Intern“ darf. Dann liest 2.0 1038
+  und 1040 noch einmal und sagt, ob sie wieder offen sind (Z-214). Das geschieht nebenher: Der Lauf ist da schon zu Ende.
+- **Knopf „Kostal-Grenzen zurückstellen“:** Stehen sie zu, schreibt er einmal den Rückweg, danach wird genauso nachgesehen.
 - **Protokoll** im Sensor „Kostal-Gerätetest“ (Attribute), im Logbuch und in der Diagnose – ohne Adresse, ohne
   Seriennummer.
 """
@@ -19,6 +22,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable, Coroutine, Iterable
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
 import random
@@ -44,10 +48,14 @@ from .sma_lesen import Ausnahme, ModbusFehler
 _LOGGER = logging.getLogger(__name__)
 _T = TypeVar("_T")
 # Sensor, Knöpfe (nach entry_id_)
-UIDS = ("kostal_geraetetest", "kostal_geraetetest_start", "kostal_geraetetest_stopp", "kostal_geraetetest_teil2")
+UIDS = ("kostal_geraetetest", "kostal_geraetetest_start", "kostal_geraetetest_stopp", "kostal_geraetetest_teil2",
+        "kostal_grenzen_zurueck")
 # Verbindung weg oder Antwort passt nicht. IncompleteReadError (mitten in der Antwort geschlossen) ist kein OSError.
 _VERBINDUNG = (OSError, asyncio.TimeoutError, asyncio.IncompleteReadError, ModbusFehler)
 NACHLAUF = f"{DOMAIN}_geraetetest_nachlauf"  # hass.data: Wechselrichter → bis wann dort noch ein Befehl gelten kann
+GRENZEN = f"{DOMAIN}_kostal_grenzen"  # hass.data: Wechselrichter → ``_Grenzen``
+NACHSEHEN_VERSUCHE, NACHSEHEN_PAUSE_S = 3, 60  # so oft nachsehen, wenn der Kostal gerade nicht antwortet
+OEFFNEN_VERSUCHE = 3  # so oft die Grenzen am Ende von Teil 1 schreiben, wenn die Verbindung fehlt
 # Modbus-Ausnahmen „angenommen, dauert noch“ und „Gerät antwortet dem Gateway nicht“: Der Wert kann trotzdem angekommen sein
 _OFFEN_GEBLIEBEN = (5, 11)
 REG_NAME = {SOLLWERT: "sollwert_w", LADE_MAX: "lade_max_w", ENTLADE_MAX: "entlade_max_w"}
@@ -60,6 +68,16 @@ class _Abbruch(Exception):
     def __init__(self, grund: str, info: str | Callable[[str], str] | None = None, ausnahme: int | None = None) -> None:
         super().__init__(grund)
         self.grund, self.info, self.ausnahme = grund, info, ausnahme
+
+
+@dataclass
+class _Grenzen:
+    """Was das Neuladen von 2.0 überdauern muss: die Grenzen vor dem letzten Lauf (1038, 1040), und wann nachzusehen ist, ob
+    sie wieder so stehen (loop.time; None = nicht)."""
+
+    offen: tuple[float, float]
+    faellig: float | None = None
+    seit: datetime | None = None  # das letzte Schreiben, das ``faellig`` gilt
 
 
 def info_text(info: str | Callable[[str], str] | None, sp: str) -> str | None:
@@ -128,6 +146,7 @@ class MitSpeicher:
     _task: asyncio.Task | None = None
     _abbruch: str | None = None  # Grund, sobald jemand abbricht
     _entladen = False
+    zurueckgestellt: datetime | None = None  # wann „Grenzen zurückstellen“ zuletzt schrieb (nur Kostal; fragt WrSteuern)
     _frei_ab: datetime | None = None  # ab dann darf nach einem Grund aus ``WARTEN`` wieder einer starten
     _hand = False  # … und davor hilft nur Zurückstellen von Hand
     _gesendet_zeit = 0.0  # das letzte Mal, dass ein Wert ankam oder vielleicht ankam (loop.time)
@@ -145,20 +164,30 @@ class MitSpeicher:
 
     async def async_starten(self, teil: int = 1) -> list[str]:
         """Prüft die Vorbedingungen und startet Teil 1 oder 2. → Gründe, warum nicht (leer = gestartet)."""
+        if gruende := self._besetzt():
+            return gruende
+        if gruende := self._gilt_noch():
+            self.gruende, self._gruende_teil = gruende, teil
+            self._melden()
+            return list(gruende)
+        return await self._allein(self._starten(teil))
+
+    def _besetzt(self) -> list[str]:
+        """Grund, warum gerade niemand anderes an den Wechselrichter darf (leer = frei)."""
         if self.laeuft:
             return ["laeuft_schon"]
         if self._entladen:
             return ["neuladen"]
         if getattr(getattr(self.wr, "steuern", None), "laeuft", False) is True:  # umgekehrt fragt WrSteuern.async_modus
             return ["wird_gesteuert"]
-        if gruende := self._gilt_noch():
-            self.gruende, self._gruende_teil = gruende, teil
-            self._melden()
-            return list(gruende)
+        return []
+
+    async def _allein(self, fn: Coroutine[Any, Any, list[str]]) -> list[str]:
+        """Bis ``fn`` fertig ist, gilt der Gerätetest als laufend (``laeuft``)."""
         self._abbruch = None
         start = self._start = self.hass.loop.create_future()
         try:
-            return await self._starten(teil)
+            return await fn
         finally:
             self._start = None
             start.set_result(None)
@@ -176,6 +205,10 @@ class MitSpeicher:
             return
         self._aufhoeren(grund)
         await asyncio.wait([self._start or self._task], timeout=60)
+
+    @callback
+    def async_start(self) -> None:
+        """Nach der ersten Lese-Probe: Was hat der Gerätetest vor dem Neuladen noch vorgehabt? (nur Kostal)"""
 
     @callback
     def async_stop(self) -> None:
@@ -260,8 +293,8 @@ class MitSpeicher:
         Wert im Dialog kann kürzer sein."""
         lauf = self.kern.ergebnisse(self.protokoll, self.vorher)
         zeiten = [x.zeit_s for x in (*lauf.rueckfaelle, *(b for b in lauf.befunde if b.name in self.ZEIT_BEFUNDE))]
-        if self._speicher is not None:
-            zeiten.append(TE.laengste_zeit(self._speicher.daten, self.wr.typ, (*TE.BEFEHLE, *self.ZEIT_BEFUNDE)))
+        if (speicher := self._speicher or getattr(self.wr, "speicher", None)) is not None:
+            zeiten.append(TE.laengste_zeit(speicher.daten, self.wr.typ, (*TE.BEFEHLE, *self.ZEIT_BEFUNDE)))
         return float(max((z for z in zeiten if z is not None), default=0))
 
     def _faellt_zurueck(self, gilt: list[tuple[str, ...]] | None = None) -> bool | None:
@@ -429,10 +462,41 @@ class Geraetetest(MitSpeicher):
                       "of consumption and watch the battery power in the web portal: if it stays at about 500 W, reset "
                       "battery control on the inverter by hand.")
 
+    _NOCH = {"grenzen_warten": ("der letzte Befehl an den Kostal läuft noch aus: ab {uhr} Uhr noch einmal drücken",
+                                "the last command to the Kostal is still running out: press again from {uhr}")}
+    WARTEN, WARTEN_HAND = {**MitSpeicher.WARTEN, **_NOCH}, {**MitSpeicher.WARTEN_HAND, **_NOCH}
+    INTERN_AB = ("Stell den Kostal erst ab {uhr} Uhr wieder auf intern, sonst bleiben seine Grenzen für extern vielleicht "
+                 "auf 0 stehen.",
+                 "Do not switch the Kostal back to internal control before {uhr}, otherwise its limits for external control may "
+                 "stay at 0.")
+    NACHGESEHEN = {  # was 1038 und 1040 zeigen, wenn die Wartezeit vorbei ist (``KG.grenzen_urteil``)
+        KG.STEHEN: ("Grenzen geprüft: 1038 = {laden_w}, 1040 = {entladen_w}, beide sind wieder offen. Der Kostal darf "
+                    "jetzt wieder auf intern.",
+                    "Limits checked: 1038 = {laden_w}, 1040 = {entladen_w}, both are open again. The Kostal may now go back to "
+                    "internal control."),
+        KG.KLEIN: ("Grenzen geprüft: 1038 = {laden_w}, 1040 = {entladen_w}. Das ist zu wenig, so lädt oder entlädt der "
+                   "Akku auf extern kaum oder gar nicht. Lass den Kostal auf extern und drücke „Kostal-Grenzen "
+                   "zurückstellen“. Hilft das nicht, stell ihn auf intern und melde es bitte.",
+                   "Limits checked: 1038 = {laden_w}, 1040 = {entladen_w}. That is too low: with external control the battery "
+                   "hardly charges or discharges, or not at all. Leave the Kostal on external control and press “Reset Kostal "
+                   "limits”. If that does not help, switch it to internal control and please report it."),
+        KG.NICHT_EXTERN: ("Grenzen nicht geprüft: Der Kostal steht nicht mehr auf „Extern über Protokoll (Modbus TCP)“. "
+                          "Lädt oder entlädt der Akku nicht, wenn du ihn wieder darauf stellst, drücke „Kostal-Grenzen "
+                          "zurückstellen“.",
+                          "Limits not checked: the Kostal is no longer set to “External via protocol (Modbus TCP)”. If the "
+                          "battery does not charge or discharge when you set it back to that, press “Reset Kostal limits”."),
+        KG.NICHT_LESBAR: ("Grenzen nicht geprüft: Der Kostal hat nicht geantwortet, oder 1038, 1040 und 1080 waren nicht "
+                          "lesbar. Die Wartezeit ist vorbei, er darf wieder auf intern.",
+                          "Limits not checked: the Kostal did not answer, or 1038, 1040 and 1080 could not be read. The timeout "
+                          "is over, it may go back to internal control."),
+    }
+
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, wr: Any) -> None:
         self.hass, self.entry, self.wr = hass, entry, wr
         (self.erlaubt, self.netzladen, self.wartezeit_s, self.schritt_s, self.hoch,
          self.ui) = optionen(dict(entry.options))
+        self.grenzen: dict[str, Any] = {}  # für den Sensor: ab wann „Intern“, und was beim Nachsehen herauskam
+        self._nachsehen_task: asyncio.Task | None = None
         self.zustand = KG.BEREIT
         self.schritt: str | None = None
         self.schritt_nr = 0
@@ -442,7 +506,7 @@ class Geraetetest(MitSpeicher):
         self.vorher: dict[str, Any] = {}
         self.start: datetime | None = None
         self.ende: datetime | None = None
-        self.anfragen = 0  # Schreib-Anfragen dieses Tests
+        self.anfragen = 0  # Schreib-Anfragen seit dem letzten Start, mit denen von „Grenzen zurückstellen“ danach
         self._abweichend: dict[int, float | None] = {}  # 1038/1040 zurückgelesen ≠ geschrieben (im laufenden Schritt)
         self._gelesen: dict[int, list[float | None]] = {}  # alles Zurückgelesene im laufenden Schritt (Z-091)
         self._saetze = 0  # Runden, in denen alles Verlangte geschrieben wurde …
@@ -480,6 +544,7 @@ class Geraetetest(MitSpeicher):
                 "wartezeit_s": self.wartezeit_s, "schritt_s": self.schritt_s, "netzladen_erlaubt": self.netzladen,
                 "leistung_w": KG.LEISTUNG_W, "hoch_erlaubt": self.hoch, "vorher": dict(self.vorher),
                 "schreib_anfragen": self.anfragen, **self.attribute_speicher(),
+                **({"grenzen": dict(self.grenzen)} if self.grenzen else {}),
                 "protokoll": [dict(p) for p in self.protokoll]}
 
     # ---- Start und Abbruch -------------------------------------------------------------------------------------------
@@ -540,6 +605,7 @@ class Geraetetest(MitSpeicher):
         self.vorher = {**{k: frisch.get(k) for k in KG.VORHER}, "schritt_s": self.schritt_s}
         self.zustand, self.start, self.ende = KG.LAEUFT, dt_util.now(), None
         self.protokoll, self.anfragen, self.rueckweg_ab, self._steht, self._hielt_s = [], 0, None, {}, 0.0
+        self._grenzen_merken(_Grenzen(KG.offen_von(self.vorher)))  # noch vor dem ersten Schreiben
         self._task = self.entry.async_create_background_task(self.hass, self._lauf(), f"{DOMAIN}_kostal_geraetetest")
         self._melden()
         return []
@@ -730,7 +796,7 @@ class Geraetetest(MitSpeicher):
             self.vorher["akku_w_vorlauf"] = KG._mitte([w for _t, w in vorlauf if w is not None])
             await (T2.kostal(self) if self.teil == 2 else self._teil1())
             self.zustand = KG.FERTIG
-            self._log(sprachen.satz(("fertig", "finished"), __name__, sp))
+            self._log(". ".join((sprachen.satz(("fertig", "finished"), __name__, sp), *self._nachsehen_planen())))
         except asyncio.CancelledError:
             if (task := asyncio.current_task()) is not None and hasattr(task, "uncancel"):
                 task.uncancel()  # den Rückweg noch schreiben dürfen (eigene, abgeschirmte Aufgabe)
@@ -793,12 +859,32 @@ class Geraetetest(MitSpeicher):
         erg, grund, mitte = KG.urteil_zurueck(vorher_w, letzter_sollwert, [w for _t, w in ende if w is not None],
                                               letzte_grenze)
         self._eintrag(KG.ZURUECK, erg, grund, vorher_w=vorher_w, mittel_w=mitte, letzter_sollwert=letzter_sollwert)
+        if letzter_sollwert is None and letzte_grenze is not None and await self._oeffnen():
+            return  # am Kostal gilt nichts mehr von diesem Lauf
         if grund == "haelt_noch":
             self._nachlauf_merken("noch_im_nachlauf", hand=True)
             self._log(self._bleibt_text(False))
         elif erg == KG.NICHT_PRUEFBAR and grund != "losgelassen":  # der letzte Befehl gilt vielleicht noch
             self._nachlauf_merken("noch_im_nachlauf")
             self._log(sprachen.satz(self.NICHT_GEPRUEFT, __name__, sp))
+
+    async def _oeffnen(self) -> bool:
+        """Schrieb der Lauf nur Grenzen, stehen sie jetzt auf 500 W, und nichts sonst stellte sie zurück: einmal die von vorher,
+        ohne Sollwert. → angenommen? Beim Schreiben selbst bricht niemand mehr ab, dazwischen schon."""
+        satz = {r: w for r, w in KG.rueckweg(self.vorher).items() if r != SOLLWERT}
+        for versuch in range(OEFFNEN_VERSUCHE):
+            if versuch:
+                await asyncio.sleep(KG.NACHSCHREIBEN_S)
+            try:
+                if await self._zu_ende(self._rueckweg(satz)):
+                    return False
+            except _VERBINDUNG:
+                continue
+            self.protokoll[-1]["rueckweg"] = {str(r): w for r, w in satz.items()}
+            self._log(sprachen.satz(("einmal 1038/1040 wie vorher geschrieben, danach nichts mehr",
+                                     "wrote 1038/1040 as before once, nothing after that"), __name__, self._sprache()))
+            return True
+        return False
 
     @property
     def rueckweg_da(self) -> bool:
@@ -851,11 +937,12 @@ class Geraetetest(MitSpeicher):
                                     ok=", ".join(eintrag["rueckweg"]), nein=", ".join(eintrag["rueckweg_abgelehnt"]))
         elif rueck:
             t += sprachen.satz((", Rückweg nicht ganz geschrieben", ", could not write the whole way back"), __name__, sp)
+        plan = self._nachsehen_planen()
         if nichts:
             t += f". {self._nichts_text()}"
         elif rueck or schon_da:
-            t += self._danach_text(kam_nicht_an)
-        self._log(t)
+            t += self._danach_text(kam_nicht_an) or ("." if plan else "")
+        self._log(" ".join((t, *plan)))
 
     def _danach_text(self, kam_nicht_an: bool) -> str:
         """Was nach dem Abbruch am Kostal gilt: Auch 1034 = 0 bleibt, bis er zurückfällt, und so lange steht der Akku."""
@@ -882,3 +969,168 @@ class Geraetetest(MitSpeicher):
                     except (Ausnahme, ValueError):  # die anderen trotzdem
                         abgelehnt.append(reg)
         return abgelehnt
+
+    # ---- Grenzen danach (Z-214) --------------------------------------------------------------------------------------
+
+    def _grenzen_merken(self, g: _Grenzen) -> None:
+        """Was vorher noch nachzusehen war, gilt nicht mehr: Ab jetzt schreibt wieder jemand."""
+        if self._nachsehen_task is not None:
+            self._nachsehen_task.cancel()
+            self._nachsehen_task = None
+        self.grenzen = {}
+        self._gemerkte()[self.wr.ziel] = g
+
+    def _gemerkte(self) -> dict[Any, _Grenzen]:
+        """Wechselrichter → Grenzen. In ``hass.data`` wie ``_nachlauf``."""
+        return getattr(self.hass, "data", {}).setdefault(GRENZEN, {})
+
+    def _offen(self) -> tuple[float, float] | None:
+        """Die Grenzen ohne Befehl (1038, 1040): aus dem letzten Lauf, der zu Ende ging, sonst die vor dem letzten Start. Nie
+        eben gelesene: Die sind vielleicht schon zu."""
+        speicher, g = getattr(self.wr, "speicher", None), self._gemerkte().get(self.wr.ziel)
+        belegt = TE.offen(speicher.daten, self.wr.rahmen()) if speicher is not None else None
+        return belegt if belegt is not None else g.offen if g is not None else None
+
+    def _nachsehen_planen(self) -> list[str]:
+        """Schrieb dieser Lauf etwas, das ankam oder vielleicht ankam? Dann nachsehen, sobald es sicher abgelaufen ist. → der
+        Satz fürs Logbuch, ab wann der Kostal wieder auf „Intern“ darf (keiner, wenn es schon so weit ist)."""
+        g = self._gemerkte().get(self.wr.ziel)
+        if g is None:
+            return []
+        if not self._steht:
+            g.faellig = None
+            return []
+        jetzt = self.hass.loop.time()
+        # nie früher als der nächste Start (``_nachlauf_merken``), sonst widersprächen sich die beiden Uhrzeiten
+        g.faellig = max(self._gesendet_zeit + max(self.frist_s, self._gemessen_s()) + KG.NACHLAUF_S,
+                        self._nachlauf().get(self.wr.ziel, (0.0,))[0])
+        g.seit = dt_util.now()
+        ab = g.seit + timedelta(seconds=max(0.0, g.faellig - jetzt) + 59)  # angezeigt wird die Minute, also auf die nächste
+        self.grenzen = {"intern_ab": ab.replace(second=0, microsecond=0).isoformat(timespec="seconds")}
+        if not self._entladen:  # sonst macht es der neue Gerätetest (``async_start``)
+            self._nachsehen_starten()
+        if g.faellig <= jetzt:
+            return []
+        return [sprachen.satz(self.INTERN_AB, __name__, self._sprache()).format(uhr=f"{ab:%H:%M}")]
+
+    @callback
+    def async_stop(self) -> None:
+        """Der neue Gerätetest übernimmt das Nachsehen vielleicht schon, während dieser Lauf noch den Rückweg schreibt.
+        ``_nachsehen_planen`` setzt danach die genaue Zeit."""
+        g = self._gemerkte().get(self.wr.ziel)
+        if self.laeuft and self._steht and g is not None and g.faellig is None:
+            g.faellig = self.hass.loop.time() + max(self.frist_s, self._gemessen_s()) + KG.NACHLAUF_S
+            g.seit = dt_util.now()
+        super().async_stop()
+
+    @callback
+    def async_start(self) -> None:
+        g = self._gemerkte().get(self.wr.ziel)
+        if g is not None and g.faellig is not None and not self.laeuft and self._nachsehen_task is None:
+            self._nachsehen_starten()
+
+    def _nachsehen_starten(self) -> None:
+        self._nachsehen_task = self.entry.async_create_background_task(
+            self.hass, self._nachsehen(self._gemerkte()[self.wr.ziel]), f"{DOMAIN}_kostal_grenzen")
+
+    async def _nachsehen(self, g: _Grenzen) -> None:
+        """Warten, bis der letzte Befehl sicher abgelaufen ist, 1038 und 1040 lesen und sagen, ob sie wieder offen sind."""
+        werte: dict[str, Any] = {}
+        urteil = KG.NICHT_LESBAR
+        for versuch in range(NACHSEHEN_VERSUCHE):
+            if versuch:
+                await asyncio.sleep(NACHSEHEN_PAUSE_S)
+            while g.faellig is not None and (rest := g.faellig - self.hass.loop.time()) > 0:
+                await asyncio.sleep(rest)
+            if g.faellig is None:  # nach dem Neuladen: Der alte Lauf hinterließ doch nichts
+                return
+            werte = await self._grenzen_lesen() or {}
+            if self.laeuft or self._gemerkte().get(self.wr.ziel) is not g or self._gesteuert_seit(g.seit):
+                return  # inzwischen schreibt jemand anderes: Was da steht, ist nicht mehr von diesem Lauf
+            if (urteil := KG.grenzen_urteil(g.offen, werte)) != KG.NICHT_LESBAR:
+                break
+        g.faellig = None
+        laden_w, entladen_w = werte.get("lade_max_w"), werte.get("entlade_max_w")
+        self.grenzen = {"urteil": urteil, "laden_w": laden_w, "entladen_w": entladen_w,
+                        "zeit": dt_util.now().isoformat(timespec="seconds")}
+        self._log(sprachen.satz(self.NACHGESEHEN[urteil], __name__, self._sprache()).format(
+            laden_w="–" if laden_w is None else f"{laden_w:.0f} W",
+            entladen_w="–" if entladen_w is None else f"{entladen_w:.0f} W"))
+        self._melden()
+
+    def _gesteuert_seit(self, seit: datetime | None) -> bool:
+        """Gab 2.0 inzwischen einen Befehl von Hand oder aus der Akku-Steuerung (``wr_steuern``)?"""
+        steuern = getattr(self.wr, "steuern", None)
+        zuletzt = getattr(steuern, "zuletzt_geschrieben", None)
+        return getattr(steuern, "laeuft", False) is True or (
+            isinstance(zuletzt, datetime) and seit is not None and zuletzt > seit)
+
+    async def _grenzen_lesen(self) -> dict[str, Any] | None:
+        """1038, 1040, 1080 und der Ladestand (für die Wortfolge) aus einer Verbindung. None = keine Verbindung."""
+        _t, host, port, geraet = self.wr.ziel
+        try:
+            async with self.wr._sperre:
+                if not self.wr.art.dekoder.geprueft:  # wie beim Start: ohne bestätigte Wortfolge keine Float32 lesen
+                    return {}
+                werte, _fehlt, fehler = await kostal_lesen.lesen(host, port, geraet, KG.GRENZEN_LESEN, self.wr.art.dekoder)
+        except _VERBINDUNG:
+            return None
+        return None if fehler is not None else werte
+
+    async def async_grenzen_zurueck(self) -> list[str]:
+        """Knopf „Kostal-Grenzen zurückstellen“: Stehen 1038 oder 1040 zu, einmal den Rückweg schreiben. Kein Lauf: Protokoll
+        und Ergebnis des letzten Gerätetests bleiben. → Gründe, warum nicht (leer = geschrieben)"""
+        if gruende := self._besetzt():
+            return gruende
+        if self._gilt_noch():
+            return ["grenzen_warten"]
+        return await self._allein(self._grenzen_zurueck())
+
+    async def _grenzen_zurueck(self) -> list[str]:
+        if self.wr is None or not self.wr.ist(WR_TYP_KOSTAL):
+            return ["nicht_kostal"]
+        if not self.erlaubt:
+            return ["nicht_erlaubt"]
+        if self._aktiv():
+            return ["aktiv"]
+        if not self.wr.art.dekoder.geprueft:
+            return ["wortfolge"]
+        offen, frisch = self._offen(), await self._grenzen_lesen()
+        if gruende := self._nach_dem_lesen(KG.grenzen_vorbedingungen(offen, frisch, None)):
+            return ["grenzen_warten" if g in self.WARTEN else g for g in gruende]
+        rueck = KG.rueckweg({"lade_max_w": offen[0], "entlade_max_w": offen[1]})
+        self._grenzen_merken(_Grenzen(offen))
+        self._steht = {}
+        self._nachlauf_vormerken()
+        gruende, abgelehnt = [], []
+        try:
+            if abgelehnt := await self._zu_ende(self._rueckweg(rueck)):
+                gruende = ["schreiben_abgelehnt"]
+        except _VERBINDUNG:
+            gruende = ["keine_verbindung"]
+        self._nachlauf_merken("steht_noch" if self._steht else None, hand=False)
+        self.zurueckgestellt = dt_util.now()
+        self._log(self._zurueckgestellt_text(rueck, abgelehnt, bool(gruende)))
+        self._melden()
+        return gruende
+
+    def _zurueckgestellt_text(self, rueck: dict[int, float], abgelehnt: list[int], unvollstaendig: bool) -> str:
+        sp = self._sprache()
+        t = sprachen.satz(("Grenzen zurückstellen: ", "Reset limits: "), __name__, sp)
+        if not self._steht:
+            return t + self._nichts_text()
+        if abgelehnt:
+            t += sprachen.satz(("der Kostal lehnte {register} ab", "the Kostal refused {register}"), __name__, sp).format(
+                register=", ".join(map(str, abgelehnt)))
+        elif unvollstaendig:
+            t += sprachen.satz(("nicht ganz geschrieben, die Verbindung war weg",
+                                "not everything was written, the connection was lost"), __name__, sp)
+        else:
+            t += sprachen.satz(("einmal {satz} geschrieben", "wrote {satz} once"), __name__, sp).format(
+                satz=", ".join(f"{r} = {w:.0f} W" for r, w in rueck.items()))
+        speicher = getattr(self.wr, "speicher", None)
+        regelt = speicher is not None and TE.befund(speicher.daten, self.wr.rahmen(), "A2") == "regelt"
+        t += "." if regelt or SOLLWERT not in self._steht else sprachen.satz(
+            (". Der Akku steht jetzt bis zum Ende der {frist} still.",
+             ". The battery now stands still until the {frist} ends."), __name__, sp).format(frist=self._frist_text())
+        return " ".join((t, *self._nachsehen_planen()))

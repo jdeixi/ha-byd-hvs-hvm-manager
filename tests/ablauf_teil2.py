@@ -19,6 +19,7 @@ import importlib
 import importlib.util
 import logging
 import os
+import re
 from pathlib import Path
 import selectors
 import struct
@@ -32,6 +33,9 @@ _WURZEL = Path(__file__).resolve().parents[1]
 _ORDNER = Path(os.environ.get("FBM_KOMPONENTE") or _WURZEL / "custom_components" / "byd_hvs_manager")
 _PAKET = "fbm_teil2"
 LOGBUCH: list[str] = []
+NACHGESEHEN = re.compile(r"Grenzen (nicht )?geprüft: |Limits (not )?checked: ")
+INTERN_AB = re.compile(r" (Stell den Kostal erst ab \d\d:\d\d Uhr wieder auf intern|"
+                       r"Do not switch the Kostal back to internal control before \d\d:\d\d), [^.]*\.$")
 LANG_S = 6 * 3600.0  # so lange darf ein Lauf höchstens dauern (auf der Uhr, die springt)
 
 
@@ -178,7 +182,7 @@ class Runde:
 
     nr: int
     schritt: str | None
-    zustand: str
+    zustand: str  # „nachsehen“: 2.0 liest nach dem Lauf 1038 und 1040 (Kostal, Z-214)
     zeit: float
     versuche: list[int] = field(default_factory=list)  # Register jeder Schreib-Anfrage, auch abgelehnte
     geschrieben: list[tuple[int, float]] = field(default_factory=list)  # angenommen, in Reihenfolge
@@ -196,7 +200,8 @@ def nachbau(name: str) -> type:
     class Merkend(modul.Nachbau):
         def __init__(self) -> None:
             self.gt: Any = None
-            self.runden: list[Runde] = []
+            self.runden: list[Runde] = []  # ohne das Nachsehen danach
+            self.alle_runden: list[Runde] = []
             self.bei: list[tuple[str, int, Callable[[], Any]]] = []
             self.nach_schreiben: list[tuple[str, int, Callable[[], Any]]] = []
             super().__init__()
@@ -219,14 +224,18 @@ def nachbau(name: str) -> type:
             return [r for r in self.runden if r.schritt == schritt and r.zustand == "laeuft"]
 
         def _runde(self) -> Runde:
-            if not self.runden or self.runden[-1].nr != self.verbindungen:
-                r = Runde(self.verbindungen, self.gt.schritt, self.gt.zustand, asyncio.get_running_loop().time())
-                self.runden.append(r)
+            if not self.alle_runden or self.alle_runden[-1].nr != self.verbindungen:
+                nachsehen = not self.gt.laeuft and self.gt.zustand != "bereit" and hasattr(self.gt, "_nachsehen_task")
+                r = Runde(self.verbindungen, None if nachsehen else self.gt.schritt,
+                          "nachsehen" if nachsehen else self.gt.zustand, asyncio.get_running_loop().time())
+                self.alle_runden.append(r)
+                if not nachsehen:
+                    self.runden.append(r)
                 n = len(self.im_schritt(r.schritt)) if r.zustand == "laeuft" else 0
                 for schritt, ab, fn in self.bei:
                     if (schritt, ab) == (r.schritt, n):
                         fn()
-            return self.runden[-1]
+            return self.alle_runden[-1]
 
         def _antwort(self, funktion: int, daten: bytes) -> bytes | None:
             r = self._runde()
@@ -302,6 +311,7 @@ class Lauf:
     dauer_s: float
     danach: int  # Schreib-Anfragen in der Viertelstunde nach dem Ende
     log: list[str]
+    nachgesehen: list[str]  # Zeilen aus dem Logbuch, ob 1038 und 1040 danach wieder offen sind
     fehler: list[str]  # Fehler im Protokoll von Home Assistant oder in der Ereignisschleife
 
     def eintrag(self, schritt: str) -> dict[str, Any]:
@@ -347,8 +357,13 @@ def laufen(nachbau_klasse: type, klasse: type, typ: str, geraet: int, options: d
         nb.schreiben_erlaubt = True
         speicher = Speicher() if mit_speicher else None
         wr = Wr(typ, await nb.start("127.0.0.1"), geraet, probe, speicher, rahmen)
+        aufgaben: list[tuple[str, asyncio.Future]] = []
+
+        def aufgabe(_h: Any, coro: Any, name: str) -> asyncio.Future:
+            aufgaben.append((name, asyncio.ensure_future(coro)))
+            return aufgaben[-1][1]
         entry = types.SimpleNamespace(options=options, runtime_data=None, entry_id="test",
-                                      async_create_background_task=lambda _h, coro, _n: asyncio.ensure_future(coro))
+                                      async_create_background_task=aufgabe)
         hass = types.SimpleNamespace(loop=loop, config=types.SimpleNamespace(language="de"), data={})
         gt = nb.gt = klasse(hass, entry, wr)
         stellen(nb, gt, wr)
@@ -361,8 +376,17 @@ def laufen(nachbau_klasse: type, klasse: type, typ: str, geraet: int, options: d
         if danach is not None:
             await danach(lambda: klasse(hass, entry, wr))
         await asyncio.sleep(900)
+        if warten := [a for name, a in aufgaben if name.endswith("_grenzen") and not a.done()]:
+            await asyncio.wait(warten, timeout=1800)  # Nachsehen mit langer Wartezeit
         await nb.stop()
-        return Lauf(gt, nb, speicher, rahmen, gruende, dauer, len(nb.schreiben) - n, list(LOGBUCH), sammler.texte)
+        nachgesehen = [z for z in LOGBUCH if NACHGESEHEN.match(z)]
+        x = Lauf(gt, nb, speicher, rahmen, gruende, dauer, len(nb.schreiben) - n,
+                 [z for z in LOGBUCH if z not in nachgesehen], nachgesehen, sammler.texte)
+        if rest := [a for _name, a in aufgaben if not a.done()]:  # was ``danach`` startete: nicht in den nächsten Test
+            for a in rest:
+                a.cancel()
+            await asyncio.wait(rest, timeout=300)
+        return x
 
     LOGBUCH.clear()
     sammler, logger = _Fehlersammler(), logging.getLogger(_PAKET)
@@ -408,6 +432,13 @@ def gemerkt(rahmen: Any, *rueckfaelle: tuple[str, str], befunde: tuple[tuple[str
     return TE.uebernehmen({}, rahmen, lauf, datetime.now(timezone.utc))
 
 
+def ohne_intern(zeile: str) -> str:
+    """Die letzte Zeile eines Kostal-Laufs ohne den Satz, ab wann er wieder auf „Intern“ darf. Der muss dort stehen."""
+    kurz, n = INTERN_AB.subn("", zeile)
+    assert n == 1, zeile
+    return kurz
+
+
 def folge(runden: list[Runde], sortiert: bool = False) -> list[tuple[str | None, list[tuple[int, float]]]]:
     """(Schritt, Satz) je Verbindung, die im Lauf schrieb; gleiche hintereinander zählen einmal."""
     aus: list[tuple[str | None, list[tuple[int, float]]]] = []
@@ -435,12 +466,13 @@ class Ablauf(unittest.TestCase):
     maxDiff = None
     erlaubt: tuple[int, ...] = ()  # Register, die der Test überhaupt schreiben darf
 
-    def immer(self, x: Lauf, fehler_erwartet: bool = False) -> Lauf:
+    def immer(self, x: Lauf, fehler_erwartet: bool = False, danach: int = 0) -> Lauf:
+        """``danach``: so viele Werte schreibt nach dem Ende noch „Grenzen zurückstellen“."""
         self.assertFalse(x.gt.laeuft)
-        self.assertEqual(x.danach, 0, "schreibt nach dem Ende weiter")
+        self.assertEqual(x.danach, danach, "schreibt nach dem Ende weiter")
         self.assertLessEqual({r for _f, r in x.nb.schreiben}, set(self.erlaubt))
-        self.assertEqual(x.gt.anfragen, len(x.nb.schreiben))
-        self.assertLessEqual(len(x.rueckwege()), 1, "mehr als ein Rückweg")
+        self.assertEqual(x.gt.anfragen, len(x.nb.schreiben) - danach)
+        self.assertLessEqual(len(x.rueckwege()) - bool(danach), 1, "mehr als ein Rückweg")
         if not fehler_erwartet:
             self.assertEqual(x.fehler, [])
         return x

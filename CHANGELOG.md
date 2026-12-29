@@ -1,5 +1,24 @@
 # Änderungen
 
+## 2.0.0b25 (Vorabversion, nicht an einer Anlage getestet)
+
+Nach dem Update: Home Assistant neu starten.
+
+Neu, nur für den Kostal-Gerätetest:
+
+- **Wann wieder auf „Intern“:** Nach jedem Test, der etwas geschrieben hat, steht im Logbuch, ab wieviel Uhr du den Kostal wieder auf
+  „Intern“ stellen darfst. Zu früh umgestellt, blieben an einem Kostal vermutlich beide Grenzen (1038, 1040) für „Extern“ auf 0 stehen.
+- **Grenzen nach dem Test prüfen:** Ist die Wartezeit vorbei, liest 2.0 die beiden Grenzen und sagt im Logbuch, ob sie wieder offen
+  sind.
+- **Knopf „Kostal-Grenzen zurückstellen“:** Er schreibt einmal Sollwert 0 und die Grenzen von vor dem letzten Test. An einem echten
+  Kostal ist er noch nicht ausprobiert.
+
+Behoben:
+
+- **Kostal-Gerätetest, Teil 1:** Kamen nur Sperren und Grenzen dran, etwa ohne das Häkchen fürs Netzladen, blieben am Ende die 500 W aus
+  dem Test als letzter Befehl stehen. Jetzt schreibt 2.0 am Schluss einmal die Grenzen von vorher.
+- **Anleitung:** Dort steht jetzt, welche Befehle beim Steuern von Hand an echten Geräten schon gewirkt haben.
+
 ## 2.0.0b24 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten. Am besten nicht, während das Vollladen oder die Entlade-Bremse gerade eingreift.

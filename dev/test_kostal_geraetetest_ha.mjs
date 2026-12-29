@@ -88,7 +88,7 @@ await sleep(4000);
 e = await geladen();
 const START = await bis(() => id("kostal_geraetetest_start"), 20000), STOPP = await id("kostal_geraetetest_stopp");
 const SENSOR = await id("kostal_geraetetest");
-check("mit Häkchen: Knöpfe und Sensor da", !!START && !!STOPP && !!SENSOR, J([START, STOPP, SENSOR]));
+check("mit Häkchen: Knöpfe und Sensor da", !!START && !!STOPP && !!SENSOR && !!(await id("kostal_grenzen_zurueck")), J([START, STOPP, SENSOR]));
 let s = await bis(() => zustand(SENSOR), 10000);
 check("Sensor „bereit“, Wartezeit 30 s, Schritt 30 s", s && s.state === "bereit" && s.attributes.wartezeit_s === 30 && s.attributes.schritt_s === 30,
   s ? `${s.state} ${s.attributes.wartezeit_s} ${s.attributes.schritt_s}` : "fehlt");
@@ -387,7 +387,7 @@ check("Häkchen heraus gespeichert", r.type === "create_entry", r.type);
 await sleep(5000);
 e = await geladen();
 check("Häkchen heraus: Knöpfe und Sensor weg", !!(await bis(async () => !(await id("kostal_geraetetest_start")) &&
-  !(await id("kostal_geraetetest_stopp")) && !(await id("kostal_geraetetest")), 15000)));
+  !(await id("kostal_geraetetest_stopp")) && !(await id("kostal_grenzen_zurueck")) && !(await id("kostal_geraetetest")), 15000)));
 
 n = await nachbau();
 check("nie eine Seriennummer gelesen", n.serien === 0, J(n.serien));

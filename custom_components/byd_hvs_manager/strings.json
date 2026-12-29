@@ -960,7 +960,7 @@
       },
       "kostal_geraetetest": {
         "title": "Kostal device test (stage 4)",
-        "description": "**Test, only while you are there.** At the push of a button, 2.0 writes briefly to the Kostal for the first time: per step at most **500 W** (with its own tick, part 2 also charges at 1500 and 3000 W), only registers 1034 (battery power setpoint), 1038 and 1040 (charge and discharge limit) – never the minimum state of charge (1042) or settings. Steps: block charging, block discharging, limits 500 W, grid charging 500 W, discharging 500 W, back to automatic. 2.0 measures the battery power (582) and writes a log. Battery control must be on “Observe only” or “Off” meanwhile.\n\n**Before the test:** At the Kostal, battery control must be set to “External via protocol (Modbus TCP)” (installer access in the web portal). Enter the **timeout** of the external control set there (“Timeout of ext. battery control [s]” right below it, e.g. 180 s): after it, the Kostal takes over again. Nothing else may control the battery at the same time (evcc, another Modbus program, changes via the Kostal integration).\n\n**Start:** first press **“Start Kostal read probe”**, then within 10 minutes **“Start Kostal device test”** (admins only). It only starts with a state of charge of 30–80 % and only if the read probe has confirmed the word order. **“Abort Kostal device test”** stops writing immediately. The result is in the sensor **“Kostal device test”** (attributes) and in the logbook. Untick “Allow the device test” after the test.\n\n**Part 2** is a separate run with the button **“Start Kostal device test part 2”**. It checks what happens when one command follows another, for example a discharge block right after grid charging. With 120 s per step and a timeout of 180 s it takes at most about 40 minutes. It also starts only at a state of charge of 30–80 %, and it has to be at least {soc_min}. It needs “Grid charging is allowed for me” and a battery that is already discharging at 800 W or more: start it in the evening without sun and switch on an appliance of at least 1 kW.{soc_hinweis}\n\n2.0 remembers the results for exactly this inverter. Later it may only control what has been shown here (dialog “Control Kostal”). If the firmware, the UI version or the address changes, it deletes them and the test is needed again.",
+        "description": "**Test, only while you are there.** At the push of a button, 2.0 writes briefly to the Kostal for the first time: per step at most **500 W** (with its own tick, part 2 also charges at 1500 and 3000 W), only registers 1034 (battery power setpoint), 1038 and 1040 (charge and discharge limit) – never the minimum state of charge (1042) or settings. Steps: block charging, block discharging, limits 500 W, grid charging 500 W, discharging 500 W, back to automatic. 2.0 measures the battery power (582) and writes a log. Battery control must be on “Observe only” or “Off” meanwhile.\n\n**Before the test:** At the Kostal, battery control must be set to “External via protocol (Modbus TCP)” (installer access in the web portal). Enter the **timeout** of the external control set there (“Timeout of ext. battery control [s]” right below it, e.g. 180 s): after it, the Kostal takes over again. Nothing else may control the battery at the same time (evcc, another Modbus program, changes via the Kostal integration).\n\n**Start:** first press **“Start Kostal read probe”**, then within 10 minutes **“Start Kostal device test”** (admins only). It only starts with a state of charge of 30–80 % and only if the read probe has confirmed the word order. **“Abort Kostal device test”** stops writing immediately. The result is in the sensor **“Kostal device test”** (attributes) and in the logbook. The logbook says from when the Kostal may go back to internal control and whether its limits (1038, 1040) are open again. If they are not, press **“Reset Kostal limits”**. Only then untick “Allow the device test”.\n\n**Part 2** is a separate run with the button **“Start Kostal device test part 2”**. It checks what happens when one command follows another, for example a discharge block right after grid charging. With 120 s per step and a timeout of 180 s it takes at most about 40 minutes. It also starts only at a state of charge of 30–80 %, and it has to be at least {soc_min}. It needs “Grid charging is allowed for me” and a battery that is already discharging at 800 W or more: start it in the evening without sun and switch on an appliance of at least 1 kW.{soc_hinweis}\n\n2.0 remembers the results for exactly this inverter. Later it may only control what has been shown here (dialog “Control Kostal”). If the firmware, the UI version or the address changes, it deletes them and the test is needed again.",
         "data": {
           "kt_erlaubt": "Allow the device test",
           "kt_bestaetigt": "I am there during the test, and nothing else controls the battery",
@@ -1648,6 +1648,9 @@
       "kostal_geraetetest_stopp": {
         "name": "Abort Kostal device test"
       },
+      "kostal_grenzen_zurueck": {
+        "name": "Reset Kostal limits"
+      },
       "kostal_steuerung_beenden": {
         "name": "Stop Kostal control now"
       },
@@ -1768,6 +1771,12 @@
     },
     "geraetetest_nicht_moeglich": {
       "message": "The device test does not start: {gruende}"
+    },
+    "kostal_grenzen_nur_admin": {
+      "message": "Only administrators can reset the Kostal limits."
+    },
+    "kostal_grenzen_nicht_moeglich": {
+      "message": "The limits were not reset: {gruende}"
     },
     "wr_steuern_abgelehnt": {
       "message": "Not accepted: {grund}"

@@ -25,6 +25,10 @@ erste Schreiben von 1038/1040 den letzten Sollwert wieder gültig); ``nach_rueck
 ``null_ist_frei`` (1034 = 0 heißt: regelt selbst); ``laden_hoechstens_w`` (lädt nie mit mehr, 0 = egal); ``pause_s`` (fällt
 er aus einem Entladebefehl zurück, steht der Akku erst so lange still, bevor er wieder selbst regelt).
 
+``grenzen_bleiben`` (Z-214): Geschriebene 1038/1040 gelten und stehen auch nach der Wartezeit weiter, solange 1080 auf 2
+steht. Auf „Intern“ (1080 ≠ 2) zeigt er dann wie das echte Gerät die Werte ab Werk. Mit ``werte`` 1038 = 1040 = 0 dazu sieht
+er aus wie der Kostal, dessen Akku auf „Extern“ nichts mehr tat.
+
 Einstellbar: ``abcd`` (Wortfolge), ``g1``, ``alte_fw``, ``geraet``, ``still`` (Register ohne jede Antwort), ``stumm``
 (gar keine Antwort), ``werte`` (Testwerte).
 
@@ -131,7 +135,7 @@ class Nachbau:
     def _teil2_vorgaben(self) -> None:
         """Schalter für Teil 2 des Gerätetests, ab Werk ohne Wirkung (Bedeutung: Kopf der Datei)."""
         self.sollwert_nach_sperre, self.sofort_s = "lebt", 5.0
-        self.wacht_auf = self.nach_rueckfall_taub = self.null_ist_frei = False
+        self.wacht_auf = self.nach_rueckfall_taub = self.null_ist_frei = self.grenzen_bleiben = False
         self.laden_hoechstens_w = self.pause_s = 0.0
         self._pause_bis = -math.inf
         self.rueckfaelle = 0  # so oft ist er schon auf intern zurückgefallen
@@ -159,6 +163,8 @@ class Nachbau:
     def _akku_w(self, intern: float) -> float:
         """582 aus dem Befehl (extern) oder dem eingestellten Wert (intern), gekappt an 1038/1040."""
         if not self.extern() or self.folgt_nicht:
+            if self.grenzen_bleiben and self._steuerung() == 2:
+                intern = max(-self.werte[1038][1], min(self.werte[1040][1], intern)) + 0.0
             return 0.0 if time.monotonic() < self._pause_bis else intern
         p = self.wirkt.get(1034, intern)  # minus = laden, wie 582
         if self.null_ist_frei and self.wirkt.get(1034) == 0:
@@ -202,6 +208,8 @@ class Nachbau:
             elif self.sollwert_nach_sperre == "sofort" and time.monotonic() - self._sollwert_zeit > self.sofort_s:
                 self.wirkt.pop(SOLLWERT, None)
             self.wirkt[register] = wert
+            if self.grenzen_bleiben and register != SOLLWERT:
+                self.werte[register] = ("f32", wert)
             self.extern_bis = time.monotonic() + float(self.wartezeit_s)
         return struct.pack(">BHH", 16, register, 2)
 
@@ -254,8 +262,10 @@ class Nachbau:
             e = (e[0], int(round(self._akku_w(float(e[1])))))
         elif register == 1034 and register in self.befehl and not self.zeigt_sollwert:
             e = ("f32", self.befehl[register])
-        elif register in (1038, 1040) and register in self.wirkt and not self.zeigt_grenze:
+        elif register in (1038, 1040) and self.extern() and register in self.wirkt and not self.zeigt_grenze:
             e = ("f32", self.wirkt[register])
+        elif register in (1038, 1040) and self.grenzen_bleiben and self._steuerung() != 2:
+            e = self._ab_werk[register]
         w = worte(e[0], e[1], self.abcd)
         if anzahl != len(w):
             return bytes([funktion | 0x80, 2])

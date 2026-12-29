@@ -139,6 +139,7 @@
   "Kostal-Gerätetest abbrechen": "dialog:entity/button/kostal_geraetetest_stopp/name",
   "Kostal-Gerätetest starten": "dialog:entity/button/kostal_geraetetest_start/name",
   "Kostal-Gerätetest Teil 2 starten": "dialog:entity/button/kostal_geraetetest_teil2/name",
+  "Kostal-Grenzen zurückstellen": "dialog:entity/button/kostal_grenzen_zurueck/name",
   "Kostal-Lese-Probe starten": "dialog:entity/button/kostal_probe/name",
   "Lade- und Entladegrenze": "dialog:entity/select/kostal_steuermodus/state/charge_and_discharge_limit",
   "Lade-Bremse": "dialog:options/step/bremsen/sections/lade_bremse/name",

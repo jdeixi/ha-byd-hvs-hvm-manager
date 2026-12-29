@@ -960,7 +960,7 @@
       },
       "kostal_geraetetest": {
         "title": "Test naprave Kostal (stopnja 4)",
-        "description": "**Test, samo če ste zraven.** Ob pritisku na gumb 2.0 prvič za kratek čas zapisuje v razsmernik Kostal: na korak največ **500 W** (2. del polni tudi s 1500 in 3000 W, vendar samo, če označite kljukico za to), samo registre 1034 (želena vrednost moči baterije), 1038 in 1040 (meja polnjenja in praznjenja) – nikoli najnižjega stanja napolnjenosti (1042) ali nastavitev. Koraki: zakleni polnjenje, zakleni praznjenje, meje 500 W, polnjenje iz omrežja 500 W, praznjenje 500 W, nazaj na samodejno. 2.0 pri tem meri moč baterije (582) in piše dnevnik testa. Upravljanje baterije mora biti medtem na „Opazuj“ ali „Izklopljeno“.\n\n**Pred testom:** Na razsmerniku Kostal mora biti upravljanje baterije nastavljeno na „External via protocol (Modbus TCP)“ (dostop za inštalaterja v spletnem portalu). Vpišite tam nastavljeni **čakalni čas** zunanjega upravljanja („Timeout of ext. battery control [s]“ takoj pod tem, npr. 180 s): po njem Kostal spet sam prevzame upravljanje. Nič drugega ne sme hkrati upravljati baterije (evcc, drug program Modbus, spremembe prek integracije Kostal).\n\n**Zagon:** najprej **„Zaženi poskusno branje razsmernika Kostal“**, nato v 10 minutah **„Zaženi test naprave Kostal“** (samo skrbniki). Test se zažene samo pri stanju napolnjenosti 30–80 % in samo, če je poskusno branje potrdilo vrstni red besed. **„Prekini test naprave Kostal“** takoj ustavi zapisovanje. Rezultat je v senzorju **„Test naprave Kostal“** (atributi) in v dnevniku. Po testu kljukico „Dovoli test naprave“ spet odstranite.\n\n**2. del** je ločen test z gumbom **„Zaženi 2. del testa naprave Kostal“**. Preveri, kaj se zgodi pri prehodu z enega ukaza na drugega, na primer če polnjenju iz omrežja takoj sledi zapora praznjenja. Pri 120 s na korak in čakalnem času 180 s traja največ približno 40 minut. Tudi ta se zažene samo pri stanju napolnjenosti 30–80 %, in to mora biti vsaj {soc_min}. Potrebuje kljukico „Polnjenje iz omrežja je pri meni dovoljeno“ in baterijo, ki se že pred testom prazni z vsaj 800 W: zaženite ga zvečer brez sonca in vklopite porabnik z vsaj 1 kW.{soc_hinweis}\n\n2.0 si zapomni rezultate za natanko ta razsmernik. Pozneje sme za upravljanje uporabljati samo ukaze, za katere je ta test pokazal, da delujejo (pogovorno okno „Upravljaj razsmernik Kostal“). Če se spremeni vdelana programska oprema, različica UI ali naslov, rezultate izbriše in test je treba ponoviti.",
+        "description": "**Test, samo če ste zraven.** Ob pritisku na gumb 2.0 prvič za kratek čas zapisuje v razsmernik Kostal: na korak največ **500 W** (2. del polni tudi s 1500 in 3000 W, vendar samo, če označite kljukico za to), samo registre 1034 (želena vrednost moči baterije), 1038 in 1040 (meja polnjenja in praznjenja) – nikoli najnižjega stanja napolnjenosti (1042) ali nastavitev. Koraki: zakleni polnjenje, zakleni praznjenje, meje 500 W, polnjenje iz omrežja 500 W, praznjenje 500 W, nazaj na samodejno. 2.0 pri tem meri moč baterije (582) in piše dnevnik testa. Upravljanje baterije mora biti medtem na „Opazuj“ ali „Izklopljeno“.\n\n**Pred testom:** Na razsmerniku Kostal mora biti upravljanje baterije nastavljeno na „External via protocol (Modbus TCP)“ (dostop za inštalaterja v spletnem portalu). Vpišite tam nastavljeni **čakalni čas** zunanjega upravljanja („Timeout of ext. battery control [s]“ takoj pod tem, npr. 180 s): po njem Kostal spet sam prevzame upravljanje. Nič drugega ne sme hkrati upravljati baterije (evcc, drug program Modbus, spremembe prek integracije Kostal).\n\n**Zagon:** najprej **„Zaženi poskusno branje razsmernika Kostal“**, nato v 10 minutah **„Zaženi test naprave Kostal“** (samo skrbniki). Test se zažene samo pri stanju napolnjenosti 30–80 % in samo, če je poskusno branje potrdilo vrstni red besed. **„Prekini test naprave Kostal“** takoj ustavi zapisovanje. Rezultat je v senzorju **„Test naprave Kostal“** (atributi) in v dnevniku. V dnevniku piše, od kdaj se Kostal sme vrniti na notranje upravljanje in ali so njegove meje (1038, 1040) spet odprte. Če niso, pritisnite **„Ponastavi meje Kostal“**. Šele nato kljukico „Dovoli test naprave“ spet odstranite.\n\n**2. del** je ločen test z gumbom **„Zaženi 2. del testa naprave Kostal“**. Preveri, kaj se zgodi pri prehodu z enega ukaza na drugega, na primer če polnjenju iz omrežja takoj sledi zapora praznjenja. Pri 120 s na korak in čakalnem času 180 s traja največ približno 40 minut. Tudi ta se zažene samo pri stanju napolnjenosti 30–80 %, in to mora biti vsaj {soc_min}. Potrebuje kljukico „Polnjenje iz omrežja je pri meni dovoljeno“ in baterijo, ki se že pred testom prazni z vsaj 800 W: zaženite ga zvečer brez sonca in vklopite porabnik z vsaj 1 kW.{soc_hinweis}\n\n2.0 si zapomni rezultate za natanko ta razsmernik. Pozneje sme za upravljanje uporabljati samo ukaze, za katere je ta test pokazal, da delujejo (pogovorno okno „Upravljaj razsmernik Kostal“). Če se spremeni vdelana programska oprema, različica UI ali naslov, rezultate izbriše in test je treba ponoviti.",
         "data": {
           "kt_erlaubt": "Dovoli test naprave",
           "kt_bestaetigt": "Med testom sem zraven in nič drugega ne upravlja baterije",
@@ -1648,6 +1648,9 @@
       "kostal_geraetetest_stopp": {
         "name": "Prekini test naprave Kostal"
       },
+      "kostal_grenzen_zurueck": {
+        "name": "Ponastavi meje Kostal"
+      },
       "kostal_steuerung_beenden": {
         "name": "Takoj končaj upravljanje razsmernika Kostal"
       },
@@ -1768,6 +1771,12 @@
     },
     "geraetetest_nicht_moeglich": {
       "message": "Test naprave se ne zažene: {gruende}"
+    },
+    "kostal_grenzen_nur_admin": {
+      "message": "Meje Kostal lahko ponastavijo samo skrbniki."
+    },
+    "kostal_grenzen_nicht_moeglich": {
+      "message": "Meje niso bile ponastavljene: {gruende}"
     },
     "wr_steuern_abgelehnt": {
       "message": "Ni sprejeto: {grund}"

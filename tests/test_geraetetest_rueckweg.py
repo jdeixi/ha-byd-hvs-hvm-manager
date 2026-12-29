@@ -11,7 +11,7 @@ import asyncio
 from datetime import datetime, timedelta, timezone
 import unittest
 
-from ablauf_teil2 import LOGBUCH, TE, gemerkt, knopf, nur_neu, weg
+from ablauf_teil2 import LOGBUCH, TE, gemerkt, knopf, nur_neu, ohne_intern, weg
 import test_kostal_teil2_ablauf as KA
 import test_sma_teil2_ablauf as SA
 
@@ -412,7 +412,7 @@ class Kostal(Faelle, KA.KostalLauf):
         for teil in (1, 2):
             with self.subTest(teil=teil):
                 x = self.lauf(lambda nb, gt, _w: nb.bei.append(("netzladen", 2, knopf(gt))), teil=teil)
-                self.assertTrue(x.log[-1].endswith(f", {EINMAL}. {RUHT}"), x.log[-1])
+                self.assertTrue(ohne_intern(x.log[-1]).endswith(f", {EINMAL}. {RUHT}"), x.log[-1])
 
         def stellen(nb, gt, wr):
             self.haelt(nb, gt, wr)
@@ -439,7 +439,7 @@ class Kostal(Faelle, KA.KostalLauf):
         def stellen(nb, gt, _wr):
             gt.hass.config.language = "en"
             nb.bei.append(("netzladen", 2, knopf(gt)))
-        self.assertTrue(self.lauf(stellen).log[-1].endswith(
+        self.assertTrue(ohne_intern(self.lauf(stellen).log[-1]).endswith(
             "nothing after that. The battery now stands still until the timeout (90 s) ends. If it does not regulate itself "
             "again after that, reset battery control on the inverter by hand."))
 
@@ -448,12 +448,12 @@ class Kostal(Faelle, KA.KostalLauf):
         def stellen(nb, gt, _wr):
             nb.setzen(null_ist_frei=True)
             nb.bei.append(("grenze_nach_halt", 2, knopf(gt)))
-        self.assertTrue(self.lauf(stellen).log[-1].endswith(EINMAL))
+        self.assertTrue(ohne_intern(self.lauf(stellen).log[-1]).endswith(f"{EINMAL}."))
 
         def frueher(nb, gt, wr):
             nb.bei.append(("netzladen", 2, knopf(gt)))
             wr.speicher.daten = gemerkt(wr.rahmen(), befunde=(("A2", "regelt"),))
-        self.assertTrue(self.lauf(frueher).log[-1].endswith(EINMAL))
+        self.assertTrue(ohne_intern(self.lauf(frueher).log[-1]).endswith(f"{EINMAL}."))
 
     # ---- Rückweg am Schluss, dann erst der Abbruch -------------------------------------------------------------------
 
@@ -533,23 +533,23 @@ class Kostal(Faelle, KA.KostalLauf):
                 self.assertNotIn(wort, gt.text("noch_im_nachlauf", de))
         x = self.lauf(self.haelt, teil=1, danach=danach)
         self.codes(x, {"zurueck": ("grund", "haelt_noch")})
-        self.assertEqual((x.gt.zustand, x.rueckwege(), x.log[-1]), ("fertig", [], "fertig"))
+        self.assertEqual((x.gt.zustand, x.rueckwege(), ohne_intern(x.log[-1])), ("fertig", [], "fertig."))
         self.assertIn(NICHT.format(was=self.was), x.log[-2])
         self.assertEqual([r for r in x.nb.im_schritt("zurueck") if r.versuche], [])
 
     def test_teil_1_rueckfall_nicht_geprueft(self):
         """Passt die Leistung am Ende zu nichts oder zu beidem, gilt der letzte Befehl vielleicht noch. Lief kein Sollwert,
-        ist das die Grenze von 500 W."""
+        war das die Grenze von 500 W: Dann schreibt er am Ende einmal die Grenzen von vorher, und nichts gilt mehr."""
         nur_grenzen = {"kt_netzladen": False}  # und der Ladestand zu nahe am Minimum für „Entladen“
         fertig = (("nicht_pruefbar", "unklar"), ("nicht_pruefbar", "gleich"), ("nicht_pruefbar", "keine_messung"))
         for was, last, am_ende, haelt, options, soll, rest in (
                 ("steht am Ende nahe am Befehl", 1500, 570, False, {}, fertig[0], True),
                 ("Last wie der Befehl", 300, None, True, {}, fertig[1], True),
-                ("Last wie die Grenze", 700, None, True, nur_grenzen, fertig[1], True),
-                ("Last unter der Grenze", 150, None, True, nur_grenzen, fertig[1], True),
-                ("Grenze gilt noch", 1500, None, True, nur_grenzen, ("folgt_nicht", "haelt_noch"), True),
-                ("Grenze gilt noch, Sonne", -1500, None, True, nur_grenzen, ("folgt_nicht", "haelt_noch"), True),
-                ("knapp neben der Grenze", 1500, 570, False, nur_grenzen, fertig[0], True),
+                ("Last wie die Grenze", 700, None, True, nur_grenzen, fertig[1], False),
+                ("Last unter der Grenze", 150, None, True, nur_grenzen, fertig[1], False),
+                ("Grenze gilt noch", 1500, None, True, nur_grenzen, ("folgt_nicht", "haelt_noch"), False),
+                ("Grenze gilt noch, Sonne", -1500, None, True, nur_grenzen, ("folgt_nicht", "haelt_noch"), False),
+                ("knapp neben der Grenze", 1500, 570, False, nur_grenzen, fertig[0], False),
                 ("Grenze gilt nicht mehr", 1500, None, False, nur_grenzen, ("folgt", None), False),
                 ("anders, aber sicher los", 1500, 2600, False, {}, ("nicht_pruefbar", "losgelassen"), False),
                 ("anders, sicher los, Grenze", 1500, 2600, False, nur_grenzen, ("nicht_pruefbar", "losgelassen"), False)):
@@ -575,7 +575,14 @@ class Kostal(Faelle, KA.KostalLauf):
                 self.assertEqual(((e["ergebnis"], e["grund"]), x.gt.zustand, x.rueckwege()), (soll, "fertig", []))
                 self.assertEqual(starts, [["noch_im_nachlauf"] if rest else []])
                 self.assertEqual("Ob der Wechselrichter wieder selbst regelt, ist damit nicht geprüft" in x.log[-2],
-                                 soll in fertig, x.log[-2])
+                                 rest and soll in fertig, x.log[-2])
+                geschrieben = [r.geschrieben for r in x.nb.im_schritt("zurueck") if r.versuche]
+                if options:
+                    self.assertEqual((geschrieben, x.log[-2]), (
+                        [KA.OFFEN], "einmal 1038/1040 wie vorher geschrieben, danach nichts mehr"))
+                    self.assertEqual(e["rueckweg"], {str(r): w for r, w in KA.OFFEN})
+                else:
+                    self.assertEqual((geschrieben, "rueckweg" in e), ([], False))
                 self.assertEqual("von Hand zurück" in x.log[-2], rest, x.log[-2])
                 if soll != ("folgt", None):  # aus einer Grenze misst er keinen Rückfall
                     self.assertNotIn("faellt_nicht_zurueck", str(x.speicher.daten))

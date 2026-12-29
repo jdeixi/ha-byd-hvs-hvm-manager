@@ -12,7 +12,7 @@ import re
 import types
 import unittest
 
-from ablauf_teil2 import GK, GS, K2, KG, S2, SG, TE, _ORDNER, nur_neu
+from ablauf_teil2 import GK, GS, K2, KG, NACHGESEHEN, S2, SG, TE, _ORDNER, nur_neu
 from ablauf_teil2 import G2
 
 URTEILE = {"FOLGT", "FOLGT_NICHT", "NICHT_PRUEFBAR", "UEBERSPRUNGEN", "GEMESSEN"}
@@ -51,7 +51,8 @@ def _genannt(modul: types.ModuleType, funktionen: str = "") -> tuple[set[str], s
     for f in ast.walk(baum):
         if not isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) or not re.search(funktionen, f.name):
             continue
-        prueft = f.name in ("vorbedingungen", "async_starten", "_starten")
+        prueft = f.name in ("vorbedingungen", "async_starten", "_starten", "_besetzt", "grenzen_vorbedingungen",
+                            "async_grenzen_zurueck", "_grenzen_zurueck")
         for k in ast.walk(f):
             if isinstance(k, ast.Call) and _name(k.func) in ("Abbruch", "_Abbruch", "_aufhoeren", "async_abbrechen"):
                 ende |= _strings(k.args[0], modul) if k.args else set()
@@ -93,10 +94,11 @@ class JederCodeHatEinenText(unittest.TestCase):
 
     def test_kostal(self):
         kern1, urteile1 = _genannt(KG)
+        urteile1 -= set(GK.Geraetetest.NACHGESEHEN)  # ganze Sätze im Ablauf: ``test_nachgesehen``
         kern2, urteile2 = _genannt(K2)
         ablauf, _ = _genannt(GK)
         teil2, _ = _genannt(G2, "(?i)^(_?kostal|_last)")
-        self.assertLessEqual({"grenzen_klein", "unter_minimum"}, kern1)
+        self.assertLessEqual({"grenzen_klein", "unter_minimum", "offen_unbekannt", "grenzen_stehen"}, kern1)
         self.assertLessEqual({"wartezeit_zu_kurz", "schritt_zu_kurz"}, kern2)
         self.assertLessEqual({"schreiben_abgelehnt", "zurueckgelesen", "neuladen"}, ablauf)
         self.assertLessEqual({"last_klein", "fremder_sollwert"}, teil2)
@@ -113,7 +115,7 @@ class JederCodeHatEinenText(unittest.TestCase):
         kern2, urteile2 = _genannt(S2)
         ablauf, _ = _genannt(GS)
         teil2, _ = _genannt(G2, "(?i)^(_?sma|_last)")
-        gemeinsam = _genannt(GK, "^async_(starten|stop)$")[0]  # ``MitSpeicher``
+        gemeinsam = _genannt(GK, "^(async_(starten|stop)|_besetzt)$")[0]  # ``MitSpeicher``
         self.assertLessEqual({"schritt_zu_kurz", "offen_sperrt"}, kern2)
         self.assertLessEqual({"offen_null", "offen_klein"}, urteile1)
         self.assertLessEqual({"mehr_folgte_nicht", "kein_bezug", "ohne_ac", "zu_wenig_messungen"}, urteile2)
@@ -123,6 +125,14 @@ class JederCodeHatEinenText(unittest.TestCase):
         self.pruefen(GS.GeraetetestSma, 1, urteile1)
         self.pruefen(GS.GeraetetestSma, 2, urteile2)
         self.pruefen(GS.GeraetetestSma, 2, kern2 | teil2 | {"offen_null", "offen_klein"}, satz=True)
+
+    def test_nachgesehen(self):
+        self.assertEqual(set(GK.Geraetetest.NACHGESEHEN), {KG.STEHEN, KG.KLEIN, KG.NICHT_EXTERN, KG.NICHT_LESBAR})
+        for code, (de, en) in GK.Geraetetest.NACHGESEHEN.items():
+            with self.subTest(code):
+                self.assertRegex(de, NACHGESEHEN)
+                self.assertRegex(en, NACHGESEHEN)
+                self.assertEqual("{laden_w}" in de, "{laden_w}" in en)
 
     def test_kein_text_im_kern_den_niemand_zeigt(self):
         """Die Gründe aus ``WARTEN`` nennen die Uhrzeit, das kann nur der Ablauf. Ein zweiter Text im Kern liefe davon weg.

@@ -305,7 +305,7 @@ class WrSteuern:
         self._sperren: _Sperren | None = None
         self._sichern: asyncio.Future | None = None
         self._neu_bilden = False  # steht noch aus: Der Takt darf nicht wechseln, solange etwas läuft
-        self._test_ende = getattr(wr.geraetetest, "ende", None)
+        self._test_ende = self._test_stand()
         self._war_frei = False
         self._hoerer: list[Callable[[], None]] = []
         self._ab: list[Callable[[], None]] = []
@@ -373,6 +373,11 @@ class WrSteuern:
     def beschaeftigt(self) -> bool:
         """Ein Befehl läuft oder ein Beenden steht aus."""
         return self.takt.beschaeftigt
+
+    @property
+    def zuletzt_geschrieben(self) -> datetime | None:
+        """Wann der letzte Satz ganz hinausging, auch ein Beenden (fragt der Kostal-Gerätetest)."""
+        return self._letztes[0] if self._letztes else None
 
     @property
     def liest_selbst(self) -> bool:
@@ -591,12 +596,16 @@ class WrSteuern:
     @callback
     def _test_gemeldet(self) -> None:
         """Der Gerätetest hat sich gemeldet. Ist einer zu Ende, gelten neue Belege und vielleicht neue Zeiten, und am
-        Wechselrichter steht womöglich etwas von ihm: Der Takt beginnt von vorn."""
-        ende = self.wr.geraetetest.ende
-        if ende is not None and ende != self._test_ende:
+        Wechselrichter steht womöglich etwas von ihm: Der Takt beginnt von vorn. Ebenso nach „Grenzen zurückstellen“."""
+        stand = self._test_stand()
+        if any(s is not None and s not in self._test_ende for s in stand):
             self._neu_bilden = True
             self._rechnen()
-        self._test_ende = ende
+        self._test_ende = stand
+
+    def _test_stand(self) -> tuple[datetime | None, datetime | None]:
+        gt = self.wr.geraetetest
+        return getattr(gt, "ende", None), getattr(gt, "zurueckgestellt", None)
 
     def _rechnen(self) -> None:
         if self.weg.werte(self._optionen, self._daten()) != self.takt.werte:
