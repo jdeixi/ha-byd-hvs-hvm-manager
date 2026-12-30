@@ -209,30 +209,42 @@ async function sperrt(voll) {
 }
 const handy = async () => ((await zustand("sensor.nachbau_handy"))?.attributes.meldungen || []).map((m) => m.message || "");
 let frueher = [];  // Meldungen aufs Handy vor einem Neustart (der Nachbau vergisst sie)
-async function sperreZurueck(w, t0, meldung) {  // 15 s nach dem Moduswechsel, spätestens im 5-Minuten-Takt
+async function sperreZurueck(w, t0) {  // „Entladen“ lief schon vor dem Ende: das Ziel kommt 15 s nach dem Moduswechsel, spätestens im 5-Minuten-Takt
   const t = await bis((s) => +s.ziel === 80 && +s.zv === 0 && s.wr === "auto", 330);
   check(`${w}: danach steht das Ziel wieder auf 80`, t >= 0 && t <= 40, `${t} s · ${await zeig()}`);
   await sleep(8e3);
   const L = await logbuch(t0, "Akku Ladesperre"), P = [...frueher, ...(await handy())];
   check(`${w}: Logbuch „Ziel-Ladestand wieder 80 % …“ einmal`, L.filter((x) => x === "Ziel-Ladestand wieder 80 % (Laden & Halten war schon beendet)").length === 1, J(L));
-  if (meldung) check(`${w}: die Meldung sagt, dass das Ziel erst danach zurückkommt`, P.filter((x) => meldung.test(x) && /steht danach wieder auf 80 %/.test(x)).length === 1, J(P));
-  else check(`${w}: keine Meldung am Ende (die Sperre war schon gelöst)`, !P.some((x) => /Laden & Halten ist beendet/.test(x)), J(P));
+  check(`${w}: keine Meldung am Ende (die Sperre war schon gelöst)`, !P.some((x) => /Laden & Halten ist beendet/.test(x)), J(P));
   check(`${w}: das Ziel bleibt auf 80`, +(await lage()).ziel === 80, await zeig());
+}
+async function sperreBleibt(w, t0, ziel) {  // das alte Ziel kam schon beim Ende zurück: Danach stellt die Ladesperre nichts mehr um
+  await sleep(48e3);  // länger als die früheren höchstens 40 s
+  const s = await lage(), L = await logbuch(t0, "Akku Ladesperre"), P = [...frueher, ...(await handy())].filter((x) => /Laden & Halten ist beendet/.test(x));
+  check(`${w}: danach bleibt das Ziel auf ${ziel}`, +s.ziel === ziel && +s.zv === 0 && s.wr === "auto", await zeig());
+  check(`${w}: im Logbuch kein nachgeholtes Ziel`, !L.some((x) => /war schon beendet/.test(x)), J(L));
+  check(`${w}: eine Meldung am Ende, ohne ein Ziel, das gerade nicht gilt`, P.length === 1 && /der Akku darf wieder laden/.test(P[0]) && !/Ziel-Ladestand/.test(P[0]), J(P));
 }
 async function sperreEntladen(w, zuvor, mitte = async () => {}) {
   const t0 = Date.now(); await sperrt(false);
   if (zuvor) { await waehle(E.modus, "Entladen"); await sleep(30e3); await schalte(E.halten, false); }
-  else { await schalte(E.halten, false); await sleep(4000); await waehle(E.modus, "Entladen"); }
+  else {  // ab 1.x 1.79.5 (B-244) kommt das alte Ziel sofort zurück; „Entladen“ dann wie in der Karte: erst das Ziel, dann der Modus
+    await schalte(E.halten, false); await sleep(4000);
+    const s = await lage();
+    check(`${w}: das Ziel steht gleich beim Ende wieder auf 80`, +s.ziel === 80 && +s.zv === 0 && s.lsm === "off", await zeig());
+    await zahl(E.ziel, 30); await waehle(E.modus, "Entladen");
+  }
+  const zv = zuvor ? 80 : 0;
   await sleep(40e3);
   let s = await lage();
   check(`${w}: die Sperre ist gelöst, es entlädt mit Ziel 30`, s.lsm === "off" && s.flag === "off" && s.halten === "off"
-    && s.modus === "Entladen" && s.wr === "discharge_to_grid" && +s.ziel === 30 && +s.zv === 80, await zeig());
+    && s.modus === "Entladen" && s.wr === "discharge_to_grid" && +s.ziel === 30 && +s.zv === zv, await zeig());
   await mitte(w); await sleep(5 * MIN + 10e3); s = await lage();
-  check(`${w}: gut 5 min später entlädt es weiter`, s.modus === "Entladen" && +s.ziel === 30 && +s.zv === 80, await zeig());
+  check(`${w}: gut 5 min später entlädt es weiter`, s.modus === "Entladen" && +s.ziel === 30 && +s.zv === zv, await zeig());
   await nachbau({ soc: 30 });
   const t = await bis((x) => x.modus === "Automatik", 120);
   check(`${w}: bei 30 % endet das „Entladen“`, t >= 0, `${t} s · ${await zeig()}`);
-  await sperreZurueck(w, t0, zuvor ? null : /entlädt der Akku/);
+  if (zuvor) await sperreZurueck(w, t0); else await sperreBleibt(w, t0, 30);
 }
 
 const F = {
@@ -285,13 +297,13 @@ const F = {
     await bisUhr(ende + 50e3);
     let s = await lage();
     check(`${w}: die Sperre ist gleich gelöst, das Ziel bleibt 100`, s.lsm === "off" && s.flag === "off" && s.wr === "charge_from_grid"
-      && +s.ziel === 100 && +s.zv === 80, await zeig());
+      && +s.ziel === 100 && +s.zv === 0, await zeig());
     await bisUhr(ende + 6 * MIN + 8e3); s = await lage();  // ein 5-Minuten-Takt ist vorbei
-    check(`${w}: 6 min später lädt es weiter`, s.modus === "Laden aus Netz" && +s.ziel === 100 && +s.zv === 80, await zeig());
+    check(`${w}: 6 min später lädt es weiter`, s.modus === "Laden aus Netz" && +s.ziel === 100 && +s.zv === 0, await zeig());
     await nachbau({ soc: 100 });
     const t = await bis((x) => x.modus === "Automatik" && x.eingriff === "off", 240);
     check(`${w}: bei 100 % endet das Vollladen`, t >= 0, `${t} s · ${await zeig()}`);
-    await sperreZurueck(w, t0, /lädt der Akku aus dem Netz/);
+    await sperreBleibt(w, t0, 80);  // das Vollladen stellt selbst zurück, was beim Start galt: 80, nicht die 30 vom „Modul nachrüsten“
   },
   ls_entladen: () => sperreEntladen("Ladesperre, gleich nach dem Ende „Entladen“", false),
   ls_zuvor: () => sperreEntladen("Ladesperre, „Entladen“ schon vor dem Ende", true),
