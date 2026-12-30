@@ -10,7 +10,8 @@ die dort fehlen (n13–n23: Leistung mit Kontrolle, ab Blueprint v1.44.6; r1–r
 h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0; w1–w19: erst Wechselrichter, dann Meldung, und
 Verbindungsabbrüche in der Schlange, ab v1.73.2; ab v1.74.0 e1–e26: das Ende stellt einmal um, B-178, p1–p7: Zusatz-Aktionen und
 Meldung nebeneinander, B-180, z1–z9: Ziel und Ende erst im Lauf gelesen, B-182, b1–b13: was als liegen geblieben gilt und was die
-Warnung dann sagt, B-182/B-183, v1–v4: vor jedem Versuch neu lesen, B-184). Zeitpunkte, die der alte Test aus einem Probelauf nahm
+Warnung dann sagt, B-182/B-183, v1–v4: vor jedem Versuch neu lesen, B-184; ab v1.79.5 f1–f20: eine
+Entladesperre, die niemand mehr kennt, B-261). Zeitpunkte, die der alte Test aus einem Probelauf nahm
 (wann ist das Ziel erreicht?), stehen nach dem Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau
 dieselben Fehler-Fenster. Die Kennung „stand“ hält fest, mit welchen Blueprints und welcher Welt eingefroren wurde.
 """
@@ -415,6 +416,31 @@ def _ab_1_74(add, zd, E30, hand):
         extern=[(at(20, 13), SM, "auto", None), (at(20, 14), SM, "pv_charge_limit", None)])
     add("y3 „auto“ kommt erst nach dem Sichern an, dann begrenzt die Lade-Bremse", 24, sichern_s=3, spaet_s=5,
         user_events=START + [(at(20), M, "Automatik", ADMIN)], extern=[(at(20, 7), SM, "pv_charge_limit", None)])
+    # ---- 1.x 1.79.5 (B-261): Eine Entladesperre, die niemand mehr kennt, meldet die Prüfung nach gut 6 Stunden einmal, gelöst wird nichts ----
+    # Die Sperre steht seit 15:33 (5 h 57 min vor dem Start), gemeldet wird also um 21:35. ``f1`` fährt die ganze Zeit aus.
+    FREI, SPITZE = {HOLD: "off", MERKER: "off", BREMSE: "off"}, W.E["spitzen"]
+    SEIT = dict(soc=50, st={SM: "block_discharging"}, changed={SM: -at(357)})
+    add("f1 niemand kennt die Entladesperre: nach gut 6 h einmal gemeldet", 800, soc=50, halten=FREI, extern=[(at(3), SM, "block_discharging", None)])
+    add("f2 … ohne die Helfer von Laden & Halten", 25, **SEIT)
+    add("f3 … kurz vorher wieder frei: nichts", 25, halten=FREI, extern=[(at(4), SM, "auto", None)], **SEIT)
+    add("f4 … Laden & Halten hält: nichts", 25, halten=HAELT, **SEIT)
+    add("f5 … nur der Schalter „Laden & Halten“ ist an: nichts", 25, halten={**FREI, HOLD: "on"}, **SEIT)
+    add("f6 … Laden & Halten löst noch (nur der Merker an): nichts", 25, halten={**FREI, MERKER: "on"}, **SEIT)
+    add("f7 … Merker von Laden & Halten nicht lesbar: nichts", 25, halten={**FREI, MERKER: "unavailable"}, **SEIT)
+    add("f8 … Schalter „Laden & Halten“ nicht lesbar: gemeldet", 25, halten={**FREI, HOLD: "unavailable"}, **SEIT)
+    for nr, wert, was in (("f9", '{"s": "an", "m": "r", "w": 0, "t": 1}', "sperrt: nichts"), ("f10", '{"s":"an"}', "sperrt (ohne Leerzeichen): nichts"),
+                          ("f11", '{"s":"beob","m":"r","w":0,"t":1}', "beobachtet nur: gemeldet"), ("f12", "unavailable", "ist nicht lesbar: nichts"),
+                          ("f13", "unknown", "ist noch leer: gemeldet"), ("f14", '{"m": "an", "s": "aus"}', "ist aus: gemeldet")):
+        add(f"{nr} … Spitzenkappen ohne Web-Zugang {was}", 25, halten={**FREI, SPITZE: wert}, **SEIT)
+    add("f15 … Handbetrieb: nichts", 25, halten={**FREI, **hand(600)["st"]}, attrs=hand(600)["attrs"], **SEIT)
+    add("f16 Wechselrichter kurz weg: zählt neu", 25, halten=FREI, unavail=[(at(2), at(2, 5))], **SEIT)
+    add("f17 Laden gesperrt statt Entladen: nichts", 25, soc=50, halten=FREI, st={SM: "block_charging"}, changed={SM: -at(357)})
+    add("f18 Akku-Modus „Entladen“ …: die Prüfung stellt um, keine Meldung", 25, soc=50, halten=FREI, st={SM: "block_discharging", M: "Entladen"},
+        attrs={W.E["ende"]: {"timestamp": W.T0.timestamp() + 7200}}, changed={SM: -at(357), M: -at(400)})
+    add("f18b Akku-Modus nicht lesbar: nichts", 25, soc=50, halten=FREI, st={SM: "block_discharging", M: "unavailable"}, changed={SM: -at(357)})
+    add("f19 Neustart in dieser Minute: „start“ meldet nicht", 4, halten=FREI, soc=50, st={SM: "block_discharging"}, changed={SM: -at(362)})
+    add("f20 Ziel ändert sich in diesen 5 Minuten: keine zweite Meldung", 25, halten=FREI,
+        user_events=[(at(6), W.E["ziel"], "40", ADMIN), (at(7), W.E["leistung"], "1500", ADMIN)], **SEIT)
 
 
 def spur(w):

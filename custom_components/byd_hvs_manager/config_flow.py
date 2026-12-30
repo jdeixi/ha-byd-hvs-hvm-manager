@@ -198,7 +198,7 @@ def _nur_beobachten(data: dict[str, Any]) -> None:
 
 _ST_HELFER = {"st_modus": "input_select", "st_leistung": "input_number", "st_ziel": "input_number", "st_dauer": "input_number",
               "st_ende": "input_datetime", "st_halten": "input_boolean", "st_merker": "input_boolean", "st_bremse": "input_boolean",
-              "st_handbetrieb": "input_datetime"}
+              "st_handbetrieb": "input_datetime", "st_spitzen": "input_text"}
 
 
 def _steuer_schema(hass, o: dict[str, Any], vorgaben: dict[str, Any], trockene: dict[str, str] | None = None) -> vol.Schema:

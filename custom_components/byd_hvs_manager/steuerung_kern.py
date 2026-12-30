@@ -1,7 +1,8 @@
 """Akku-Steuerung (Modus, Leistung, Ziel, Ende) ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``7c5f587``
-(Paket 1.79.1). Zuletzt geändert mit 1.79.0: Jeder Wechsel des Akku-Modus wird gleich gesichert (B-251), und mit 1.79.1: Am Ende
+Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``1cc2443``
+(Paket 1.79.5). Zuletzt geändert mit 1.79.5: Eine Entladesperre, die niemand mehr kennt, wird nach gut 6 Stunden einmal gemeldet
+(B-261). Mit 1.79.0: Jeder Wechsel des Akku-Modus wird gleich gesichert (B-251), und mit 1.79.1: Am Ende
 kommt „auto“ davor, sonst ist die Lade-Bremse schneller (B-269). Mit 1.74.0: Der Lauf, der einen Modus beendet, stellt den Steuermodus einmal um und führt die
 Zusatz-Aktionen gleich aus (B-178), Zusatz-Aktionen und Meldung laufen nebeneinander (B-180), Ziel und Ende werden erst im Lauf
 gelesen (B-182), bei laufendem Modus gilt auch die Entladesperre als liegen geblieben (B-183), vor jedem Versuch wird noch einmal
@@ -34,6 +35,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import numbers
+import re
 from typing import Any
 
 from .ablauf import FEHLT, SICHERN, Aufruf, Ausloeser, Logbuch, Lauf, Meldung, Pause, Warte, Welt, runden, zahl, zeit_text
@@ -85,6 +87,10 @@ TEXTE = {
                     "Die Automation versucht es alle 5 Minuten wieder.",
         "l_fehler_hand": "Achtung: Die {art} ließ sich nicht auf {soll} W stellen (steht auf {jetzt} W, Akku-Modus „{modus}“). "
                          "Der Handbetrieb läuft noch: Erst danach versucht es die Automation wieder.",
+        "vergessen": "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „{sperren}“), und die Sperre kommt weder von "
+                     "Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der "
+                     "Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „{auto}“ stellen. Ist es gewollt, ist "
+                     "nichts zu tun.",
         "rueckfall": "Achtung: Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf „{vorher}“ (gesetzt war "
                      "„{soll}“, Akku-Modus „{modus}“). Meist schreibt dann ein zweites Programm über Modbus in den "
                      "Wechselrichter – ein anderes Modbus-Tool, eine zweite Integration oder eine Automation. Den Speicher "
@@ -129,6 +135,10 @@ TEXTE = {
                     "automation retries every 5 minutes.",
         "l_fehler_hand": "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). Manual "
                          "mode is still on: the automation retries only after that.",
+        "vergessen": "Warning: discharging has been blocked for 6 hours (storage control mode “{sperren}”), and the block comes neither "
+                     "from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not "
+                     "intended, tap “Reset” in the card or set the control mode to “{auto}” in fronius_modbus. If it is intended, there "
+                     "is nothing to do.",
         "rueckfall": "Warning: right after the correction the storage control mode was back at “{vorher}” (it had been "
                      "set to “{soll}”, battery mode “{modus}”). Usually a second program is then writing to the inverter "
                      "via Modbus – another Modbus tool, a second integration or an automation. Only one of them may "
@@ -165,6 +175,7 @@ class SteuerRollen:
     merker: str | None = None  # Merker „hält über Entladesperre“
     bremse: str | None = None  # Merker „Lade-Bremse greift ein“
     handbetrieb: str | None = None  # Datum und Uhrzeit „Handbetrieb bis“ (ab 1.56.0, B-118)
+    spitzen: str | None = None  # Text-Helfer der Automation „Spitzen kappen ohne Web-Zugang“ von 1.x (ab 1.79.5, B-261)
 
 
 @dataclass(frozen=True)
@@ -519,6 +530,26 @@ class Grundsteuerung:
                 # sofort; bei der Prüfung alle 5 min nur zur vollen und halben Stunde (ins Logbuch jedes Mal)
                 if rf_melden:
                     yield self._melde("fehler", "fehler_titel", text, log_text)
+
+        # ---- ab 1.79.5 (B-261): eine Entladesperre, die niemand mehr kennt ----
+        if a.id == "pruefung" and not hand and w.zustand(r.modus) == AUTOMATIK and self._vergessen(w):
+            text, log_text = (x["vergessen"].format(sperren=o.sperren, auto=o.auto) for x in (t, tl))
+            yield self._log(log_text)
+            yield self._melde("fehler", "fehler_titel", text, log_text)
+
+    def _vergessen(self, w: Welt) -> bool:
+        """Ist das Entladen seit gut 6 Stunden gesperrt, und weder Laden & Halten noch das Spitzenkappen stehen dahinter? Nur melden,
+        nicht lösen: Die Sperre kann gewollt sein, etwa während das Auto lädt. Genau eine Prüfung liegt im 73. Abschnitt von 5 Minuten
+        nach dem Beginn, darum kommt die Meldung ohne eigenen Merker nur einmal. Ist der Wechselrichter zwischendurch weg oder startet
+        Home Assistant neu, zählt die Zeit neu. Ein nicht lesbarer Merker gilt als „sperrt noch“."""
+        r = self.r
+        seit = w.geaendert(r.steuermodus)
+        if w.zustand(r.steuermodus) != self.o.sperren or seit is None:
+            return False
+        spitzen = str(w.zustand(r.spitzen)) if r.spitzen else ""
+        return (w.jetzt().timestamp() // 300 - seit.timestamp() // 300 == 73 and not self._an(w, r.halten)
+                and not (r.merker and w.zustand(r.merker) in ("on", "unavailable"))
+                and spitzen != "unavailable" and re.search(r'"s" *: *"an"', spitzen) is None)
 
     def _leistung(self, w: Welt, a: Ausloeser, gesperrt: bool, hand: bool = False) -> Lauf:
         """Nach Moduswechsel und geänderter Leistung immer; bei Prüfung und Start nur, wenn sie sichtbar nicht passt (0 W

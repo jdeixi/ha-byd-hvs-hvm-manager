@@ -188,12 +188,14 @@
               "st_halten": "Switch “Charge & hold”",
               "st_merker": "Flag “holding via discharge block” (internal)",
               "st_bremse": "Flag “charge brake active” (internal)",
-              "st_handbetrieb": "Manual mode until (optional)"
+              "st_handbetrieb": "Manual mode until (optional)",
+              "st_spitzen": "Flag “cap peaks without web access” (optional)"
             },
             "data_description": {
               "st_modus": "Nothing to change here. Empty = the helper the card creates.",
               "st_halten": "If “Charge & hold” holds via the discharge block, the control switches directly to “Block discharging” when “Charge from grid” ends.",
-              "st_handbetrieb": "Until this time the control does not reset the storage control mode or the grid charge/discharge power, so you can try things by hand. Battery mode, target, maximum duration and the other functions keep running. Without the helper there is no manual mode."
+              "st_handbetrieb": "Until this time the control does not reset the storage control mode or the grid charge/discharge power, so you can try things by hand. Battery mode, target, maximum duration and the other functions keep running. Without the helper there is no manual mode.",
+              "st_spitzen": "Only if this automation from 1.x is still running: while it blocks discharging, the control does not report a forgotten block. If the helper is missing, nothing changes."
             }
           },
           "erweitert": {

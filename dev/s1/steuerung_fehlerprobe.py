@@ -335,6 +335,22 @@ M = [
  ('if sichern and a.neu == AUTOMATIK and not sichern_danach:\n                yield SICHERN\n', 'if False:\n                yield SICHERN\n'),
  ('if sichern and a.neu == AUTOMATIK and not sichern_danach:', 'if sichern and a.neu == AUTOMATIK:'),
  ('if sichern and a.neu == AUTOMATIK and not sichern_danach:', 'if sichern and not sichern_danach:'),
+ # 1.x 1.79.5: eine Entladesperre, die niemand mehr kennt (B-261)
+ ('if a.id == "pruefung" and not hand and w.zustand(r.modus) == AUTOMATIK and self._vergessen(w):', 'if not hand and w.zustand(r.modus) == AUTOMATIK and self._vergessen(w):'),
+ ('if a.id == "pruefung" and not hand and w.zustand(r.modus) == AUTOMATIK and self._vergessen(w):', 'if a.id == "pruefung" and w.zustand(r.modus) == AUTOMATIK and self._vergessen(w):'),
+ ('if a.id == "pruefung" and not hand and w.zustand(r.modus) == AUTOMATIK and self._vergessen(w):', 'if a.id == "pruefung" and not hand and self._vergessen(w):'),
+ ('if w.zustand(r.steuermodus) != self.o.sperren or seit is None:', 'if seit is None:'),
+ ('- seit.timestamp() // 300 == 73 and', '- seit.timestamp() // 300 >= 73 and'),
+ ('- seit.timestamp() // 300 == 73 and', '- seit.timestamp() // 300 == 72 and'),
+ ('w.jetzt().timestamp() // 300 - seit.timestamp() // 300 == 73', '(w.jetzt() - seit).total_seconds() // 300 == 73'),
+ ('== 73 and not self._an(w, r.halten)', '== 73'),
+ ('w.zustand(r.merker) in ("on", "unavailable"))', 'w.zustand(r.merker) == "on")'),
+ ('w.zustand(r.merker) in ("on", "unavailable"))', 'w.zustand(r.merker) == "unavailable")'),
+ ('and spitzen != "unavailable" and re.search', 'and re.search'),
+ ('and spitzen != "unavailable" and re.search(r\'"s" *: *"an"\', spitzen) is None)', 'and spitzen != "unavailable")'),
+ ('re.search(r\'"s" *: *"an"\', spitzen)', 're.search(r\'"s": "an"\', spitzen)'),
+ ('re.search(r\'"s" *: *"an"\', spitzen)', 're.search(r\'"an"\', spitzen)'),
+ ('x["vergessen"].format(sperren=o.sperren, auto=o.auto)', 'x["vergessen"].format(sperren=o.auto, auto=o.sperren)'),
 ]
 
 GLEICHWERTIG = {

@@ -143,6 +143,9 @@ STEUER_ROLLEN = {  # Option → (Feld in steuerung_kern.SteuerRollen, Vorgabe, P
     "st_merker": ("merker", "input_boolean.akku_halten_sperre_eingriff", False),
     "st_bremse": ("bremse", "input_boolean.akku_bremse_eingriff", False),
     "st_handbetrieb": ("handbetrieb", "input_datetime.akku_handbetrieb_bis", False),  # ab 1.56.0 (B-118)
+    # Text-Helfer der Automation „Spitzen kappen ohne Web-Zugang“ (gibt es nur in 1.x): sperrt sie das Entladen, meldet die Steuerung
+    # keine vergessene Sperre (ab 1.79.5, B-261)
+    "st_spitzen": ("spitzen", "input_text.akku_spitzen_modbus_merker", False),
 }
 STEUER_OPTIONEN = {"st_opt_auto": ("auto", "auto"), "st_opt_laden": ("laden", "charge_from_grid"),
                    "st_opt_entladen": ("entladen", "discharge_to_grid"), "st_opt_sperren": ("sperren", "block_discharging")}
@@ -151,7 +154,8 @@ STEUER_BP_EINGABEN = {"mode_entity": "st_modus", "power_entity": "st_leistung", 
                       "duration_entity": "st_dauer", "end_entity": "st_ende", "soc_entity": "st_soc",
                       "storage_mode_entity": "st_steuermodus", "grid_charge_entity": "st_netz_laden",
                       "grid_discharge_entity": "st_netz_entladen", "hold_entity": "st_halten",
-                      "block_marker_entity": "st_merker", "brake_active_entity": "st_bremse", "manual_entity": "st_handbetrieb", "option_auto": "st_opt_auto",
+                      "block_marker_entity": "st_merker", "brake_active_entity": "st_bremse", "manual_entity": "st_handbetrieb",
+                      "peak_memo_entity": "st_spitzen", "option_auto": "st_opt_auto",
                       "option_charge": "st_opt_laden", "option_discharge": "st_opt_entladen", "option_block": "st_opt_sperren",
                       "allowed_users": CONF_STEUER_ERLAUBT}
 

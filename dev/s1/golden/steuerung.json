@@ -1,7 +1,7 @@
 {
  "blueprint_de": "fronius_akku_steuerung.yaml",
  "blueprint_en": "fronius_akku_steuerung_en.yaml",
- "stand": "2a57c9bf938d2db9",
+ "stand": "7673a88cf5cfd76b",
  "szenarien": [
   {
    "name": "1 normal",
@@ -39496,6 +39496,1539 @@
     },
     "spitze": 16.11,
     "soc": 16.108
+   }
+  },
+  {
+   "name": "f1 niemand kennt die Entladesperre: nach gut 6 h einmal gemeldet",
+   "minuten": 800,
+   "welt": {
+    "soc": 50,
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "block_discharging",
+      null
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      21900,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun.",
+      "input_select.akku_modus"
+     ],
+     [
+      21900,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "49.8"
+    },
+    "spitze": 50,
+    "soc": 49.844
+   },
+   "en": {
+    "spur": [
+     [
+      21900,
+      "logbuch",
+      "Battery control",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do.",
+      "input_select.akku_modus"
+     ],
+     [
+      21900,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "49.8"
+    },
+    "spitze": 50,
+    "soc": 49.844
+   }
+  },
+  {
+   "name": "f2 … ohne die Helfer von Laden & Halten",
+   "minuten": 25,
+   "welt": {
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do."
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f3 … kurz vorher wieder frei: nichts",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "extern": [
+     [
+      240,
+      "select.steuermodus",
+      "auto",
+      null
+     ]
+    ],
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "48.9"
+    },
+    "spitze": 50,
+    "soc": 48.906
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "48.9"
+    },
+    "spitze": 50,
+    "soc": 48.906
+   }
+  },
+  {
+   "name": "f4 … Laden & Halten hält: nichts",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f5 … nur der Schalter „Laden & Halten“ ist an: nichts",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "on",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f6 … Laden & Halten löst noch (nur der Merker an): nichts",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f7 … Merker von Laden & Halten nicht lesbar: nichts",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "unavailable",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "unavailable",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "unavailable",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f8 … Schalter „Laden & Halten“ nicht lesbar: gemeldet",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "unavailable",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "unavailable",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "unavailable",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f9 … Spitzenkappen ohne Web-Zugang sperrt: nichts",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_text.akku_spitzen_modbus_merker": "{\"s\": \"an\", \"m\": \"r\", \"w\": 0, \"t\": 1}"
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_spitzen_modbus_merker": "{\"s\": \"an\", \"m\": \"r\", \"w\": 0, \"t\": 1}",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_spitzen_modbus_merker": "{\"s\": \"an\", \"m\": \"r\", \"w\": 0, \"t\": 1}",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f10 … Spitzenkappen ohne Web-Zugang sperrt (ohne Leerzeichen): nichts",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_text.akku_spitzen_modbus_merker": "{\"s\":\"an\"}"
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_spitzen_modbus_merker": "{\"s\":\"an\"}",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_spitzen_modbus_merker": "{\"s\":\"an\"}",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f11 … Spitzenkappen ohne Web-Zugang beobachtet nur: gemeldet",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_text.akku_spitzen_modbus_merker": "{\"s\":\"beob\",\"m\":\"r\",\"w\":0,\"t\":1}"
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_spitzen_modbus_merker": "{\"s\":\"beob\",\"m\":\"r\",\"w\":0,\"t\":1}",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_spitzen_modbus_merker": "{\"s\":\"beob\",\"m\":\"r\",\"w\":0,\"t\":1}",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f12 … Spitzenkappen ohne Web-Zugang ist nicht lesbar: nichts",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_text.akku_spitzen_modbus_merker": "unavailable"
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_spitzen_modbus_merker": "unavailable",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_spitzen_modbus_merker": "unavailable",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f13 … Spitzenkappen ohne Web-Zugang ist noch leer: gemeldet",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_text.akku_spitzen_modbus_merker": "unknown"
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_spitzen_modbus_merker": "unknown",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_spitzen_modbus_merker": "unknown",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f14 … Spitzenkappen ohne Web-Zugang ist aus: gemeldet",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_text.akku_spitzen_modbus_merker": "{\"m\": \"an\", \"s\": \"aus\"}"
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_spitzen_modbus_merker": "{\"m\": \"an\", \"s\": \"aus\"}",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_spitzen_modbus_merker": "{\"m\": \"an\", \"s\": \"aus\"}",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f15 … Handbetrieb: nichts",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-02 07:30:00"
+    },
+    "attrs": {
+     "input_datetime.akku_handbetrieb_bis": {
+      "timestamp": 1796196600.0
+     }
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-02 07:30:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_datetime.akku_handbetrieb_bis": "2026-12-02 07:30:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f16 Wechselrichter kurz weg: zählt neu",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "unavail": [
+     [
+      120,
+      125
+     ]
+    ],
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f17 Laden gesperrt statt Entladen: nichts",
+   "minuten": 25,
+   "welt": {
+    "soc": 50,
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "st": {
+     "select.steuermodus": "block_charging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_charging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_charging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f18 Akku-Modus „Entladen“ …: die Prüfung stellt um, keine Meldung",
+   "minuten": 25,
+   "welt": {
+    "soc": 50,
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "st": {
+     "select.steuermodus": "block_discharging",
+     "input_select.akku_modus": "Entladen"
+    },
+    "attrs": {
+     "input_datetime.akku_ende": {
+      "timestamp": 1796167800.0
+     }
+    },
+    "changed": {
+     "select.steuermodus": -21420,
+     "input_select.akku_modus": -24000
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      1,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „block_discharging“, obwohl der Akku-Modus „Entladen“ ist – auf „discharge_to_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      1,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „block_discharging“, obwohl der Akku-Modus „Entladen“ ist – auf „discharge_to_grid“ gestellt."
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Die Netz-Entladeleistung stand auf 0 W, eingestellt sind 2500 W – neu geschrieben.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Die Netz-Entladeleistung stand auf 0 W, eingestellt sind 2500 W – neu geschrieben."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Entladen",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "discharge_to_grid",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [
+     [
+      1,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      1,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “block_discharging” although the battery mode is “Discharge” – set to “discharge_to_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      1,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “block_discharging” although the battery mode is “Discharge” – set to “discharge_to_grid”."
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The grid discharge power was 0 W, the setting is 2500 W – written again.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The grid discharge power was 0 W, the setting is 2500 W – written again."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Entladen",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "discharge_to_grid",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f18b Akku-Modus nicht lesbar: nichts",
+   "minuten": 25,
+   "welt": {
+    "soc": 50,
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "st": {
+     "select.steuermodus": "block_discharging",
+     "input_select.akku_modus": "unavailable"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "unavailable",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "unavailable",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f19 Neustart in dieser Minute: „start“ meldet nicht",
+   "minuten": 4,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21720
+    }
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   }
+  },
+  {
+   "name": "f20 Ziel ändert sich in diesen 5 Minuten: keine zweite Meldung",
+   "minuten": 25,
+   "welt": {
+    "halten": {
+     "input_boolean.akku_laden_halten": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_bremse_eingriff": "off"
+    },
+    "user_events": [
+     [
+      360,
+      "input_number.akku_ziel",
+      "40",
+      "admin-id"
+     ],
+     [
+      420,
+      "input_number.akku_ladeleistung",
+      "1500",
+      "admin-id"
+     ]
+    ],
+    "soc": 50,
+    "st": {
+     "select.steuermodus": "block_discharging"
+    },
+    "changed": {
+     "select.steuermodus": -21420
+    }
+   },
+   "de": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "fehler",
+      "Akku-Steuerung – Achtung",
+      "Achtung: Das Entladen ist seit 6 Stunden gesperrt (Speicher-Steuermodus „block_discharging“), und die Sperre kommt weder von Laden & Halten noch vom Spitzenkappen. So lange versorgt der Akku das Haus nicht. Ist das nicht gewollt, in der Karte auf „Zurücksetzen“ tippen oder den Steuermodus in fronius_modbus auf „auto“ stellen. Ist es gewollt, ist nichts zu tun."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "1500",
+     "input_number.akku_ziel": "40",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
+   },
+   "en": {
+    "spur": [
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "fehler",
+      "Battery control – warning",
+      "Warning: discharging has been blocked for 6 hours (storage control mode “block_discharging”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “auto” in fronius_modbus. If it is intended, there is nothing to do."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_ende": "2026-11-30 01:00:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "1500",
+     "input_number.akku_ziel": "40",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "0",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_discharging",
+     "sensor.soc": "50.0"
+    },
+    "spitze": 50,
+    "soc": 50
    }
   }
  ]

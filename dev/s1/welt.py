@@ -24,6 +24,7 @@ import importlib
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import re
 import sys
 import types
 from types import SimpleNamespace
@@ -50,6 +51,7 @@ E = dict(modus="input_select.akku_modus", leistung="input_number.akku_ladeleistu
          netz_laden="number.netz_laden", netz_entladen="number.netz_entladen", halten="input_boolean.akku_laden_halten",
          merker="input_boolean.akku_halten_sperre_eingriff", bremse="input_boolean.akku_bremse_eingriff",
          handbetrieb="input_datetime.akku_handbetrieb_bis")  # ab 1.56.0 (B-118); in der Welt nur, wenn ein Szenario ihn setzt
+E["spitzen"] = "input_text.akku_spitzen_modbus_merker"  # ab 1.79.5 (B-261), ebenso
 SKRIPT = "script.reset_charging"
 OPTIONEN = ("auto", "charge_from_grid", "discharge_to_grid", "block_discharging", "block_charging", "pv_charge_limit")
 
@@ -427,13 +429,14 @@ class BlueprintAusfuehrer:
                            grid_charge_entity=r["netz_laden"], grid_discharge_entity=r["netz_entladen"], option_auto="auto",
                            option_charge="charge_from_grid", option_discharge="discharge_to_grid", hold_entity=r["halten"],
                            block_marker_entity=r["merker"], brake_active_entity=r["bremse"], option_block="block_discharging",
-                           manual_entity=r.get("handbetrieb") or "",
+                           manual_entity=r.get("handbetrieb") or "", peak_memo_entity=r.get("spitzen") or "",
                            auto_actions=[{"action": skript}] if skript else [], allowed_users=erlaubt,
                            notify_actions=[{"action": "notify.handy", "data": {"title": "{{ title }}", "message": "{{ message }}",
                                                                                  "anlass": "{{ anlass }}"}}])
         self.BLUE = self._resolve({k: v for k, v in self.D.items() if k != "blueprint"})
         self.env = jinja2.Environment(extensions=["jinja2.ext.loopcontrols"])
         self.env.from_string = functools.lru_cache(None)(self.env.from_string)  # jede Vorlage nur einmal übersetzen
+        self.env.tests["search"] = lambda v, muster: re.search(muster, str(v)) is not None  # wie in Home Assistant
         self.env.filters["float"] = self._flt
         self.env.filters["int"] = lambda v, d=0: int(self._flt(v, d))
         self.env.filters["round"] = self._rnd

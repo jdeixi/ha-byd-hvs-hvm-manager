@@ -188,12 +188,14 @@
               "st_halten": "Schalter „Laden & Halten“",
               "st_merker": "Merker „hält über Entladesperre“ (intern)",
               "st_bremse": "Merker „Lade-Bremse greift ein“ (intern)",
-              "st_handbetrieb": "Handbetrieb bis (freiwillig)"
+              "st_handbetrieb": "Handbetrieb bis (freiwillig)",
+              "st_spitzen": "Merker „Spitzen kappen ohne Web-Zugang“ (freiwillig)"
             },
             "data_description": {
               "st_modus": "Hier musst du nichts ändern. Leer = der Helfer, den die Karte anlegt.",
               "st_halten": "Hält „Laden & Halten“ über die Entladesperre, stellt die Steuerung am Ende von „Laden aus Netz“ direkt auf „Entladen sperren“.",
-              "st_handbetrieb": "Bis zu dieser Zeit stellt die Steuerung Speicher-Steuermodus und Netz-Lade-/Entladeleistung nicht zurück, damit du von Hand probieren kannst. Akku-Modus, Ziel, Höchstdauer und die anderen Funktionen laufen weiter. Ohne den Helfer gibt es keinen Handbetrieb."
+              "st_handbetrieb": "Bis zu dieser Zeit stellt die Steuerung Speicher-Steuermodus und Netz-Lade-/Entladeleistung nicht zurück, damit du von Hand probieren kannst. Akku-Modus, Ziel, Höchstdauer und die anderen Funktionen laufen weiter. Ohne den Helfer gibt es keinen Handbetrieb.",
+              "st_spitzen": "Nur, wenn diese Automation von 1.x noch läuft: Solange sie das Entladen sperrt, meldet die Steuerung keine vergessene Sperre. Fehlt der Helfer, ändert sich nichts."
             }
           },
           "erweitert": {
