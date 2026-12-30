@@ -104,7 +104,7 @@
       },
       "warnungen": {
         "title": "Cell and early warning",
-        "description": "**Cell warning:** tells you when a cell drops too low, the cells drift too far apart or the BMS has an error.\n\n**Early warning:** checks once a day whether a module is getting weaker or the battery is losing capacity.\n\n**Observe** sends nothing. The sensors show what would have been sent. Only **Active** sends messages. Then try the button “Test push” on the device page.\n\n**Only when moving from 1.x:** Switch off the old automations “BYD battery – cell warning” and “– early warning” first. Otherwise every message arrives twice.",
+        "description": "**Cell warning:** tells you when a cell drops too low, the cells drift too far apart, the BMS has an error or no values arrive from the battery for 30 minutes.\n\n**Early warning:** checks once a day whether a module is getting weaker or the battery is losing capacity.\n\n**Observe** sends nothing. The sensors show what would have been sent. Only **Active** sends messages. Then try the button “Test push” on the device page.\n\n**Only when moving from 1.x:** Switch off the old automations “BYD battery – cell warning” and “– early warning” first. Otherwise every message arrives twice.",
         "data": {
           "zellwarnung_stufe": "Cell warning",
           "fruehwarnung_stufe": "Early warning",
@@ -948,7 +948,7 @@
       },
       "wr_steuern": {
         "title": "Control {wr}",
-        "description": "**Controlling is new and has hardly been tried out yet.** With the ticks 2.0 may write to the {wr} by itself, but only commands that the device test has shown on exactly this device.\n\n**With all ticks 2.0 may:** {belegt}\n\n**Highest power:** {hoechstens}\n\n**Still missing:**\n\n{fehlt}\n\nThe modes “PV charge limit”, “Discharge limit” and “Charge and discharge limit” are not available here yet.\n\n**Afterwards:** By hand you control with the selection “{wr} storage control mode”. Set battery control to “Observe only” for this. On “Active” it checks every 5 minutes and ends such charging or discharging again. If battery control itself should write to the {wr}, set the stage in the dialog “Battery control” to “Active”. As soon as you set or remove the first two ticks, it goes back from “Active” to “Observe only”. Charge & hold, the schedule and the other functions write nothing to the {wr} for now.\n\n**Full charge:** By hand, charging from the grid ends at 95 % on the Kostal and at 90 % on the SMA. With the last tick 2.0 may charge to 100 % at night every few weeks. You start the first run yourself with the button “Start full charge now (stay with it)” and stay with it. Last run that went to the end: {voll}.\n\n**Stop at once:** button “Stop {wr} control now”. The sensor “{wr} control” shows what 2.0 is doing.",
+        "description": "**Controlling is new and has hardly been tried out yet.** Please get in touch in the Photovoltaikforum (in German) or on GitHub before you set the first two ticks. With the ticks 2.0 may write to the {wr} by itself, but only commands that the device test has shown on exactly this device.\n\n**With all ticks 2.0 may:** {belegt}\n\n**Highest power:** {hoechstens}\n\n**Still missing:**\n\n{fehlt}\n\nThe modes “PV charge limit”, “Discharge limit” and “Charge and discharge limit” are not available here yet.\n\n**Afterwards:** By hand you control with the selection “{wr} storage control mode”. Set battery control to “Observe only” for this. On “Active” it checks every 5 minutes and ends such charging or discharging again. If battery control itself should write to the {wr}, set the stage in the dialog “Battery control” to “Active”. As soon as you set or remove the first two ticks, it goes back from “Active” to “Observe only”. Charge & hold, the schedule and the other functions write nothing to the {wr} for now.\n\n**Full charge:** By hand, charging from the grid ends at 95 % on the Kostal and at 90 % on the SMA. With the last tick 2.0 may charge to 100 % at night every few weeks. You start the first run yourself with the button “Start full charge now (stay with it)” and stay with it. Last run that went to the end: {voll}.\n\n**Stop at once:** button “Stop {wr} control now”. The sensor “{wr} control” shows what 2.0 is doing.",
         "data": {
           "wr_steuern_erlaubt": "2.0 may control this battery",
           "wr_steuern_allein": "Nothing else controls the battery",
@@ -1242,6 +1242,18 @@
           "name_belegt": "Something else now has these old names. The others have been brought back.\n\n{liste}"
         }
       }
+    },
+    "vollladen_ohne_steuerung": {
+      "title": "Full charge: nobody charges from the grid",
+      "description": "The full charge is set to “Active”, but the battery control is not. The full charge then sets the battery mode to “Charge from grid” and reports that it is charging, but nobody switches the inverter.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → set **Battery control** to “Active”. Or set the full charge to “Remind” in the card. This notice then disappears by itself."
+    },
+    "helfer_fehlen": {
+      "title": "Helpers are missing",
+      "description": "A function that is switched on needs these helpers, but they do not exist in Home Assistant:\n\n{helfer_liste}\n\nWithout them the function does not work properly. If, for example, the end of the battery control is missing, the maximum duration counts as over right away.\n\n**How to fix it:** “BYD battery” dashboard → **Control** tab → **Show** → **Create**. If you have helpers of your own, choose them at the function: Settings → Devices & services → BYD HVS/HVM Manager → Configure.\n\nThis notice disappears by itself as soon as the helpers are there."
+    },
+    "akku_weg": {
+      "title": "Battery not reachable",
+      "description": "For more than {minuten} minutes byd_hvs has not delivered any values from the battery. Until then there is no cell warning, the daily archive gets a gap, and some control functions wait.\n\n**How to fix it:** check the network cable and whether the battery is switched on. Close Be Connect and other programs that query the battery. If the battery has a new address, enter it at [byd_hvs]({l_byd}).\n\nThis notice disappears by itself as soon as values arrive again."
     }
   },
   "entity": {

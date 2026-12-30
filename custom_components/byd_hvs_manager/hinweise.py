@@ -20,6 +20,11 @@ Gegen Fehlalarm:
   byd_hvs ist deaktiviert und keiner mit derselben Kennung lebt; nur wenn byd_hvs lebt und Modul-Sensoren da sind.
 - „Zwei verschiedene Ladestand-Sensoren“ (ab 2.0.0b22): Das Ausgleichs-Halten liest einen anderen Ladestand als die
   Akku-Steuerung. Mit und ohne „Ziel selbst suchen“ ist die Folge verschieden, darum zwei Texte.
+- „Vollladen: niemand lädt“ (ab 2.0.0b26): Vollladen „Aktiv“ im Dialog und in der Karte, aber weder die Akku-Steuerung von 2.0
+  („Aktiv“) noch eine alte Automation. Nicht am eigenen Kostal oder SMA.
+- „Helfer fehlen“ (ab 2.0.0b26): nur Pflicht-Helfer einer eingeschalteten Funktion, deren Stufe in der Karte nicht „Aus“ ist.
+- „Akku nicht erreichbar“ (ab 2.0.0b26): byd_hvs liefert seit 30 Minuten keinen einzigen Wert. Die Zeit misst warnungen.py; es
+  schickt die Meldung, wenn die Zellwarnung auf „Aktiv“ steht.
 
 „Ignorieren“ bleibt: Home Assistant vergisst es, sobald ein Hinweis gelöscht wird. Beim bloßen Neuladen der Integration
 (z. B. nach „Konfigurieren“) bleiben die Hinweise deshalb stehen; entfernt werden sie, wenn die Ursache weg ist oder die
@@ -41,6 +46,7 @@ from homeassistant.helpers.start import async_at_started
 
 from . import pruefung
 from .const import BYD_DOMAIN, DOMAIN
+from .warnungen_kern import AUSFALL_MIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -105,6 +111,12 @@ class Hinweise:
         self._spaeter(ENTPRELLEN_S)
 
     @callback
+    def anstossen(self) -> None:
+        """Etwas hat sich geändert, das keiner der Auslöser sieht (Akku nicht erreichbar oder wieder da)."""
+        if self._unsubs:
+            self._spaeter(0)
+
+    @callback
     def _spaeter(self, sekunden: int) -> None:
         """Prüfung in so vielen Sekunden – nie vor der ersten Frist; eine schon früher angesetzte bleibt stehen."""
         jetzt = self.hass.loop.time()
@@ -162,6 +174,9 @@ class Hinweise:
                                               "ausgleich_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.ausgleich_doppelt),
                                               "knoepfe_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.knoepfe_doppelt),
                                               "woche_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.woche_doppelt),
+                                              # ab 2.0.0b26 (Z-175): je Zeile ein Helfer
+                                              "helfer_liste": "\n".join(f"- `{eid}`" for _opt, eid in b.helfer_fehlen),
+                                              "minuten": str(AUSFALL_MIN),
                                               **pruefung.links(self.hass)})
                 if key not in self.aktiv:
                     _LOGGER.info("Hinweis unter Reparaturen: %s", key)

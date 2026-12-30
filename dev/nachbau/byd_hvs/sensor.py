@@ -11,6 +11,7 @@ UIDS = {"turm_soc": "hvs_soc_diagnosis_1"}
 
 class Wert(SensorEntity):
     _attr_should_poll = False
+    available = property(lambda self: not self._d.get("weg"))
 
     def __init__(self, daten, key):
         self._d, self._k = daten, key
@@ -27,6 +28,7 @@ class Wert(SensorEntity):
 
 class Modul(SensorEntity):
     _attr_should_poll = False
+    available = property(lambda self: not self._d.get("weg"))
 
     def __init__(self, daten, t, m):
         self._d, self._key = daten, f"{t}.{m}"

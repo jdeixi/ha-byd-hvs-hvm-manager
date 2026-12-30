@@ -187,6 +187,7 @@ Eine echte Warnung steht zusätzlich als Meldung in Home Assistant (Glocke), fal
 | eine Zelle ist zu tief | unter 2,80 V, 1 Minute lang |
 | die Spreizung ist zu groß | über 350 mV, 10 Minuten lang |
 | das BMS meldet einen Fehler | nach 2 Minuten |
+| vom Akku kommen gar keine Werte | nach 30 Minuten, fest |
 
 | Frühwarnung prüft einmal am Tag (09:00) | Vorgabe |
 |---|---|
@@ -789,6 +790,8 @@ laden, ins Netz entladen, Entladen sperren, Laden sperren. Ohne die Häkchen unt
 das Netzladen, am anderen rund 20 Minuten lang Laden aus dem Netz, Entladen und „Entladen sperren“. An einem echten
 Kostal lief noch nichts. Bleib beim ersten Mal dabei.
 
+**Melde dich bitte vorher im Photovoltaikforum oder auf GitHub,** bevor du die ersten beiden Häkchen setzt.
+
 **Voraussetzungen:**
 
 - **Der richtige Wechselrichter:** ein Kostal Plenticore plus der ersten Generation (G1) oder ein SMA Sunny Tripower
@@ -1234,6 +1237,7 @@ verschwinden von selbst, wenn es passt.
 | „Ausgleich unbekannt“ | Balancing-Sensor einschalten, siehe oben. |
 | Werte kommen selten | In der Karte unten **⏱ Abfrage** auf 30 s stellen. |
 | byd_hvs ist zeitweise „nicht verfügbar“ | Be Connect oder einen Logger am PC schließen. |
+| Reparaturen: „Akku nicht erreichbar“ | Seit 30 Minuten kommt kein Wert. Netzwerkkabel, Strom und Adresse des Akkus prüfen. 2.0 merkt das erst mit byd_hvs ab 0.9.0. |
 | Kennzahl-Sensoren liefern nichts mehr | Alte Einträge aus 1.x blockieren den Namen. Reparaturen nennt sie: Sensor öffnen → ⚙ → **Löschen**. Die Integration legt ihn neu an, der Verlauf läuft weiter. |
 | Trend ist leer | Er füllt sich ab dem Einrichten, ein Punkt je Tag. |
 | „Tag abspielen“ geht nur 10 Tage zurück | Ältere Tage kommen aus dem Archiv. Zeigt der Sensor „Tagesarchiv“ gestern? |

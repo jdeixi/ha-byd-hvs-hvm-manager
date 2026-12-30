@@ -804,9 +804,10 @@ Assistant **Logbuch**).
 | Problem | Lösung |
 |---|---|
 | Reiter „Steuerung“ fehlt | fronius_modbus einrichten (im Test auch Kostal oder SMA) und die Seite neu laden. |
-| „Helfer des Pakets fehlen“ | Als Admin **Ansehen → Anlegen**. |
+| „Helfer des Pakets fehlen“, oder unter Reparaturen „Helfer fehlen“ | Als Admin **Ansehen → Anlegen**. |
 | Der Dialog lässt sich nicht speichern | Ein Feld ist leer. Die Meldung sagt, welches. |
 | Knöpfe der Karte ändern nichts am Wechselrichter | Menü → Akku-Steuerung: Stufe „Aktiv“? |
+| Reparaturen: „Vollladen: niemand lädt aus dem Netz“ | Das Vollladen steht auf „Aktiv“, die Akku-Steuerung nicht. Sie muss auch auf „Aktiv“, sonst schaltet niemand den Wechselrichter um. |
 | „2.0 beobachtet nur – alte Automation an“ | Die alte Automation aus 1.x ausschalten. |
 | „Laden aus Netz“ endet sofort | Das Ziel liegt unter dem Ladestand, oder die Höchstdauer ist zu kurz. |
 | „Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf …“ | Ein zweites Programm schreibt über Modbus. Eines der beiden abschalten. |

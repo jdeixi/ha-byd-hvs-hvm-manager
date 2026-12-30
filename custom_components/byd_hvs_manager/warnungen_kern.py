@@ -275,6 +275,51 @@ def zell_meldung(grund: str, lang: str, *, zelle: str, tief: str, spreizung: str
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# Akku nicht erreichbar (Z-181, nur in 2.0)
+
+AUSFALL_MIN = 30  # byd_hvs fragt mehrmals in der Minute; ein Neustart von HA oder ein Update des Akkus dauert kürzer
+
+
+class Ausfall:
+    """Wie lange kommen schon keine Werte? Einzelne Fehlabfragen und ein Neustart von HA zählen nicht."""
+
+    def __init__(self) -> None:
+        self.seit: datetime | None = None
+        self.lange = False
+
+    def werte(self, jetzt: datetime, da: bool | None) -> bool:
+        """``da``: False = kein einziger Wert, None = nicht prüfbar. True genau einmal je Ausfall: wenn die Zeit um ist."""
+        if da is not False:
+            self.seit, self.lange = None, False
+            return False
+        if self.seit is None:
+            self.seit = jetzt
+        if self.lange or jetzt - self.seit < timedelta(minutes=AUSFALL_MIN):
+            return False
+        self.lange = True
+        return True
+
+
+AUSFALL_TEXTE = {
+    "de": {
+        "titel": "Akku: nicht erreichbar",
+        "text": "Seit {minuten} Minuten kommen keine Werte vom Akku. Prüfe seine Netzwerkverbindung und ob er eingeschaltet ist. "
+                "So lange gibt es keine Zellwarnung.",
+    },
+    "en": {
+        "titel": "Battery: not reachable",
+        "text": "No values from the battery for {minuten} minutes. Check its network connection and whether it is switched on. "
+                "Until then there is no cell warning.",
+    },
+}
+
+
+def ausfall_meldung(lang: str) -> tuple[str, str]:
+    t = texte(AUSFALL_TEXTE, __name__, lang)
+    return t["titel"], t["text"].format(minuten=AUSFALL_MIN)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # Frühwarnung
 
 

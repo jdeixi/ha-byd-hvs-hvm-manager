@@ -791,9 +791,10 @@ First look under **Settings → Repairs** and on the **Activity** page (**Logboo
 | Problem | Solution |
 |---|---|
 | The "Control" tab is missing | Set up fronius_modbus (in the test also Kostal or SMA) and reload the page. |
-| "Helpers of the package missing" | As an admin **Show → Create**. |
+| "Helpers of the package missing", or "Helpers are missing" under Repairs | As an admin **Show → Create**. |
 | The dialog cannot be saved | A field is empty. The message says which one. |
 | Buttons in the card change nothing on the inverter | Menu → Battery control: is it "Active"? |
+| Repairs: "Full charge: nobody charges from the grid" | The full charge is on "Active", the battery control is not. It has to be on "Active" too, otherwise nobody switches the inverter. |
 | "2.0 only observes – old automation on" | Switch off the old automation from 1.x. |
 | "Charge from grid" ends at once | The target is below the state of charge, or the maximum duration is too short. |
 | Message: the storage control mode was back right after the correction | A second program writes via Modbus. Switch one of them off. |

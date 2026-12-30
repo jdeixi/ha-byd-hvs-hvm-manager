@@ -186,6 +186,7 @@ A real warning also appears as a notification in Home Assistant (bell), in case 
 | a cell is too low | below 2.80 V for 1 minute |
 | the spread is too large | above 350 mV for 10 minutes |
 | the BMS reports an error | after 2 minutes |
+| no values at all arrive from the battery | after 30 minutes, fixed |
 
 | The early warning checks once a day (09:00) | Default |
 |---|---|
@@ -786,6 +787,8 @@ discharge to the grid, block discharging, block charging. Without the ticks belo
 charging from the grid ran briefly, on the other, charging from the grid, discharging and "Block discharging" ran for
 about 20 minutes. On a real Kostal nothing has run yet. Be there yourself the first time.
 
+**Please get in touch in the Photovoltaikforum (in German) or on GitHub** before you set the first two ticks.
+
 **What you need:**
 
 - **The right inverter:** a first-generation Kostal Plenticore plus (G1) or an SMA Sunny Tripower Smart Energy (STP5.0
@@ -1226,6 +1229,7 @@ once it is right.
 | "Balancing unknown" | Enable the balancing sensor, see above. |
 | Values arrive rarely | Set **⏱ Polling** at the bottom of the card to 30 s. |
 | byd_hvs is "unavailable" at times | Close Be Connect or a logger on the PC. |
+| Repairs: "Battery not reachable" | No value has arrived for 30 minutes. Check the network cable, power and address of the battery. 2.0 only notices this with byd_hvs 0.9.0 or later. |
 | Key figure sensors no longer deliver anything | Old entries from 1.x block the name. Repairs lists them: open the sensor → ⚙ → **Delete**. The integration creates it again, and the history carries on. |
 | The trend is empty | It fills up from the day of setup, one point per day. |
 | "Play back a day" only goes back 10 days | Older days come from the archive. Does the sensor "Daily archive" show yesterday? |

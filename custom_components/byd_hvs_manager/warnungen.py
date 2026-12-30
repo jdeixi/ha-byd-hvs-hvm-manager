@@ -13,6 +13,9 @@ Ersetzt die Blueprints „BYD-Akku – Zellwarnung“ und „– Frühwarnung“
   Blueprints). Fehlt der Dienst oder schlägt er fehl, kommt die Meldung in HA, dazu ein Hinweis unter „Reparaturen“ –
   eine Warnung geht nie verloren. In Home Assistant steht sie ab 2.0.0b18 immer, denn die Companion-App meldet einen
   Fehlschlag nicht zurück. Der Knopf „Test-Push“ nimmt denselben Weg, nur ohne diese zweite Meldung.
+- **Akku nicht erreichbar** (Z-181): Liefert byd_hvs 30 Minuten lang keinen einzigen Wert, steht es unter „Reparaturen“
+  (pruefung.py). Steht die Zellwarnung auf „Aktiv“, kommt dazu einmal je Ausfall eine Meldung an dasselbe Ziel: So lange
+  kann es keine Zellwarnung geben. Sind die Werte wieder da, verschwinden Hinweis und Meldung in Home Assistant von selbst.
 - **Sperrzeit und Wiederholzeit** liegen im Speicher (``.storage/byd_hvs_manager.warnungen``) und überstehen
   einen Neustart, wie ``last_triggered`` einer Automation.
 """
@@ -20,7 +23,7 @@ Ersetzt die Blueprints „BYD-Akku – Zellwarnung“ und „– Frühwarnung“
 from __future__ import annotations
 
 from dataclasses import fields
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import partial
 import logging
 import re
@@ -29,12 +32,13 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
-from homeassistant.helpers.event import async_track_point_in_time, async_track_state_change_event, async_track_time_change
+from homeassistant.helpers.event import (async_track_point_in_time, async_track_state_change_event, async_track_time_change,
+                                         async_track_time_interval)
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from . import warnungen_kern as K
+from . import pruefung, warnungen_kern as K
 from .const import (BYD_DOMAIN, CONF_FRUEH_STUFE, CONF_WARN_LINK, CONF_WARN_ZIEL, CONF_ZELL_STUFE, DOMAIN, FRUEH_OPTIONEN,
                     STUFE_AKTIV, STUFE_AUS, STUFE_DEFAULT, STUFEN, WARN_SEITENLEISTE, ZELL_OPTIONEN)
 from .push import FRIST_WARNUNG_S, async_push
@@ -45,7 +49,9 @@ _LOGGER = logging.getLogger(__name__)
 
 ZELL, FRUEH = "zellwarnung", "fruehwarnung"
 STUFE_OPTION = {ZELL: CONF_ZELL_STUFE, FRUEH: CONF_FRUEH_STUFE}
-MELDUNG_ID = {ZELL: f"{DOMAIN}_zellwarnung", FRUEH: f"{DOMAIN}_fruehwarnung", "test": f"{DOMAIN}_test"}
+MELDUNG_ID = {ZELL: f"{DOMAIN}_zellwarnung", FRUEH: f"{DOMAIN}_fruehwarnung", "test": f"{DOMAIN}_test",
+              "ausfall": f"{DOMAIN}_ausfall"}
+AUSFALL_TAKT = timedelta(minutes=1)
 ISSUE_PUSH = "push_fehlt"
 # Sensoren von byd_hvs: unique_id byd_<Seriennummer>_<Name>
 _BYD_UID = {"fehler": "error_number", "fehler_text": "error_string", "soc": "soc"}
@@ -77,6 +83,8 @@ class Warnungen:
         # was zuletzt gemeldet wurde (bzw. bei „beobachten“ gemeldet worden wäre) – für die Sensoren
         self.letzte: dict[str, dict[str, Any] | None] = {ZELL: None, FRUEH: None}
         self.frueh_pruefung: dict[str, Any] | None = None
+        self.ausfall = K.Ausfall()
+        self._ausfall_gemeldet = False  # gespeichert: Nach einem Neustart mitten im Ausfall kommt die Meldung nicht noch einmal
         self._zell_zuletzt: datetime | None = None
         self._ids: dict[str, str] = {}
         self._listeners: list = []
@@ -107,13 +115,15 @@ class Warnungen:
         self.frueh_zuletzt = _zeit(d.get("frueh_zuletzt"))
         self.letzte = {ZELL: d.get("zell_letzte"), FRUEH: d.get("frueh_letzte")}
         self.frueh_pruefung = d.get("frueh_pruefung")
+        self._ausfall_gemeldet = d.get("ausfall_gemeldet") is True
 
     @callback
     def _speichern(self) -> None:
         z = self.zell.zuletzt if self.zell else self._zell_zuletzt
         self._store.async_delay_save(lambda: {
             "zell_zuletzt": z.isoformat() if z else None, "frueh_zuletzt": self.frueh_zuletzt.isoformat() if self.frueh_zuletzt else None,
-            "zell_letzte": self.letzte[ZELL], "frueh_letzte": self.letzte[FRUEH], "frueh_pruefung": self.frueh_pruefung}, 1)
+            "zell_letzte": self.letzte[ZELL], "frueh_letzte": self.letzte[FRUEH], "frueh_pruefung": self.frueh_pruefung,
+            "ausfall_gemeldet": self._ausfall_gemeldet}, 1)
 
     # --- Einstellungen ---
 
@@ -151,6 +161,7 @@ class Warnungen:
         self._unsubs.append(self.kennzahlen.add_listener(self._kennzahlen_neu))
         self._unsubs.append(self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._register_geaendert))
         self._pruefzeit_planen()
+        self._unsubs.append(async_track_time_interval(self.hass, self._ausfall_pruefen, AUSFALL_TAKT))
 
     @callback
     def async_stop(self) -> None:
@@ -279,6 +290,28 @@ class Warnungen:
         if n is not None:
             self._unsub_frist = async_track_point_in_time(self.hass, self._frist, n)
 
+    # --- Akku nicht erreichbar (Z-181) ---
+
+    @callback
+    def _ausfall_pruefen(self, _now: datetime) -> None:
+        da = pruefung.akku_da(self.hass)
+        war_lange = self.ausfall.lange
+        neu = self.ausfall.werte(dt_util.utcnow(), da)
+        if neu:
+            _LOGGER.warning("Akku nicht erreichbar: seit %d Minuten keine Werte von byd_hvs", K.AUSFALL_MIN)
+            if not self._ausfall_gemeldet and self.stufe(ZELL) == STUFE_AKTIV:
+                self._ausfall_gemeldet = True
+                self._speichern()
+                self.entry.async_create_background_task(
+                    self.hass, self.async_senden(*K.ausfall_meldung(self.lang), MELDUNG_ID["ausfall"], auch_hier=True), f"{DOMAIN} Ausfall")
+        elif da and self._ausfall_gemeldet:  # wieder da: Die Meldung in Home Assistant gilt nicht mehr
+            self._ausfall_gemeldet = False
+            self._speichern()
+            self.entry.async_create_background_task(self.hass, self.hass.services.async_call(
+                "persistent_notification", "dismiss", {"notification_id": MELDUNG_ID["ausfall"]}), f"{DOMAIN} Ausfall vorbei")
+        if self.ausfall.lange is not war_lange and (h := getattr(self.entry.runtime_data, "hinweise", None)) is not None:
+            h.anstossen()
+
     # --- Frühwarnung ---
 
     @callback
@@ -359,6 +392,8 @@ class Warnungen:
         return {"stufen": {a: self.stufe(a) for a in (ZELL, FRUEH)}, "gestartet": self._gestartet,
                 "zell_zuletzt": self.zell.zuletzt.isoformat() if self.zell and self.zell.zuletzt else None,
                 "frueh_zuletzt": self.frueh_zuletzt.isoformat() if self.frueh_zuletzt else None,
+                "ausfall": {"seit": self.ausfall.seit.isoformat() if self.ausfall.seit else None, "lange": self.ausfall.lange,
+                            "gemeldet": self._ausfall_gemeldet},
                 "naechste_frist": (n.isoformat() if self.zell and (n := self.zell.naechste()) else None),
                 "einstellungen": {"zell": {f.name: getattr(self._ze, f.name) for f in fields(self._ze)},
                                   "frueh": {f.name: getattr(self._fe, f.name) for f in fields(self._fe)}},

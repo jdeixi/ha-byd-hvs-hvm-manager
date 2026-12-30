@@ -20,6 +20,9 @@ Pakets lesen diese Sensoren.
 
 Ab 2.0 (Z-038): Steht die Zell- oder Frühwarnung von 2.0 auf „Aktiv“ und läuft noch eine alte Warn-Automation derselben
 Art (``altbestand.alte_warnungen``), kommt jede Meldung doppelt → Hinweis mit der Liste. Ändert und löscht nichts.
+
+Ab 2.0.0b26 dazu: Das Vollladen steht auf „Aktiv“, aber niemand lädt (Z-123); einer eingeschalteten Funktion fehlt ein
+Helfer (Z-175, ``fehlende_helfer.py``); byd_hvs liefert seit längerem keine Werte (Z-181, die Zeit misst ``warnungen.py``).
 """
 
 from __future__ import annotations
@@ -32,10 +35,11 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
-from . import adresse as akku_adresse, altbestand
+from . import adresse as akku_adresse, altbestand, fehlende_helfer
 from .meldetexte import Meldetext
 from .recorder_lesen import dialekt
 from .sprachen import logsprache
+from .vollladen import ohne_steuerung
 from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE,
                     CONF_ENTLADE_BREMSE_STUFE, CONF_LADE_BREMSE_STUFE, CONF_LADESPERRE_STUFE, CONF_STEUER_STUFE,
                     CONF_LADE_GRENZE_STUFE, LADE_GRENZE_ROLLEN,
@@ -87,13 +91,16 @@ LASTSPITZEN_ZAEHLT_NICHT = "lastspitzen_zaehlt_nicht"  # ab 2.0, Baustein 4: Mon
 AUSGLEICH_SENSOR = "ausgleich_sensor"  # ab 2.0.0b22: „Ziel selbst suchen“ liest einen anderen Ladestand als die Steuerung
 AUSGLEICH_SENSOR_FEST = "ausgleich_sensor_fest"  # ab 2.0.0b22: dasselbe ohne Suche (1.x B-226)
 VOLLLADEN_HAENGT = "vollladen_haengt"  # ab 2.0, Baustein 2: Vollladen läuft (Eingriff an), niemand stellt die Werte zurück
+VOLLLADEN_OHNE_STEUERUNG = "vollladen_ohne_steuerung"  # ab 2.0.0b26 (Z-123): niemand führt „Laden aus Netz“ aus
+HELFER_FEHLEN = "helfer_fehlen"  # ab 2.0.0b26 (Z-175)
+AKKU_WEG = "akku_weg"  # ab 2.0.0b26 (Z-181): seit AUSFALL_MIN Minuten keine Werte
 HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VERWAIST, KOPF_AUS, WARN_DOPPELT, STEUER_DOPPELT,
             HALTEN_DOPPELT, HALTEN_OHNE_STEUERUNG, LADESPERRE_DOPPELT, LADE_BREMSE_DOPPELT, LADE_BREMSE_HAENGT,
             ENTLADE_BREMSE_DOPPELT, ENTLADE_BREMSE_HAENGT, VOLLLADEN_DOPPELT, VOLLLADEN_HAENGT, SANFT_DOPPELT,
             ZEITPLAN_DOPPELT, NETZZIEL_DOPPELT, NETZZIEL_HAENGT, LASTSPITZEN_DOPPELT, LASTSPITZEN_HAENGT,
             LASTSPITZEN_ZAEHLT_NICHT, RESERVE_DOPPELT, RESERVE_HAENGT, WINTER_DOPPELT, WINTER_HAENGT, KALIB_DOPPELT,
             KALIB_HAENGT, AUSGLEICH_DOPPELT, AUSGLEICH_HAENGT, KNOEPFE_DOPPELT, WOCHE_DOPPELT, LADE_GRENZE_DOPPELT,
-            LADE_GRENZE_HAENGT, AUSGLEICH_SENSOR, AUSGLEICH_SENSOR_FEST)
+            LADE_GRENZE_HAENGT, AUSGLEICH_SENSOR, AUSGLEICH_SENSOR_FEST, VOLLLADEN_OHNE_STEUERUNG, HELFER_FEHLEN, AKKU_WEG)
 
 JA, NEIN, OFFEN = "✓", "✗", "–"
 
@@ -184,6 +191,12 @@ class Befund:
     # dann lädt sie kurz aus dem Netz, und der Durchgang bricht ab
     ausgleich_sensor: tuple[str, ...] = ()
     ausgleich_sensor_fest: tuple[str, ...] = ()
+    # ab 2.0.0b26 (Z-123): Vollladen steht im Dialog und in der Karte auf „Aktiv“, aber weder die Steuerung von 2.0 („Aktiv“)
+    # noch eine alte Automation „Akku-Steuerung“ führt „Laden aus Netz“ aus
+    vollladen_ohne_steuerung: bool = False
+    # ab 2.0.0b26 (Z-175): (Option, Entitäts-ID) der Pflicht-Helfer, die einer eingeschalteten Funktion fehlen
+    helfer_fehlen: tuple[tuple[str, str], ...] = ()
+    akku_weg: bool = False  # ab 2.0.0b26 (Z-181)
 
     def as_dict(self) -> dict:
         # Automationen nur als Zahl: ihre Namen gehören nicht in die Diagnose
@@ -198,7 +211,8 @@ class Befund:
                 "kalib_doppelt": len(self.kalib_doppelt), "ausgleich_doppelt": len(self.ausgleich_doppelt),
                 "knoepfe_doppelt": len(self.knoepfe_doppelt), "woche_doppelt": len(self.woche_doppelt),
                 "lade_grenze_doppelt": len(self.lade_grenze_doppelt), "ausgleich_sensor": bool(self.ausgleich_sensor),
-                "ausgleich_sensor_fest": bool(self.ausgleich_sensor_fest)}
+                "ausgleich_sensor_fest": bool(self.ausgleich_sensor_fest),
+                "helfer_fehlen": [opt for opt, _eid in self.helfer_fehlen]}  # selbst gewählte IDs können Namen enthalten
 
 
 def db_path(hass: HomeAssistant) -> tuple[str | None, str | None]:
@@ -699,6 +713,70 @@ def halten_ohne_steuerung(hass: HomeAssistant) -> bool:
 
 
 @callback
+def vollladen_ohne_steuerung(hass: HomeAssistant) -> bool:
+    """Vollladen „Aktiv“ (im Dialog und in der Karte), aber niemand stellt beim „Laden aus Netz“ den Wechselrichter um – wie
+    ``halten_ohne_steuerung``. Am eigenen Kostal oder SMA lädt der Wächter selbst oder erinnert nur (Z-218): kein Hinweis."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if (eigen is None or eigen.options.get(CONF_VOLLLADEN_STUFE) != STUFE_AKTIV
+            or eigen.options.get(CONF_STEUER_STUFE) == STUFE_AKTIV):
+        return False
+    o = eigen.options
+    karte = hass.states.get(str(o.get("vl_stufe") or VOLLLADEN_ROLLEN["vl_stufe"][1]))
+    if karte is None or karte.state != "Aktiv" or ohne_steuerung(hass, o):
+        return False
+    alte = altbestand.alte_steuerung(hass)
+    return alte is not None and not alte
+
+
+@callback
+def helfer_fehlen(hass: HomeAssistant) -> tuple[tuple[str, str], ...]:
+    """Pflicht-Helfer, die einer eingeschalteten und laufenden Funktion fehlen (Regeln: fehlende_helfer.py). Ein Helfer, den
+    es nur noch im Register gibt (``restored``), fehlt auch."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    laufzeit = getattr(eigen, "runtime_data", None)
+    if eigen is None or laufzeit is None:
+        return ()
+
+    def zustand(eid: str) -> str | None:
+        st = hass.states.get(eid)
+        return None if st is None or st.attributes.get("restored") else st.state
+
+    an = [name for name in fehlende_helfer.FUNKTIONEN if (t := getattr(laufzeit, name, None)) is not None
+          and t.stufe != STUFE_AUS and t.kern is not None]
+    return fehlende_helfer.fehlende(dict(eigen.options), an, zustand)
+
+
+@callback
+def akku_da(hass: HomeAssistant) -> bool | None:
+    """Liefert byd_hvs gerade Werte (Z-181)? False: Bei einem eingerichteten Eintrag gibt kein einziger aktiver Sensor etwas
+    her, oder byd_hvs hat dort noch keine Sensoren und versucht den Start immer wieder. „Unbekannt“ zählt als Wert. None:
+    byd_hvs ist nicht eingerichtet oder hat keinen aktiven Sensor. byd_hvs meldet Ausfälle erst ab 0.9.0."""
+    register, erg = er.async_get(hass), None
+    for eintrag in hass.config_entries.async_entries(BYD_DOMAIN):
+        if eintrag.disabled_by:
+            continue
+        sensoren = [e.entity_id for e in er.async_entries_for_config_entry(register, eintrag.entry_id)
+                    if e.domain == "sensor" and not e.disabled_by]
+        if not sensoren:
+            if eintrag.state is ConfigEntryState.SETUP_RETRY:
+                return False
+            continue
+        zustaende = (hass.states.get(e) for e in sensoren)
+        if not any(s is not None and s.state != "unavailable" and not s.attributes.get("restored") for s in zustaende):
+            return False
+        erg = True
+    return erg
+
+
+@callback
+def akku_weg(hass: HomeAssistant) -> bool:
+    """byd_hvs liefert schon länger keine Werte (die Zeit misst warnungen.py)."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    warnungen = getattr(getattr(eigen, "runtime_data", None), "warnungen", None)
+    return warnungen is not None and warnungen.ausfall.lange
+
+
+@callback
 def pruefen(hass: HomeAssistant) -> Befund:
     """Der Stand jetzt. Ändert nichts."""
     eintraege = [e for e in hass.config_entries.async_entries(BYD_DOMAIN) if not e.disabled_by]
@@ -712,7 +790,8 @@ def pruefen(hass: HomeAssistant) -> Befund:
               "lade_bremse_haengt": lade_bremse_haengt(hass), "entlade_bremse_doppelt": entlade_bremse_doppelt(hass),
               "entlade_bremse_haengt": entlade_bremse_haengt(hass), "vollladen_doppelt": vollladen_doppelt(hass),
               "lade_grenze_doppelt": lade_grenze_doppelt(hass), "lade_grenze_haengt": lade_grenze_haengt(hass),
-              "vollladen_haengt": vollladen_haengt(hass),
+              "vollladen_haengt": vollladen_haengt(hass), "vollladen_ohne_steuerung": vollladen_ohne_steuerung(hass),
+              "helfer_fehlen": helfer_fehlen(hass), "akku_weg": akku_weg(hass),
               "sanft_doppelt": sanft_doppelt(hass),
               "zeitplan_doppelt": zeitplan_doppelt(hass),
               "netzziel_doppelt": netzziel_doppelt(hass),
@@ -797,10 +876,14 @@ def hinweise(b: Befund) -> set[str]:
                | ({AUSGLEICH_SENSOR} if b.ausgleich_sensor else set())
                | ({AUSGLEICH_SENSOR_FEST} if b.ausgleich_sensor_fest else set())
                | ({KNOEPFE_DOPPELT} if b.knoepfe_doppelt else set())
-               | ({WOCHE_DOPPELT} if b.woche_doppelt else set()))
+               | ({WOCHE_DOPPELT} if b.woche_doppelt else set())
+               | ({VOLLLADEN_OHNE_STEUERUNG} if b.vollladen_ohne_steuerung else set())
+               | ({HELFER_FEHLEN} if b.helfer_fehlen else set()))
     if not b.byd:
         return {BYD_FEHLT} | doppelt
     out: set[str] = doppelt
+    if b.akku_weg:
+        out.add(AKKU_WEG)
     if b.module == 0:  # byd_hvs liefert Werte, aber keine Modul-Sensoren
         out.add(MODULE_FEHLEN)
     if b.balancing_aus:

@@ -4,6 +4,7 @@ Ein Akku mit 1 Turm, 2 Modulen à 16 Zellen (3300 mV), Fehler 0, Ladestand 50 %.
 byd_TESTSERIAL_<name>, Module byd_TESTSERIAL_tower<t>_module<m> mit Attribut cell_voltages.
 Der Ladestand des Turms (turm_soc, mit Zehnteln) ist unbekannt, bis man ihn setzt.
 Werte setzen: Aktion byd_hvs.nachbau_setzen {werte: {error_number: "5", soc: 40, ...}, zellen: {"1.1": [..16..]}}.
+Akku nicht erreichbar: {weg: true} – alle Sensoren sind „nicht verfügbar“ (wie byd_hvs ab 0.9.0), bis {weg: false}.
 """
 
 import json
@@ -27,6 +28,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async def setzen(call: ServiceCall) -> None:
         daten["werte"].update(call.data.get("werte") or {})
         daten["zellen"].update(call.data.get("zellen") or {})
+        if "weg" in call.data:
+            daten["weg"] = bool(call.data["weg"])
         inhalt = json.dumps({"werte": daten["werte"], "zellen": daten["zellen"]})
         await hass.async_add_executor_job(datei.write_text, inhalt)
         for e in daten["entities"]:
