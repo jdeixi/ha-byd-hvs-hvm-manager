@@ -1,18 +1,18 @@
 {
- "commit": "7ff9eae585f64f6098a914995aa55cb1539dd85d",
- "tag": "v1.79.5",
+ "commit": "4d2dc375b11431325d5e7e936eef35140840b9df",
+ "tag": "",
  "paket": "HA BYD HVS/HVM Logger – Karten",
- "version": "1.79.5",
- "stempel": "c358bfb9f0",
+ "version": "1.79.7",
+ "stempel": "e0e2b533e4",
  "dateien": {
   "akku-bilanz-card.js": "08134ab72ff29cda",
-  "akku-steuerung-card.js": "26e216fb0860bbeb",
-  "akku-zellen-card.js": "d496bef4d232d3ba",
+  "akku-steuerung-card.js": "a0322d9de546489b",
+  "akku-zellen-card.js": "e2e22c2252b92d79",
   "byd-akku-dashboard-card.js": "462b7a2c7786e2a0",
   "dashboard-energiefluss.js": "435f06bf5fc084dc",
   "daten-import-card.js": "d6e80e469935d0c3",
-  "ha-byd-hvs-hvm-logger-blueprints.js": "1822a3d6c54f3da5",
-  "ha-byd-hvs-hvm-logger.js": "588ff9c28fe99723",
+  "ha-byd-hvs-hvm-logger-blueprints.js": "7ba18fa55f2fb569",
+  "ha-byd-hvs-hvm-logger.js": "ecaf729188a0d5a8",
   "haus-grundlast-card.js": "c340c9e7f212ec86",
   "haus-verbraucher-card.js": "5aaf3c20972bb5ad",
   "mppt-heatmap-card.js": "a7f387f709d08c0b",
@@ -21,7 +21,7 @@
   "pv-energiefluss-card.js": "9f85df9f624c4eb2",
   "pv-ertrag-card.js": "e672f9eac07438f5",
   "pv-statistik-card.js": "ad8bb0945437ccb1",
-  "reiter-card.js": "520df954b29f4d56",
+  "reiter-card.js": "d33bb2330a3f8e40",
   "sonnen-vorschau-card.js": "e10e4fe79fe4871d"
  }
 }

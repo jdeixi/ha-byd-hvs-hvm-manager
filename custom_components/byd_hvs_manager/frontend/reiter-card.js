@@ -11,7 +11,7 @@
  * tabs:
  *   - { name: Statistik, id: statistik, card: { type: custom:pv-statistik-card, … } }
  */
-const RC_VERSION = "0.3.1";
+const RC_VERSION = "0.3.2";
 // I18N-START (von tools/i18n_merge.py erzeugt – Texte nur in reiter.i18n.json ändern)
 const RC_I18N = {
   "de":{"card.name":"Reiter","card.desc":"Mehrere Karten mit Reitern zum Umschalten"},
@@ -105,8 +105,9 @@ class ReiterCard extends HTMLElement {
       const b = document.createElement("button");
       b.setAttribute("role", "tab");
       b.dataset.i = i;
-      b.innerHTML = (t.icon ? `<ha-icon icon="${t.icon}"></ha-icon>` : "") + `<span></span>`;
-      b.querySelector("span").textContent = t.name || t.id;
+      // Symbol und Name kommen aus der Dashboard-Konfiguration: nie als HTML einsetzen (B-289)
+      if (t.icon) { const ic = document.createElement("ha-icon"); ic.setAttribute("icon", t.icon); b.appendChild(ic); }
+      const s = document.createElement("span"); s.textContent = t.name || t.id; b.appendChild(s);
       b.addEventListener("click", () => this._choose(i));
       bar.appendChild(b);
     });
