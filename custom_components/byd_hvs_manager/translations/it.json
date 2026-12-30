@@ -188,12 +188,14 @@
               "st_halten": "Interruttore «Carica e mantieni»",
               "st_merker": "Marcatore «mantiene tramite blocco della scarica» (interno)",
               "st_bremse": "Marcatore «Freno di carica interviene» (interno)",
-              "st_handbetrieb": "Modalità manuale fino a (facoltativo)"
+              "st_handbetrieb": "Modalità manuale fino a (facoltativo)",
+              "st_spitzen": "Marcatore «Taglia i picchi senza accesso web» (facoltativo)"
             },
             "data_description": {
               "st_modus": "Qui non serve cambiare nulla. Vuoto = l’helper creato dalla scheda.",
               "st_halten": "Se «Carica e mantieni» mantiene tramite il blocco della scarica, alla fine di «Carica da rete» il controllo passa direttamente a «Blocca la scarica».",
-              "st_handbetrieb": "Fino all’orario impostato nell’helper il controllo non ripristina la modalità di controllo dell’accumulo né la potenza di carica da rete e di scarica in rete, così puoi fare prove a mano. Modalità batteria, obiettivo, durata massima e le altre funzioni continuano normalmente. Senza l’helper non c’è la modalità manuale."
+              "st_handbetrieb": "Fino all’orario impostato nell’helper il controllo non ripristina la modalità di controllo dell’accumulo né la potenza di carica da rete e di scarica in rete, così puoi fare prove a mano. Modalità batteria, obiettivo, durata massima e le altre funzioni continuano normalmente. Senza l’helper non c’è la modalità manuale.",
+              "st_spitzen": "Solo se questa automazione di 1.x è ancora attiva: finché blocca la scarica, il controllo non segnala un blocco dimenticato. Se l’helper manca, non cambia nulla."
             }
           },
           "erweitert": {

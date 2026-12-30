@@ -188,12 +188,14 @@
               "st_halten": "Interruptor «Cargar y mantener»",
               "st_merker": "Marcador «mantiene mediante bloqueo de descarga» (interno)",
               "st_bremse": "Marcador «el freno de carga actúa» (interno)",
-              "st_handbetrieb": "Modo manual hasta (opcional)"
+              "st_handbetrieb": "Modo manual hasta (opcional)",
+              "st_spitzen": "Marcador «Recortar picos sin acceso web» (opcional)"
             },
             "data_description": {
               "st_modus": "Aquí no tienes que cambiar nada. Vacío = el ayudante que crea la tarjeta.",
               "st_halten": "Si «Cargar y mantener» mantiene mediante el bloqueo de descarga, al terminar «Cargar de la red» el control pasa directamente a «Bloquear la descarga».",
-              "st_handbetrieb": "Hasta esa hora, el control no restablece el modo de control del almacenamiento, la potencia de carga de red ni la potencia de descarga a red, para que puedas probar a mano. El modo de batería, el objetivo, la duración máxima y las demás funciones siguen funcionando. Sin este ayudante no hay modo manual."
+              "st_handbetrieb": "Hasta esa hora, el control no restablece el modo de control del almacenamiento, la potencia de carga de red ni la potencia de descarga a red, para que puedas probar a mano. El modo de batería, el objetivo, la duración máxima y las demás funciones siguen funcionando. Sin este ayudante no hay modo manual.",
+              "st_spitzen": "Solo si esta automatización de 1.x sigue funcionando: mientras bloquea la descarga, el control no avisa de un bloqueo olvidado. Si falta el ayudante, no cambia nada."
             }
           },
           "erweitert": {

@@ -188,12 +188,14 @@
               "st_halten": "Prepínač „Nabiť a držať“",
               "st_merker": "Príznak „drží blokovaním vybíjania“ (interný)",
               "st_bremse": "Príznak „brzda nabíjania zasahuje“ (interný)",
-              "st_handbetrieb": "Ručný režim do (voliteľné)"
+              "st_handbetrieb": "Ručný režim do (voliteľné)",
+              "st_spitzen": "Príznak „Orezávať špičky bez webového prístupu“ (voliteľné)"
             },
             "data_description": {
               "st_modus": "Tu nemusíte nič meniť. Prázdne = pomocník, ktorého vytvorí karta.",
               "st_halten": "Ak „Nabiť a držať“ drží blokovaním vybíjania, riadenie na konci režimu „Nabíjať zo siete“ prepne priamo na „Blokovať vybíjanie“.",
-              "st_handbetrieb": "Do tohto času riadenie nevracia späť režim riadenia úložiska, nabíjací výkon zo siete ani vybíjací výkon do siete, aby ste mohli skúšať ručne. Režim batérie, cieľ, maximálna doba a ostatné funkcie fungujú ďalej. Bez tohto pomocníka ručný režim nie je k dispozícii."
+              "st_handbetrieb": "Do tohto času riadenie nevracia späť režim riadenia úložiska, nabíjací výkon zo siete ani vybíjací výkon do siete, aby ste mohli skúšať ručne. Režim batérie, cieľ, maximálna doba a ostatné funkcie fungujú ďalej. Bez tohto pomocníka ručný režim nie je k dispozícii.",
+              "st_spitzen": "Len ak táto automatizácia z verzie 1.x ešte beží: Kým blokuje vybíjanie, riadenie nehlási zabudnuté blokovanie. Ak pomocník chýba, nič sa nemení."
             }
           },
           "erweitert": {

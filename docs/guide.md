@@ -278,7 +278,8 @@ Checked on an HVS only.
   If the values arrive less often than every 80 s, it does not learn. It then shows "polled too rarely" or "reading too
   slow".
 - After at least 5 measurements over 21 days it also knows whether a module loses more charge every day than the others
-  ("steady loss 35 mAh/day").
+  ("steady loss 35 mAh/day"). Before that it says "learning, measurements span 6 of 21 days". What counts is the days
+  between the first and the last measurement, not calendar days: without a new measurement the number stays the same.
 - After a replacement with an identical module, enter the day under **Module replaced on**
   ([Archive, BMS log and meters](#archive-bms-log-and-meters)). It then starts learning again once.
 

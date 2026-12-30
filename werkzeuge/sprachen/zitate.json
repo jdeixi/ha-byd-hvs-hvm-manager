@@ -385,7 +385,10 @@
   "Im letzten Fenster keinen Raum wählen": "frei",
   "Im letzten Fenster Raum und Gerätenamen nicht ändern.": "frei",
   "2.0 darf den Akku von selbst voll laden": "dialog:options/step/wr_steuern/data/wr_steuern_voll",
-  "Vollladen jetzt starten (dabeibleiben)": "dialog:entity/button/vollladen_start/name"
+  "Vollladen jetzt starten (dabeibleiben)": "dialog:entity/button/vollladen_start/name",
+  "Eigenverbrauch": "1x:akku-steuerung-card:eig.title",
+  "Zurücksetzen": "1x:akku-steuerung-card:btn.reset",
+  "Spitzen kappen ohne Web-Zugang": "frei"
  },
  "an_stelle": {
   "dialog:options/step/steuerung/description": {

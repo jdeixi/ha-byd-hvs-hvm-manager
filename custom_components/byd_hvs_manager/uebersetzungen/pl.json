@@ -151,6 +151,8 @@
     "Battery: calibration aid run complete": "Bateria: pełny przebieg pomocy w kalibracji",
     "the lowest cell has passed all calibration windows": "najniższe ogniwo przeszło przez wszystkie okna kalibracji",
     "the battery is no longer discharging (reserve reached)": "bateria już się nie rozładowuje (osiągnięto rezerwę)",
+    "Battery: calibration aid – warning": "Bateria: pomoc w kalibracji – uwaga",
+    "The inverter does not accept the discharge power: it should be {w} W, but the discharge limit is at {ist} W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs).": "Falownik nie przyjmuje mocy rozładowania: powinno być ustawione {w} W, a ograniczenie rozładowania wynosi {ist} W. W tym przebiegu bateria rozładowuje się bez tego ograniczenia, a przebieg się nie liczy. Nic nie trzeba robić, pomoc w kalibracji spróbuje ponownie następnym razem. Jeśli zdarza się to częściej, pomoże log fronius_modbus (Ustawienia → System → Logi).",
     "{h} h of discharging with at most {w} W; {wie} – lowest cell {umin} V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”).": "{h} h rozładowania mocą najwyżej {w} W; {wie} – najniższe ogniwo {umin} V. Czy BMS się skalibrował, pokazuje tylko log BMS („SOC calibration fine”)."
   },
   "knoepfe_kern": {
@@ -475,7 +477,10 @@
   "netzziel_kern": {
     "Battery grid target": "Bateria: docelowa moc sieci",
     "Battery control – warning": "Sterowanie baterią – uwaga",
-    "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "Nie można ustawić optymalizacji autokonsumpcji na „Automatycznie” (wartość docelowa {w} W). Sprawdź to w falowniku."
+    "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "Nie można ustawić optymalizacji autokonsumpcji na „Automatycznie” (wartość docelowa {w} W). Sprawdź to w falowniku.",
+    "Feed-in": "Oddawanie do sieci",
+    "Capping peaks": "Ścinanie szczytów",
+    "{wer} is waiting: self-consumption is set to an own target{wert} that this automation did not set. Meanwhile it does nothing. If it should work, set “Self-consumption” to “Automatic” in the card.": "{wer} czeka: W autokonsumpcji ustawiona jest własna wartość docelowa{wert}, której ta automatyzacja nie ustawiła. Do tego czasu nic nie robi. Jeśli ma działać, ustaw w karcie „Autokonsumpcja” na „Automatycznie”."
   },
   "reserve_kern": {
     "Battery – follow-down reserve": "Bateria – rezerwa nadążna",
@@ -701,6 +706,7 @@
     "The {art} was {ist} W, the setting is {soll} W – written again.": "W falowniku {art} wynosiła {ist} W, a ustawiono {soll} W – zapisano ponownie.",
     "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). The automation retries every 5 minutes.": "Uwaga: {art} – nie udało się ustawić {soll} W (jest {jetzt} W, tryb baterii „{modus}”). Automatyzacja ponawia próbę co 5 minut.",
     "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). Manual mode is still on: the automation retries only after that.": "Uwaga: {art} – nie udało się ustawić {soll} W (jest {jetzt} W, tryb baterii „{modus}”). Tryb ręczny jeszcze trwa: automatyzacja spróbuje ponownie dopiero po nim.",
+    "Warning: discharging has been blocked for 6 hours (storage control mode “{sperren}”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “{auto}” in fronius_modbus. If it is intended, there is nothing to do.": "Uwaga: Rozładowanie jest zablokowane od 6 godzin (tryb sterowania magazynem „{sperren}”), a blokada nie pochodzi ani z „Naładuj i utrzymaj”, ani ze ścinania szczytów. Do tego czasu bateria nie zasila domu. Jeśli nie jest to zamierzone, naciśnij w karcie „Resetuj” albo ustaw w fronius_modbus tryb sterowania na „{auto}”. Jeśli jest zamierzone, nic nie trzeba robić.",
     "Warning: right after the correction the storage control mode was back at “{vorher}” (it had been set to “{soll}”, battery mode “{modus}”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).": "Uwaga: Zaraz po korekcie tryb sterowania magazynem był znów ustawiony na „{vorher}” (ustawiono „{soll}”, tryb baterii „{modus}”). Zwykle oznacza to, że do falownika zapisuje przez Modbus drugi program – inne narzędzie Modbus, druga integracja albo automatyzacja. Magazynem może sterować tylko jeden z nich. Wskazówki daje log fronius_modbus (Ustawienia → System → Logi). Automatyzacja przywraca właściwy tryb przy każdej kontroli (co 5 minut)."
   },
   "vollladen_kern": {

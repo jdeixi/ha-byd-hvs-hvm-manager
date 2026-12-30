@@ -188,12 +188,14 @@
               "st_halten": "Przełącznik „Naładuj i utrzymaj”",
               "st_merker": "Znacznik „utrzymuje przez blokadę rozładowania” (wewnętrzny)",
               "st_bremse": "Znacznik „hamulec ładowania ingeruje” (wewnętrzny)",
-              "st_handbetrieb": "Tryb ręczny do (opcjonalnie)"
+              "st_handbetrieb": "Tryb ręczny do (opcjonalnie)",
+              "st_spitzen": "Znacznik „Ścinaj szczyty bez dostępu web” (opcjonalnie)"
             },
             "data_description": {
               "st_modus": "Tutaj nie musisz nic zmieniać. Puste = pomocnik, którego tworzy karta.",
               "st_halten": "Jeśli „Naładuj i utrzymaj” utrzymuje przez blokadę rozładowania, sterowanie na koniec trybu „Ładuj z sieci” przełącza od razu na „Zablokuj rozładowanie”.",
-              "st_handbetrieb": "Do tego momentu sterowanie nie cofa zmian trybu sterowania magazynem ani mocy ładowania z sieci i rozładowania do sieci, dzięki czemu możesz wypróbować je ręcznie. Tryb baterii, cel, maksymalny czas i pozostałe funkcje działają dalej. Bez tego pomocnika nie ma trybu ręcznego."
+              "st_handbetrieb": "Do tego momentu sterowanie nie cofa zmian trybu sterowania magazynem ani mocy ładowania z sieci i rozładowania do sieci, dzięki czemu możesz wypróbować je ręcznie. Tryb baterii, cel, maksymalny czas i pozostałe funkcje działają dalej. Bez tego pomocnika nie ma trybu ręcznego.",
+              "st_spitzen": "Tylko jeśli ta automatyzacja z wersji 1.x nadal działa: dopóki blokuje rozładowanie, sterowanie nie zgłasza zapomnianej blokady. Jeśli pomocnika brakuje, nic się nie zmienia."
             }
           },
           "erweitert": {

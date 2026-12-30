@@ -188,12 +188,14 @@
               "st_halten": "Interruptor «Carregar e manter»",
               "st_merker": "Marcador «mantém através do bloqueio da descarga» (interno)",
               "st_bremse": "Marcador «o travão de carga está a atuar» (interno)",
-              "st_handbetrieb": "Modo manual até (opcional)"
+              "st_handbetrieb": "Modo manual até (opcional)",
+              "st_spitzen": "Marcador «Cortar picos sem acesso web» (opcional)"
             },
             "data_description": {
               "st_modus": "Aqui não precisa de alterar nada. Vazio = o auxiliar criado pelo cartão.",
               "st_halten": "Se «Carregar e manter» mantiver a bateria através do bloqueio da descarga, a gestão passa diretamente para «Bloquear a descarga» quando «Carregar da rede» termina.",
-              "st_handbetrieb": "Até esta hora, a gestão não repõe o modo de controlo do armazenamento, a potência de carga da rede nem a potência de descarga para a rede, para que possa experimentar à mão. O modo da bateria, o alvo, a duração máxima e as outras funções continuam a funcionar. Sem o auxiliar, não há modo manual."
+              "st_handbetrieb": "Até esta hora, a gestão não repõe o modo de controlo do armazenamento, a potência de carga da rede nem a potência de descarga para a rede, para que possa experimentar à mão. O modo da bateria, o alvo, a duração máxima e as outras funções continuam a funcionar. Sem o auxiliar, não há modo manual.",
+              "st_spitzen": "Só se esta automação de 1.x ainda estiver a funcionar: enquanto ela bloquear a descarga, a gestão não avisa de um bloqueio esquecido. Se o auxiliar faltar, nada muda."
             }
           },
           "erweitert": {

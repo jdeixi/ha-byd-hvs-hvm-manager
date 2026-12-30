@@ -332,9 +332,9 @@ class Netzziel:
         if log_k:
             yield Logbuch(t["log_k"], t["beob"].format(txt=k_txt), r.stufe_k)
         if melden:
-            text, log_text = (x["fremd"].format(wer=x["fremd_" + wer], wert=f" ({ganz(runden(wert))} W)" if wert is not None else "")
-                              for x in (self.t, t))
-            yield Logbuch(t["log_" + wer], log_text, r.stufe_f if wer == "f" else r.stufe_k)
+            wert_txt = f" ({ganz(runden(wert))} W)" if wert is not None else ""
+            text, log_text = (x["fremd"].format(wer=x["fremd_f" if wer == "f" else "fremd_k"], wert=wert_txt) for x in (self.t, t))
+            yield Logbuch(t["log_f" if wer == "f" else "log_k"], log_text, r.stufe_f if wer == "f" else r.stufe_k)
             yield Meldung("", self.t["titel"], text, log=(t["titel"], log_text))
         name_m, ent_m = (t["log_f"], r.stufe_f) if m_w > 0 else (t["log_k"], r.stufe_k)
         if tat == "hand":

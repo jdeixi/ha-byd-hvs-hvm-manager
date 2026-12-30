@@ -176,6 +176,21 @@ The modules are below. **Copy as text** is handy for forums but contains the ser
 
 From here you also get to **History & report** and **Add a module**.
 
+### Show newer firmware from BYD
+
+The row "Firmware BMU / BMS" can also say whether BYD offers a newer one, e.g. "newer at BYD: BMU 3.27". The information
+comes from byd_hvs (0.5.0 or later) and is **off** there by default. To switch it on:
+
+1. Open **Settings → Devices & services → BYD HVS Battery** and choose the device.
+2. Under the entities also show the disabled ones. "BMU Firmware" and "BMS Firmware" appear twice: the ones you need are
+   the two whose entity ID starts with `update.`. **Enable** both.
+
+From then on byd_hvs asks BYD on the internet once a day. 2.0 itself does not ask for anything and never switches this on
+by itself. If you skipped a version in Home Assistant, it is not shown here either.
+
+The firmware can only be **installed** with BYD's "Be Connect" app, not from Home Assistant. Newer does not always mean
+better: BYD does not publish what changes. Best ask your installer or a forum first.
+
 ## History & report
 
 At the bottom of the battery info. Except for "Cycles", everything comes from the archive and fills up from the first

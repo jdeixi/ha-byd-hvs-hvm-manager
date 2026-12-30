@@ -150,6 +150,8 @@
     "Battery: calibration aid run complete": "Batterie : passage complet de l’aide à l’étalonnage",
     "the lowest cell has passed all calibration windows": "la cellule la plus basse a traversé toutes les fenêtres d’étalonnage",
     "the battery is no longer discharging (reserve reached)": "la batterie ne se décharge plus (réserve atteinte)",
+    "Battery: calibration aid – warning": "Batterie : aide à l’étalonnage – attention",
+    "The inverter does not accept the discharge power: it should be {w} W, but the discharge limit is at {ist} W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs).": "L’onduleur n’accepte pas la puissance de décharge : elle devrait être de {w} W, mais la limite de décharge est sur {ist} W. Pendant ce passage, la batterie se décharge sans cette limite, et le passage ne compte pas. Il n’y a rien à faire, l’aide à l’étalonnage réessaiera la prochaine fois. Si cela arrive souvent, le journal de fronius_modbus donne des indices (Paramètres → Système → Journaux).",
     "{h} h of discharging with at most {w} W; {wie} – lowest cell {umin} V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”).": "{h} h de décharge à {w} W au maximum ; {wie} – cellule la plus basse {umin} V. Seul le journal BMS montre si le BMS s’est étalonné (« SOC calibration fine »)."
   },
   "knoepfe_kern": {
@@ -473,7 +475,10 @@
   "netzziel_kern": {
     "Battery grid target": "Cible réseau de la batterie",
     "Battery control – warning": "Pilotage batterie – attention",
-    "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "Impossible de mettre l’optimisation de l’autoconsommation sur « Automatique » (valeur cible {w} W). Veuillez vérifier sur l’onduleur."
+    "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "Impossible de mettre l’optimisation de l’autoconsommation sur « Automatique » (valeur cible {w} W). Veuillez vérifier sur l’onduleur.",
+    "Feed-in": "L’injection",
+    "Capping peaks": "L’écrêtage des pics",
+    "{wer} is waiting: self-consumption is set to an own target{wert} that this automation did not set. Meanwhile it does nothing. If it should work, set “Self-consumption” to “Automatic” in the card.": "{wer} est en attente : l’autoconsommation est réglée sur une valeur cible propre{wert} que cette automatisation n’a pas définie. Pendant ce temps, elle ne fait rien. Si elle doit fonctionner, mettez « Autoconsommation » sur « Automatique » dans la carte."
   },
   "reserve_kern": {
     "Battery – follow-down reserve": "Batterie – Réserve suiveuse",
@@ -699,6 +704,7 @@
     "The {art} was {ist} W, the setting is {soll} W – written again.": "La {art} était de {ist} W alors que {soll} W sont réglés – réécrite.",
     "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). The automation retries every 5 minutes.": "Attention : impossible de régler la {art} sur {soll} W (elle est à {jetzt} W, mode batterie « {modus} »). L’automatisation réessaie toutes les 5 minutes.",
     "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). Manual mode is still on: the automation retries only after that.": "Attention : impossible de régler la {art} sur {soll} W (elle est à {jetzt} W, mode batterie « {modus} »). Le mode manuel est encore actif : l’automatisation ne réessaie qu’ensuite.",
+    "Warning: discharging has been blocked for 6 hours (storage control mode “{sperren}”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “{auto}” in fronius_modbus. If it is intended, there is nothing to do.": "Attention : la décharge est bloquée depuis 6 heures (mode de commande du stockage « {sperren} »), et le blocage ne vient ni de « Charger et maintenir » ni de l’écrêtage des pics. Pendant ce temps, la batterie n’alimente pas la maison. Si ce n’est pas voulu, touchez « Réinitialiser » dans la carte ou mettez le mode de commande sur « {auto} » dans fronius_modbus. Si c’est voulu, il n’y a rien à faire.",
     "Warning: right after the correction the storage control mode was back at “{vorher}” (it had been set to “{soll}”, battery mode “{modus}”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).": "Attention : juste après la correction, le mode de commande du stockage était de nouveau sur « {vorher} » (il avait été mis sur « {soll} », mode batterie « {modus} »). Le plus souvent, c’est qu’un second programme écrit dans l’onduleur via Modbus – un autre outil Modbus, une seconde intégration ou une automatisation. Un seul d’entre eux doit piloter le stockage. Le journal de fronius_modbus donne des indices (Paramètres → Système → Journaux). L’automatisation le remet sur la bonne valeur à chaque contrôle (toutes les 5 minutes)."
   },
   "vollladen_kern": {

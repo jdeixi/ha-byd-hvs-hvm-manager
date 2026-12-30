@@ -151,6 +151,8 @@
     "Battery: calibration aid run complete": "Baterie: pomoc s kalibrací – průchod dokončen",
     "the lowest cell has passed all calibration windows": "nejnižší článek prošel všemi kalibračními okny",
     "the battery is no longer discharging (reserve reached)": "baterie se už nevybíjí (dosažena rezerva)",
+    "Battery: calibration aid – warning": "Baterie: pomoc s kalibrací – pozor",
+    "The inverter does not accept the discharge power: it should be {w} W, but the discharge limit is at {ist} W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs).": "Střídač nepřijímá vybíjecí výkon: Nastaveno má být {w} W, omezení vybíjení je ale na {ist} W. Baterie se v tomto průchodu vybíjí bez tohoto omezení a průchod se nepočítá. Není třeba nic dělat, pomoc s kalibrací to příště zkusí znovu. Pokud se to stává častěji, pomůže protokol fronius_modbus (Nastavení → Systém → Protokoly).",
     "{h} h of discharging with at most {w} W; {wie} – lowest cell {umin} V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”).": "{h} h vybíjení výkonem nejvýše {w} W; {wie} – nejnižší článek {umin} V. Zda se BMS zkalibroval, ukáže jen log BMS („SOC calibration fine“)."
   },
   "knoepfe_kern": {
@@ -475,7 +477,10 @@
   "netzziel_kern": {
     "Battery grid target": "Baterie – cíl pro síť",
     "Battery control – warning": "Řízení baterie – pozor",
-    "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "Optimalizaci vlastní spotřeby nelze nastavit na „Automaticky“ (cílová hodnota {w} W). Zkontrolujte to prosím na střídači."
+    "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "Optimalizaci vlastní spotřeby nelze nastavit na „Automaticky“ (cílová hodnota {w} W). Zkontrolujte to prosím na střídači.",
+    "Feed-in": "Dodávka do sítě",
+    "Capping peaks": "Ořezávání špiček",
+    "{wer} is waiting: self-consumption is set to an own target{wert} that this automation did not set. Meanwhile it does nothing. If it should work, set “Self-consumption” to “Automatic” in the card.": "{wer} čeká: U vlastní spotřeby je nastavena vlastní cílová hodnota{wert}, kterou tato automatizace nenastavila. Do té doby nic nedělá. Pokud má pracovat, přepněte v kartě „Vlastní spotřeba“ na „Automaticky“."
   },
   "reserve_kern": {
     "Battery – follow-down reserve": "Baterie – posuvná rezerva",
@@ -701,6 +706,7 @@
     "The {art} was {ist} W, the setting is {soll} W – written again.": "Střídač měl {art} {ist} W, nastaveno je {soll} W – zapsáno znovu.",
     "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). The automation retries every 5 minutes.": "Pozor: ve střídači se nepodařilo nastavit {art} na {soll} W (teď je {jetzt} W, režim baterie „{modus}“). Automatizace to zkouší znovu každých 5 minut.",
     "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). Manual mode is still on: the automation retries only after that.": "Pozor: ve střídači se nepodařilo nastavit {art} na {soll} W (teď je {jetzt} W, režim baterie „{modus}“). Ruční režim ještě běží: automatizace to zkusí znovu až potom.",
+    "Warning: discharging has been blocked for 6 hours (storage control mode “{sperren}”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “{auto}” in fronius_modbus. If it is intended, there is nothing to do.": "Pozor: Vybíjení je už 6 hodin zablokované (režim řízení úložiště „{sperren}“) a blokování nepochází ani z „Nabít a držet“, ani z ořezávání špiček. Do té doby baterie nenapájí dům. Pokud to není záměr, klepněte v kartě na „Resetovat“ nebo ve fronius_modbus přepněte režim řízení úložiště na „{auto}“. Pokud to záměr je, není třeba nic dělat.",
     "Warning: right after the correction the storage control mode was back at “{vorher}” (it had been set to “{soll}”, battery mode “{modus}”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).": "Pozor: režim řízení úložiště byl hned po opravě zase na „{vorher}“ (nastaveno bylo „{soll}“, režim baterie „{modus}“). Většinou pak do střídače přes Modbus zapisuje druhý program – jiný nástroj pro Modbus, druhá integrace nebo automatizace. Úložiště smí řídit jen jeden z nich. Vodítko najdete v protokolu fronius_modbus (Nastavení → Systém → Protokoly). Automatizace režim při každé kontrole (každých 5 minut) znovu nastaví správně."
   },
   "vollladen_kern": {

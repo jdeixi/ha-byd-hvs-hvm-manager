@@ -210,7 +210,7 @@ M = [
  ('r_fremd = (m_r if m_r > 0 else jetzt) if soll != 0 or (kurz and m_r > 0) else 0', 'r_fremd = (m_r if m_r > 0 else jetzt) if soll != 0 else 0'),
  ('r_fremd = (m_r if m_r > 0 else jetzt) if soll != 0 or (kurz and m_r > 0) else 0', 'r_fremd = (m_r if m_r > 0 else jetzt) if soll != 0 or kurz else 0'),
  ('r_fremd = (m_r if m_r > 0 else jetzt) if soll != 0 or (kurz and m_r > 0) else 0', 'r_fremd = (m_r if m_r > 0 else jetzt) if soll != 0 or m_r > 0 else 0'),
- ('W)" if wert is not None else "")', 'W)")'),
+ ('W)" if wert is not None else ""', 'W)"'),
  ('r.stufe_f if wer == "f" else r.stufe_k)\n            yield Meldung', 'r.stufe_f)\n            yield Meldung'),
 ]
 

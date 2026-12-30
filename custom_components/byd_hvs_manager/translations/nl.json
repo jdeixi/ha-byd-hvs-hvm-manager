@@ -188,12 +188,14 @@
               "st_halten": "Schakelaar “Laden & vasthouden”",
               "st_merker": "Markering “houdt vast via ontlaadblokkade” (intern)",
               "st_bremse": "Markering “laadrem grijpt in” (intern)",
-              "st_handbetrieb": "Handbediening tot (optioneel)"
+              "st_handbetrieb": "Handbediening tot (optioneel)",
+              "st_spitzen": "Markering “Pieken afvlakken zonder webtoegang” (optioneel)"
             },
             "data_description": {
               "st_modus": "Hier hoef je niets te wijzigen. Leeg = de helper die de kaart aanmaakt.",
               "st_halten": "Houdt “Laden & vasthouden” vast via de ontlaadblokkade, dan schakelt de besturing aan het einde van “Laden uit net” direct naar “Ontladen blokkeren”.",
-              "st_handbetrieb": "Tot dit tijdstip zet de besturing de opslagregelmodus en het netlaad- en netontlaadvermogen niet terug, zodat je met de hand dingen kunt uitproberen. Batterijmodus, doel, maximale duur en de andere functies werken gewoon door. Zonder deze helper is er geen handbediening."
+              "st_handbetrieb": "Tot dit tijdstip zet de besturing de opslagregelmodus en het netlaad- en netontlaadvermogen niet terug, zodat je met de hand dingen kunt uitproberen. Batterijmodus, doel, maximale duur en de andere functies werken gewoon door. Zonder deze helper is er geen handbediening.",
+              "st_spitzen": "Alleen als deze automatisering uit 1.x nog draait: zolang die het ontladen blokkeert, meldt de besturing geen vergeten blokkade. Ontbreekt de helper, dan verandert er niets."
             }
           },
           "erweitert": {

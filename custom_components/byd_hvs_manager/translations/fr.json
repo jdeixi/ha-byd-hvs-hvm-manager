@@ -188,12 +188,14 @@
               "st_halten": "Interrupteur « Charger et maintenir »",
               "st_merker": "Marqueur « maintien par blocage de la décharge » (interne)",
               "st_bremse": "Marqueur « le frein de charge intervient » (interne)",
-              "st_handbetrieb": "Mode manuel jusqu’à (facultatif)"
+              "st_handbetrieb": "Mode manuel jusqu’à (facultatif)",
+              "st_spitzen": "Marqueur « Écrêter les pics sans accès web » (facultatif)"
             },
             "data_description": {
               "st_modus": "Vous n’avez rien à modifier ici. Vide = l’entrée créée par la carte.",
               "st_halten": "Si « Charger et maintenir » maintient par blocage de la décharge, le pilotage passe directement sur « Bloquer la décharge » à la fin de « Charge réseau ».",
-              "st_handbetrieb": "Jusqu’à ce moment, le pilotage ne rétablit ni le mode de commande du stockage ni la puissance de charge/décharge réseau, pour que vous puissiez faire des essais à la main. Le mode batterie, la cible, la durée maximale et les autres fonctions restent en service. Sans cette entrée, il n’y a pas de mode manuel."
+              "st_handbetrieb": "Jusqu’à ce moment, le pilotage ne rétablit ni le mode de commande du stockage ni la puissance de charge/décharge réseau, pour que vous puissiez faire des essais à la main. Le mode batterie, la cible, la durée maximale et les autres fonctions restent en service. Sans cette entrée, il n’y a pas de mode manuel.",
+              "st_spitzen": "Seulement si cette automatisation de 1.x tourne encore : tant qu’elle bloque la décharge, le pilotage ne signale pas de blocage oublié. Si l’entrée manque, rien ne change."
             }
           },
           "erweitert": {

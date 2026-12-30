@@ -12,6 +12,19 @@ Neu, für Kostal und SMA:
   Kostal oder SMA ist es noch nicht ausprobiert.
 - **Erinnerung ans Vollladen:** Sie sagt jetzt, warum 2.0 nicht selbst lädt.
 
+Neu, für alle:
+
+- **Vergessene Entladesperre:** Steht der Akku-Modus auf „Automatik“ und ist das Entladen seit 6 Stunden gesperrt, ohne dass Laden &
+  Halten dahintersteht, kommt einmal eine Meldung. Gelöst wird die Sperre nicht, sie kann gewollt sein, etwa während das Auto lädt. Im
+  Handbetrieb kommt nichts.
+- **Kalibrierhilfe, Leistung nicht angenommen:** Nahm der Wechselrichter die Entladeleistung nicht an, entlud der Akku ohne diese Grenze,
+  und das stand nur im Protokoll. Jetzt kommt nach gut 10 Minuten einmal eine Meldung.
+- **Spitzen kappen und Einspeisen, fremder Zielwert:** Steht im Eigenverbrauch schon ein eigener Zielwert, tun beide nichts. Das zeigte
+  nur die Karte. Jetzt kommt nach 10 Minuten einmal eine Meldung.
+- **Neuere Firmware von BYD (Akku-Info):** Ist in byd_hvs die Firmware-Prüfung eingeschaltet und bietet BYD eine neuere an, steht das
+  jetzt in der Zeile „Firmware BMU / BMS“. Ab Werk ist die Prüfung aus, dann bleibt alles wie bisher. Einschalten: siehe Anleitung,
+  „Neuere Firmware von BYD anzeigen“.
+
 Neu, nur für Kostal:
 
 - **Wann wieder auf „Intern“:** Nach jedem Test, der etwas geschrieben hat, steht im Logbuch, ab wieviel Uhr du den Kostal wieder auf
@@ -30,6 +43,17 @@ Behoben:
   dem Test als letzter Befehl stehen. Jetzt schreibt 2.0 am Schluss einmal die Grenzen von vorher.
 - **Einspeisen, Pause „von Hand“:** Hast du den Zielwert selbst geändert, ruht das Einspeisen bis zum Ende des Zeitfensters. Fiel die
   Vorhersage dabei kurz aus oder sank sie unter die Grenze, vergaß es die Pause und speiste gleich wieder ein. Jetzt bleibt sie.
+- **Ladesperre, Neustart kurz nach dem Ende:** Hast du Laden & Halten innerhalb von 15 Sekunden nach dem Ende neu gestartet, erbte der
+  neue Lauf die Ladesperre, und der Akku lud nicht. Bei „Modul nachrüsten“ konnten Ziel und Ladesperre verloren gehen. Jetzt gilt nur
+  noch, was du für den neuen Lauf wählst.
+- **Ladesperre bleibt nicht mehr hängen:** Kam der Befehl zum Sperren verspätet am Wechselrichter an und startete Home Assistant gleich
+  nach dem Ende neu, blieb das Laden ohne Meldung gesperrt. Jetzt löst 2.0 es danach von selbst.
+- **Stufen und Werte überstehen einen Absturz (Karte):** Home Assistant merkt sich Helfer nur alle 15 Minuten. Stürzte es kurz nach einer
+  Änderung in der Karte ab, war die eben gewählte Stufe wieder die alte. Jetzt sichert die Karte kurz nach der letzten Änderung.
+- **Lade-Grenze:** Ist das Entladen gesperrt, nannte die Statuszeile immer „Laden & Halten“ als Grund. Jetzt nur noch, wenn es stimmt.
+- **Dauerverlust, klarerer Text (Rückstand je Modul):** Statt „lernt, Tag 6/21“ steht dort „lernt, Messungen über 6 von 21 Tagen“.
+  Gezählt werden die Tage zwischen den Messungen, nicht die Kalendertage. Gerechnet wird wie bisher.
+- **PV-Karten ohne Energie-Dashboard:** Ist in Home Assistant noch keines eingerichtet, sagen die Karten das jetzt und zeigen, wo es geht.
 - **Anleitung:** Dort steht jetzt, welche Befehle beim Steuern von Hand an echten Geräten schon gewirkt haben.
 
 ## 2.0.0b24 (Vorabversion, nicht an einer Anlage getestet)

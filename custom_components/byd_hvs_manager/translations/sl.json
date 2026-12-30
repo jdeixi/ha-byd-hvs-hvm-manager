@@ -188,12 +188,14 @@
               "st_halten": "Stikalo „Napolni in zadrži“",
               "st_merker": "Oznaka „zadržuje z zaporo praznjenja“ (interna)",
               "st_bremse": "Oznaka „zavora polnjenja posega“ (interna)",
-              "st_handbetrieb": "Ročni način do (neobvezno)"
+              "st_handbetrieb": "Ročni način do (neobvezno)",
+              "st_spitzen": "Oznaka „Reži konice brez spletnega dostopa“ (neobvezno)"
             },
             "data_description": {
               "st_modus": "Tukaj vam ni treba ničesar spreminjati. Prazno = pomočnik, ki ga ustvari kartica.",
               "st_halten": "Če „Napolni in zadrži“ zadržuje z zaporo praznjenja, upravljanje ob koncu načina „Polni iz omrežja“ preklopi naravnost na „Zakleni praznjenje“.",
-              "st_handbetrieb": "Do tega časa upravljanje ne ponastavlja načina krmiljenja hranilnika niti moči polnjenja iz omrežja in praznjenja v omrežje, da lahko preizkušate ročno. Način baterije, cilj, maks. trajanje in druge funkcije delujejo naprej. Brez tega pomočnika ni ročnega načina."
+              "st_handbetrieb": "Do tega časa upravljanje ne ponastavlja načina krmiljenja hranilnika niti moči polnjenja iz omrežja in praznjenja v omrežje, da lahko preizkušate ročno. Način baterije, cilj, maks. trajanje in druge funkcije delujejo naprej. Brez tega pomočnika ni ročnega načina.",
+              "st_spitzen": "Samo če ta avtomatizacija iz 1.x še deluje: dokler zapira praznjenje, upravljanje ne javlja pozabljene zapore. Če pomočnika ni, se nič ne spremeni."
             }
           },
           "erweitert": {

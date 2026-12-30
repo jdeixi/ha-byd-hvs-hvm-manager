@@ -188,12 +188,14 @@
               "st_halten": "Prekidač „Napuni i zadrži”",
               "st_merker": "Oznaka „zadržava blokadom pražnjenja” (interna)",
               "st_bremse": "Oznaka „kočnica punjenja intervenira” (interna)",
-              "st_handbetrieb": "Ručni način do (neobavezno)"
+              "st_handbetrieb": "Ručni način do (neobavezno)",
+              "st_spitzen": "Oznaka „Reži vršna opterećenja bez web pristupa” (neobavezno)"
             },
             "data_description": {
               "st_modus": "Ovdje ne morate ništa mijenjati. Prazno = pomoćnik kojeg izrađuje kartica.",
               "st_halten": "Ako „Napuni i zadrži” zadržava blokadom pražnjenja, upravljanje na kraju načina „Puni iz mreže” prebacuje izravno na „Blokiraj pražnjenje”.",
-              "st_handbetrieb": "Do tog vremena upravljanje ne vraća način upravljanja spremnikom, snagu punjenja iz mreže ni snagu pražnjenja u mrežu, kako biste mogli isprobavati ručno. Način baterije, cilj, maksimalno trajanje i ostale funkcije rade i dalje. Bez ovog pomoćnika nema ručnog načina."
+              "st_handbetrieb": "Do tog vremena upravljanje ne vraća način upravljanja spremnikom, snagu punjenja iz mreže ni snagu pražnjenja u mrežu, kako biste mogli isprobavati ručno. Način baterije, cilj, maksimalno trajanje i ostale funkcije rade i dalje. Bez ovog pomoćnika nema ručnog načina.",
+              "st_spitzen": "Samo ako ova automatizacija iz 1.x još radi: dok ona blokira pražnjenje, upravljanje ne javlja zaboravljenu blokadu. Ako pomoćnik nedostaje, ništa se ne mijenja."
             }
           },
           "erweitert": {

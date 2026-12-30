@@ -150,6 +150,8 @@
     "Battery: calibration aid run complete": "Batería: pasada de la ayuda de calibración completa",
     "the lowest cell has passed all calibration windows": "la celda más baja ha pasado por todas las ventanas de calibración",
     "the battery is no longer discharging (reserve reached)": "la batería ya no se descarga (reserva alcanzada)",
+    "Battery: calibration aid – warning": "Batería: ayuda de calibración – atención",
+    "The inverter does not accept the discharge power: it should be {w} W, but the discharge limit is at {ist} W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs).": "El inversor no acepta la potencia de descarga: debería estar en {w} W, pero el límite de descarga está en {ist} W. En esta pasada la batería se descarga sin ese límite, y la pasada no cuenta. No hay nada que hacer: la ayuda de calibración lo volverá a intentar la próxima vez. Si pasa a menudo, ayuda el registro de fronius_modbus (Configuración → Sistema → Registros).",
     "{h} h of discharging with at most {w} W; {wie} – lowest cell {umin} V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”).": "{h} h de descarga con {w} W como máximo; {wie} – celda más baja {umin} V. Solo el registro BMS muestra si el BMS se ha calibrado («SOC calibration fine»)."
   },
   "knoepfe_kern": {
@@ -473,7 +475,10 @@
   "netzziel_kern": {
     "Battery grid target": "Objetivo de red de la batería",
     "Battery control – warning": "Control de batería – Atención",
-    "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "La optimización del autoconsumo no se puede poner en «Automático» (valor objetivo {w} W). Compruébalo en el inversor."
+    "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "La optimización del autoconsumo no se puede poner en «Automático» (valor objetivo {w} W). Compruébalo en el inversor.",
+    "Feed-in": "La inyección",
+    "Capping peaks": "El recorte de picos",
+    "{wer} is waiting: self-consumption is set to an own target{wert} that this automation did not set. Meanwhile it does nothing. If it should work, set “Self-consumption” to “Automatic” in the card.": "{wer} está en espera: en el autoconsumo hay un valor objetivo propio{wert} que esta automatización no ha puesto. Mientras tanto, no hace nada. Si debe funcionar, pon «Autoconsumo» en «Automático» en la tarjeta."
   },
   "reserve_kern": {
     "Battery – follow-down reserve": "Batería – Reserva que acompaña",
@@ -699,6 +704,7 @@
     "The {art} was {ist} W, the setting is {soll} W – written again.": "La {art} estaba en {ist} W, pero el valor ajustado es de {soll} W: se ha vuelto a escribir.",
     "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). The automation retries every 5 minutes.": "Atención: la {art} no se ha podido poner en {soll} W (está en {jetzt} W, modo de batería «{modus}»). La automatización lo vuelve a intentar cada 5 minutos.",
     "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). Manual mode is still on: the automation retries only after that.": "Atención: la {art} no se ha podido poner en {soll} W (está en {jetzt} W, modo de batería «{modus}»). El modo manual sigue activo: la automatización solo lo vuelve a intentar después.",
+    "Warning: discharging has been blocked for 6 hours (storage control mode “{sperren}”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “{auto}” in fronius_modbus. If it is intended, there is nothing to do.": "Atención: la descarga lleva 6 horas bloqueada (modo de control del almacenamiento «{sperren}») y el bloqueo no viene ni de «Cargar y mantener» ni del recorte de picos. Mientras tanto, la batería no alimenta la casa. Si no es lo que quieres, pulsa «Restablecer» en la tarjeta o pon el modo de control en «{auto}» en fronius_modbus. Si es lo que quieres, no hay nada que hacer.",
     "Warning: right after the correction the storage control mode was back at “{vorher}” (it had been set to “{soll}”, battery mode “{modus}”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).": "Atención: justo después de la corrección, el modo de control del almacenamiento volvió a estar en «{vorher}» (se había puesto en «{soll}», modo de batería «{modus}»). Cuando pasa esto, casi siempre hay un segundo programa que escribe en el inversor por Modbus: otra herramienta Modbus, una segunda integración o una automatización. Solo uno de ellos debe controlar el almacenamiento. El registro de fronius_modbus da pistas (Configuración → Sistema → Registros). La automatización lo vuelve a corregir en cada comprobación (cada 5 minutos)."
   },
   "vollladen_kern": {

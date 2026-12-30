@@ -484,6 +484,9 @@ After a complete pass it pauses for 3 days. It **only helps**; the calibration c
 2.5 to 4.0 V do not count. The BMS log shows whether it worked. The default of 3.14 V for "Run complete below" is for
 HVS. For **HVM enter 3.17 V**.
 
+If the inverter does not accept the discharging power for 10 minutes, it sends one message. The battery then discharges
+without this limit, and the pass does not count.
+
 Do you have a cell that already drops below 2.9 V? Then leave it off.
 
 ## Winter care
@@ -627,6 +630,9 @@ enter a PV forecast. Then it only feeds in if there will be enough sun tomorrow.
 > off in the menu. So to finish, set both stages to "Off" **in the card first** and wait a minute. In an emergency:
 > card → Self-consumption → **Automatic**.
 
+If **Self-consumption** already has a target of its own that 2.0 did not set, both wait. After 10 minutes 2.0 sends one
+message about it. If they should work, set it to **Automatic** there.
+
 ## Self-consumption
 
 Normally the inverter regulates to 0 W at the meter. If you have a **second battery** that does the same, the two
@@ -642,7 +648,8 @@ hold** → section **Charge block while holding** → **Active**. You start it i
 module](cards.md#add-or-replace-a-module).
 
 At the end 2.0 releases the block, even one that you had already chosen by hand before. If the inverter cannot be read at
-that moment, 2.0 does it as soon as it is back and retries every 5 minutes.
+that moment, 2.0 does it as soon as it is back and retries every 5 minutes. Switch and target go back at once. So you
+can start again right away: only what you choose for the new run counts.
 
 **If Home Assistant fails, charging stays blocked** until someone sets the control mode back to `auto`. So only use it
 for the days until the installation.
@@ -789,6 +796,8 @@ First look under **Settings → Repairs** and in the **logbook**.
 | "2.0 only observes – old automation on" | Switch off the old automation from 1.x. |
 | "Charge from grid" ends at once | The target is below the state of charge, or the maximum duration is too short. |
 | Message: the storage control mode was back right after the correction | A second program writes via Modbus. Switch one of them off. |
+| "Discharging has been blocked for 6 hours" | Something outside 2.0 set the block, or it was left over after a crash. Not intended: tap **Reset** in the card or set the storage control mode to `auto` in fronius_modbus. Intended, e.g. while the car is charging: do nothing. In manual mode there is no such message. |
+| "… is waiting: self-consumption is set to an own target" | Feed-in and cap peaks only work while self-consumption is set to "Automatic". See [Feed-in](#feed-in). |
 | "Backup reserve not found" | fronius_modbus needs web access. |
 | fronius_modbus: the login fails although the password is right | Check the inverter firmware, see [Requirements](#requirements). After an update, set the password of the chosen role again in the Fronius web interface, restart the inverter and Home Assistant, then log in again. The update alone was not enough for everyone. |
 | Message: the discharge block of the last run is not released yet | The inverter did not accept "auto". 2.0 tries again every 5 minutes. Is fronius_modbus reachable? Then start charge & hold again. |

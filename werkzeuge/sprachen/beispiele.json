@@ -147,7 +147,9 @@
   "ziel": "80",
   "laden_w": "5000 W",
   "entladen_w": "5000 W",
-  "voll": "03.01.2027, 100 %"
+  "voll": "03.01.2027, 100 %",
+  "sperren": "block_discharging",
+  "auto": "auto"
  },
  "je_gruppe": {
   "karte:haus-grundlast-card": {
@@ -848,6 +850,14 @@
   },
   "python:geraetetest:wrote {satz} once": {
    "satz": "1034 = 0 W, 1038 = 5000 W, 1040 = 5000 W"
+  },
+  "python:netzziel_kern:{wer} is waiting: self-consumption is set to an own target{wert} that this automation did not set. Meanwhile it does nothing. If it should work, set “Self-consumption” to “Automatic” in the card.": {
+   "wer": "Das Einspeisen",
+   "wert": " (500 W)"
+  },
+  "python:kalibrierhilfe_kern:The inverter does not accept the discharge power: it should be {w} W, but the discharge limit is at {ist} W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs).": {
+   "w": "500",
+   "ist": "10240"
   }
  },
  "stuecke": {

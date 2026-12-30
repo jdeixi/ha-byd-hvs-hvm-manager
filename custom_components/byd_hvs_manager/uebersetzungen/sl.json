@@ -152,6 +152,8 @@
     "Battery: calibration aid run complete": "Baterija: prehod pomoči pri kalibraciji je popoln",
     "the lowest cell has passed all calibration windows": "najnižja celica je šla skozi vsa kalibracijska okna",
     "the battery is no longer discharging (reserve reached)": "baterija se ne prazni več (rezerva dosežena)",
+    "Battery: calibration aid – warning": "Baterija: pomoč pri kalibraciji – pozor",
+    "The inverter does not accept the discharge power: it should be {w} W, but the discharge limit is at {ist} W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs).": "Razsmernik ne sprejme moči praznjenja: nastavljeno bi moralo biti {w} W, omejitev praznjenja pa je na {ist} W. Baterija se v tem prehodu prazni brez te omejitve in prehod ne šteje. Ni treba storiti ničesar, pomoč pri kalibraciji bo naslednjič poskusila znova. Če se to dogaja pogosteje, pomaga dnevnik fronius_modbus (Nastavitve → Sistem → Dnevniki).",
     "{h} h of discharging with at most {w} W; {wie} – lowest cell {umin} V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”).": "{h} h praznjenja z največ {w} W; {wie} – najnižja celica {umin} V. Ali se je BMS kalibriral, pokaže samo dnevnik BMS („SOC calibration fine“)."
   },
   "knoepfe_kern": {
@@ -477,7 +479,10 @@
   "netzziel_kern": {
     "Battery grid target": "Baterija: cilj za omrežje",
     "Battery control – warning": "Upravljanje baterije – opozorilo",
-    "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "Optimizacije lastne porabe ni mogoče nastaviti na „Samodejno“ (ciljna vrednost {w} W). Preverite na razsmerniku."
+    "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the inverter.": "Optimizacije lastne porabe ni mogoče nastaviti na „Samodejno“ (ciljna vrednost {w} W). Preverite na razsmerniku.",
+    "Feed-in": "Oddaja v omrežje",
+    "Capping peaks": "Rezanje konic",
+    "{wer} is waiting: self-consumption is set to an own target{wert} that this automation did not set. Meanwhile it does nothing. If it should work, set “Self-consumption” to “Automatic” in the card.": "{wer} čaka: Pri lastni porabi je nastavljena lastna ciljna vrednost{wert}, ki je ta avtomatizacija ni nastavila. Do takrat ne naredi ničesar. Če naj deluje, v kartici preklopite „Lastna poraba“ na „Samodejno“."
   },
   "reserve_kern": {
     "Battery – follow-down reserve": "Baterija – sledilna rezerva",
@@ -703,6 +708,7 @@
     "The {art} was {ist} W, the setting is {soll} W – written again.": "Popravek: {art} je bila na {ist} W, nastavljeno je {soll} W – znova zapisano.",
     "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). The automation retries every 5 minutes.": "Pozor: {art} se ni dala nastaviti na {soll} W (je na {jetzt} W, način baterije „{modus}“). Avtomatizacija poskusi znova vsakih 5 minut.",
     "Warning: the {art} could not be set to {soll} W (it is {jetzt} W, battery mode “{modus}”). Manual mode is still on: the automation retries only after that.": "Pozor: {art} se ni dala nastaviti na {soll} W (je na {jetzt} W, način baterije „{modus}“). Ročni način še traja: avtomatizacija poskusi znova šele po njem.",
+    "Warning: discharging has been blocked for 6 hours (storage control mode “{sperren}”), and the block comes neither from charge & hold nor from capping peaks. Meanwhile the battery does not supply the house. If this is not intended, tap “Reset” in the card or set the control mode to “{auto}” in fronius_modbus. If it is intended, there is nothing to do.": "Pozor: Praznjenje je že 6 ur zaprto (način krmiljenja hranilnika „{sperren}“), zapora pa ne prihaja niti iz „Napolni in zadrži“ niti iz rezanja konic. Do takrat baterija ne oskrbuje hiše. Če to ni namerno, v kartici tapnite „Ponastavi“ ali v fronius_modbus preklopite način krmiljenja na „{auto}“. Če je namerno, ni treba storiti ničesar.",
     "Warning: right after the correction the storage control mode was back at “{vorher}” (it had been set to “{soll}”, battery mode “{modus}”). Usually a second program is then writing to the inverter via Modbus – another Modbus tool, a second integration or an automation. Only one of them may control the storage. The fronius_modbus log gives hints (Settings → System → Logs). The automation sets it right again at every check (every 5 minutes).": "Pozor: način krmiljenja hranilnika je bil takoj po popravku spet na „{vorher}“ (nastavljen je bil na „{soll}“, način baterije „{modus}“). Večinoma takrat v razsmernik prek Modbus zapisuje še drug program – drugo orodje Modbus, druga integracija ali avtomatizacija. Hranilnik sme krmiliti samo eden. Namige daje dnevnik fronius_modbus (Nastavitve → Sistem → Dnevniki). Avtomatizacija ga pri vsakem preverjanju (vsakih 5 minut) spet pravilno nastavi."
   },
   "vollladen_kern": {

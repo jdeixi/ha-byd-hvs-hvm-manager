@@ -282,7 +282,8 @@ der Marke „exp.“.
   lange. Kommen die Werte seltener als alle 80 s, lernt er nicht. Dann steht dort „Abfrage zu selten“ oder „Auslesen zu
   lang“.
 - Nach mindestens 5 Messungen über 21 Tage weiß er auch, ob ein Modul jeden Tag mehr Ladung verliert als die anderen
-  („Dauerverlust 35 mAh/Tag“).
+  („Dauerverlust 35 mAh/Tag“). Vorher steht dort „lernt, Messungen über 6 von 21 Tagen“. Gezählt werden die Tage zwischen
+  der ersten und der letzten Messung, nicht die Kalendertage: Ohne neue Messung bleibt die Zahl stehen.
 - Nach einem Tausch gegen ein gleiches Modul den Tag unter **Modul getauscht am** eintragen
   ([Archiv, BMS-Log und Zähler](#archiv-bms-log-und-zähler)). Dann lernt er einmal neu.
 

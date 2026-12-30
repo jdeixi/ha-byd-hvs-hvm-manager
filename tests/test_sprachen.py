@@ -236,6 +236,7 @@ class PruefspracheTest(unittest.TestCase):
                       "unavailable", "input_boolean.akku_halten_sperre_eingriff", "W", "kW"},
         "lade_grenze_s1": {"auto", "pv_charge_limit"},
         "ladesperre_s1": {"auto", "block_charging", "none", "unavailable", "unknown", "input_boolean.akku_ladesperre_eingriff", "W", "kW", "MW"},
+        "netzziel_s1": {"(# W)", "(-# W)"},  # der fremde Zielwert, wenn es einen gibt
         "steuerung_s1": {"auto", "block_charging", "block_discharging", "charge_from_grid", "discharge_to_grid", "unavailable",
                          "unknown", "Gast", "input_select.akku_modus", "input_number.akku_ladeleistung", "select.steuermodus"},
         # „3.512 V“: höchste Zelle aus dem Text-Merker, mit Einheit; dazu der Helfer, der fehlt oder zu kurz ist

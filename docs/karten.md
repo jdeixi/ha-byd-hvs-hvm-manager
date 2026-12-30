@@ -175,6 +175,21 @@ die Module. **Als Text kopieren** ist praktisch fürs Forum, enthält aber die S
 
 Von hier geht es auch zu **Verlauf & Bericht** und **Modul nachrüsten**.
 
+### Neuere Firmware von BYD anzeigen
+
+In der Zeile „Firmware BMU / BMS“ kann auch stehen, ob BYD eine neuere anbietet, z. B. „neuer bei BYD: BMU 3.27“. Die
+Auskunft kommt aus byd_hvs (ab 0.5.0) und ist dort ab Werk **aus**. So schaltest du sie ein:
+
+1. **Einstellungen → Geräte & Dienste → BYD HVS Battery** öffnen und das Gerät wählen.
+2. Bei den Entitäten auch die deaktivierten anzeigen. „BMU Firmware“ und „BMS Firmware“ gibt es zweimal: Gemeint sind
+   die zwei, deren Entitäts-ID mit `update.` beginnt. Beide **aktivieren**.
+
+Danach fragt byd_hvs einmal am Tag bei BYD im Internet nach. 2.0 selbst fragt nichts ab und schaltet das nie von sich aus
+ein. Hast du eine Fassung in Home Assistant übersprungen, steht sie auch hier nicht.
+
+**Einspielen** lässt sich die Firmware nur mit der BYD-App „Be Connect“, nicht aus Home Assistant. Neuer heißt nicht immer
+besser: BYD veröffentlicht nicht, was sich ändert. Frag vorher am besten deinen Installateur oder im Forum nach.
+
 ## Verlauf & Bericht
 
 In der Akku-Info unten. Bis auf „Zyklen“ kommt alles aus dem Archiv und füllt sich ab der ersten Nacht.

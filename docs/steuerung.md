@@ -490,6 +490,9 @@ Nach einem vollständigen Durchgang macht sie 3 Tage Pause. Sie **hilft nur**, e
 nicht. Zellspannungen außerhalb von 2,5 bis 4,0 V zählen nicht. Ob es geklappt hat, steht im BMS-Log. Die Vorgabe
 „Durchgang fertig unter“ 3,14 V gilt für HVS. Bei **HVM 3,17 V** eintragen.
 
+Nimmt der Wechselrichter die Entladeleistung 10 Minuten lang nicht an, meldet sie das einmal. Der Akku entlädt dann ohne
+diese Grenze, und der Durchgang zählt nicht.
+
 Hast du eine Zelle, die schon unter 2,9 V fällt? Dann lass sie aus.
 
 ## Winter-Schonung
@@ -635,6 +638,9 @@ PV-Prognose eintragen. Dann speist es nur ein, wenn morgen genug Sonne kommt.
 > oder du die Stufe im Menü ausschaltest. Darum zum Beenden **zuerst in der Karte** beide Stufen auf „Aus“ stellen und
 > eine Minute warten. Im Notfall: Karte → Eigenverbrauch → **Automatisch**.
 
+Steht unter **Eigenverbrauch** schon ein eigener Zielwert, den 2.0 nicht gesetzt hat, warten beide. Nach 10 Minuten
+meldet 2.0 das einmal. Sollen sie arbeiten, stell dort auf **Automatisch**.
+
 ## Eigenverbrauch
 
 Normalerweise regelt der Wechselrichter am Zähler auf 0 W. Hast du einen **zweiten Speicher**, der das auch tut,
@@ -650,7 +656,8 @@ Halten** → Abschnitt **Ladesperre beim Halten** → Stufe **Aktiv**. Gestartet
 nachrüsten](karten.md#modul-nachrüsten-oder-tauschen).
 
 Am Ende löst 2.0 die Sperre, auch eine, die du schon vorher von Hand gewählt hast. Ist der Wechselrichter gerade nicht
-lesbar, holt 2.0 das nach, sobald er wieder da ist, und versucht es alle 5 Minuten.
+lesbar, holt 2.0 das nach, sobald er wieder da ist, und versucht es alle 5 Minuten. Schalter und Ziel gehen sofort
+zurück. Du kannst also gleich neu starten: Es gilt nur, was du für den neuen Lauf wählst.
 
 **Fällt Home Assistant aus, bleibt das Laden gesperrt**, bis jemand den Steuermodus wieder auf `auto` stellt. Darum nur
 für die Tage bis zum Einbau benutzen.
@@ -800,6 +807,8 @@ Schau zuerst unter **Einstellungen → Reparaturen** und ins **Logbuch**.
 | „2.0 beobachtet nur – alte Automation an“ | Die alte Automation aus 1.x ausschalten. |
 | „Laden aus Netz“ endet sofort | Das Ziel liegt unter dem Ladestand, oder die Höchstdauer ist zu kurz. |
 | „Der Speicher-Steuermodus stand gleich nach der Korrektur wieder auf …“ | Ein zweites Programm schreibt über Modbus. Eines der beiden abschalten. |
+| „Das Entladen ist seit 6 Stunden gesperrt“ | Etwas außerhalb von 2.0 hat gesperrt, oder die Sperre blieb nach einem Absturz stehen. Nicht gewollt: in der Karte **Zurücksetzen**, oder in fronius_modbus den Speicher-Steuermodus auf `auto` stellen. Gewollt, etwa während das Auto lädt: nichts tun. Mit Handbetrieb kommt die Meldung nicht. |
+| „… wartet: Im Eigenverbrauch steht ein eigener Zielwert“ | Einspeisen und Spitzen kappen arbeiten nur, wenn der Eigenverbrauch auf „Automatisch“ steht. Siehe [Einspeisen](#einspeisen). |
 | „Notstromreserve nicht gefunden“ | fronius_modbus braucht den Web-Zugang. |
 | fronius_modbus: Anmeldung schlägt fehl, obwohl das Passwort stimmt | Firmware des Wechselrichters ansehen, siehe [Voraussetzungen](#voraussetzungen). Nach einem Update das Passwort der gewählten Rolle in der Fronius-Oberfläche neu setzen, Wechselrichter und Home Assistant neu starten, dann neu anmelden. Das Update allein reichte nicht bei jedem. |
 | „Die Entladesperre vom letzten Lauf ist noch nicht gelöst“ | Der Wechselrichter nahm „auto“ nicht an. 2.0 versucht es alle 5 Minuten wieder. Ist fronius_modbus erreichbar? Danach Laden & Halten noch einmal starten. |
