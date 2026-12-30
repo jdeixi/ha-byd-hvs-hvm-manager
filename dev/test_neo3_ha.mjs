@@ -17,7 +17,8 @@
 //   beobachten, aktiv   jede Taste in „Neu“ und in „Neo 3“ (dev/neo3_tasten.js), Befehle nur mitgeschrieben, 2.0 in dieser Stufe
 //   gast     Nutzer ohne Adminrechte: dieselben Sperren wie in „Neu“
 //   schalten wirklich schalten: Netzladen und Handbetrieb, Befehle am nachgebauten Wechselrichter
-//   html     jeder Name aus Home Assistant enthält HTML: In allen Karten, Ansichten und Fenstern bleibt er Text
+//   html     nur, wenn genannt (drückt rund 300 Tasten, danach steht die Anlage anders da): Jeder Name aus Home Assistant enthält HTML,
+//            überall, wo Karten und Fenster ihn zeigen, bleibt er Text. Namen aus der Kartenkonfiguration prüft er nicht
 //   ohne     nur mit OHNE_FM=1 (kein fronius_modbus): fremder Wechselrichter, keine Steuerung
 // Alle Werte sind erfunden. Jeder Teil geht auch allein; der Aufbau läuft je HA nur einmal.
 import crypto from "node:crypto";
@@ -583,7 +584,7 @@ TEILE.spaet = async () => {
 };
 
 /* ---------- Ablauf ---------- */
-const MOEGLICH = mitFM ? Object.keys(TEILE).filter((t) => t !== "ohne") : ["ohne", "tuerme"], LAUF = wahl ? wahl.split(",").filter(Boolean) : MOEGLICH;
+const MOEGLICH = mitFM ? Object.keys(TEILE).filter((t) => t !== "ohne") : ["ohne", "tuerme"], LAUF = wahl ? wahl.split(",").filter(Boolean) : MOEGLICH.filter((t) => t !== "html");
 for (const t of LAUF) if (!MOEGLICH.includes(t)) { console.error(`Teil „${t}“ gibt es hier nicht (${MOEGLICH.join(", ")})`); process.exit(2); }
 try {
   await aufbau();
