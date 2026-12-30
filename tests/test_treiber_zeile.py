@@ -7,6 +7,8 @@ Wochenbericht (der von 2.0 und der alte von 1.x) das für einen Eingriff hält. 
 
 from __future__ import annotations
 
+import asyncio
+from dataclasses import dataclass
 from pathlib import Path
 import re
 import sys
@@ -81,6 +83,56 @@ class Zeile(unittest.TestCase):
         for sp in ("de", "en"):
             self.assertRegex(zeile({"de": "senkt auf 9 W", "en": "lowers to 9 W"}[sp], sp), re.compile(muster, re.I))
             self.assertNotRegex(zeile({"de": "gelöst", "en": "released"}[sp], sp), re.compile(muster, re.I))
+
+
+
+@dataclass
+class Rollen:
+    steuermodus: str
+    netz_laden: str = "number.fremd"
+
+
+class EigenerName(unittest.TestCase):
+    """Kostal und SMA steuert 2.0 selbst: Meldungen nennen dort nicht „fronius_modbus“ (Z-225)."""
+
+    def treiber(self, eigene: dict[str, str], rolle: str, wirksam: str = C.STUFE_AKTIV):
+        gesendet: list = []
+
+        async def rufen(_domain, _dienst, daten, **_k):
+            gesendet.append((daten["title"], daten["message"]))
+        t = T.Treiber.__new__(T.Treiber)
+        t.kern, t.beobachtet = SimpleNamespace(r=Rollen(rolle)), set()
+        t._wr = lambda: SimpleNamespace(steuer_entitaeten=lambda: eigene)  # noqa: SLF001
+        t.wirksam = lambda: wirksam
+        t.entry = SimpleNamespace(options={})
+        t.hass = SimpleNamespace(config=SimpleNamespace(language="de"), services=SimpleNamespace(
+            has_service=lambda *_a: False, async_call=rufen))
+        t._log = lambda name, text, ent, zeile=None, anlass=None: gesendet.append((name, text))  # noqa: SLF001
+        return t, gesendet
+
+    def test_nur_mit_eigenen_entitaeten(self):
+        satz = "Läuft fronius_modbus?"
+        self.assertEqual(self.treiber({"steuermodus": "select.eigen"}, "select.eigen")[0]._eigener_name(satz),  # noqa: SLF001
+                         "Läuft BYD HVS/HVM Manager?")
+        for eigene, rolle in (({}, "select.speicher"), ({"steuermodus": "select.eigen"}, "select.speicher")):
+            self.assertEqual(self.treiber(eigene, rolle)[0]._eigener_name(satz), satz)  # noqa: SLF001
+
+    def test_meldung_und_zeile(self):
+        m = T.Meldung(titel="Akku", text="fronius_modbus prüfen", anlass="fehler")
+        for wirksam in (C.STUFE_AKTIV, C.STUFE_BEOBACHTEN):
+            for eigene, soll in (({"steuermodus": "select.x"}, "BYD HVS/HVM Manager prüfen"), ({}, "fronius_modbus prüfen")):
+                t, gesendet = self.treiber(eigene, "select.x", wirksam)
+                asyncio.run(t._melde(m))  # noqa: SLF001
+                self.assertEqual(len(gesendet), 1)
+                self.assertTrue(gesendet[0][1].endswith(soll), gesendet)
+
+    def test_kein_kern_text_bleibt_uebrig(self):
+        """Jeder Satz der Kerne, der die fremde Integration nennt, geht durch dieselbe Ersetzung."""
+        t = self.treiber({"steuermodus": "select.x"}, "select.x")[0]
+        betroffen = [(m, x) for m, _sp, x in texte() if "fronius_modbus" in x]
+        self.assertGreater(len(betroffen), 20)
+        for m, x in betroffen:
+            self.assertNotIn("fronius", t._eigener_name(x), m)  # noqa: SLF001
 
 
 if __name__ == "__main__":

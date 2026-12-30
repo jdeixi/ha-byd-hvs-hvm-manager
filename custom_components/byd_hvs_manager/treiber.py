@@ -405,15 +405,9 @@ class Treiber:
         (``WR_FREI``) sind sie nicht mehr trocken, sobald 2.0 diesen Wechselrichter steuern darf und alle drei Rollen auf
         ihn zeigen; für alle anderen bleiben sie es."""
         wr = self._wr()
-        if wr is None or self.kern is None:
-            return False
-        trockene = set(wr.steuer_entitaeten().values())
-        if not trockene:
+        if not self._eigene_rollen():
             return False
         r = getattr(self.kern, "r", None)
-        rollen = ({getattr(r, f.name, None) for f in fields(r)} if r is not None and is_dataclass(r) else set())
-        if not trockene & (set(self.beobachtet) | rollen):
-            return False
         return not (self.WR_FREI and getattr(getattr(wr, "steuern", None), "frei", False) is True
                     and {k: getattr(r, k, None) for k in ("steuermodus", "netz_laden", "netz_entladen")}
                     == wr.steuer_entitaeten())
@@ -754,6 +748,22 @@ class Treiber:
 
         task.add_done_callback(fertig)
 
+    def _eigener_name(self, text: str) -> str:
+        """Bei Kostal und SMA steuert 2.0 selbst, „fronius_modbus“ gibt es dort nicht (Z-225). Die Kerne nennen es trotzdem,
+        sie bleiben wortgleich zu 1.x: Hier wird es ersetzt, in Meldungen und Zeilen, nachdem ``logbuch_kern`` den Satz des
+        Ablaufs gesehen hat. Nur wenn dieser Treiber mit den Steuer-Entitäten von 2.0 arbeitet; sonst bleibt der Text."""
+        if "fronius_modbus" not in text or not self._eigene_rollen():
+            return text
+        return text.replace("fronius_modbus", "BYD HVS/HVM Manager")
+
+    def _eigene_rollen(self) -> bool:
+        """Arbeitet dieser Treiber mit einer Steuer-Entität, die 2.0 für Kostal oder SMA selbst anlegt?"""
+        wr = self._wr()
+        eigene = set(wr.steuer_entitaeten().values()) if wr is not None and self.kern is not None else set()
+        r = getattr(self.kern, "r", None)
+        rollen = ({getattr(r, f.name, None) for f in fields(r)} if r is not None and is_dataclass(r) else set())
+        return bool(eigene & (set(self.beobachtet) | rollen))
+
     def _zeile(self, text: str) -> str:
         """Logbuch-Zeile eines Ablaufs. Beobachtet 2.0 nur, steht es dabei (Z-166): Der Ablauf schreibt „bremst: …“ auch
         dann, wenn eine alte Automation schaltet. „(nur beobachtet)“ zählen Prüfstand und Wochenbericht als „hätte
@@ -811,6 +821,8 @@ class Treiber:
             self._wach.discard(wach)
 
     async def _melde(self, m: Meldung) -> None:
+        m = replace(m, titel=self._eigener_name(m.titel), text=self._eigener_name(m.text),
+                    log=tuple(self._eigener_name(x) for x in m.log) if m.log else m.log)
         if self.wirksam() != STUFE_AKTIV:
             name, ent = self._log_ziel()
             titel, text = m.log or (m.titel, m.text)  # die Meldung in der Sprache des Logbuchs
@@ -859,6 +871,7 @@ class Treiber:
         """Ins Logbuch, mit Kennung für die Karte (logbuch_kern.py). ``zeile``: Text des Ablaufs, ohne ihn ist es eine eigene
         Zeile des Treibers, mit ``anlass`` statt einer Meldung."""
         felder = LK.kennung(self.kern, entity_id, zeile, self.wirksam() == STUFE_AKTIV, anlass)
+        text = self._eigener_name(text)
         if not felder:
             async_log_entry(self.hass, name, text, DOMAIN, entity_id)
             return
