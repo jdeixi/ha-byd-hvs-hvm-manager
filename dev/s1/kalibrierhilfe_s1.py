@@ -523,6 +523,25 @@ def szenarien():  # noqa: C901, PLR0915
         [x[0] for x in dienste(s, "input_datetime.set_datetime")] == [60] and s.st[EINGRIFF] == "off" and s.st[STM] == "auto"
         and len(logs(s, "gelöst (Pause", "released (pause", "released (break")) == 1, f"{s.spur}"), **LAEUFT, seit={EINGRIFF: 3 * STD}, zmin="3.13",
         modbus_verloren=[(61, 70)])
+
+    # ---- 1.x 1.79.5 (B-262): Auch nach 10 Minuten nimmt der Wechselrichter die Leistung nicht an: einmal melden, nicht lösen ----
+    def c_gemeldet(*sek, w=1300, ist=12800):
+        def c(s):
+            m = [x for x in s.notes if any(t in x[2] for t in ("nimmt die Entladeleistung nicht an", "does not accept the discharge power"))]
+            return ([round((x[0] - B.T0).total_seconds()) for x in m] == list(sek) and {x[1] for x in s.notes} <= {"fehler"} and len(m) == len(s.notes)
+                    and all(any(t in " ".join(x[2].split()) for t in (f"sollten {w} W, die Entladebegrenzung steht auf {ist} W",
+                                                                      f"should be {w} W, but the discharge limit is at {ist} W")) for x in m)
+                    and len(logs(s, "nimmt die Entladeleistung", "does not accept")) == len(m) and not geloest(s)), f"{s.notes} {logs(s)}"
+        return c
+    NIE = dict(grenze_verloren=[(0, 9999)])
+    add("136 Die Leistung kommt nie an: nach gut 10 min einmal gemeldet, nicht gelöst", 40, c_gemeldet(720), **NIE)
+    add("137 … Laden & Halten beginnt nach 9 min: keine Meldung", 14, c_gemeldet(), **NIE, ereignisse=[(610, HALTEN, "on", B.U)])
+    add("138 … beim letzten Versuch kommt sie doch an: keine Meldung", 14, c_gemeldet(), grenze_verloren=[(0, 590)])
+    add("139 … Home Assistant lädt die Automationen in dieser Minute neu: nur eine Meldung", 14, c_gemeldet(720), neustart=[735], **NIE)
+    add("140 Merker am Ende einer Minute gesetzt: die 11. Minute danach", 13, c_gemeldet(660), **HOCH, seit={EINGRIFF: -59}, **NIE)
+    add("141 … Merker schon 11 min alt: keine Meldung mehr", 5, c_gemeldet(), **HOCH, seit={EINGRIFF: 660}, **NIE)
+    add("142 Türme nicht lesbar, 4900 W: gemeldet mit den Werten dieses Laufs", 13, c_gemeldet(660, w=600, ist=4900), **{**LAEUFT, "egr": "4900.4"},
+        seit={EINGRIFF: 0}, tuerme="unavailable", **NIE)
     return R
 
 

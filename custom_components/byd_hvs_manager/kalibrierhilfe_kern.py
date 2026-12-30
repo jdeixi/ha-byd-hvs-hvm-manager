@@ -1,7 +1,7 @@
 """Kalibrierhilfe (SOC-Feinkalibrierung des BMS begünstigen) ohne Home Assistant – Baustein 5 (Z-036 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_kalibrierhilfe(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a2f6ff9``
-(Paket 1.79.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+Übertragen aus dem Blueprint ``fronius_akku_kalibrierhilfe(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``bf58fee``
+(Paket 1.79.5). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben, gemeldet und ins Logbuch geschrieben wird (S-1).
 
 Im Zeitfenster (02:00–10:00) und unter dem Start-Ladestand (30 %) begrenzt sie das Entladen auf Strom × Türme ×
@@ -15,6 +15,7 @@ ohne sie wird gelöst (B-238).
 
 **Nach einem Absturz** (B-251): Der Merker steht vor der Leistung und ist gleich gesichert. Kam die Leistung nicht an, entlädt der Akku
 unbegrenzt – in den ersten 10 Minuten schreibt die Kalibrierhilfe sie noch einmal, und als vollständig zählt so ein Durchgang nie.
+Klappt es bis dahin nicht, meldet sie das einmal und löst nicht (1.x B-262).
 
 **Zwei Stufen:** Die Stufe der Kalibrierhilfe ist (wie in 1.x) ein Helfer, den die Karte umschaltet (``Aus``, ``Nur
 beobachten``, ``Aktiv``; auch im englischen Blueprint diese Werte). Die Stufe der Integration sagt nur, wer ausführt.
@@ -86,6 +87,11 @@ TEXTE = {
         "titel": "Akku: Kalibrierhilfe-Durchgang vollständig",
         "fenster": "die tiefste Zelle ist durch alle Kalibrierfenster gelaufen",
         "reserve": "der Akku entlädt nicht mehr (Reserve erreicht)",
+        "fehler_titel": "Akku: Kalibrierhilfe – Achtung",
+        "fehler": "Der Wechselrichter nimmt die Entladeleistung nicht an: Eingestellt sein sollten {w} W, die Entladebegrenzung steht auf "
+                  "{ist} W. Der Akku entlädt in diesem Durchgang ohne diese Grenze, und der Durchgang zählt nicht. Zu tun ist nichts, "
+                  "die Kalibrierhilfe versucht es beim nächsten Mal wieder. Kommt das öfter vor, hilft das Protokoll von "
+                  "fronius_modbus weiter (Einstellungen → System → Protokolle).",
         "meldung": "{h} h Entladen mit höchstens {w} W; {wie} – tiefste Zelle {umin} V. Ob das BMS kalibriert hat, zeigt "
                    "nur das BMS-Log („SOC calibration fine“).",
         "begrenzt": "begrenzt Entladen auf {w} W ({i} A je Turm) bis {bis} Uhr · Ladestand {soc} % · tiefste Zelle {umin} V",
@@ -113,6 +119,11 @@ TEXTE = {
         "titel": "Battery: calibration aid run complete",
         "fenster": "the lowest cell has passed all calibration windows",
         "reserve": "the battery is no longer discharging (reserve reached)",
+        "fehler_titel": "Battery: calibration aid – warning",
+        "fehler": "The inverter does not accept the discharge power: it should be {w} W, but the discharge limit is at {ist} W. The "
+                  "battery discharges without this limit during this run, and the run does not count. There is nothing to do, the "
+                  "calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → "
+                  "Logs).",
         "meldung": "{h} h of discharging with at most {w} W; {wie} – lowest cell {umin} V. Only the BMS log shows whether "
                    "the BMS calibrated (“SOC calibration fine”).",
         "begrenzt": "limits discharging to {w} W ({i} A per tower) until {bis} · state of charge {soc} % · lowest cell "
@@ -325,13 +336,25 @@ class Kalibrierhilfe:
                 text, log_text = (x["meldung"].format(h=round(merker_s / 3600, 1), w=limit_w, umin=_v3(umin),
                                                       wie=x["fenster"] if durch_fenster else x["reserve"])
                                   for x in (self.t, t))
-                yield Meldung("", self.t["titel"], text, log=(t["titel"], log_text))
+                yield Meldung("ende", self.t["titel"], text, log=(t["titel"], log_text))
             return
 
         # ---------- 1b) die Leistung vom Beginn kam nicht an: noch einmal ----------
         if zu_hoch and 30 <= merker_s < 600 and not halten:
             yield Aufruf("number.set_value", r.entladegrenze, {"value": limit_w})
             yield Logbuch(t["log"], t["nochmal"].format(w=limit_w), r.stufe)
+            return
+
+        # ---------- 1c) auch nach 10 Minuten nicht: einmal melden (1.x B-262) ----------
+        # Genau ein Takt liegt in der 11. Minute nach dem Beginn, darum braucht es keinen eigenen Merker. Nicht lösen: Ein neuer Versuch
+        # jede Stunde brächte jedes Mal eine Meldung, mitten in der Nacht. Gelöst wird spätestens am Ende des Zeitfensters.
+        seit = w.geaendert(r.eingriff)
+        if (a.id == "takt" and zu_hoch and not halten and seit is not None
+                and w.jetzt().timestamp() // 60 - seit.timestamp() // 60 == 11):
+            ist = ganz(runden(zahl(self._st(w, r.entladegrenze), 0)))
+            text, log_text = (x["fehler"].format(w=limit_w, ist=ist) for x in (self.t, t))
+            yield Logbuch(t["log"], log_text, r.stufe)
+            yield Meldung("fehler", self.t["fehler_titel"], text, log=(t["fehler_titel"], log_text))
             return
 
         # ---------- 2) begrenzen (Stufe Aktiv) ----------

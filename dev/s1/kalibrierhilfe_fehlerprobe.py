@@ -134,7 +134,7 @@ M = [
  ('ts = int(jetzt.timestamp()) + (1 if jetzt.strftime("%H:%M:%S") == "00:00:00" else 0)', 'ts = int(j.timestamp())'),
  ('(x["meldung"].format(h=round(merker_s / 3600, 1)', '(x["meldung"].format(h=round(merker_s / 3600)'),
  ('wie=x["fenster"] if durch_fenster else x["reserve"]', 'wie=x["fenster"]'),
- ('yield Meldung("", self.t["titel"], text', 'yield Meldung("kalibrierhilfe", self.t["titel"], text'),
+ ('yield Meldung("ende", self.t["titel"], text', 'yield Meldung("kalibrierhilfe", self.t["titel"], text'),
  ('t["geloest"].format(grund=grund, soc=runden(soc), umin=_v3(umin))', 't["geloest"].format(grund=grund, soc=soc, umin=_v3(umin))'),
  # Akku-Leistung in kW (1.x B-196)
  ('p = watt(w, r.leistung, 0)', 'p = zahl(self._st(w, r.leistung), 0)'),
@@ -225,6 +225,17 @@ M = [
  ('yield Aufruf("input_datetime.set_datetime", r.zuletzt, {"timestamp": ts}, weiter=True)', 'yield Aufruf("input_datetime.set_datetime", r.zuletzt, {"timestamp": ts + 1}, weiter=True)'),
  ('"nochmal": "Entladen war noch nicht begrenzt –', '"nochmal": "Entladen war nicht begrenzt –'),
  ('"nochmal": "discharging was not limited yet –', '"nochmal": "discharging was not limited –'),
+ # 1.x 1.79.5: Leistung nicht angenommen, einmal melden (B-262)
+ ('if (a.id == "takt" and zu_hoch and not halten and seit', 'if (zu_hoch and not halten and seit'),
+ ('if (a.id == "takt" and zu_hoch and not halten and seit', 'if (a.id == "takt" and not halten and seit'),
+ ('if (a.id == "takt" and zu_hoch and not halten and seit', 'if (a.id == "takt" and zu_hoch and seit'),
+ ('and w.jetzt().timestamp() // 60 - seit.timestamp() // 60 == 11):', 'and w.jetzt().timestamp() // 60 - seit.timestamp() // 60 >= 11):'),
+ ('and w.jetzt().timestamp() // 60 - seit.timestamp() // 60 == 11):', 'and w.jetzt().timestamp() // 60 - seit.timestamp() // 60 == 10):'),
+ ('and w.jetzt().timestamp() // 60 - seit.timestamp() // 60 == 11):', 'and (w.jetzt() - seit).total_seconds() // 60 == 11):'),
+ ('ist = ganz(runden(zahl(self._st(w, r.entladegrenze), 0)))', 'ist = self._st(w, r.entladegrenze)'),
+ ('            yield Logbuch(t["log"], log_text, r.stufe)\n            yield Meldung("fehler"', '            yield Meldung("fehler"'),
+ ('yield Meldung("fehler", self.t["fehler_titel"]', 'yield Meldung("ende", self.t["fehler_titel"]'),
+ ('yield Meldung("ende", self.t["titel"]', 'yield Meldung("", self.t["titel"]'),
 ]
 
 GLEICHWERTIG = {

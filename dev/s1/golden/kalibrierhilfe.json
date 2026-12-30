@@ -5513,7 +5513,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Akku: Kalibrierhilfe-Durchgang vollständig",
       "2.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.130 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
      ]
@@ -5590,7 +5590,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Battery: calibration aid run complete",
       "2.0 h of discharging with at most 1300 W; the lowest cell has passed all calibration windows – lowest cell 3.130 V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”)."
      ]
@@ -5680,7 +5680,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Akku: Kalibrierhilfe-Durchgang vollständig",
       "2.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.130 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
      ]
@@ -5757,7 +5757,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Battery: calibration aid run complete",
       "2.0 h of discharging with at most 1300 W; the lowest cell has passed all calibration windows – lowest cell 3.130 V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”)."
      ]
@@ -5982,7 +5982,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Akku: Kalibrierhilfe-Durchgang vollständig",
       "3.0 h Entladen mit höchstens 1300 W; der Akku entlädt nicht mehr (Reserve erreicht) – tiefste Zelle 3.200 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
      ]
@@ -6059,7 +6059,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Battery: calibration aid run complete",
       "3.0 h of discharging with at most 1300 W; the battery is no longer discharging (reserve reached) – lowest cell 3.200 V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”)."
      ]
@@ -8631,7 +8631,7 @@
      [
       30600,
       "meldung",
-      "",
+      "ende",
       "Akku: Kalibrierhilfe-Durchgang vollständig",
       "11.5 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.130 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
      ]
@@ -8690,7 +8690,7 @@
      [
       30600,
       "meldung",
-      "",
+      "ende",
       "Battery: calibration aid run complete",
       "11.5 h of discharging with at most 1300 W; the lowest cell has passed all calibration windows – lowest cell 3.130 V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”)."
      ]
@@ -8781,7 +8781,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Akku: Kalibrierhilfe-Durchgang vollständig",
       "2.5 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.190 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
      ]
@@ -8858,7 +8858,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Battery: calibration aid run complete",
       "2.5 h of discharging with at most 1300 W; the lowest cell has passed all calibration windows – lowest cell 3.190 V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”)."
      ]
@@ -10736,7 +10736,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Akku: Kalibrierhilfe-Durchgang vollständig",
       "3.0 h Entladen mit höchstens 1300 W; der Akku entlädt nicht mehr (Reserve erreicht) – tiefste Zelle 3.200 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
      ]
@@ -10813,7 +10813,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Battery: calibration aid run complete",
       "3.0 h of discharging with at most 1300 W; the battery is no longer discharging (reserve reached) – lowest cell 3.200 V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”)."
      ]
@@ -12105,7 +12105,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Akku: Kalibrierhilfe-Durchgang vollständig",
       "3.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 2.501 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
      ]
@@ -12182,7 +12182,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Battery: calibration aid run complete",
       "3.0 h of discharging with at most 1300 W; the lowest cell has passed all calibration windows – lowest cell 2.501 V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”)."
      ]
@@ -12966,7 +12966,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Akku: Kalibrierhilfe-Durchgang vollständig",
       "3.0 h Entladen mit höchstens 1300 W; die tiefste Zelle ist durch alle Kalibrierfenster gelaufen – tiefste Zelle 3.130 V. Ob das BMS kalibriert hat, zeigt nur das BMS-Log („SOC calibration fine“)."
      ]
@@ -13043,7 +13043,7 @@
      [
       64,
       "meldung",
-      "",
+      "ende",
       "Battery: calibration aid run complete",
       "3.0 h of discharging with at most 1300 W; the lowest cell has passed all calibration windows – lowest cell 3.130 V. Only the BMS log shows whether the BMS calibrated (“SOC calibration fine”)."
      ]
@@ -13545,6 +13545,20 @@
       600,
       "abbruch",
       "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      720,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "Der Wechselrichter nimmt die Entladeleistung nicht an: Eingestellt sein sollten 1300 W, die Entladebegrenzung steht auf 12800 W. Der Akku entlädt in diesem Durchgang ohne diese Grenze, und der Durchgang zählt nicht. Zu tun ist nichts, die Kalibrierhilfe versucht es beim nächsten Mal wieder. Kommt das öfter vor, hilft das Protokoll von fronius_modbus weiter (Einstellungen → System → Protokolle).",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      720,
+      "meldung",
+      "fehler",
+      "Akku: Kalibrierhilfe – Achtung",
+      "Der Wechselrichter nimmt die Entladeleistung nicht an: Eingestellt sein sollten 1300 W, die Entladebegrenzung steht auf 12800 W. Der Akku entlädt in diesem Durchgang ohne diese Grenze, und der Durchgang zählt nicht. Zu tun ist nichts, die Kalibrierhilfe versucht es beim nächsten Mal wieder. Kommt das öfter vor, hilft das Protokoll von fronius_modbus weiter (Einstellungen → System → Protokolle)."
      ]
     ],
     "zustaende": {
@@ -13730,6 +13744,20 @@
       600,
       "abbruch",
       "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      720,
+      "logbuch",
+      "Battery calibration aid",
+      "The inverter does not accept the discharge power: it should be 1300 W, but the discharge limit is at 12800 W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs).",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      720,
+      "meldung",
+      "fehler",
+      "Battery: calibration aid – warning",
+      "The inverter does not accept the discharge power: it should be 1300 W, but the discharge limit is at 12800 W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs)."
      ]
     ],
     "zustaende": {
@@ -15175,6 +15203,2350 @@
      "sensor.byd_soc": "25.0",
      "sensor.tuerme": "2",
      "sensor.zelle_min": "3.13",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "136 Die Leistung kommt nie an: nach gut 10 min einmal gemeldet, nicht gelöst",
+   "minuten": 40,
+   "welt": {
+    "grenze_verloren": [
+     [
+      0,
+      9999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      600,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      720,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "Der Wechselrichter nimmt die Entladeleistung nicht an: Eingestellt sein sollten 1300 W, die Entladebegrenzung steht auf 12800 W. Der Akku entlädt in diesem Durchgang ohne diese Grenze, und der Durchgang zählt nicht. Zu tun ist nichts, die Kalibrierhilfe versucht es beim nächsten Mal wieder. Kommt das öfter vor, hilft das Protokoll von fronius_modbus weiter (Einstellungen → System → Protokolle).",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      720,
+      "meldung",
+      "fehler",
+      "Akku: Kalibrierhilfe – Achtung",
+      "Der Wechselrichter nimmt die Entladeleistung nicht an: Eingestellt sein sollten 1300 W, die Entladebegrenzung steht auf 12800 W. Der Akku entlädt in diesem Durchgang ohne diese Grenze, und der Durchgang zählt nicht. Zu tun ist nichts, die Kalibrierhilfe versucht es beim nächsten Mal wieder. Kommt das öfter vor, hilft das Protokoll von fronius_modbus weiter (Einstellungen → System → Protokolle)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      600,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      720,
+      "logbuch",
+      "Battery calibration aid",
+      "The inverter does not accept the discharge power: it should be 1300 W, but the discharge limit is at 12800 W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs).",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      720,
+      "meldung",
+      "fehler",
+      "Battery: calibration aid – warning",
+      "The inverter does not accept the discharge power: it should be 1300 W, but the discharge limit is at 12800 W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "137 … Laden & Halten beginnt nach 9 min: keine Meldung",
+   "minuten": 14,
+   "welt": {
+    "grenze_verloren": [
+     [
+      0,
+      9999
+     ]
+    ],
+    "ereignisse": [
+     [
+      610,
+      "input_boolean.akku_laden_halten",
+      "on",
+      "nutzer"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      600,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      600,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "on",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "138 … beim letzten Versuch kommt sie doch an: keine Meldung",
+   "minuten": 14,
+   "welt": {
+    "grenze_verloren": [
+     [
+      0,
+      590
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "Entladen war noch nicht begrenzt – stellt noch einmal auf 1300 W",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      600,
+      "logbuch",
+      "Battery calibration aid",
+      "discharging was not limited yet – setting it to 1300 W again",
+      "input_select.akku_kalibrierhilfe"
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "1300.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "1300.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "139 … Home Assistant lädt die Automationen in dieser Minute neu: nur eine Meldung",
+   "minuten": 14,
+   "welt": {
+    "neustart": [
+     735
+    ],
+    "grenze_verloren": [
+     [
+      0,
+      9999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      600,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      720,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "Der Wechselrichter nimmt die Entladeleistung nicht an: Eingestellt sein sollten 1300 W, die Entladebegrenzung steht auf 12800 W. Der Akku entlädt in diesem Durchgang ohne diese Grenze, und der Durchgang zählt nicht. Zu tun ist nichts, die Kalibrierhilfe versucht es beim nächsten Mal wieder. Kommt das öfter vor, hilft das Protokoll von fronius_modbus weiter (Einstellungen → System → Protokolle).",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      720,
+      "meldung",
+      "fehler",
+      "Akku: Kalibrierhilfe – Achtung",
+      "Der Wechselrichter nimmt die Entladeleistung nicht an: Eingestellt sein sollten 1300 W, die Entladebegrenzung steht auf 12800 W. Der Akku entlädt in diesem Durchgang ohne diese Grenze, und der Durchgang zählt nicht. Zu tun ist nichts, die Kalibrierhilfe versucht es beim nächsten Mal wieder. Kommt das öfter vor, hilft das Protokoll von fronius_modbus weiter (Einstellungen → System → Protokolle)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_limit"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_kalibrierhilfe_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      62,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      62,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      600,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      720,
+      "logbuch",
+      "Battery calibration aid",
+      "The inverter does not accept the discharge power: it should be 1300 W, but the discharge limit is at 12800 W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs).",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      720,
+      "meldung",
+      "fehler",
+      "Battery: calibration aid – warning",
+      "The inverter does not accept the discharge power: it should be 1300 W, but the discharge limit is at 12800 W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "140 Merker am Ende einer Minute gesetzt: die 11. Minute danach",
+   "minuten": 13,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "12800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": -59
+    },
+    "grenze_verloren": [
+     [
+      0,
+      9999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      600,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      660,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "Der Wechselrichter nimmt die Entladeleistung nicht an: Eingestellt sein sollten 1300 W, die Entladebegrenzung steht auf 12800 W. Der Akku entlädt in diesem Durchgang ohne diese Grenze, und der Durchgang zählt nicht. Zu tun ist nichts, die Kalibrierhilfe versucht es beim nächsten Mal wieder. Kommt das öfter vor, hilft das Protokoll von fronius_modbus weiter (Einstellungen → System → Protokolle).",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      660,
+      "meldung",
+      "fehler",
+      "Akku: Kalibrierhilfe – Achtung",
+      "Der Wechselrichter nimmt die Entladeleistung nicht an: Eingestellt sein sollten 1300 W, die Entladebegrenzung steht auf 12800 W. Der Akku entlädt in diesem Durchgang ohne diese Grenze, und der Durchgang zählt nicht. Zu tun ist nichts, die Kalibrierhilfe versucht es beim nächsten Mal wieder. Kommt das öfter vor, hilft das Protokoll von fronius_modbus weiter (Einstellungen → System → Protokolle)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      600,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 1300
+      }
+     ],
+     [
+      600,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      660,
+      "logbuch",
+      "Battery calibration aid",
+      "The inverter does not accept the discharge power: it should be 1300 W, but the discharge limit is at 12800 W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs).",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      660,
+      "meldung",
+      "fehler",
+      "Battery: calibration aid – warning",
+      "The inverter does not accept the discharge power: it should be 1300 W, but the discharge limit is at 12800 W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "141 … Merker schon 11 min alt: keine Meldung mehr",
+   "minuten": 5,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "12800.0",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 660
+    },
+    "grenze_verloren": [
+     [
+      0,
+      9999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "12800.0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "2",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   }
+  },
+  {
+   "name": "142 Türme nicht lesbar, 4900 W: gemeldet mit den Werten dieses Laufs",
+   "minuten": 13,
+   "welt": {
+    "eingriff": "on",
+    "wr": "discharge_limit",
+    "egr": "4900.4",
+    "seit": {
+     "input_boolean.akku_kalibrierhilfe_eingriff": 0
+    },
+    "tuerme": "unavailable",
+    "grenze_verloren": [
+     [
+      0,
+      9999
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      60,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      660,
+      "logbuch",
+      "Akku Kalibrierhilfe",
+      "Der Wechselrichter nimmt die Entladeleistung nicht an: Eingestellt sein sollten 600 W, die Entladebegrenzung steht auf 4900 W. Der Akku entlädt in diesem Durchgang ohne diese Grenze, und der Durchgang zählt nicht. Zu tun ist nichts, die Kalibrierhilfe versucht es beim nächsten Mal wieder. Kommt das öfter vor, hilft das Protokoll von fronius_modbus weiter (Einstellungen → System → Protokolle).",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      660,
+      "meldung",
+      "fehler",
+      "Akku: Kalibrierhilfe – Achtung",
+      "Der Wechselrichter nimmt die Entladeleistung nicht an: Eingestellt sein sollten 600 W, die Entladebegrenzung steht auf 4900 W. Der Akku entlädt in diesem Durchgang ohne diese Grenze, und der Durchgang zählt nicht. Zu tun ist nichts, die Kalibrierhilfe versucht es beim nächsten Mal wieder. Kommt das öfter vor, hilft das Protokoll von fronius_modbus weiter (Einstellungen → System → Protokolle)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "4900.4",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "unavailable",
+     "sensor.zelle_min": "3.2",
+     "sim.hauslast": "2000",
+     "sim.reserve_erreicht": "off"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      60,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      120,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      120,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      180,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      180,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      240,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      240,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      300,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      300,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      360,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      360,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      420,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      420,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      480,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      480,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      540,
+      "dienst",
+      "number.set_value",
+      "number.entladegrenze",
+      {
+       "value": 600
+      }
+     ],
+     [
+      540,
+      "abbruch",
+      "TimeoutError: Modbus: Grenze nicht geschrieben"
+     ],
+     [
+      660,
+      "logbuch",
+      "Battery calibration aid",
+      "The inverter does not accept the discharge power: it should be 600 W, but the discharge limit is at 4900 W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs).",
+      "input_select.akku_kalibrierhilfe"
+     ],
+     [
+      660,
+      "meldung",
+      "fehler",
+      "Battery: calibration aid – warning",
+      "The inverter does not accept the discharge power: it should be 600 W, but the discharge limit is at 4900 W. The battery discharges without this limit during this run, and the run does not count. There is nothing to do, the calibration aid tries again next time. If this happens often, the log of fronius_modbus helps (Settings → System → Logs)."
+     ]
+    ],
+    "zustaende": {
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_kalibrierhilfe_eingriff": "on",
+     "input_boolean.akku_laden_halten": "off",
+     "input_datetime.akku_kalibrierhilfe_zuletzt": "2026-11-29 15:30:00",
+     "input_select.akku_kalibrierhilfe": "Aktiv",
+     "input_select.akku_modus": "Automatik",
+     "input_text.akku_kalibrierhilfe_werte": "",
+     "number.entladegrenze": "4900.4",
+     "select.steuermodus": "discharge_limit",
+     "sensor.akkuspannung": "409.6",
+     "sensor.byd_power": "2000.0",
+     "sensor.byd_soc": "25.0",
+     "sensor.tuerme": "unavailable",
+     "sensor.zelle_min": "3.2",
      "sim.hauslast": "2000",
      "sim.reserve_erreicht": "off"
     }
