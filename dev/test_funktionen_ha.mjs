@@ -226,12 +226,12 @@ check("zurück auf die Vorgaben → 95, aus, aus", !!(await warte((e) => lhFelde
 
 // Z-048: Akku-Steuerung „Nur beobachten“ → Feld „handbetrieb“ (der Helfer, den 2.0 liest); „Aus“ → Feld weg
 const LEISTUNG = "input_number.charging_power";
-const steuerung = (stufe, helfer = {}) => optionen("steuerung", { steuerung_stufe: stufe, steuerung_ziel: "mobile_app_testhandy",
+const steuerung = (stufe, helfer = {}, mehr = {}) => optionen("steuerung", { steuerung_stufe: stufe, steuerung_ziel: "mobile_app_testhandy",
   wechselrichter: { st_steuermodus: "select.nachbau_wr_speicher_steuermodus", st_netz_laden: "number.nachbau_wr_netz_ladeleistung",
                     st_netz_entladen: "number.nachbau_wr_netz_entladeleistung", st_soc: "sensor.nachbau_wr_ladestand" },
   helfer, erweitert: { st_opt_auto: "auto", st_opt_laden: "charge_from_grid", st_opt_entladen: "discharge_to_grid",
-                           st_opt_sperren: "block_discharging" } });
-const rs = await steuerung("beobachten", { st_leistung: LEISTUNG });
+                           st_opt_sperren: "block_discharging", ...mehr } });
+const rs = await steuerung("beobachten", { st_leistung: LEISTUNG }, { steuerung_skript: "script.reset_charging" });
 check("Dialog Akku-Steuerung „Nur beobachten“ gespeichert", rs && rs.type === "create_entry", J(rs && (rs.errors || rs.type)));
 const eh = await warte((e) => e.funktionen.fronius_akku_steuerung && e.funktionen.fronius_akku_steuerung.stufe === "beobachten"
   && "handbetrieb" in e.funktionen.fronius_akku_steuerung, 20000);
@@ -240,9 +240,12 @@ check("Steuerung beobachtet → Feld „handbetrieb“ = input_datetime.akku_han
 check("Z-049: eigene Ladeleistung → ids { akku_ladeleistung: charging_power }, Ladestand vom Wechselrichter mit",
   eh && J(eh.ids) === J({ "input_number.akku_ladeleistung": LEISTUNG, "sensor.byd_state_of_charge": "sensor.nachbau_wr_ladestand" }),
   J(letztes() && letztes().ids));
+const zf = (e) => J([e.funktionen.fronius_akku_steuerung.steuermodus, e.funktionen.fronius_akku_steuerung.skript]);
+check("Z-118: Steuermodus und Skript aus dem Dialog", eh && zf(eh) === J(["select.nachbau_wr_speicher_steuermodus", "script.reset_charging"]), eh ? zf(eh) : "");
 await steuerung("aus", { st_leistung: LEISTUNG });
 const ea = await warte((e) => e.funktionen.fronius_akku_steuerung && e.funktionen.fronius_akku_steuerung.stufe === "aus", 20000);
 check("Steuerung wieder aus → Feld „handbetrieb“ weg", ea && !("handbetrieb" in ea.funktionen.fronius_akku_steuerung), J(ea && ea.funktionen.fronius_akku_steuerung));
+check("Z-118: bei „Aus“ bleibt der Steuermodus, ohne Skript null", ea && zf(ea) === J(["select.nachbau_wr_speicher_steuermodus", null]), ea ? zf(ea) : "");
 check("Z-049: ids bleibt bei „Aus“ (Einstellung, kein Zustand)", ea && ea.ids["input_number.akku_ladeleistung"] === LEISTUNG, J(ea && ea.ids));
 await steuerung("aus");
 const ei = await warte((e) => !("input_number.akku_ladeleistung" in e.ids) && "sensor.byd_state_of_charge" in e.ids, 20000);

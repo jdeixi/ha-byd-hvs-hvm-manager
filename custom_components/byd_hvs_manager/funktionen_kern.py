@@ -18,6 +18,9 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
         "handbetrieb": entity_id # nur „fronius_akku_steuerung“, ab 2.0.0b7 (Z-048 / 1.x B-118, abgestimmt 14.12.):
                                  # der Helfer „Handbetrieb bis“, den 2.0 liest. Fehlt, solange die Steuerung nicht läuft
                                  # (Stufe aus, nicht bereit) oder 2.0 den Handbetrieb nicht kennt (b6 und früher).
+        "steuermodus": entity_id | None,  # diese zwei nur „fronius_akku_steuerung“, ab 2.0.0b26 (Z-118), immer, auch bei
+        "skript": entity_id | None,       # Stufe „aus“: der Speicher-Steuermodus und das Skript zum Zurücksetzen aus dem
+                                 # Dialog. Damit muss die Karte beides nicht erraten (1.x B-171). None = nichts eingetragen.
         "neuer_versuch": int     # nur „fronius_akku_vollladen“, ab 2.0.0b15 (Z-089 / 1.x B-159, abgestimmt 20.12.):
                                  # „Neuer Versuch“ aus dem Dialog Vollladen, ganze Tage 1–14 – immer, unabhängig von der
                                  # Stufe (Einstellung, kein Zustand). Die Karte nimmt wie der Wächter: Feinwert n, sonst
@@ -225,6 +228,11 @@ def ids(options: dict[str, Any], tabellen: Iterable[dict[str, tuple]]) -> tuple[
             ziele.setdefault(vorgabe, set()).add(ziel)
     abweichend = {v: next(iter(z)) for v, z in ziele.items() if len(z) == 1 and next(iter(z)) != v}
     return dict(sorted(abweichend.items())), sorted(v for v, z in ziele.items() if len(z) > 1)
+
+
+def steuer_felder(options: dict[str, Any]) -> dict[str, str | None]:
+    """„steuermodus“ und „skript“ der Akku-Steuerung aus den Optionen (Z-118), None = nicht eingetragen."""
+    return {feld: str(options.get(opt) or "").strip() or None for feld, opt in (("steuermodus", "st_steuermodus"), ("skript", "steuerung_skript"))}
 
 
 def stand(geladen: bool, funktionen: dict[str, dict[str, Any]] | None = None,

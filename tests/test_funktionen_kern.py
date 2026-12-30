@@ -105,6 +105,19 @@ class Eintrag(unittest.TestCase):
         self.assertEqual(FK.ZUSATZ, {"fronius_akku_steuerung": ("handbetrieb",)})
 
 
+class SteuerFelder(unittest.TestCase):
+    def test_immer_beide_felder(self):
+        """Z-118: Entitäts-ID aus dem Dialog, sonst None – nie ein fehlendes Feld."""
+        self.assertEqual(FK.steuer_felder({}), {"steuermodus": None, "skript": None})
+        self.assertEqual(FK.steuer_felder({"st_steuermodus": " select.x ", "steuerung_skript": "script.y"}), {"steuermodus": "select.x", "skript": "script.y"})
+        self.assertEqual(FK.steuer_felder({"st_steuermodus": "", "steuerung_skript": None}), {"steuermodus": None, "skript": None})
+
+    def test_namen_der_optionen(self):
+        text = (Path(FK.__file__).parent / "const.py").read_text(encoding="utf-8")
+        self.assertIn('CONF_STEUER_SKRIPT = "steuerung_skript"', text)
+        self.assertIn('"st_steuermodus": ("steuermodus"', text)
+
+
 class Einstellungen(unittest.TestCase):
     def test_neuer_versuch(self):
         """Z-089 / 1.x B-159: „neuer_versuch“ (ganze Tage 1–14) aus dem Dialog, sonst 3; nur beim Vollladen."""
