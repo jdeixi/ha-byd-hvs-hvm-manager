@@ -298,7 +298,8 @@ geht mehr, Schritt für Schritt:
    nur auf Knopfdruck.
 3. **[Von Hand steuern](#kostal-oder-sma-steuern-von-hand-test)**: erst nach dem Gerätetest und nur mit deinen Häkchen.
 
-Die Automatiken steuern weiter nur Fronius. Einen Sungrow kann 2.0 nur lesen.
+Die Automatiken steuern weiter nur Fronius, mit einer Ausnahme: das [Vollladen](#vollladen-mit-kostal-oder-sma-test). Einen
+Sungrow kann 2.0 nur lesen.
 
 **Zähler in kWh liefert 2.0 für diese Wechselrichter nicht,** nur Ladestand und Leistungen. Statistik, Heatmap, Bilanz
 und Sonnen-Vorschau brauchen aber Zähler im Energie-Dashboard: Sonne, Netz und Akku. Die müssen aus einer anderen
@@ -306,16 +307,17 @@ Integration kommen, zum Beispiel der für deinen Wechselrichter oder deinen Stro
 
 **Ans Vollladen erinnern** kann 2.0 mit Kostal und SMA schon: Im Reiter **Steuerung** die Helfer anlegen, unter
 **Konfigurieren → Vollladen** die Stufe **Aktiv** wählen, dann in der Karte bei „Vollladen“ **Erinnern** und die Zahl der
-Tage einstellen. War der Akku so lange nicht voll, kommt zur Prüfzeit eine Meldung. Selbst laden kann das Vollladen dort
-noch nicht.
+Tage einstellen. War der Akku so lange nicht voll, kommt zur Prüfzeit eine Meldung. Selbst laden darf das Vollladen dort
+erst mit einem eigenen Häkchen und nach einem ersten Lauf, bei dem du dabei bist:
+[Vollladen mit Kostal oder SMA](#vollladen-mit-kostal-oder-sma-test).
 
 **Stand der Tests:** Lesen, „Nur beobachten“ und beide Teile des Gerätetests liefen schon an einem echten Kostal
 Plenticore und einem echten SMA Sunny Tripower Smart Energy. An beiden haben im Gerätetest alle vier Befehle gewirkt:
 Laden, Entladen, „Laden sperren“ und „Entladen sperren“. „Laden sperren“ lässt sich nur prüfen, während der Akku mit
 Sonne lädt. „Entladen“ beim SMA geht dann auch, oder wenn das Haus weniger als 200 W braucht. Von Hand gesteuert
 wurden bisher nur zwei echte SMA: An einem lief kurz das Netzladen, am anderen rund 20 Minuten lang Laden aus dem
-Netz, Entladen und „Entladen sperren“. Alles hat gewirkt. Alles andere, auch das Steuern des Kostal und das Lesen
-eines Sungrow, lief nur an nachgebauten Geräten.
+Netz, Entladen und „Entladen sperren“. Alles hat gewirkt. Alles andere, auch das Steuern des Kostal, das Vollladen über
+Kostal oder SMA und das Lesen eines Sungrow, lief nur an nachgebauten Geräten.
 
 ### SMA
 
@@ -814,6 +816,8 @@ Kostal lief noch nichts. Bleib beim ersten Mal dabei.
 | Entladen sperren | – | – | – |
 | Laden sperren | – | unter 5 Punkten über dem Mindest-Ladestand | unter 10 % |
 
+Über 95 bzw. 90 % lädt nur das [Vollladen](#vollladen-mit-kostal-oder-sma-test), und nur, wenn du es erlaubst.
+
 Kein Befehl läuft länger als 12 Stunden. 1500 und 3000 W gibt es nur, wenn du sie in Teil 2 mitgetestet hast. Fehlt
 „Laden sperren“ oder beim SMA „Entladen ins Netz“, wiederhole Teil 1, während der Akku mit Sonne lädt: Dann lässt es sich
 prüfen. Hat der Gerätetest zuletzt gezeigt, dass der Wechselrichter nach einem Befehl nicht von selbst zurückfällt, nimmt
@@ -900,12 +904,62 @@ nichts. Die Ergebnisse des Gerätetests bleiben. Setzt du die ersten beiden Häk
 Akku-Steuerung von „Aktiv“ auf „Nur beobachten“ zurück.
 
 **Noch ein Gerätetest?** Er startet nicht, solange 2.0 steuert oder eine Funktion auf „Aktiv“ steht. Stell sie vorher
-auf „Nur beobachten“. Nur das Vollladen, das [dich erinnert](#andere-wechselrichter-test), darf aktiv bleiben.
+auf „Nur beobachten“. Nur das Vollladen, das [dich erinnert](#andere-wechselrichter-test) und nicht selbst laden darf, darf
+aktiv bleiben.
 
-**Das geht noch nicht:** Laden & Halten, Zeitplan, Vollladen, Netzladen nach Strompreis, Sanftes Netzladen, die Bremsen
-und die anderen Automatiken schreiben nichts an Kostal und SMA. Lass sie dort auf „Nur beobachten“. Einzige Ausnahme ist
-das Vollladen, wenn es dich erinnern soll. „PV-Ladegrenze“, „Entladegrenze“ und „Lade- und Entladegrenze“ stehen in der
-Auswahl, werden aber abgelehnt.
+**Das geht noch nicht:** Laden & Halten, Zeitplan, Netzladen nach Strompreis, Sanftes Netzladen, die Bremsen und die anderen
+Automatiken schreiben nichts an Kostal und SMA. Lass sie dort auf „Nur beobachten“. Einzige Ausnahme ist das
+[Vollladen](#vollladen-mit-kostal-oder-sma-test). „PV-Ladegrenze“, „Entladegrenze“ und „Lade- und Entladegrenze“ stehen in
+der Auswahl, werden aber abgelehnt.
+
+### Vollladen mit Kostal oder SMA (Test)
+
+Von Hand endet das Laden aus dem Netz bei 95 % (Kostal) bzw. 90 % (SMA). Alle paar Wochen sollte der Akku aber ganz voll
+werden, damit das BMS seinen Ladestand genau halten kann ([Vollladen](steuerung.md#vollladen)). Das darf 2.0 nur mit einem
+eigenen Häkchen, von selbst nur nachts und erst, wenn du einmal dabei warst.
+
+**Das ist noch an keinem echten Wechselrichter ausprobiert,** nur an nachgebauten Geräten.
+
+**Voraussetzungen:**
+
+- **Laden aus Netz** geht bei dir schon [von Hand](#kostal-oder-sma-steuern-von-hand-test). Probier das zuerst.
+- Unter **Konfigurieren** stehen „Akku-Steuerung“ und „Vollladen“ auf **Aktiv**. Alte Automationen dafür sind aus.
+- Die höchste Zellspannung kommt mindestens alle 2 Minuten. Wie oft byd_hvs den Akku abfragt, stellst du dort ein.
+- **Bremst eine eigene Automation das Laden,** etwa ab 90 %, muss sie dabei ruhen: Gib ihr die Bedingung, dass der Helfer
+  **Akku Vollladen Eingriff** aus ist. Sonst hört das Vollladen vorher auf.
+
+**Einschalten:**
+
+1. **Konfigurieren → „Kostal steuern …“** bzw. **„SMA steuern …“**: das letzte Häkchen **„2.0 darf den Akku von selbst voll
+   laden“** setzen. Es geht nur zusammen mit allen anderen. Steht das Vollladen in der Karte auf „Aktiv“, stellt 2.0 es dabei
+   auf „Erinnern“ zurück.
+2. Am Gerät „BYD HVS/HVM Manager“ den Knopf **Vollladen jetzt starten (dabeibleiben)** drücken (nur Admins). Das geht auch am
+   Tag und nur unter 95 % (Kostal) bzw. 90 % (SMA). Das Laden dauert je nach Ladestand einige Stunden. Bleib dabei, bis der
+   Akku voll ist. „Jetzt beenden“ in der Karte hört sofort auf.
+3. Am Ende sagt die Meldung „Der erste Lauf ist gespeichert“. Endete er vorher, steht der Grund dabei, und du startest ihn
+   noch einmal.
+4. Die Prüfzeit auf eine Uhrzeit von 22 bis 4 Uhr stellen und in der Karte beim Vollladen **Aktiv** wählen. Ab jetzt lädt 2.0
+   von selbst, wenn es fällig ist.
+
+Fehlt etwas davon, lädt 2.0 nicht. Du bekommst dann zur Prüfzeit nur die Erinnerung, und der Grund steht dabei.
+
+**So läuft es:**
+
+- **Leistung:** höchstens so viel, wie der Gerätetest gezeigt hat. Der Zellschutz ist derselbe wie beim
+  [Vollladen mit Fronius](steuerung.md#vollladen).
+- **Nur nachts:** Von selbst beginnt es nur, wenn die Zeit bis Sonnenaufgang reicht, und hört auf, wenn die Sonne aufgeht. Im
+  Sommer wird der Akku meist von der Sonne voll. Für den Knopf gilt das nicht, denn da bist du dabei.
+- **Der Akku nimmt nichts mehr auf:** Manchmal bleibt das BMS bei 98 oder 99 % stehen. Nimmt der Akku ab 97 % 10 Minuten lang
+  nichts mehr auf, hört 2.0 auf und meldet „Beendet ohne 100 %“. Als erster Lauf zählt das, als „zuletzt voll“ nicht: Der
+  nächste Versuch kommt nach 3 Tagen.
+- **Zellwerte fehlen,** oder jemand verstellt dabei Ziel, Modus oder Eingriff: Dann gelten wieder 95 bzw. 90 %. Ist der Akku
+  schon darüber, hört das Laden auf, und 2.0 sperrt sich, bis „Automatik“ gewählt ist.
+- **Neustart von Home Assistant:** Danach geht das Vollladen nicht weiter. Der nächste Versuch kommt nach 3 Tagen.
+- **BMS-Log:** Steht es nach Plan an, während 2.0 so lädt, liest es das Log erst danach. Lies es auch von Hand nicht in dieser
+  Zeit, denn dabei kommen einige Minuten lang keine Zellwerte.
+- **Neue Firmware oder anderes Gerät:** Dann fehlt auch der erste Lauf wieder.
+
+**Wieder abschalten:** das Häkchen herausnehmen. Läuft gerade ein Vollladen, endet es. Danach erinnert 2.0 nur noch.
 
 ### Sungrow SH-RT und SH-RS
 

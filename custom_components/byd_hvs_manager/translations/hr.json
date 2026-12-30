@@ -373,7 +373,7 @@
       },
       "vollladen": {
         "title": "Puno punjenje",
-        "description": "Svakih nekoliko tjedana jednom do kraja napuni bateriju kako bi BMS mogao točno pratiti njezino stanje napunjenosti. Ako baterija nije bila puna dulje nego što je postavljeno u kartici, u vrijeme provjere puni se iz mreže na 100 %. Nakon toga su cilj, snaga i maksimalno trajanje opet kao prije.\n\nAko napon neke ćelije postane previsok, najprije se smanjuje snaga, a zatim punjenje završava. Nekoliko sati prije punog punjenja stiže najava. U kartici možete preskočiti sljedeće punjenje.\n\n**Najprije postavite:** „Upravljanje baterijom” i „Napuni i zadrži”.\n\n**Dva prekidača:** Ovdje integraciji dopuštate funkciju, najbolje odmah „Aktivno”. U svakodnevici birate u kartici: „Podsjeti” samo šalje obavijest, „Aktivno” i puni. S izmjenjivačima Kostal, SMA ili Sungrow funkcija još ne može puniti bateriju; ondje i „Aktivno” samo podsjeća. Ako je ovdje odabrano „Promatraj”, ništa se ne događa, a u dnevniku piše što bi funkcija učinila.\n\n**Samo pri prelasku s 1.x:** „Aktivno” djeluje tek kad je stara automatizacija „full-charge guard” (ili ona koju ste sami napisali s istim pomoćnicima) isključena. Još uključeno: {alte_vl}.",
+        "description": "Svakih nekoliko tjedana jednom do kraja napuni bateriju kako bi BMS mogao točno pratiti njezino stanje napunjenosti. Ako baterija nije bila puna dulje nego što je postavljeno u kartici, u vrijeme provjere puni se iz mreže na 100 %. Nakon toga su cilj, snaga i maksimalno trajanje opet kao prije.\n\nAko napon neke ćelije postane previsok, najprije se smanjuje snaga, a zatim punjenje završava. Nekoliko sati prije punog punjenja stiže najava. U kartici možete preskočiti sljedeće punjenje.\n\n**Najprije postavite:** „Upravljanje baterijom” i „Napuni i zadrži”.\n\n**Dva prekidača:** Ovdje integraciji dopuštate funkciju, najbolje odmah „Aktivno”. U svakodnevici birate u kartici: „Podsjeti” samo šalje obavijest, „Aktivno” i puni. S izmjenjivačem Sungrow funkcija još ne može puniti bateriju; ondje i „Aktivno” samo podsjeća. S izmjenjivačem Kostal ili SMA isprva je jednako: sama ondje puni tek kad to dopustite u dijalogu za upravljanje izmjenjivačem i kad prvo punjenje gumbom „Pokreni puno punjenje sada (ostanite uz uređaj)” dođe do kraja, a i tada samo noću. Ako je ovdje odabrano „Promatraj”, ništa se ne događa, a u dnevniku piše što bi funkcija učinila.\n\n**Samo pri prelasku s 1.x:** „Aktivno” djeluje tek kad je stara automatizacija „full-charge guard” (ili ona koju ste sami napisali s istim pomoćnicima) isključena. Još uključeno: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Razina"
         },
@@ -946,16 +946,18 @@
       },
       "wr_steuern": {
         "title": "Upravljaj izmjenjivačem {wr}",
-        "description": "**Upravljanje je novo i još nedovoljno isprobano.** Kvačicama dopuštate da 2.0 sama zapisuje u izmjenjivač {wr}, ali samo naredbe za koje je test uređaja pokazao da rade upravo na ovom uređaju.\n\n**Uz sve označene kvačice 2.0 smije:** {belegt}\n\n**Najveća snaga:** {hoechstens}\n\n**Još nedostaje:**\n\n{fehlt}\n\nNačini „Granica punjenja iz FN”, „Granica pražnjenja” i „Granica punjenja i pražnjenja” ovdje još ne postoje.\n\n**Nakon toga:** Ručno upravljate pomoću odabira „{wr}: način upravljanja spremnikom”. Za to postavite upravljanje baterijom na „Promatraj”. Na „Aktivno” ono provjerava svakih 5 minuta i takvo punjenje ili pražnjenje opet završava. Ako želite da u izmjenjivač {wr} zapisuje upravljanje baterijom, u dijalogu „Upravljanje baterijom” postavite razinu na „Aktivno”. Čim označite ili uklonite prve dvije kvačice, razina se s „Aktivno” vraća na „Promatraj”. „Napuni i zadrži”, raspored, puno punjenje i ostale funkcije zasad ništa ne zapisuju u izmjenjivač {wr}.\n\n**Želite odmah prekinuti?** Pritisnite gumb „Odmah završi upravljanje izmjenjivačem {wr}”. Što 2.0 upravo radi, pokazuje senzor „Upravljanje izmjenjivačem {wr}”.",
+        "description": "**Upravljanje je novo i još nedovoljno isprobano.** Kvačicama dopuštate da 2.0 sama zapisuje u izmjenjivač {wr}, ali samo naredbe za koje je test uređaja pokazao da rade upravo na ovom uređaju.\n\n**Uz sve označene kvačice 2.0 smije:** {belegt}\n\n**Najveća snaga:** {hoechstens}\n\n**Još nedostaje:**\n\n{fehlt}\n\nNačini „Granica punjenja iz FN”, „Granica pražnjenja” i „Granica punjenja i pražnjenja” ovdje još ne postoje.\n\n**Nakon toga:** Ručno upravljate pomoću odabira „{wr}: način upravljanja spremnikom”. Za to postavite upravljanje baterijom na „Promatraj”. Na „Aktivno” ono provjerava svakih 5 minuta i takvo punjenje ili pražnjenje opet završava. Ako želite da u izmjenjivač {wr} zapisuje upravljanje baterijom, u dijalogu „Upravljanje baterijom” postavite razinu na „Aktivno”. Čim označite ili uklonite prve dvije kvačice, razina se s „Aktivno” vraća na „Promatraj”. „Napuni i zadrži”, raspored i ostale funkcije zasad ništa ne zapisuju u izmjenjivač {wr}.\n\n**Puno punjenje:** Ručno pokrenuto punjenje iz mreže završava kod izmjenjivača Kostal na 95 %, a kod SMA na 90 %. Uz posljednju kvačicu 2.0 smije svakih nekoliko tjedana noću puniti do 100 %. Prvi put ga pokrećete sami gumbom „Pokreni puno punjenje sada (ostanite uz uređaj)” i ostajete uz uređaj. Zadnje punjenje koje je došlo do kraja: {voll}.\n\n**Želite odmah prekinuti?** Pritisnite gumb „Odmah završi upravljanje izmjenjivačem {wr}”. Što 2.0 upravo radi, pokazuje senzor „Upravljanje izmjenjivačem {wr}”.",
         "data": {
           "wr_steuern_erlaubt": "2.0 smije upravljati ovom baterijom",
           "wr_steuern_allein": "Ništa drugo ne upravlja baterijom",
-          "wr_steuern_netz": "Punjenje iz mreže i pražnjenje u mrežu kod mene su dopušteni"
+          "wr_steuern_netz": "Punjenje iz mreže i pražnjenje u mrežu kod mene su dopušteni",
+          "wr_steuern_voll": "2.0 smije samostalno napuniti bateriju do kraja"
         },
         "data_description": {
           "wr_steuern_erlaubt": "Djeluje samo zajedno sa sljedećom kvačicom. Ako nisu označene obje, 2.0 ne upravlja, a sve ostalo radi kao dosad.",
           "wr_steuern_allein": "Isključeni su, na primjer, evcc, vlastite automatizacije, drugi programi koji koriste Modbus i punjenje prema prognozi u Sunny Home Manageru.",
-          "wr_steuern_netz": "Ako niste sigurni, pitajte svog instalatera. Bez te kvačice 2.0 smije samo blokirati punjenje ili pražnjenje."
+          "wr_steuern_netz": "Ako niste sigurni, pitajte svog instalatera. Bez te kvačice 2.0 smije samo blokirati punjenje ili pražnjenje.",
+          "wr_steuern_voll": "Djeluje samo zajedno sa svim ostalim kvačicama. Bez ove kvačice 2.0 samo podsjeća na puno punjenje. Ako je puno punjenje u kartici na „Aktivno”, 2.0 ga pri stavljanju kvačice vraća na „Podsjeti”."
         }
       },
       "kostal_geraetetest": {
@@ -1043,7 +1045,9 @@
       "kt_ui": "Upišite verziju sučelja (UI) iz web portala: najmanje jedna znamenka, najviše 40 znakova.",
       "smt_nicht_sma": "Test uređaja moguć je samo za izmjenjivač SMA s upisanom adresom (dijalog „Izmjenjivač”).",
       "smt_bestaetigen": "Potvrdite da ste uz uređaj i da ništa drugo ne zapisuje u izmjenjivač.",
-      "tausch_bad": "Odaberite datum do danas: dan kada je modul zamijenjen. Za brisanje datuma označite kućicu ispod."
+      "tausch_bad": "Odaberite datum do danas: dan kada je modul zamijenjen. Za brisanje datuma označite kućicu ispod.",
+      "voll_alle_haekchen": "„2.0 smije samostalno napuniti bateriju do kraja” djeluje samo zajedno sa svim ostalim kvačicama.",
+      "voll_stufe": "Puno punjenje u kartici je na „Aktivno” i nije se moglo vratiti. Ondje ga postavite na „Podsjeti” i zatim ponovno spremite."
     }
   },
   "issues": {
@@ -1671,6 +1675,9 @@
       },
       "sma_steuerung_freigeben": {
         "name": "Ponovno omogući upravljanje izmjenjivačem SMA"
+      },
+      "vollladen_start": {
+        "name": "Pokreni puno punjenje sada (ostanite uz uređaj)"
       }
     },
     "text": {
@@ -1783,6 +1790,12 @@
     },
     "wr_steuern_nur_admin": {
       "message": "Samo administratori mogu ponovno omogućiti upravljanje."
+    },
+    "vollladen_nur_admin": {
+      "message": "Puno punjenje ručno mogu pokrenuti samo administratori."
+    },
+    "vollladen_nicht_moeglich": {
+      "message": "Nije pokrenuto: {gruende}"
     }
   }
 }

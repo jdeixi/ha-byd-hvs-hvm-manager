@@ -24,7 +24,8 @@ angenommenen Schreib-Anfragen keine Antwort mehr), ``stoss_w`` (Spitze für ``ST
 
 Dazu für Teil 2 des Gerätetests: ``zwang_bleibt`` (aus 2289/2290 kein Rückfall, aus 1438 schon), ``laedt_nach_sperre`` (nach
 2289 lädt er in der Automatik mit gesperrtem Entladen weiter wie zuvor, bis ein Satz mit offener Entladegrenze kommt),
-``entladen_nur_grenze`` (2290 begrenzt nur, erzwingt nichts), ``laden_hoechstens_w`` (lädt nie mit mehr, 0 = egal).
+``entladen_nur_grenze`` (2290 begrenzt nur, erzwingt nichts), ``laden_hoechstens_w`` (lädt nie mit mehr, 0 = egal). Fürs
+Vollladen (Z-218): ``akku_voll`` (nimmt nichts mehr auf, egal was befohlen ist; den Ladestand 30845 stellt der Test selbst).
 
 Die AC-Leistung (30775, minus = Bezug aus dem Netz) steht ab Werk fest auf 1234. Solange das Fenster gilt, ist sie die
 Akku-Leistung plus ``sonne_w`` (PV-Leistung, ab Werk 0 = Abend); mit ``sonne_w`` immer. So lässt sich nachstellen, dass der
@@ -87,6 +88,7 @@ class Nachbau:
         self._stoss_bis = 0.0
         self.zwang_bleibt = self.laedt_nach_sperre = self.entladen_nur_grenze = False
         self.laden_hoechstens_w = 0.0
+        self.akku_voll = False
         self.sonne_w = 0.0
         self._laedt_noch = 0.0  # Ladeleistung, die nach 2289 → 1438 bleibt (nur mit laedt_nach_sperre)
 
@@ -106,6 +108,10 @@ class Nachbau:
 
     def akku_w(self) -> float:
         """Akku-Leistung (plus = entladen): eingestellt oder nach dem Fenster."""
+        w = self._akku_w()
+        return 0.0 if self.akku_voll and w < 0 else w
+
+    def _akku_w(self) -> float:
         selbst = float(self.werte.get(31395, 0)) - float(self.werte.get(31393, 0))
         if not self.fenster_gilt() or self.folgt_nicht:
             return selbst

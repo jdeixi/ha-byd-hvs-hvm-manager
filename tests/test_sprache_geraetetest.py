@@ -536,7 +536,7 @@ class Dialog(unittest.TestCase):
                       "hoechstens": "Charge from grid 3000 W, Discharge to grid 500 W", "fehlt": "nothing"})):
                 with self.subTest(typ, frei=frei):
                     je = self.stand(typ, frei)
-                    self.assertEqual((je["de"], je["en"]), ({"wr": wr, **de}, {"wr": wr, **en}))
+                    self.assertEqual((je["de"], je["en"]), ({"wr": wr, "voll": "noch keiner", **de}, {"wr": wr, "voll": "none yet", **en}))
                     self.uebersetzt(je)
 
     def test_steuern_nennt_was_fehlt(self) -> None:

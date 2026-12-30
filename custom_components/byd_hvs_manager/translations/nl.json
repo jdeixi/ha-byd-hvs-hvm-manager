@@ -373,7 +373,7 @@
       },
       "vollladen": {
         "title": "Volledig laden",
-        "description": "Laadt de batterij om de paar weken één keer helemaal vol, zodat het BMS zijn laadtoestand nauwkeurig kan bijhouden. Is de batterij langer niet vol geweest dan in de kaart is ingesteld, dan laadt de functie hem op de controletijd uit het net tot 100 %. Daarna staan doel, vermogen en maximale duur weer zoals ervoor.\n\nWordt de spanning van een cel te hoog, dan daalt eerst het vermogen en daarna stopt het laden. Enkele uren vóór het volledig laden komt er een aankondiging. In de kaart kun je de volgende lading overslaan.\n\n**Eerst instellen:** “Batterijbesturing” en “Laden & vasthouden”.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart: “Herinneren” stuurt alleen een melding, “Actief” laadt ook. Met Kostal, SMA of Sungrow laadt Volledig laden nog niet, daar stuurt ook “Actief” alleen een herinnering. Staat het hier op “Observeren”, dan gebeurt er niets en staat in het logboek wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “full-charge guard” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_vl}.",
+        "description": "Laadt de batterij om de paar weken één keer helemaal vol, zodat het BMS zijn laadtoestand nauwkeurig kan bijhouden. Is de batterij langer niet vol geweest dan in de kaart is ingesteld, dan laadt de functie hem op de controletijd uit het net tot 100 %. Daarna staan doel, vermogen en maximale duur weer zoals ervoor.\n\nWordt de spanning van een cel te hoog, dan daalt eerst het vermogen en daarna stopt het laden. Enkele uren vóór het volledig laden komt er een aankondiging. In de kaart kun je de volgende lading overslaan.\n\n**Eerst instellen:** “Batterijbesturing” en “Laden & vasthouden”.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart: “Herinneren” stuurt alleen een melding, “Actief” laadt ook. Met Sungrow laadt Volledig laden nog niet, daar stuurt ook “Actief” alleen een herinnering. Met Kostal of SMA is het eerst net zo: uit zichzelf laadt het daar pas als je het in het dialoogvenster om de omvormer aan te sturen hebt toegestaan en een eerste keer met de knop “Volledig laden nu starten (blijf erbij)” tot het einde ging, en ook dan alleen ’s nachts. Staat het hier op “Observeren”, dan gebeurt er niets en staat in het logboek wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “full-charge guard” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Stand"
         },
@@ -946,16 +946,18 @@
       },
       "wr_steuern": {
         "title": "{wr} aansturen",
-        "description": "**Het aansturen is nieuw en nog weinig beproefd.** Met de vinkjes mag 2.0 zelf naar de {wr} schrijven, maar alleen opdrachten waarvan de apparaattest op precies dit apparaat heeft laten zien dat ze werken.\n\n**Met alle vinkjes mag 2.0:** {belegt}\n\n**Maximaal vermogen:** {hoechstens}\n\n**Dit ontbreekt nog:**\n\n{fehlt}\n\nDe modi “PV-laadgrens”, “Ontlaadgrens” en “Laad- en ontlaadgrens” zijn hier nog niet beschikbaar.\n\n**Daarna:** met de hand stuur je aan via de keuzelijst “{wr} opslagregelmodus”. Zet de batterijbesturing daarvoor op “Observeren”. Op “Actief” controleert de batterijbesturing elke 5 minuten en beëindigt ze het laden of ontladen dat je zo hebt gestart. Moet de batterijbesturing zelf naar de {wr} schrijven, zet dan in het dialoogvenster “Batterijbesturing” de stand op “Actief”. Zodra je de eerste twee vinkjes zet of weghaalt, gaat de batterijbesturing van “Actief” terug naar “Observeren”. Laden & vasthouden, het tijdschema, volledig laden en de andere functies schrijven voorlopig niets naar de {wr}.\n\n**Meteen stoppen:** knop “{wr}-besturing onmiddellijk beëindigen”. Wat 2.0 op dit moment doet, toont de sensor “{wr}-besturing”.",
+        "description": "**Het aansturen is nieuw en nog weinig beproefd.** Met de vinkjes mag 2.0 zelf naar de {wr} schrijven, maar alleen opdrachten waarvan de apparaattest op precies dit apparaat heeft laten zien dat ze werken.\n\n**Met alle vinkjes mag 2.0:** {belegt}\n\n**Maximaal vermogen:** {hoechstens}\n\n**Dit ontbreekt nog:**\n\n{fehlt}\n\nDe modi “PV-laadgrens”, “Ontlaadgrens” en “Laad- en ontlaadgrens” zijn hier nog niet beschikbaar.\n\n**Daarna:** met de hand stuur je aan via de keuzelijst “{wr} opslagregelmodus”. Zet de batterijbesturing daarvoor op “Observeren”. Op “Actief” controleert de batterijbesturing elke 5 minuten en beëindigt ze het laden of ontladen dat je zo hebt gestart. Moet de batterijbesturing zelf naar de {wr} schrijven, zet dan in het dialoogvenster “Batterijbesturing” de stand op “Actief”. Zodra je de eerste twee vinkjes zet of weghaalt, gaat de batterijbesturing van “Actief” terug naar “Observeren”. Laden & vasthouden, het tijdschema en de andere functies schrijven voorlopig niets naar de {wr}.\n\n**Volledig laden:** Met de hand eindigt het laden uit het net bij de Kostal op 95 %, bij de SMA op 90 %. Met het laatste vinkje mag 2.0 om de paar weken ’s nachts tot 100 % laden. De eerste keer start je zelf met de knop “Volledig laden nu starten (blijf erbij)” en je blijft erbij. Laatste keer die tot het einde ging: {voll}.\n\n**Meteen stoppen:** knop “{wr}-besturing onmiddellijk beëindigen”. Wat 2.0 op dit moment doet, toont de sensor “{wr}-besturing”.",
         "data": {
           "wr_steuern_erlaubt": "2.0 mag deze batterij aansturen",
           "wr_steuern_allein": "Niets anders stuurt de batterij aan",
-          "wr_steuern_netz": "Netladen en ontladen naar het net zijn bij mij toegestaan"
+          "wr_steuern_netz": "Netladen en ontladen naar het net zijn bij mij toegestaan",
+          "wr_steuern_voll": "2.0 mag de batterij uit zichzelf volledig laden"
         },
         "data_description": {
           "wr_steuern_erlaubt": "Werkt alleen samen met het volgende vinkje. Zonder deze twee vinkjes stuurt 2.0 niets aan; al het andere werkt zoals voorheen.",
           "wr_steuern_allein": "Uitgeschakeld zijn bijvoorbeeld evcc, eigen automatiseringen, andere Modbus-programma’s en het laden op basis van prognoses in de Sunny Home Manager.",
-          "wr_steuern_netz": "Vraag het bij twijfel aan je installateur. Zonder dit vinkje mag 2.0 alleen het laden of het ontladen blokkeren."
+          "wr_steuern_netz": "Vraag het bij twijfel aan je installateur. Zonder dit vinkje mag 2.0 alleen het laden of het ontladen blokkeren.",
+          "wr_steuern_voll": "Werkt alleen samen met alle andere vinkjes. Zonder dit vinkje herinnert 2.0 je alleen aan volledig laden. Staat volledig laden in de kaart op “Actief”, dan zet 2.0 het bij het zetten van het vinkje terug op “Herinneren”."
         }
       },
       "kostal_geraetetest": {
@@ -1043,7 +1045,9 @@
       "kt_ui": "Vul de versie van de gebruikersinterface (UI) uit het webportaal in: minstens één cijfer, hoogstens 40 tekens.",
       "smt_nicht_sma": "De apparaattest werkt alleen met een SMA met een adres (dialoogvenster “Omvormer”).",
       "smt_bestaetigen": "Bevestig dat je erbij bent en dat niets anders naar de omvormer schrijft.",
-      "tausch_bad": "Kies een datum tot en met vandaag: de dag waarop de module is vervangen. Zet het vinkje eronder om de datum te wissen."
+      "tausch_bad": "Kies een datum tot en met vandaag: de dag waarop de module is vervangen. Zet het vinkje eronder om de datum te wissen.",
+      "voll_alle_haekchen": "“2.0 mag de batterij uit zichzelf volledig laden” werkt alleen samen met alle andere vinkjes.",
+      "voll_stufe": "Volledig laden staat in de kaart op “Actief” en kon niet worden teruggezet. Zet het daar op “Herinneren” en sla daarna opnieuw op."
     }
   },
   "issues": {
@@ -1671,6 +1675,9 @@
       },
       "sma_steuerung_freigeben": {
         "name": "SMA-besturing weer vrijgeven"
+      },
+      "vollladen_start": {
+        "name": "Volledig laden nu starten (blijf erbij)"
       }
     },
     "text": {
@@ -1783,6 +1790,12 @@
     },
     "wr_steuern_nur_admin": {
       "message": "Alleen beheerders kunnen de besturing weer vrijgeven."
+    },
+    "vollladen_nur_admin": {
+      "message": "Alleen beheerders kunnen volledig laden met de hand starten."
+    },
+    "vollladen_nicht_moeglich": {
+      "message": "Niet gestart: {gruende}"
     }
   }
 }

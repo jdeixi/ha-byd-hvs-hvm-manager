@@ -373,7 +373,7 @@
       },
       "vollladen": {
         "title": "Charge complète",
-        "description": "Charge complètement la batterie à quelques semaines d’intervalle, pour que le BMS puisse garder un état de charge précis. Si sa dernière charge complète remonte à plus longtemps que la durée réglée dans la carte, la fonction la charge à 100 % depuis le réseau à l’heure de contrôle. Ensuite, la cible, la puissance et la durée maximale reprennent leurs valeurs d’avant.\n\nSi la tension d’une cellule monte trop, la puissance baisse d’abord, puis la charge s’arrête. Un préavis vous parvient quelques heures avant la charge complète. Dans la carte, vous pouvez suspendre la prochaine charge.\n\n**À configurer avant :** « Pilotage batterie » et « Charger et maintenir ».\n\n**Deux interrupteurs :** ici, vous autorisez l’intégration à exécuter la fonction ; le mieux est de choisir tout de suite « Actif ». Au quotidien, le réglage se fait dans la carte : « Rappeler » envoie seulement une notification, « Actif » charge aussi. Avec Kostal, SMA ou Sungrow, la charge complète ne charge pas encore : là, même « Actif » se limite à un rappel. Si le niveau est ici sur « Observation », rien ne se passe, et le journal montre ce que la fonction aurait fait.\n\n**Seulement en cas de migration depuis 1.x :** « Actif » n’a d’effet qu’une fois l’ancienne automatisation « full-charge guard » (ou une automatisation écrite par vous avec les mêmes entrées) désactivée. Encore en marche : {alte_vl}.",
+        "description": "Charge complètement la batterie à quelques semaines d’intervalle, pour que le BMS puisse garder un état de charge précis. Si sa dernière charge complète remonte à plus longtemps que la durée réglée dans la carte, la fonction la charge à 100 % depuis le réseau à l’heure de contrôle. Ensuite, la cible, la puissance et la durée maximale reprennent leurs valeurs d’avant.\n\nSi la tension d’une cellule monte trop, la puissance baisse d’abord, puis la charge s’arrête. Un préavis vous parvient quelques heures avant la charge complète. Dans la carte, vous pouvez suspendre la prochaine charge.\n\n**À configurer avant :** « Pilotage batterie » et « Charger et maintenir ».\n\n**Deux interrupteurs :** ici, vous autorisez l’intégration à exécuter la fonction ; le mieux est de choisir tout de suite « Actif ». Au quotidien, le réglage se fait dans la carte : « Rappeler » envoie seulement une notification, « Actif » charge aussi. Avec Sungrow, la charge complète ne charge pas encore : là, même « Actif » se limite à un rappel. Avec Kostal ou SMA, c’est d’abord pareil : elle ne charge d’elle-même que si vous l’avez autorisée dans la boîte de dialogue pour piloter l’onduleur et si une première charge avec le bouton « Lancer la charge complète maintenant (restez sur place) » est allée jusqu’au bout, et même alors seulement la nuit. Si le niveau est ici sur « Observation », rien ne se passe, et le journal montre ce que la fonction aurait fait.\n\n**Seulement en cas de migration depuis 1.x :** « Actif » n’a d’effet qu’une fois l’ancienne automatisation « full-charge guard » (ou une automatisation écrite par vous avec les mêmes entrées) désactivée. Encore en marche : {alte_vl}.",
         "data": {
           "vollladen_stufe": "Niveau"
         },
@@ -946,16 +946,18 @@
       },
       "wr_steuern": {
         "title": "Piloter {wr}",
-        "description": "**Le pilotage est nouveau et encore peu éprouvé.** Avec les cases cochées, la 2.0 est autorisée à écrire elle-même dans l’onduleur {wr}, mais seulement les commandes que le test de l’appareil a démontrées sur cet appareil précis.\n\n**Commandes autorisées pour la 2.0 si toutes les cases sont cochées :** {belegt}\n\n**Puissance maximale :** {hoechstens}\n\n**Ce qui manque encore :**\n\n{fehlt}\n\nLes modes « Limite de charge PV », « Limite de décharge » et « Limites de charge et de décharge » n’existent pas encore ici.\n\n**Ensuite :** pour piloter à la main, utilisez la sélection « Mode de commande du stockage {wr} ». Réglez pour cela le pilotage batterie sur « Observation ». Sur « Actif », il vérifie toutes les 5 minutes et met fin à une charge ou à une décharge lancée à la main. Si le pilotage batterie doit écrire lui-même dans l’onduleur {wr}, réglez le niveau sur « Actif » dans la boîte de dialogue « Pilotage batterie ». Dès que vous cochez ou décochez les deux premières cases, il repasse de « Actif » à « Observation ». « Charger et maintenir », le programme horaire, la charge complète et les autres fonctions n’écrivent rien pour l’instant dans l’onduleur {wr}.\n\n**Arrêter tout de suite :** bouton « Arrêter immédiatement le pilotage {wr} ». Le capteur « Pilotage {wr} » montre ce que la 2.0 est en train de faire.",
+        "description": "**Le pilotage est nouveau et encore peu éprouvé.** Avec les cases cochées, la 2.0 est autorisée à écrire elle-même dans l’onduleur {wr}, mais seulement les commandes que le test de l’appareil a démontrées sur cet appareil précis.\n\n**Commandes autorisées pour la 2.0 si toutes les cases sont cochées :** {belegt}\n\n**Puissance maximale :** {hoechstens}\n\n**Ce qui manque encore :**\n\n{fehlt}\n\nLes modes « Limite de charge PV », « Limite de décharge » et « Limites de charge et de décharge » n’existent pas encore ici.\n\n**Ensuite :** pour piloter à la main, utilisez la sélection « Mode de commande du stockage {wr} ». Réglez pour cela le pilotage batterie sur « Observation ». Sur « Actif », il vérifie toutes les 5 minutes et met fin à une charge ou à une décharge lancée à la main. Si le pilotage batterie doit écrire lui-même dans l’onduleur {wr}, réglez le niveau sur « Actif » dans la boîte de dialogue « Pilotage batterie ». Dès que vous cochez ou décochez les deux premières cases, il repasse de « Actif » à « Observation ». « Charger et maintenir », le programme horaire et les autres fonctions n’écrivent rien pour l’instant dans l’onduleur {wr}.\n\n**Charge complète :** à la main, la charge depuis le réseau s’arrête à 95 % avec Kostal et à 90 % avec SMA. Avec la dernière case, la 2.0 peut charger la nuit jusqu’à 100 %, une fois toutes les quelques semaines. La première fois, vous la lancez vous-même avec le bouton « Lancer la charge complète maintenant (restez sur place) » et vous restez sur place. Dernière charge menée jusqu’au bout : {voll}.\n\n**Arrêter tout de suite :** bouton « Arrêter immédiatement le pilotage {wr} ». Le capteur « Pilotage {wr} » montre ce que la 2.0 est en train de faire.",
         "data": {
           "wr_steuern_erlaubt": "La 2.0 est autorisée à piloter cette batterie",
           "wr_steuern_allein": "Rien d’autre ne pilote la batterie",
-          "wr_steuern_netz": "La charge réseau et la décharge vers le réseau sont autorisées chez moi"
+          "wr_steuern_netz": "La charge réseau et la décharge vers le réseau sont autorisées chez moi",
+          "wr_steuern_voll": "La 2.0 est autorisée à charger complètement la batterie d’elle-même"
         },
         "data_description": {
           "wr_steuern_erlaubt": "Ne fonctionne qu’avec la case suivante. Tant que les deux cases ne sont pas cochées, la 2.0 ne pilote pas ; tout le reste continue comme avant.",
           "wr_steuern_allein": "Par exemple, evcc, vos propres automatisations, les autres programmes Modbus et la charge basée sur les prévisions dans le Sunny Home Manager sont désactivés.",
-          "wr_steuern_netz": "En cas de doute, demandez à votre installateur. Si cette case n’est pas cochée, la 2.0 peut seulement bloquer la charge ou la décharge."
+          "wr_steuern_netz": "En cas de doute, demandez à votre installateur. Si cette case n’est pas cochée, la 2.0 peut seulement bloquer la charge ou la décharge.",
+          "wr_steuern_voll": "Ne fonctionne qu’avec toutes les autres cases. Si celle-ci n’est pas cochée, la 2.0 se limite à rappeler la charge complète. Si la charge complète est sur « Actif » dans la carte, la 2.0 la remet sur « Rappeler » quand vous cochez la case."
         }
       },
       "kostal_geraetetest": {
@@ -1043,7 +1045,9 @@
       "kt_ui": "Veuillez saisir la version de l’interface (UI) indiquée dans le portail web : au moins un chiffre, au plus 40 caractères.",
       "smt_nicht_sma": "Le test de l’appareil n’est possible qu’avec un onduleur SMA dont l’adresse est indiquée (boîte de dialogue « Onduleur »).",
       "smt_bestaetigen": "Veuillez confirmer que vous êtes sur place et que rien d’autre n’écrit dans l’onduleur.",
-      "tausch_bad": "Choisissez une date jusqu’à aujourd’hui : le jour où le module a été remplacé. Pour effacer la date, cochez la case en dessous."
+      "tausch_bad": "Choisissez une date jusqu’à aujourd’hui : le jour où le module a été remplacé. Pour effacer la date, cochez la case en dessous.",
+      "voll_alle_haekchen": "« La 2.0 est autorisée à charger complètement la batterie d’elle-même » ne fonctionne qu’avec toutes les autres cases.",
+      "voll_stufe": "La charge complète est sur « Actif » dans la carte et n’a pas pu être remise en arrière. Réglez-la là-bas sur « Rappeler », puis enregistrez de nouveau."
     }
   },
   "issues": {
@@ -1671,6 +1675,9 @@
       },
       "sma_steuerung_freigeben": {
         "name": "Autoriser de nouveau le pilotage SMA"
+      },
+      "vollladen_start": {
+        "name": "Lancer la charge complète maintenant (restez sur place)"
       }
     },
     "text": {
@@ -1783,6 +1790,12 @@
     },
     "wr_steuern_nur_admin": {
       "message": "Seuls les administrateurs peuvent autoriser de nouveau le pilotage."
+    },
+    "vollladen_nur_admin": {
+      "message": "Seuls les administrateurs peuvent lancer la charge complète à la main."
+    },
+    "vollladen_nicht_moeglich": {
+      "message": "Non lancée : {gruende}"
     }
   }
 }

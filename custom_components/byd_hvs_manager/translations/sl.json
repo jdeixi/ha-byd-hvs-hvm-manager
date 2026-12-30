@@ -373,7 +373,7 @@
       },
       "vollladen": {
         "title": "Polno polnjenje",
-        "description": "Vsakih nekaj tednov baterijo enkrat napolni povsem do konca, da lahko BMS natančno vodi stanje napolnjenosti. Če baterija ni bila polna dlje, kot je nastavljeno v kartici, jo ob času preverjanja napolni iz omrežja na 100 %. Nato so cilj, moč in maks. trajanje spet kot prej.\n\nČe je napetost katere celice previsoka, se najprej zniža moč, nato se polnjenje konča. Nekaj ur pred polnim polnjenjem dobite obvestilo. V kartici lahko naslednje polnjenje izpustite.\n\n**Najprej nastavite:** „Upravljanje baterije“ in „Napolni in zadrži“.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici: „Opomni“ samo pošlje obvestilo, „Aktivno“ tudi polni. Z razsmerniki Kostal, SMA ali Sungrow polno polnjenje še ne polni, tam tudi „Aktivno“ samo opomni. Če je tukaj izbrano „Opazuj“, se ne zgodi nič, v dnevniku pa piše, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „full-charge guard“ (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: {alte_vl}.",
+        "description": "Vsakih nekaj tednov baterijo enkrat napolni povsem do konca, da lahko BMS natančno vodi stanje napolnjenosti. Če baterija ni bila polna dlje, kot je nastavljeno v kartici, jo ob času preverjanja napolni iz omrežja na 100 %. Nato so cilj, moč in maks. trajanje spet kot prej.\n\nČe je napetost katere celice previsoka, se najprej zniža moč, nato se polnjenje konča. Nekaj ur pred polnim polnjenjem dobite obvestilo. V kartici lahko naslednje polnjenje izpustite.\n\n**Najprej nastavite:** „Upravljanje baterije“ in „Napolni in zadrži“.\n\n**Dve stikali:** Tukaj integraciji dovolite to funkcijo, najbolje je takoj izbrati „Aktivno“. Pri vsakdanji rabi preklapljate v kartici: „Opomni“ samo pošlje obvestilo, „Aktivno“ tudi polni. Z razsmernikom Sungrow polno polnjenje še ne polni, tam tudi „Aktivno“ samo opomni. Z razsmernikom Kostal ali SMA je na začetku enako: samo polni šele, ko to dovolite v pogovornem oknu za upravljanje razsmernika in ko prvo polnjenje z gumbom „Zaženi polno polnjenje zdaj (ostanite zraven)“ pride do konca, pa tudi takrat samo ponoči. Če je tukaj izbrano „Opazuj“, se ne zgodi nič, v dnevniku pa piše, kaj bi funkcija naredila.\n\n**Samo pri selitvi z 1.x:** „Aktivno“ začne delovati šele, ko je stara avtomatizacija „full-charge guard“ (ali vaša lastna z istimi pomočniki) izklopljena. Še vklopljeno: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Stopnja"
         },
@@ -946,16 +946,18 @@
       },
       "wr_steuern": {
         "title": "Upravljaj razsmernik {wr}",
-        "description": "**Upravljanje je novo in doslej komaj preizkušeno.** S kljukicami sme 2.0 sama zapisovati v razsmernik {wr}, vendar samo ukaze, za katere je test naprave pokazal, da delujejo prav na tej napravi.\n\n**Z vsemi kljukicami sme 2.0:** {belegt}\n\n**Največja moč:** {hoechstens}\n\n**Še manjka:**\n\n{fehlt}\n\nNačinov „Meja polnjenja iz FE“, „Meja praznjenja“ in „Meja polnjenja in praznjenja“ tukaj še ni.\n\n**Nato:** Ročno upravljate z izbiro „{wr}: način krmiljenja hranilnika“. V ta namen nastavite upravljanje baterije na „Opazuj“. Na „Aktivno“ namreč preverja vsakih 5 minut in takšno polnjenje ali praznjenje spet konča. Če naj v razsmernik {wr} zapisuje upravljanje baterije, v pogovornem oknu „Upravljanje baterije“ stopnjo nastavite na „Aktivno“. Takoj ko prvi dve kljukici označite ali odstranite, se stopnja vrne z „Aktivno“ na „Opazuj“. „Napolni in zadrži“, urnik, polno polnjenje in druge funkcije v razsmernik {wr} zaenkrat ne zapisujejo ničesar.\n\n**Takojšen konec:** gumb „Takoj končaj upravljanje razsmernika {wr}“. Kaj 2.0 trenutno počne, kaže senzor „Upravljanje razsmernika {wr}“.",
+        "description": "**Upravljanje je novo in doslej komaj preizkušeno.** S kljukicami sme 2.0 sama zapisovati v razsmernik {wr}, vendar samo ukaze, za katere je test naprave pokazal, da delujejo prav na tej napravi.\n\n**Z vsemi kljukicami sme 2.0:** {belegt}\n\n**Največja moč:** {hoechstens}\n\n**Še manjka:**\n\n{fehlt}\n\nNačinov „Meja polnjenja iz FE“, „Meja praznjenja“ in „Meja polnjenja in praznjenja“ tukaj še ni.\n\n**Nato:** Ročno upravljate z izbiro „{wr}: način krmiljenja hranilnika“. V ta namen nastavite upravljanje baterije na „Opazuj“. Na „Aktivno“ namreč preverja vsakih 5 minut in takšno polnjenje ali praznjenje spet konča. Če naj v razsmernik {wr} zapisuje upravljanje baterije, v pogovornem oknu „Upravljanje baterije“ stopnjo nastavite na „Aktivno“. Takoj ko prvi dve kljukici označite ali odstranite, se stopnja vrne z „Aktivno“ na „Opazuj“. „Napolni in zadrži“, urnik in druge funkcije v razsmernik {wr} zaenkrat ne zapisujejo ničesar.\n\n**Polno polnjenje:** Ročno zagnano polnjenje iz omrežja se pri razsmerniku Kostal konča pri 95 %, pri SMA pri 90 %. Z zadnjo kljukico sme 2.0 vsakih nekaj tednov ponoči polniti do 100 %. Prvič ga zaženete sami z gumbom „Zaženi polno polnjenje zdaj (ostanite zraven)“ in ostanete zraven. Zadnje polnjenje, ki je prišlo do konca: {voll}.\n\n**Takojšen konec:** gumb „Takoj končaj upravljanje razsmernika {wr}“. Kaj 2.0 trenutno počne, kaže senzor „Upravljanje razsmernika {wr}“.",
         "data": {
           "wr_steuern_erlaubt": "2.0 sme upravljati to baterijo",
           "wr_steuern_allein": "Nič drugega ne upravlja baterije",
-          "wr_steuern_netz": "Polnjenje iz omrežja in praznjenje v omrežje sta pri meni dovoljena"
+          "wr_steuern_netz": "Polnjenje iz omrežja in praznjenje v omrežje sta pri meni dovoljena",
+          "wr_steuern_voll": "2.0 sme baterijo sam napolniti do konca"
         },
         "data_description": {
           "wr_steuern_erlaubt": "Deluje samo skupaj z naslednjo kljukico. Brez obeh 2.0 ne upravlja, vse drugo teče kot doslej.",
           "wr_steuern_allein": "Izklopljeni so na primer evcc, lastne avtomatizacije, drugi programi Modbus in polnjenje na podlagi napovedi v Sunny Home Managerju.",
-          "wr_steuern_netz": "Če niste prepričani, vprašajte svojega inštalaterja. Brez kljukice sme 2.0 samo zakleniti polnjenje ali praznjenje."
+          "wr_steuern_netz": "Če niste prepričani, vprašajte svojega inštalaterja. Brez kljukice sme 2.0 samo zakleniti polnjenje ali praznjenje.",
+          "wr_steuern_voll": "Deluje samo skupaj z vsemi drugimi kljukicami. Brez te kljukice 2.0 na polno polnjenje samo opomni. Če je polno polnjenje v kartici na „Aktivno“, ga 2.0 ob označitvi vrne na „Opomni“."
         }
       },
       "kostal_geraetetest": {
@@ -1043,7 +1045,9 @@
       "kt_ui": "Vpišite različico vmesnika (UI) iz spletnega portala: vsaj ena števka, največ 40 znakov.",
       "smt_nicht_sma": "Test naprave je mogoč samo z razsmernikom SMA, ki ima vnesen naslov (pogovorno okno „Razsmernik“).",
       "smt_bestaetigen": "Potrdite, da ste zraven in da nič drugega ne zapisuje v razsmernik.",
-      "tausch_bad": "Izberite datum do danes: dan, ko je bil modul zamenjan. Za brisanje datuma označite polje pod njim."
+      "tausch_bad": "Izberite datum do danes: dan, ko je bil modul zamenjan. Za brisanje datuma označite polje pod njim.",
+      "voll_alle_haekchen": "„2.0 sme baterijo sam napolniti do konca“ deluje samo skupaj z vsemi drugimi kljukicami.",
+      "voll_stufe": "Polno polnjenje je v kartici na „Aktivno“ in ga ni bilo mogoče vrniti. Tam ga nastavite na „Opomni“ in nato znova shranite."
     }
   },
   "issues": {
@@ -1671,6 +1675,9 @@
       },
       "sma_steuerung_freigeben": {
         "name": "Znova omogoči upravljanje razsmernika SMA"
+      },
+      "vollladen_start": {
+        "name": "Zaženi polno polnjenje zdaj (ostanite zraven)"
       }
     },
     "text": {
@@ -1783,6 +1790,12 @@
     },
     "wr_steuern_nur_admin": {
       "message": "Upravljanje lahko znova omogočijo samo skrbniki."
+    },
+    "vollladen_nur_admin": {
+      "message": "Polno polnjenje lahko ročno zaženejo samo skrbniki."
+    },
+    "vollladen_nicht_moeglich": {
+      "message": "Ni zagnano: {gruende}"
     }
   }
 }

@@ -10,7 +10,8 @@ prüfen es ohne HA). Laden, speichern und löschen macht ``testspeicher.py``.
                 "rueckfall": {"entladen": {"datum": …, "urteil": "faellt_zurueck", "zeit_s": 185, "zeit_max_s": 187,
                                            "teil": 2, "fassung": 1}},
                 "befunde": {"A1": {"datum": …, "code": …, "zeit_s": None, "zeit_max_s": None, "teil": 2, "fassung": 1}},
-                "offen": {"laden_w": 6900.0, "entladen_w": 6900.0, "datum": …}}}
+                "offen": {"laden_w": 6900.0, "entladen_w": 6900.0, "datum": …},
+                "voll": {"datum": …, "soc": 100.0, "zelle_v": 3.48, "dauer_s": 21600}}}
 
 - **Rahmen:** Modell, Firmware, UI-Version (nur Kostal) und ``anlage`` (Zufallszahl aus den Optionen, neu bei anderer
   Adresse). Ändert sich etwas davon, gilt nichts mehr. Ist etwas gerade nicht lesbar, wird nichts gelöscht, aber auch
@@ -22,6 +23,8 @@ prüfen es ohne HA). Laden, speichern und löschen macht ``testspeicher.py``.
 - **Zeiten:** ``zeit_s`` gehört wie das Datum zum letzten Lauf. ``zeit_max_s`` ist die größte, die an diesem Gerät mit dieser
   Fassung je gemessen wurde, egal wie das letzte Urteil lautet (``laengste_zeit``): So lange könnte ein alter Befehl noch
   gelten. Belegt wird damit nie etwas.
+- **Voll:** das letzte Vollladen, das 2.0 an diesem Gerät bis zum Ende gebracht hat (Z-218). Kein Gerätetest, aber genauso an
+  Modell und Firmware gebunden.
 - **Fassung:** Zahl im Code je Hersteller und Befehl bzw. Befund. Ein Eintrag mit anderer Fassung bleibt sichtbar
   (``uebersicht``), belegt aber nichts mehr.
 
@@ -223,6 +226,11 @@ def _offen_ok(roh: Any) -> bool:
             and all(_zahl(roh.get(k)) and roh[k] > 0 for k in ("laden_w", "entladen_w")))
 
 
+def _voll_ok(roh: Any) -> bool:
+    return (isinstance(roh, dict) and isinstance(roh.get("datum"), str) and _zahl(roh.get("soc")) and 0 <= roh["soc"] <= 100
+            and _zeit_ok(roh.get("dauer_s")) and (roh.get("zelle_v") is None or _zahl(roh["zelle_v"])))
+
+
 def _block(daten: Any, hersteller: Any) -> dict[str, Any] | None:
     """Alles Brauchbare eines Herstellers (neue dicts). Ohne vollständigen Rahmen None: dann gilt nichts davon."""
     if hersteller not in HERSTELLER or not isinstance(daten, dict) or not isinstance(roh := daten.get(hersteller), dict):
@@ -249,6 +257,8 @@ def _block(daten: Any, hersteller: Any) -> dict[str, Any] | None:
         aus["befunde"] = _bekannte(befunde, BEFUNDE[hersteller], _FELDER_BEFUND)
     if hersteller == KOSTAL and _offen_ok(o := roh.get("offen")):
         aus["offen"] = {k: o[k] for k in ("laden_w", "entladen_w", "datum")}
+    if _voll_ok(v := roh.get("voll")):
+        aus["voll"] = {k: v.get(k) for k in ("datum", "soc", "zelle_v", "dauer_s")}
     return aus
 
 
@@ -392,6 +402,19 @@ def uebernehmen(alt: dict[str, Any], rahmen: Rahmen, lauf: Lauf, jetzt: datetime
     return neu
 
 
+def voll_eintragen(alt: dict[str, Any], rahmen: Rahmen, soc: float, zelle_v: float | None, dauer_s: float,
+                   jetzt: datetime) -> dict[str, Any]:
+    """Ein Vollladen ging an diesem Gerät bis zum Ende (Z-218) → neue Daten. Ohne bestandenen Gerätetest gibt es dafür
+    keinen Platz: Dann bleibt ``alt``."""
+    neu = _kopie(alt)
+    block = _passend(alt, rahmen)
+    eintrag = {"datum": jetzt.astimezone(timezone.utc).isoformat(timespec="seconds"), "soc": soc, "zelle_v": zelle_v,
+               "dauer_s": _sekunden(dauer_s)}
+    if block is not None and _voll_ok(eintrag):
+        neu[rahmen.hersteller] = {**block, "voll": eintrag}
+    return neu
+
+
 def ausmustern(daten: dict[str, Any], rahmen: Rahmen) -> tuple[dict[str, Any], bool]:
     """Anderes Modell, andere Firmware, andere Anlage → (Daten ohne diesen Hersteller, True), sonst (Kopie, False).
     Ist etwas vom Rahmen gerade nicht lesbar, wird nie gelöscht."""
@@ -514,6 +537,11 @@ def offen(daten: dict[str, Any], rahmen: Rahmen) -> tuple[float, float] | None:
     """(laden_w, entladen_w): Grenzen des Geräts ohne Befehl, nur Kostal."""
     o = (_passend(daten, rahmen) or {}).get("offen")
     return (o["laden_w"], o["entladen_w"]) if o is not None else None
+
+
+def voll(daten: dict[str, Any], rahmen: Rahmen) -> dict[str, Any] | None:
+    """Das letzte Vollladen, das an diesem Gerät mit dieser Firmware bis zum Ende ging: datum, soc, zelle_v, dauer_s."""
+    return (_passend(daten, rahmen) or {}).get("voll")
 
 
 def uebersicht(daten: dict[str, Any], hersteller: str) -> list[dict[str, Any]]:

@@ -197,6 +197,20 @@ class _Faelle:
     def gemerkt(hass):
         return [g for s in hass.stores for g in s.gemerkt]
 
+    def test_voll(self):
+        """Z-218: Ein Vollladen ging bis zum Ende."""
+        async def pruefung(hass):
+            s = await self.TS.async_testspeicher(hass)
+            self.assertIs(s.voll_eintragen(None, 100.0, 3.48, 60.0, JETZT), False)
+            self.assertIs(s.voll_eintragen(self.S, 100.0, 3.48, 60.0, JETZT), False)  # kein Gerätetest an diesem Gerät
+            self.assertEqual(self.gemerkt(hass), [])
+            self.assertIs(s.voll_eintragen(self.K, 100.0, 3.48, 60.0, JETZT), True)
+            self.assertEqual(self.TE.voll(s.daten, self.K)["soc"], 100.0)
+            self.assertEqual(len(self.gemerkt(hass)), 1)
+            s.nur_lesen = True
+            self.assertIs(s.voll_eintragen(self.K, 99.0, 3.48, 60.0, JETZT), False)
+        self.los(pruefung, Hass(datei=self.voll()))
+
     # ---- ein Objekt, einmal geladen ----
 
     def test_ein_objekt_einmal_geladen(self):

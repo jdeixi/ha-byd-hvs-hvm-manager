@@ -373,7 +373,7 @@
       },
       "vollladen": {
         "title": "Carga completa",
-        "description": "Cada pocas semanas carga la batería una vez por completo para que el BMS pueda mantener preciso su estado de carga. Si la batería lleva sin llenarse más tiempo del ajustado en la tarjeta, la función la carga de la red al 100 % a la hora de comprobación. Después, el objetivo, la potencia y la duración máxima vuelven a estar como antes.\n\nSi una celda sube demasiado, primero baja la potencia y después termina la carga. Unas horas antes de la carga completa llega un aviso previo. En la tarjeta puedes omitir la próxima carga.\n\n**Configura antes:** «Control de batería» y «Cargar y mantener».\n\n**Dos interruptores:** aquí permites que la integración use la función; lo mejor es elegir «Activo» desde el principio. En el día a día, el nivel se cambia en la tarjeta: «Recordar» solo envía una notificación, «Activo» además carga. Con Kostal, SMA o Sungrow, la carga completa todavía no carga; ahí también «Activo» solo te lo recuerda. Si aquí está en «Observar», no pasa nada, y el registro muestra lo que la función habría hecho.\n\n**Solo al migrar desde 1.x:** «Activo» no tiene efecto hasta que la automatización antigua «full-charge guard» (o una escrita por ti con los mismos ayudantes) esté desactivada. Aún sin desactivar: {alte_vl}.",
+        "description": "Cada pocas semanas carga la batería una vez por completo para que el BMS pueda mantener preciso su estado de carga. Si la batería lleva sin llenarse más tiempo del ajustado en la tarjeta, la función la carga de la red al 100 % a la hora de comprobación. Después, el objetivo, la potencia y la duración máxima vuelven a estar como antes.\n\nSi una celda sube demasiado, primero baja la potencia y después termina la carga. Unas horas antes de la carga completa llega un aviso previo. En la tarjeta puedes omitir la próxima carga.\n\n**Configura antes:** «Control de batería» y «Cargar y mantener».\n\n**Dos interruptores:** aquí permites que la integración use la función; lo mejor es elegir «Activo» desde el principio. En el día a día, el nivel se cambia en la tarjeta: «Recordar» solo envía una notificación, «Activo» además carga. Con Sungrow, la carga completa todavía no carga; ahí también «Activo» solo te lo recuerda. Con Kostal o SMA, al principio ocurre lo mismo: solo carga por sí misma cuando lo has permitido en el diálogo para controlar el inversor y una primera carga con el botón «Iniciar ahora la carga completa (quédate presente)» ha llegado hasta el final, y aun así solo de noche. Si aquí está en «Observar», no pasa nada, y el registro muestra lo que la función habría hecho.\n\n**Solo al migrar desde 1.x:** «Activo» no tiene efecto hasta que la automatización antigua «full-charge guard» (o una escrita por ti con los mismos ayudantes) esté desactivada. Aún sin desactivar: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Nivel"
         },
@@ -946,16 +946,18 @@
       },
       "wr_steuern": {
         "title": "Controlar {wr}",
-        "description": "**El control es nuevo y todavía está poco probado.** Con las casillas marcadas, 2.0 puede escribir por sí mismo en el {wr}, pero solo los comandos que la prueba del dispositivo ha demostrado en este aparato en concreto.\n\n**Con todas las casillas marcadas, 2.0 puede:** {belegt}\n\n**Potencia máxima:** {hoechstens}\n\n**Todavía falta:**\n\n{fehlt}\n\nLos modos «Límite de carga FV», «Límite de descarga» y «Límite de carga y descarga» todavía no existen aquí.\n\n**Después:** controlas a mano con el selector «Modo de control del almacenamiento {wr}». Para ello, pon el control de batería en «Observar»: en «Activo», este comprueba cada 5 minutos y pone fin a esa carga o descarga. Si quieres que el propio control de batería escriba en el {wr}, pon el nivel en «Activo» en el diálogo «Control de batería». En cuanto marcas o desmarcas las dos primeras casillas, el control de batería vuelve de «Activo» a «Observar». Cargar y mantener, el horario, la carga completa y las demás funciones no escriben por ahora nada en el {wr}.\n\n**Parar de inmediato:** botón «Detener ahora el control {wr}». El sensor «Control {wr}» muestra lo que está haciendo 2.0.",
+        "description": "**El control es nuevo y todavía está poco probado.** Con las casillas marcadas, 2.0 puede escribir por sí mismo en el {wr}, pero solo los comandos que la prueba del dispositivo ha demostrado en este aparato en concreto.\n\n**Con todas las casillas marcadas, 2.0 puede:** {belegt}\n\n**Potencia máxima:** {hoechstens}\n\n**Todavía falta:**\n\n{fehlt}\n\nLos modos «Límite de carga FV», «Límite de descarga» y «Límite de carga y descarga» todavía no existen aquí.\n\n**Después:** controlas a mano con el selector «Modo de control del almacenamiento {wr}». Para ello, pon el control de batería en «Observar»: en «Activo», este comprueba cada 5 minutos y pone fin a esa carga o descarga. Si quieres que el propio control de batería escriba en el {wr}, pon el nivel en «Activo» en el diálogo «Control de batería». En cuanto marcas o desmarcas las dos primeras casillas, el control de batería vuelve de «Activo» a «Observar». Cargar y mantener, el horario y las demás funciones no escriben por ahora nada en el {wr}.\n\n**Carga completa:** a mano, la carga de la red termina en el 95 % con Kostal y en el 90 % con SMA. Con la última casilla, 2.0 puede cargar de noche hasta el 100 % cada pocas semanas. La primera vez la inicias tú con el botón «Iniciar ahora la carga completa (quédate presente)» y te quedas presente. Última carga que llegó hasta el final: {voll}.\n\n**Parar de inmediato:** botón «Detener ahora el control {wr}». El sensor «Control {wr}» muestra lo que está haciendo 2.0.",
         "data": {
           "wr_steuern_erlaubt": "Permito que 2.0 controle esta batería",
           "wr_steuern_allein": "Ninguna otra cosa controla la batería",
-          "wr_steuern_netz": "En mi instalación están permitidas la carga de red y la descarga a la red"
+          "wr_steuern_netz": "En mi instalación están permitidas la carga de red y la descarga a la red",
+          "wr_steuern_voll": "Permito que 2.0 cargue la batería por completo por sí mismo"
         },
         "data_description": {
           "wr_steuern_erlaubt": "Solo funciona junto con la casilla siguiente. Sin las dos, 2.0 no controla y todo lo demás sigue como hasta ahora.",
           "wr_steuern_allein": "Están apagados, por ejemplo, evcc, tus propias automatizaciones, otros programas Modbus y la carga basada en previsiones del Sunny Home Manager.",
-          "wr_steuern_netz": "En caso de duda, pregunta a tu instalador. Sin esta casilla, 2.0 solo puede bloquear la carga o la descarga."
+          "wr_steuern_netz": "En caso de duda, pregunta a tu instalador. Sin esta casilla, 2.0 solo puede bloquear la carga o la descarga.",
+          "wr_steuern_voll": "Solo funciona junto con todas las demás casillas. Sin esta, 2.0 solo te recuerda la carga completa. Si la carga completa está en «Activo» en la tarjeta, 2.0 la vuelve a poner en «Recordar» al marcar la casilla."
         }
       },
       "kostal_geraetetest": {
@@ -1043,7 +1045,9 @@
       "kt_ui": "Indica la versión de la interfaz (UI) que aparece en el portal web: al menos una cifra, como máximo 40 caracteres.",
       "smt_nicht_sma": "La prueba del dispositivo solo funciona con un SMA con dirección (diálogo «Inversor»).",
       "smt_bestaetigen": "Confirma que estás presente y que ninguna otra cosa escribe en el inversor.",
-      "tausch_bad": "Elige una fecha hasta hoy: el día en que se sustituyó el módulo. Para borrar la fecha, marca la casilla de debajo."
+      "tausch_bad": "Elige una fecha hasta hoy: el día en que se sustituyó el módulo. Para borrar la fecha, marca la casilla de debajo.",
+      "voll_alle_haekchen": "«Permito que 2.0 cargue la batería por completo por sí mismo» solo funciona junto con todas las demás casillas.",
+      "voll_stufe": "La carga completa está en «Activo» en la tarjeta y no se ha podido volver a poner como antes. Ponla ahí en «Recordar» y guarda otra vez."
     }
   },
   "issues": {
@@ -1671,6 +1675,9 @@
       },
       "sma_steuerung_freigeben": {
         "name": "Volver a habilitar el control SMA"
+      },
+      "vollladen_start": {
+        "name": "Iniciar ahora la carga completa (quédate presente)"
       }
     },
     "text": {
@@ -1783,6 +1790,12 @@
     },
     "wr_steuern_nur_admin": {
       "message": "Solo los administradores pueden volver a habilitar el control."
+    },
+    "vollladen_nur_admin": {
+      "message": "Solo los administradores pueden iniciar la carga completa a mano."
+    },
+    "vollladen_nicht_moeglich": {
+      "message": "No se ha iniciado: {gruende}"
     }
   }
 }

@@ -373,7 +373,7 @@
       },
       "vollladen": {
         "title": "Carga completa",
-        "description": "De poucas em poucas semanas, carrega a bateria uma vez até ficar completamente cheia, para que o BMS possa manter exato o seu estado de carga. Se a bateria estiver há mais tempo sem ficar cheia do que o definido no cartão, a função carrega-a da rede até 100 % à hora de verificação. Depois, o alvo, a potência e a duração máxima voltam a estar como antes.\n\nSe a tensão de uma célula ficar demasiado alta, primeiro desce a potência e depois a carga termina. Algumas horas antes da carga completa, chega um aviso prévio. No cartão, pode suspender a próxima carga.\n\n**Configurar antes:** «Gestão da bateria» e «Carregar e manter».\n\n**Dois interruptores:** aqui permite que a integração use a função; o melhor é escolher logo «Ativo». No dia a dia, o nível muda-se no cartão: «Lembrar» só envia uma notificação, «Ativo» também carrega. Com Kostal, SMA ou Sungrow, a carga completa ainda não carrega; nesse caso, também «Ativo» só lembra. Se aqui estiver em «Observar», não acontece nada e o registo mostra o que a função teria feito.\n\n**Só na migração da 1.x:** «Ativo» só tem efeito quando a automação antiga «full-charge guard» (ou uma escrita por si com os mesmos auxiliares) estiver desligada. Ainda por desligar: {alte_vl}.",
+        "description": "De poucas em poucas semanas, carrega a bateria uma vez até ficar completamente cheia, para que o BMS possa manter exato o seu estado de carga. Se a bateria estiver há mais tempo sem ficar cheia do que o definido no cartão, a função carrega-a da rede até 100 % à hora de verificação. Depois, o alvo, a potência e a duração máxima voltam a estar como antes.\n\nSe a tensão de uma célula ficar demasiado alta, primeiro desce a potência e depois a carga termina. Algumas horas antes da carga completa, chega um aviso prévio. No cartão, pode suspender a próxima carga.\n\n**Configurar antes:** «Gestão da bateria» e «Carregar e manter».\n\n**Dois interruptores:** aqui permite que a integração use a função; o melhor é escolher logo «Ativo». No dia a dia, o nível muda-se no cartão: «Lembrar» só envia uma notificação, «Ativo» também carrega. Com Sungrow, a carga completa ainda não carrega; nesse caso, também «Ativo» só lembra. Com Kostal ou SMA, no início é igual: só carrega automaticamente depois de o permitir na caixa de diálogo para controlar o inversor e de uma primeira carga com o botão «Iniciar agora a carga completa (fique presente)» ter chegado ao fim, e mesmo assim só de noite. Se aqui estiver em «Observar», não acontece nada e o registo mostra o que a função teria feito.\n\n**Só na migração da 1.x:** «Ativo» só tem efeito quando a automação antiga «full-charge guard» (ou uma escrita por si com os mesmos auxiliares) estiver desligada. Ainda por desligar: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Nível"
         },
@@ -946,16 +946,18 @@
       },
       "wr_steuern": {
         "title": "Controlar {wr}",
-        "description": "**O controlo é novo e ainda foi pouco testado.** Com as opções marcadas, a 2.0 pode escrever por si própria no {wr}, mas só os comandos que o teste do dispositivo comprovou exatamente neste dispositivo.\n\n**Com todas as opções marcadas, a 2.0 pode:** {belegt}\n\n**Potência máxima:** {hoechstens}\n\n**Ainda falta:**\n\n{fehlt}\n\nOs modos «Limite de carga FV», «Limite de descarga» e «Limite de carga e descarga» ainda não estão disponíveis aqui.\n\n**Depois:** para controlar à mão, use a seleção «{wr}: modo de controlo do armazenamento». Para isso, coloque a gestão da bateria em «Observar». Em «Ativo», ela verifica o inversor a cada 5 minutos e termina uma carga ou descarga iniciada à mão. Se quiser que seja a própria gestão da bateria a escrever no {wr}, coloque o nível em «Ativo» na caixa de diálogo «Gestão da bateria». Assim que marcar ou desmarcar as duas primeiras opções, a gestão da bateria volta de «Ativo» para «Observar». «Carregar e manter», o horário, a carga completa e as outras funções, por enquanto, não escrevem nada no {wr}.\n\n**Parar de imediato:** botão «Terminar imediatamente a gestão {wr}». O sensor «Gestão {wr}» mostra o que a 2.0 está a fazer neste momento.",
+        "description": "**O controlo é novo e ainda foi pouco testado.** Com as opções marcadas, a 2.0 pode escrever por si própria no {wr}, mas só os comandos que o teste do dispositivo comprovou exatamente neste dispositivo.\n\n**Com todas as opções marcadas, a 2.0 pode:** {belegt}\n\n**Potência máxima:** {hoechstens}\n\n**Ainda falta:**\n\n{fehlt}\n\nOs modos «Limite de carga FV», «Limite de descarga» e «Limite de carga e descarga» ainda não estão disponíveis aqui.\n\n**Depois:** para controlar à mão, use a seleção «{wr}: modo de controlo do armazenamento». Para isso, coloque a gestão da bateria em «Observar». Em «Ativo», ela verifica o inversor a cada 5 minutos e termina uma carga ou descarga iniciada à mão. Se quiser que seja a própria gestão da bateria a escrever no {wr}, coloque o nível em «Ativo» na caixa de diálogo «Gestão da bateria». Assim que marcar ou desmarcar as duas primeiras opções, a gestão da bateria volta de «Ativo» para «Observar». «Carregar e manter», o horário e as outras funções, por enquanto, não escrevem nada no {wr}.\n\n**Carga completa:** à mão, a carga da rede termina em 95 % no Kostal e em 90 % no SMA. Com a última opção, a 2.0 pode carregar de noite até 100 %, uma vez a cada poucas semanas. A primeira vez é iniciada por si com o botão «Iniciar agora a carga completa (fique presente)», ficando presente. Última carga que chegou ao fim: {voll}.\n\n**Parar de imediato:** botão «Terminar imediatamente a gestão {wr}». O sensor «Gestão {wr}» mostra o que a 2.0 está a fazer neste momento.",
         "data": {
           "wr_steuern_erlaubt": "A 2.0 pode controlar esta bateria",
           "wr_steuern_allein": "Nada mais controla a bateria",
-          "wr_steuern_netz": "No meu caso, a carga da rede e a descarga para a rede são permitidas"
+          "wr_steuern_netz": "No meu caso, a carga da rede e a descarga para a rede são permitidas",
+          "wr_steuern_voll": "A 2.0 pode carregar a bateria por completo automaticamente"
         },
         "data_description": {
           "wr_steuern_erlaubt": "Só funciona em conjunto com a opção seguinte. Sem as duas, a 2.0 não controla nada; tudo o resto funciona como até agora.",
           "wr_steuern_allein": "Estão desligados, por exemplo, o evcc, as suas próprias automações, outros programas Modbus e a carga baseada na previsão no Sunny Home Manager.",
-          "wr_steuern_netz": "Em caso de dúvida, pergunte ao seu instalador. Sem esta opção, a 2.0 só pode bloquear a carga ou a descarga."
+          "wr_steuern_netz": "Em caso de dúvida, pergunte ao seu instalador. Sem esta opção, a 2.0 só pode bloquear a carga ou a descarga.",
+          "wr_steuern_voll": "Só funciona em conjunto com todas as outras opções. Sem esta, a 2.0 só lembra a carga completa. Se a carga completa estiver em «Ativo» no cartão, a 2.0 volta a colocá-la em «Lembrar» ao marcar a opção."
         }
       },
       "kostal_geraetetest": {
@@ -1043,7 +1045,9 @@
       "kt_ui": "Indique a versão da interface (UI) que consta no portal web: pelo menos um algarismo, no máximo 40 caracteres.",
       "smt_nicht_sma": "O teste do dispositivo só funciona com um SMA com endereço (caixa de diálogo «Inversor»).",
       "smt_bestaetigen": "Confirme que está presente e que nada mais escreve no inversor.",
-      "tausch_bad": "Escolha uma data até hoje: o dia em que o módulo foi substituído. Para apagar a data, assinale a caixa por baixo."
+      "tausch_bad": "Escolha uma data até hoje: o dia em que o módulo foi substituído. Para apagar a data, assinale a caixa por baixo.",
+      "voll_alle_haekchen": "«A 2.0 pode carregar a bateria por completo automaticamente» só funciona em conjunto com todas as outras opções.",
+      "voll_stufe": "A carga completa está em «Ativo» no cartão e não foi possível repô-la. Coloque-a aí em «Lembrar» e guarde outra vez."
     }
   },
   "issues": {
@@ -1671,6 +1675,9 @@
       },
       "sma_steuerung_freigeben": {
         "name": "Desbloquear a gestão SMA"
+      },
+      "vollladen_start": {
+        "name": "Iniciar agora a carga completa (fique presente)"
       }
     },
     "text": {
@@ -1783,6 +1790,12 @@
     },
     "wr_steuern_nur_admin": {
       "message": "Só os administradores podem desbloquear a gestão."
+    },
+    "vollladen_nur_admin": {
+      "message": "Só os administradores podem iniciar a carga completa à mão."
+    },
+    "vollladen_nicht_moeglich": {
+      "message": "Não foi iniciada: {gruende}"
     }
   }
 }

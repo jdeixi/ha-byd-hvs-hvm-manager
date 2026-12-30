@@ -146,7 +146,8 @@
   "zelle": "M2.8",
   "ziel": "80",
   "laden_w": "5000 W",
-  "entladen_w": "5000 W"
+  "entladen_w": "5000 W",
+  "voll": "03.01.2027, 100 %"
  },
  "je_gruppe": {
   "karte:haus-grundlast-card": {

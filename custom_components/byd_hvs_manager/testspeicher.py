@@ -87,6 +87,17 @@ class Testspeicher:
         return GESPEICHERT
 
     @callback
+    def voll_eintragen(self, rahmen: TE.Rahmen | None, soc: float, zelle_v: float | None, dauer_s: float, jetzt: datetime) -> bool:
+        """Ein Vollladen ging bis zum Ende. → gespeichert?"""
+        if self.geloescht or self.nur_lesen or rahmen is None:
+            return False
+        neu = TE.voll_eintragen(self.daten, rahmen, soc, zelle_v, dauer_s, jetzt)
+        if neu == self.daten:
+            return False
+        self._merken(neu)
+        return True
+
+    @callback
     def ausmustern(self, rahmen: TE.Rahmen) -> bool:
         """Anderes Gerät oder andere Firmware: dessen Einträge löschen. → gelöscht?"""
         if self.geloescht or self.nur_lesen:

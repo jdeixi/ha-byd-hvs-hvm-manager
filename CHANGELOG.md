@@ -4,6 +4,14 @@
 
 Nach dem Update: Home Assistant neu starten.
 
+Neu, für Kostal und SMA:
+
+- **Vollladen:** Von Hand endet das Laden aus dem Netz weiter bei 95 % (Kostal) bzw. 90 % (SMA). Mit einem eigenen Häkchen darf 2.0 den
+  Akku alle paar Wochen nachts bis 100 % laden. Den ersten Lauf startest du mit dem Knopf „Vollladen jetzt starten (dabeibleiben)“ und
+  bleibst dabei. Erst danach lädt 2.0 von selbst. Ohne das Häkchen ändert sich nichts: Das Vollladen erinnert dich nur. An einem echten
+  Kostal oder SMA ist es noch nicht ausprobiert.
+- **Erinnerung ans Vollladen:** Sie sagt jetzt, warum 2.0 nicht selbst lädt.
+
 Neu, nur für Kostal:
 
 - **Wann wieder auf „Intern“:** Nach jedem Test, der etwas geschrieben hat, steht im Logbuch, ab wieviel Uhr du den Kostal wieder auf

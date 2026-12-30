@@ -366,6 +366,8 @@ lose.
 The BMS calculates its state of charge. It is most accurate after a full charge. In summer the sun takes care of that,
 in winter often not for weeks.
 
+With a Kostal or SMA more is needed first: [Full charge with Kostal or SMA](guide.md#full-charge-with-kostal-or-sma-test).
+
 - If the battery has not been full for more than **14 days**, it is due. The check is at 01:00 at night. You set the
   time and the days in the card, the days from 1. If the guard itself charged the battery full, the days count from the
   start of that charge. With "every 1 day" it therefore charges every night. Schedule, winter care, balancing hold and

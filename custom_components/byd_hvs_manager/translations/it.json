@@ -373,7 +373,7 @@
       },
       "vollladen": {
         "title": "Carica completa",
-        "description": "La funzione carica del tutto la batteria una volta ogni poche settimane, così il BMS può mantenere preciso il suo stato di carica. Se dall’ultima volta che la batteria era piena è passato più tempo di quanto impostato nella scheda, all’ora di controllo la funzione la carica dalla rete al 100 %. Poi obiettivo, potenza e durata massima tornano come prima.\n\nSe una cella sale troppo, prima si riduce la potenza, poi la carica termina. Alcune ore prima della carica completa arriva un preavviso. Nella scheda puoi sospendere la prossima carica.\n\n**Da configurare prima:** «Controllo batteria» e «Carica e mantieni».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda: «Ricorda» invia solo una notifica, «Attivo» carica anche. Con Kostal, SMA o Sungrow la carica completa non carica ancora, lì anche «Attivo» invia solo un promemoria. Se qui è su «Osserva», non succede nulla e nel registro si legge che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «full-charge guard» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_vl}.",
+        "description": "La funzione carica del tutto la batteria una volta ogni poche settimane, così il BMS può mantenere preciso il suo stato di carica. Se dall’ultima volta che la batteria era piena è passato più tempo di quanto impostato nella scheda, all’ora di controllo la funzione la carica dalla rete al 100 %. Poi obiettivo, potenza e durata massima tornano come prima.\n\nSe una cella sale troppo, prima si riduce la potenza, poi la carica termina. Alcune ore prima della carica completa arriva un preavviso. Nella scheda puoi sospendere la prossima carica.\n\n**Da configurare prima:** «Controllo batteria» e «Carica e mantieni».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda: «Ricorda» invia solo una notifica, «Attivo» carica anche. Con Sungrow la carica completa non carica ancora, lì anche «Attivo» invia solo un promemoria. Con Kostal o SMA all’inizio è lo stesso: da sola carica solo quando l’hai consentito nella finestra di dialogo per comandare l’inverter e una prima carica con il pulsante «Avvia ora la carica completa (resta presente)» è arrivata fino in fondo, e anche allora solo di notte. Se qui è su «Osserva», non succede nulla e nel registro si legge che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «full-charge guard» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Livello"
         },
@@ -946,16 +946,18 @@
       },
       "wr_steuern": {
         "title": "Comanda {wr}",
-        "description": "**Questa funzione di comando è nuova e ancora poco provata.** Con le caselle spuntate la 2.0 può scrivere da sola sull’inverter {wr}, ma solo i comandi che il test del dispositivo ha confermato proprio su questo apparecchio.\n\n**Con tutte le caselle spuntate, alla 2.0 è consentito:** {belegt}\n\n**Potenza massima:** {hoechstens}\n\n**Che cosa manca ancora:**\n\n{fehlt}\n\nLe modalità «Limite di carica FV», «Limite di scarica» e «Limite di carica e di scarica» qui non sono ancora disponibili.\n\n**Dopo:** a mano comandi la batteria con la selezione «Modalità di controllo dell’accumulo {wr}». Per farlo imposta il controllo batteria su «Osserva». Su «Attivo», infatti, esegue una verifica ogni 5 minuti e mette fine a una carica o a una scarica avviata a mano. Se invece deve essere il controllo batteria a scrivere sull’inverter {wr}, imposta il livello su «Attivo» nella finestra di dialogo «Controllo batteria». Non appena spunti le prime due caselle o togli la spunta, il controllo batteria torna da «Attivo» a «Osserva». «Carica e mantieni», il programma orario, la carica completa e le altre funzioni per ora non scrivono nulla sull’inverter {wr}.\n\n**Fermare subito:** pulsante «Termina subito controllo {wr}». Che cosa sta facendo la 2.0 lo mostra il sensore «Controllo {wr}».",
+        "description": "**Questa funzione di comando è nuova e ancora poco provata.** Con le caselle spuntate la 2.0 può scrivere da sola sull’inverter {wr}, ma solo i comandi che il test del dispositivo ha confermato proprio su questo apparecchio.\n\n**Con tutte le caselle spuntate, alla 2.0 è consentito:** {belegt}\n\n**Potenza massima:** {hoechstens}\n\n**Che cosa manca ancora:**\n\n{fehlt}\n\nLe modalità «Limite di carica FV», «Limite di scarica» e «Limite di carica e di scarica» qui non sono ancora disponibili.\n\n**Dopo:** a mano comandi la batteria con la selezione «Modalità di controllo dell’accumulo {wr}». Per farlo imposta il controllo batteria su «Osserva». Su «Attivo», infatti, esegue una verifica ogni 5 minuti e mette fine a una carica o a una scarica avviata a mano. Se invece deve essere il controllo batteria a scrivere sull’inverter {wr}, imposta il livello su «Attivo» nella finestra di dialogo «Controllo batteria». Non appena spunti le prime due caselle o togli la spunta, il controllo batteria torna da «Attivo» a «Osserva». «Carica e mantieni», il programma orario e le altre funzioni per ora non scrivono nulla sull’inverter {wr}.\n\n**Carica completa:** a mano la carica dalla rete finisce al 95 % con Kostal e al 90 % con SMA. Con l’ultima casella la 2.0 può caricare di notte fino al 100 % ogni qualche settimana. La prima volta la avvii tu con il pulsante «Avvia ora la carica completa (resta presente)» e resti presente. Ultima carica arrivata fino in fondo: {voll}.\n\n**Fermare subito:** pulsante «Termina subito controllo {wr}». Che cosa sta facendo la 2.0 lo mostra il sensore «Controllo {wr}».",
         "data": {
           "wr_steuern_erlaubt": "La 2.0 può comandare questa batteria",
           "wr_steuern_allein": "Nient’altro comanda la batteria",
-          "wr_steuern_netz": "Nel mio impianto sono consentite la carica da rete e la scarica in rete"
+          "wr_steuern_netz": "Nel mio impianto sono consentite la carica da rete e la scarica in rete",
+          "wr_steuern_voll": "La 2.0 può caricare completamente la batteria da sola"
         },
         "data_description": {
           "wr_steuern_erlaubt": "Funziona solo insieme alla casella successiva. Se non sono spuntate entrambe, la 2.0 non comanda la batteria e tutto il resto funziona come prima.",
           "wr_steuern_allein": "Ad esempio evcc, le tue automazioni, altri programmi Modbus e la carica basata sulle previsioni nel Sunny Home Manager sono disattivati.",
-          "wr_steuern_netz": "Nel dubbio chiedi al tuo installatore. Se la casella non è spuntata, la 2.0 può solo bloccare la carica o la scarica."
+          "wr_steuern_netz": "Nel dubbio chiedi al tuo installatore. Se la casella non è spuntata, la 2.0 può solo bloccare la carica o la scarica.",
+          "wr_steuern_voll": "Funziona solo insieme a tutte le altre caselle. Senza questa spunta la 2.0 si limita a ricordare la carica completa. Se nella scheda la carica completa è su «Attivo», la 2.0 la riporta su «Ricorda» quando metti la spunta."
         }
       },
       "kostal_geraetetest": {
@@ -1043,7 +1045,9 @@
       "kt_ui": "Inserisci la versione dell’interfaccia (UI) indicata nel portale web: almeno una cifra, al massimo 40 caratteri.",
       "smt_nicht_sma": "Il test del dispositivo funziona solo con un SMA con indirizzo (finestra di dialogo «Inverter»).",
       "smt_bestaetigen": "Conferma che sei presente e che nient’altro scrive sull’inverter.",
-      "tausch_bad": "Scegli una data fino a oggi: il giorno in cui il modulo è stato sostituito. Per cancellare la data, metti la spunta qui sotto."
+      "tausch_bad": "Scegli una data fino a oggi: il giorno in cui il modulo è stato sostituito. Per cancellare la data, metti la spunta qui sotto.",
+      "voll_alle_haekchen": "«La 2.0 può caricare completamente la batteria da sola» funziona solo insieme a tutte le altre caselle.",
+      "voll_stufe": "Nella scheda la carica completa è su «Attivo» e non è stato possibile riportarla indietro. Impostala lì su «Ricorda» e poi salva di nuovo."
     }
   },
   "issues": {
@@ -1671,6 +1675,9 @@
       },
       "sma_steuerung_freigeben": {
         "name": "Riabilita controllo SMA"
+      },
+      "vollladen_start": {
+        "name": "Avvia ora la carica completa (resta presente)"
       }
     },
     "text": {
@@ -1783,6 +1790,12 @@
     },
     "wr_steuern_nur_admin": {
       "message": "Solo gli amministratori possono riabilitare il controllo."
+    },
+    "vollladen_nur_admin": {
+      "message": "Solo gli amministratori possono avviare la carica completa a mano."
+    },
+    "vollladen_nicht_moeglich": {
+      "message": "Non avviata: {gruende}"
     }
   }
 }

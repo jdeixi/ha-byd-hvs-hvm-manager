@@ -64,12 +64,14 @@ from .ablauf import (
     zahl,
     zeit_text,
 )
+from . import vollladen_wr_kern as VW
 from .knoepfe_kern import adresse, knopf_link, knopf_voll
 from .laden_halten_kern import WERTE_MUSTER
 from .sprachen import helferwert, logsprache, texte
 
 AUTOMATIK, LADEN = "Automatik", "Laden aus Netz"  # Optionen des Akku-Modus (Helfer von 1.x, auch englisch)
 AKTIV, ERINNERN = "Aktiv", "Nur erinnern"  # Werte des Helfers „Stufe Vollladen“ (auch englisch)
+KNOPF = "knopf"  # nur 2.0 (Z-218): „Vollladen jetzt starten (dabeibleiben)“, kein Auslöser des Blueprints
 UHR = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 UNBEKANNT = re.compile(r"00:00:00$")  # „zuletzt voll“ genau 00:00:00 = noch nicht bekannt
 
@@ -114,7 +116,13 @@ TEXTE = {
                          "stimmt der Ladestand des BMS wieder am besten. Der BYD HVS/HVM Manager kann deinen "
                          "Wechselrichter noch nicht steuern: Voll wird der Akku nur durch die Sonne oder durch eine "
                          "Funktion des Wechselrichters.",
+        "erinnern_wr": "Der Akku war seit {tage} nicht voll (eingestellt: {alle}). Einmal auf 100 % laden – dann stimmt der "
+                       "Ladestand des BMS wieder am besten. Das geht mit dem Knopf „Vollladen jetzt starten (dabeibleiben)“ oder "
+                       "nach dem ersten Lauf automatisch mit der Stufe „Aktiv“.",
+        "erinnern_grund": "Der Akku war seit {tage} nicht voll (eingestellt: {alle}). Einmal auf 100 % laden – dann stimmt der "
+                          "Ladestand des BMS wieder am besten. Von selbst lädt 2.0 ihn heute nicht: {gruende}",
         "nicht": "fällig (seit {tage} nicht voll), heute nicht gestartet: {grund}",
+        "nicht_hand": "nicht gestartet: {grund}",
         "g_stufe": "Stufe „{stufe}“",
         "g_laeuft": "läuft schon",
         "g_modus": "Akku-Modus „{modus}“",
@@ -132,6 +140,8 @@ TEXTE = {
         "t_start": "Akku – Vollladen",
         "start": "Der Akku war seit {tage} nicht voll. Lädt jetzt aus dem Netz auf 100 % – {kwh}mit {p} W, höchstens "
                  "{d} h. {ende}",
+        "start_hand": "Lädt jetzt aus dem Netz auf 100 % – {kwh}mit {p} W, höchstens {d} h. {ende} Bleib dabei, bis der Akku voll "
+                      "ist. „Jetzt beenden“ in der Karte hört sofort auf.",
         "start_kwh": "etwa {kwh} kWh, ",
         "start_sanft": "Gegen Ende senkt „Sanftes Netzladen“ die Leistung.",
         "start_end": "Nur noch {p} W, sobald die Spannung der höchsten Zelle hoch steigt.",
@@ -177,7 +187,13 @@ TEXTE = {
         "erinnern_ohne": "The battery has not been full for {tage} (set: {alle}). Charge it to 100 % once – then the "
                          "state of charge of the BMS is at its most accurate again. BYD HVS/HVM Manager cannot control "
                          "your inverter yet: only the sun or a function of the inverter fills the battery.",
+        "erinnern_wr": "The battery has not been full for {tage} (set: {alle}). Charge it to 100 % once – then the state of "
+                       "charge of the BMS is at its most accurate again. Use the button “Start full charge now (stay with it)”, or "
+                       "after the first run the stage “Active” does it by itself.",
+        "erinnern_grund": "The battery has not been full for {tage} (set: {alle}). Charge it to 100 % once – then the state of "
+                          "charge of the BMS is at its most accurate again. 2.0 does not charge it by itself today: {gruende}",
         "nicht": "due (not full for {tage}), not started today: {grund}",
+        "nicht_hand": "not started: {grund}",
         "g_stufe": "stage “{stufe}”",
         "g_laeuft": "already running",
         "g_modus": "battery mode “{modus}”",
@@ -195,6 +211,8 @@ TEXTE = {
         "t_start": "Battery – full charge",
         "start": "The battery has not been full for {tage}. Now charging from the grid to 100 % – {kwh}with {p} W, at most "
                  "{d} h. {ende}",
+        "start_hand": "Now charging from the grid to 100 % – {kwh}with {p} W, at most {d} h. {ende} Stay with it until the "
+                      "battery is full. “Stop now” in the card stops it at once.",
         "start_kwh": "about {kwh} kWh, ",
         "start_sanft": "Towards the end “Gentle grid charging” lowers the power.",
         "start_end": "Only {p} W once the voltage of the highest cell gets high.",
@@ -321,6 +339,10 @@ class Vollladen:
         # Link und Knöpfe der Meldungen: öffnen die Seite (Vollladen aufgeklappt); die Vorankündigung bekommt dazu „Heute nicht“
         self.url = adresse(self.e.link, "full")
         self.knoepfe = knopf_link(self.url, self.e.sprache)
+        # nur 2.0 (Z-218), gesetzt mit dem eigenen Kostal/SMA: Was spricht dagegen, dass der Wächter ab diesem Zeitpunkt selbst lädt?
+        # (Codes aus vollladen_wr_kern, leer = nichts) – und mit welcher Leistung (W) höchstens?
+        self.hindernisse: Callable[[Welt, datetime], list[str]] | None = None
+        self.hoechstens_w: Callable[[], float | None] = lambda: None
 
     def _meldung(self, anlass: str, bau: Callable[[Any], tuple[str, str]], knoepfe: tuple | None = None) -> Meldung:
         """``bau`` macht aus einer Tabelle Titel und Text: einmal in der ganzen Sprache, einmal fürs Logbuch."""
@@ -418,16 +440,43 @@ class Vollladen:
     def _kwh(self, soc: float) -> float:
         return round((100 - soc) / 100 * float(self.e.kapazitaet), 1)
 
-    def _stufe(self, w: Welt) -> str:
-        """Stufe des Helfers; ohne steuerbaren Wechselrichter erinnert „Aktiv“ nur (Z-132)."""
+    def _stufe(self, w: Welt, ab_ts: float | None = None) -> str:
+        """Stufe des Helfers; ohne steuerbaren Wechselrichter erinnert „Aktiv“ nur (Z-132), am eigenen Kostal oder SMA auch, solange
+        etwas dagegen spricht (Z-218). ``ab_ts``: dann begänne das Laden, sonst jetzt."""
         s = w.zustand(self.r.stufe)
-        return ERINNERN if self.e.ohne_steuerung and s == AKTIV else s
+        return ERINNERN if self.e.ohne_steuerung and s == AKTIV and self._dagegen(w, ab_ts) else s
+
+    def _dagegen(self, w: Welt, ab_ts: float | None = None) -> list[str]:
+        if self.hindernisse is None:
+            return ["ohne"]
+        return self.hindernisse(w, w.jetzt() if ab_ts is None else datetime.fromtimestamp(ab_ts, w.jetzt().tzinfo))
+
+    def _nur_zelle_fehlt(self, w: Welt) -> bool:
+        return self.e.ohne_steuerung and w.zustand(self.r.stufe) == AKTIV and self._dagegen(w) == ["zelle"]
+
+    def _erinnerung(self, w: Welt, t: Any, tage: str, alle: str) -> str:
+        """Am Kostal oder SMA sagt die Erinnerung auch, warum 2.0 nicht selbst lädt: mit der Stufe „Aktiv“, oder wenn das Häkchen
+        dafür fehlt."""
+        codes = self._dagegen(w) if self.e.ohne_steuerung else []
+        if not self.e.ohne_steuerung or "ohne" in codes:
+            return t["erinnern_ohne" if codes else "erinnern"].format(tage=tage, alle=alle)
+        if not codes or (w.zustand(self.r.stufe) != AKTIV and "haekchen" not in codes):
+            return t["erinnern_wr"].format(tage=tage, alle=alle)
+        sp = self.e.sprache if t is self.t else logsprache(self.e.sprache)
+        return t["erinnern_grund"].format(tage=tage, alle=alle, gruende=" ".join(VW.text(f"hindernis_{c}", sp) for c in codes))
 
     def _halten_raeumt(self, w: Welt) -> bool:
         """Laden & Halten ist an oder hat noch etwas zurückzustellen (Notstromreserve, Entladesperre)."""
         r = self.r
         return (self._an(w, r.halten, "on") or zahl(w.zustand(r.halten_vorher), 0) >= 5
                 or self._an(w, r.halten_sperre, "on"))
+
+    def knopf_dagegen(self, w: Welt) -> list[str]:
+        """Was außer den ``hindernisse`` gegen „Vollladen jetzt starten“ spricht (Codes aus vollladen_wr_kern)."""
+        r = self.r
+        if self._an(w, r.eingriff, "on") or "w" in self._memo(w, r.merker):  # „w“: Die Meldung vom letzten Mal steht noch aus
+            return ["laeuft"]
+        return [*(["modus"] if w.zustand(r.modus) != AUTOMATIK else []), *(["halten"] if self._halten_raeumt(w) else [])]
 
     @staticmethod
     def _seit(w: Welt, ent: str) -> float:
@@ -499,7 +548,10 @@ class Vollladen:
         r, tl, s = self.r, self.tl, a.daten
         voll_soc = float(self.e.voll_soc)
         # Variablen am Anfang der Aktionen (beim Start des Laufs)
-        stufe = self._stufe(w)
+        pruef_ts = self._pruef_ts(w, s.check_time)
+        hand = a.id == KNOPF
+        stufe_jetzt: Callable[[], str] = lambda: AKTIV if hand else self._stufe(w)
+        stufe = self._stufe(w, pruef_ts) if a.id == "ankuendigen" else stufe_jetzt()
         eingriff = w.zustand(r.eingriff) == "on"
         modus = w.zustand(r.modus)
         soc = zahl(w.zustand(r.soc), -1)
@@ -516,8 +568,8 @@ class Vollladen:
         faellig = last_ts > 0 and (jetzt - bezug_ts) >= tage * 86400 - 1800
         # neuer Versuch frühestens nach retry_days – nur, wenn der letzte Versuch nicht voll wurde
         gesperrt = versuch_ts > 0 and last_ts < versuch_ts - 60 and jetzt - versuch_ts < s.retry_days * 86400
-        skip_ts = zahl(w.attribut(r.aussetzen, "timestamp"), 0) if r.aussetzen else 0
-        pruef_ts = self._pruef_ts(w, s.check_time)
+        skip_ts = zahl(w.attribut(r.aussetzen, "timestamp"), 0) if r.aussetzen and not hand else 0
+        gesperrt = gesperrt and not hand
 
         # ---------- voll: merken; läuft das Vollladen, beenden ----------
         if a.id == "voll":
@@ -663,12 +715,16 @@ class Vollladen:
                                 (knopf_voll(pruef_ts, self.e.sprache), *self.knoepfe))
             return
         # ---------- Prüfzeit ----------
-        if not (a.id == "pruefen" and faellig and stufe in (ERINNERN, AKTIV)):
+        if not hand and not (a.id == "pruefen" and faellig and stufe in (ERINNERN, AKTIV)):
             return
         # 1.x B-189: Endet Laden & Halten genau jetzt (etwa ein Zeitfenster bis zur Prüfzeit), schreibt es noch die Notstromreserve
         # zurück und ist erst Sekunden später aus. Höchstens 5 Minuten darauf warten, dann neu lesen.
         # versuch: Der Abstand zum nächsten Versuch zählt ab der Prüfzeit, nicht ab dem späteren Start (sonst ein Tag mehr).
         versuch = int(w.jetzt().timestamp())
+        # nur 2.0 (Z-218): Kommen am Kostal oder SMA gerade keine Zellwerte, etwa weil 2.0 das BMS-Log liest, höchstens 10 Minuten warten
+        if not hand and self._nur_zelle_fehlt(w):
+            yield Warte(lambda: not self._nur_zelle_fehlt(w), 600)
+            stufe = stufe_jetzt()
         gewartet = (stufe == AKTIV and not eingriff and not gesperrt and skip_ts <= w.jetzt().timestamp()
                     and modus in (AUTOMATIK, LADEN) and self._halten_raeumt(w))
         if gewartet:
@@ -678,20 +734,19 @@ class Vollladen:
             yield Pause(6)
         # Ziel, Leistung oder Höchstdauer gerade nicht lesbar: bis zu 1 Minute warten (B-264). Vor dem Neulesen, denn inzwischen kann Laden &
         # Halten begonnen oder jemand den Modus umgestellt haben
-        yield Warte(lambda: self._stufe(w) != AKTIV or self._lesbar(w), 60)
-        stufe = self._stufe(w)
+        yield Warte(lambda: stufe_jetzt() != AKTIV or self._lesbar(w), 60)
+        stufe = stufe_jetzt()
         eingriff = w.zustand(r.eingriff) == "on"
         modus = w.zustand(r.modus)
         soc = zahl(w.zustand(r.soc), -1)
-        skip_ts = zahl(w.attribut(r.aussetzen, "timestamp"), 0) if r.aussetzen else 0
+        skip_ts = zahl(w.attribut(r.aussetzen, "timestamp"), 0) if r.aussetzen and not hand else 0
         if skip_ts > w.jetzt().timestamp():  # ausgesetzt: nur ins Logbuch
             yield Logbuch(tl["log"], tl["ausgesetzt"].format(tage=self._tage(tl, seit_tagen),
                                                              bis=zeit_text(w, skip_ts, tl["ausgesetzt_fmt"])), r.stufe)
             return
         if stufe == ERINNERN:
-            yield self._meldung("erinnerung", lambda t: (
-                t["t_erinnern"], t["erinnern_ohne" if self.e.ohne_steuerung else "erinnern"].format(
-                    tage=self._tage(t, seit_tagen), alle=t["jeden"] if ganz(tage) == 1 else t["alle"].format(n=ganz(tage)))))
+            yield self._meldung("erinnerung", lambda t: (t["t_erinnern"], self._erinnerung(
+                w, t, self._tage(t, seit_tagen), t["jeden"] if ganz(tage) == 1 else t["alle"].format(n=ganz(tage)))))
             return
         halten = self._an(w, r.halten, "on")
         gerade_voll = gewartet and soc > voll_soc
@@ -704,10 +759,11 @@ class Vollladen:
                      else tl["g_modus"].format(modus=helferwert(modus, ls)) if modus != AUTOMATIK
                      else tl["g_halten"] if self._an(w, r.halten, "on") else tl["g_voll"] if gerade_voll
                      else tl["g_versuch"].format(n=self._tage(tl, ganz(s.retry_days))))
-            yield Logbuch(tl["log"], tl["nicht"].format(tage=self._tage(tl, seit_tagen), grund=grund), r.stufe)
+            yield Logbuch(tl["log"], tl["nicht_hand" if hand else "nicht"].format(tage=self._tage(tl, seit_tagen), grund=grund), r.stufe)
             return
         # aktiv: starten
-        p_soll = max([min([s.charge_power, zahl(w.attribut(r.leistung, "max"), 99999)]), zahl(w.attribut(r.leistung, "min"), 0)])
+        p_soll = max([min([s.charge_power, zahl(w.attribut(r.leistung, "max"), 99999), *([h] if (h := self.hoechstens_w()) else [])]),
+                      zahl(w.attribut(r.leistung, "min"), 0)])
         d_soll = max([min([s.max_hours, zahl(w.attribut(r.dauer, "max"), 99)]), zahl(w.attribut(r.dauer, "min"), 0)])
         # Ohne die Werte von vorher nicht starten (B-264): Sind sie nicht lesbar oder lassen sie sich nicht merken, wüsste danach niemand, worauf
         # Ziel, Leistung und Höchstdauer zurückmüssen. „r“: Bleibt der Lauf hier stecken, etwa bei einem Neustart, stellt der Takt sie zurück
@@ -738,7 +794,7 @@ class Vollladen:
             return
         yield Aufruf("input_boolean.turn_on", r.eingriff)
         yield Aufruf("input_select.select_option", r.modus, {"option": LADEN})
-        yield self._meldung("start", lambda t: (t["t_start"], t["start"].format(
+        yield self._meldung("start", lambda t: (t["t_start"], t["start_hand" if hand else "start"].format(
             tage=self._tage(t, seit_tagen), kwh=t["start_kwh"].format(kwh=self._kwh(soc)) if soc >= 0 else "",
             p=ganz(p_soll), d=d_soll,
             ende=t["start_sanft"] if self._an(w, r.sanft, AKTIV) else t["start_end"].format(p=ganz(s.taper_power)))))

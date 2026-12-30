@@ -294,7 +294,8 @@ step by step:
    only at the push of a button.
 3. **[Control by hand](#control-kostal-or-sma-by-hand-test)**: only after the device test and only with your ticks.
 
-The automatic functions still only control a Fronius. 2.0 can only read a Sungrow.
+The automatic functions still only control a Fronius, with one exception: the
+[full charge](#full-charge-with-kostal-or-sma-test). 2.0 can only read a Sungrow.
 
 **2.0 does not provide meters in kWh for these inverters,** only state of charge and power. But statistics, heatmap,
 balance and solar forecast need meters in the energy dashboard: solar, grid and battery. They have to come from another
@@ -302,8 +303,9 @@ integration, for example the one for your inverter or your electricity meter.
 
 **A reminder to charge fully** already works with Kostal and SMA: create the helpers on the **Control** tab, choose the stage
 **Active** under **Configure → Full charge**, then set "Full charge" in the card to **Remind** and enter the number of days.
-If the battery has not been full for that long, a message arrives at the check time. The full charge cannot charge the
-battery there yet.
+If the battery has not been full for that long, a message arrives at the check time. The full charge may only charge the
+battery there with a tick of its own and after a first run with you present:
+[Full charge with Kostal or SMA](#full-charge-with-kostal-or-sma-test).
 
 **Test status:** Reading, "Observe only" and both parts of the device test have run on a real Kostal Plenticore and a
 real SMA Sunny Tripower Smart Energy. On both, all four commands worked in the device test: charging, discharging,
@@ -311,7 +313,7 @@ real SMA Sunny Tripower Smart Energy. On both, all four commands worked in the d
 sun. "Discharging" on the SMA can be checked then too, or while the house uses less than 200 W. So far only two real
 SMA inverters have been controlled by hand: on one, charging from the grid ran briefly, on the other, charging from
 the grid, discharging and "Block discharging" ran for about 20 minutes. All of it worked. Everything else, including
-controlling the Kostal and reading a Sungrow, has only run on simulated devices.
+controlling the Kostal, the full charge through a Kostal or SMA and reading a Sungrow, has only run on simulated devices.
 
 ### SMA
 
@@ -815,6 +817,8 @@ about 20 minutes. On a real Kostal nothing has run yet. Be there yourself the fi
 | Block discharging | – | – | – |
 | Block charging | – | less than 5 points above the minimum state of charge | below 10 % |
 
+Above 95 or 90 % only the [full charge](#full-charge-with-kostal-or-sma-test) charges, and only if you allow it.
+
 No command runs for more than 12 hours. 1500 and 3000 W only work if you included them in part 2. If "Block charging" or,
 with an SMA, "Discharge to grid" is missing, repeat part 1 while the battery is charging from the sun: it can be checked
 then. If the last device test has shown that the inverter does not fall back on its own after a command, 2.0 does not accept
@@ -901,12 +905,61 @@ The device test results stay. Whenever you set or remove the first two ticks, ba
 "Observe only".
 
 **Another device test?** It does not start while 2.0 is controlling or a function is set to "Active". Set it to "Observe
-only" first. Only a full charge that [reminds you](#other-inverters-test) may stay active.
+only" first. Only a full charge that [reminds you](#other-inverters-test) and may not charge by itself may stay active.
 
-**What does not work yet:** charge & hold, the schedule, full charge, grid charging by price, gentle grid charging, the
-brakes and the other automatic functions write nothing to Kostal and SMA. Leave them on "Observe only" there. The only
-exception is the full charge if it should remind you. "PV charge limit", "Discharge limit" and "Charge and discharge
-limit" are in the selection but get refused.
+**What does not work yet:** charge & hold, the schedule, grid charging by price, gentle grid charging, the brakes and the other
+automatic functions write nothing to Kostal and SMA. Leave them on "Observe only" there. The only exception is the
+[full charge](#full-charge-with-kostal-or-sma-test). "PV charge limit", "Discharge limit" and "Charge and discharge limit" are
+in the selection but get refused.
+
+### Full charge with Kostal or SMA (test)
+
+By hand, charging from the grid ends at 95 % (Kostal) or 90 % (SMA). But every few weeks the battery should get completely full
+so that the BMS can keep its state of charge accurate ([Full charge](control.md#full-charge)). 2.0 may do this only with a tick
+of its own, by itself only at night, and only after you have been present once.
+
+**This has not been tried on any real inverter yet,** only on simulated devices.
+
+**Requirements:**
+
+- **Charge from grid** already works for you [by hand](#control-kostal-or-sma-by-hand-test). Try that first.
+- Under **Configure**, "Battery control" and "Full charge" are set to **Active**. Old automations for them are off.
+- The highest cell voltage arrives at least every 2 minutes. You set in byd_hvs how often it polls the battery.
+- **If an automation of your own limits charging,** for example from 90 %, it has to rest during this: give it the condition
+  that the helper **Battery full charge active** is off. Otherwise the full charge stops early.
+
+**Switch it on:**
+
+1. **Configure → "Control Kostal …"** or **"Control SMA …"**: set the last tick **"2.0 may charge the battery fully by
+   itself"**. It only works together with all the others. If full charge is set to "Active" in the card, 2.0 puts it back to
+   "Remind".
+2. On the device "BYD HVS/HVM Manager" press the button **Start full charge now (stay with it)** (admins only). This also works
+   during the day, and only below 95 % (Kostal) or 90 % (SMA). Charging takes a few hours, depending on the state of charge.
+   Stay with it until the battery is full. "Stop now" in the card stops it at once.
+3. At the end the message says "The first run is saved". If it ended before that, the message gives the reason, and you start
+   it again.
+4. Set the check time to between 10 pm and 4 am and choose **Active** for full charge in the card. From now on 2.0 charges by
+   itself when it is due.
+
+If any of this is missing, 2.0 does not charge. You then only get the reminder at the check time, and it gives the reason.
+
+**How it runs:**
+
+- **Power:** at most what the device test has shown. The cell protection is the same as for the
+  [full charge with a Fronius](control.md#full-charge).
+- **Only at night:** by itself it only starts if there is enough time until sunrise, and it stops when the sun rises. In summer
+  the sun usually fills the battery. This does not apply to the button, because you are present then.
+- **The battery takes in nothing more:** sometimes the BMS stays at 98 or 99 %. If the battery takes in nothing for 10 minutes
+  from 97 %, 2.0 stops and reports "Ended without reaching 100 %". This counts as the first run but not as "last full": the
+  next attempt comes after 3 days.
+- **Cell values are missing,** or someone changes the target, the mode or the intervention during the charge: then 95 or 90 %
+  apply again. If the battery is already above that, charging stops, and 2.0 locks itself until "Automatic" is chosen.
+- **Restart of Home Assistant:** the full charge does not continue afterwards. The next attempt comes after 3 days.
+- **BMS log:** if it is due on schedule while 2.0 charges like this, it is only read afterwards. Do not read it by hand during
+  this time either, because no cell values arrive for a few minutes then.
+- **New firmware or another device:** then the first run is missing again, too.
+
+**Switch it off again:** remove the tick. If a full charge is running, it ends. After that 2.0 only reminds you.
 
 ### Sungrow SH-RT and SH-RS
 

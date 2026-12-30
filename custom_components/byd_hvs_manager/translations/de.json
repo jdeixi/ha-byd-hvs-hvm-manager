@@ -373,7 +373,7 @@
       },
       "vollladen": {
         "title": "Vollladen",
-        "description": "Lädt den Akku alle paar Wochen einmal ganz voll, damit das BMS seinen Ladestand genau halten kann. War er länger nicht voll als in der Karte eingestellt, lädt es zur Prüfzeit aus dem Netz auf 100 %. Danach stehen Ziel, Leistung und Höchstdauer wieder wie vorher.\n\nWird eine Zelle zu hoch, sinkt erst die Leistung, dann endet das Laden. Einige Stunden vor dem Vollladen kommt eine Ankündigung. In der Karte kannst du die nächste Ladung aussetzen.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte: „Erinnern“ schickt nur eine Meldung, „Aktiv“ lädt auch. Mit Kostal, SMA oder Sungrow lädt das Vollladen noch nicht, dort erinnert auch „Aktiv“ nur. Steht es hier auf „Nur beobachten“, passiert nichts, und im Logbuch steht, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Vollladen-Wächter“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_vl}.",
+        "description": "Lädt den Akku alle paar Wochen einmal ganz voll, damit das BMS seinen Ladestand genau halten kann. War er länger nicht voll als in der Karte eingestellt, lädt es zur Prüfzeit aus dem Netz auf 100 %. Danach stehen Ziel, Leistung und Höchstdauer wieder wie vorher.\n\nWird eine Zelle zu hoch, sinkt erst die Leistung, dann endet das Laden. Einige Stunden vor dem Vollladen kommt eine Ankündigung. In der Karte kannst du die nächste Ladung aussetzen.\n\n**Vorher einrichten:** „Akku-Steuerung“ und „Laden & Halten“.\n\n**Zwei Schalter:** Hier erlaubst du der Integration die Funktion, am besten gleich „Aktiv“. Im Alltag schaltest du in der Karte: „Erinnern“ schickt nur eine Meldung, „Aktiv“ lädt auch. Mit Sungrow lädt das Vollladen noch nicht, dort erinnert auch „Aktiv“ nur. Mit Kostal oder SMA ist es zuerst genauso: Von selbst lädt es dort erst, wenn du es im Dialog zum Steuern des Wechselrichters erlaubt hast und ein erster Lauf mit dem Knopf „Vollladen jetzt starten (dabeibleiben)“ bis zum Ende ging, und auch dann nur nachts. Steht es hier auf „Nur beobachten“, passiert nichts, und im Logbuch steht, was die Funktion getan hätte.\n\n**Nur beim Umzug von 1.x:** „Aktiv“ wirkt erst, wenn die alte Automation „Vollladen-Wächter“ (oder eine selbst geschriebene mit denselben Helfern) aus ist. Noch an: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Stufe"
         },
@@ -946,16 +946,18 @@
       },
       "wr_steuern": {
         "title": "{wr} steuern",
-        "description": "**Das Steuern ist neu und noch wenig erprobt.** Mit den Häkchen darf 2.0 selbst an den {wr} schreiben, aber nur Befehle, die der Gerätetest an genau diesem Gerät gezeigt hat.\n\n**Mit allen Häkchen darf 2.0:** {belegt}\n\n**Höchste Leistung:** {hoechstens}\n\n**Das fehlt noch:**\n\n{fehlt}\n\nDie Modi „PV-Ladegrenze“, „Entladegrenze“ und „Lade- und Entladegrenze“ gibt es hier noch nicht.\n\n**Danach:** Von Hand steuerst du mit der Auswahl „{wr} Speicher-Steuermodus“. Stell dafür die Akku-Steuerung auf „Nur beobachten“. Auf „Aktiv“ prüft sie alle 5 Minuten und beendet so ein Laden oder Entladen wieder. Soll die Akku-Steuerung selbst an den {wr} schreiben, stell im Dialog „Akku-Steuerung“ die Stufe auf „Aktiv“. Sobald du die ersten beiden Häkchen setzt oder herausnimmst, geht sie von „Aktiv“ auf „Nur beobachten“ zurück. Laden & Halten, Zeitplan, Vollladen und die anderen Funktionen schreiben vorerst nichts an den {wr}.\n\n**Sofort aufhören:** Knopf „{wr}-Steuerung sofort beenden“. Was 2.0 gerade tut, zeigt der Sensor „{wr}-Steuerung“.",
+        "description": "**Das Steuern ist neu und noch wenig erprobt.** Mit den Häkchen darf 2.0 selbst an den {wr} schreiben, aber nur Befehle, die der Gerätetest an genau diesem Gerät gezeigt hat.\n\n**Mit allen Häkchen darf 2.0:** {belegt}\n\n**Höchste Leistung:** {hoechstens}\n\n**Das fehlt noch:**\n\n{fehlt}\n\nDie Modi „PV-Ladegrenze“, „Entladegrenze“ und „Lade- und Entladegrenze“ gibt es hier noch nicht.\n\n**Danach:** Von Hand steuerst du mit der Auswahl „{wr} Speicher-Steuermodus“. Stell dafür die Akku-Steuerung auf „Nur beobachten“. Auf „Aktiv“ prüft sie alle 5 Minuten und beendet so ein Laden oder Entladen wieder. Soll die Akku-Steuerung selbst an den {wr} schreiben, stell im Dialog „Akku-Steuerung“ die Stufe auf „Aktiv“. Sobald du die ersten beiden Häkchen setzt oder herausnimmst, geht sie von „Aktiv“ auf „Nur beobachten“ zurück. Laden & Halten, Zeitplan und die anderen Funktionen schreiben vorerst nichts an den {wr}.\n\n**Vollladen:** Von Hand endet das Laden aus dem Netz beim Kostal bei 95 %, beim SMA bei 90 %. Mit dem letzten Häkchen darf 2.0 alle paar Wochen nachts bis 100 % laden. Den ersten Lauf startest du selbst mit dem Knopf „Vollladen jetzt starten (dabeibleiben)“ und bleibst dabei. Letzter Lauf, der bis zum Ende ging: {voll}.\n\n**Sofort aufhören:** Knopf „{wr}-Steuerung sofort beenden“. Was 2.0 gerade tut, zeigt der Sensor „{wr}-Steuerung“.",
         "data": {
           "wr_steuern_erlaubt": "2.0 darf diesen Akku steuern",
           "wr_steuern_allein": "Nichts anderes steuert den Akku",
-          "wr_steuern_netz": "Netzladen und Entladen ins Netz sind bei mir erlaubt"
+          "wr_steuern_netz": "Netzladen und Entladen ins Netz sind bei mir erlaubt",
+          "wr_steuern_voll": "2.0 darf den Akku von selbst voll laden"
         },
         "data_description": {
           "wr_steuern_erlaubt": "Geht nur zusammen mit dem nächsten Häkchen. Ohne die beiden steuert 2.0 nicht, alles andere läuft wie bisher.",
           "wr_steuern_allein": "Aus sind zum Beispiel evcc, eigene Automationen, andere Modbus-Programme und das prognosebasierte Laden im Sunny Home Manager.",
-          "wr_steuern_netz": "Frag im Zweifel deinen Installateur. Ohne das Häkchen darf 2.0 nur Laden oder Entladen sperren."
+          "wr_steuern_netz": "Frag im Zweifel deinen Installateur. Ohne das Häkchen darf 2.0 nur Laden oder Entladen sperren.",
+          "wr_steuern_voll": "Geht nur zusammen mit allen anderen Häkchen. Ohne dieses erinnert 2.0 nur ans Vollladen. Steht das Vollladen in der Karte auf „Aktiv“, stellt 2.0 es beim Setzen auf „Erinnern“ zurück."
         }
       },
       "kostal_geraetetest": {
@@ -1043,7 +1045,9 @@
       "kt_ui": "Bitte die Version der Oberfläche (UI) aus dem Web-Portal eintragen: mindestens eine Ziffer, höchstens 40 Zeichen.",
       "smt_nicht_sma": "Der Gerätetest geht nur mit einem SMA mit Adresse (Dialog „Wechselrichter“).",
       "smt_bestaetigen": "Bitte bestätigen, dass du dabei bist und nichts anderes an den Wechselrichter schreibt.",
-      "tausch_bad": "Bitte ein Datum bis heute wählen: den Tag, an dem das Modul getauscht wurde. Zum Löschen den Haken darunter setzen."
+      "tausch_bad": "Bitte ein Datum bis heute wählen: den Tag, an dem das Modul getauscht wurde. Zum Löschen den Haken darunter setzen.",
+      "voll_alle_haekchen": "„2.0 darf den Akku von selbst voll laden“ geht nur zusammen mit allen anderen Häkchen.",
+      "voll_stufe": "Das Vollladen steht in der Karte auf „Aktiv“ und ließ sich nicht zurückstellen. Stell es dort auf „Erinnern“ und speichere dann noch einmal."
     }
   },
   "issues": {
@@ -1671,6 +1675,9 @@
       },
       "sma_steuerung_freigeben": {
         "name": "SMA-Steuerung wieder freigeben"
+      },
+      "vollladen_start": {
+        "name": "Vollladen jetzt starten (dabeibleiben)"
       }
     },
     "text": {
@@ -1783,6 +1790,12 @@
     },
     "wr_steuern_nur_admin": {
       "message": "Wieder freigeben können die Steuerung nur Administratoren."
+    },
+    "vollladen_nur_admin": {
+      "message": "Das Vollladen von Hand können nur Administratoren starten."
+    },
+    "vollladen_nicht_moeglich": {
+      "message": "Nicht gestartet: {gruende}"
     }
   }
 }

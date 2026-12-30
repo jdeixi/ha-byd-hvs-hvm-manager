@@ -373,7 +373,7 @@
       },
       "vollladen": {
         "title": "Plné nabití",
-        "description": "Jednou za několik týdnů nabije baterii úplně do plna, aby BMS dokázal přesně určovat stav nabití. Pokud baterie nebyla plná déle, než je nastaveno v kartě, funkce ji v čase kontroly nabije ze sítě na 100 %. Potom se cíl, výkon a maximální doba vrátí na původní hodnoty.\n\nStoupne-li některý článek příliš vysoko, nejdřív se sníží výkon a pak nabíjení skončí. Několik hodin před plným nabitím dostanete oznámení. V kartě můžete příští nabití vynechat.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě: „Připomenout“ jen pošle oznámení, „Aktivní“ i nabíjí. Se střídači Kostal, SMA nebo Sungrow funkce zatím nenabíjí, tam i „Aktivní“ jen připomíná. Je-li zde „Sledovat“, nic se neděje a deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „full-charge guard“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_vl}.",
+        "description": "Jednou za několik týdnů nabije baterii úplně do plna, aby BMS dokázal přesně určovat stav nabití. Pokud baterie nebyla plná déle, než je nastaveno v kartě, funkce ji v čase kontroly nabije ze sítě na 100 %. Potom se cíl, výkon a maximální doba vrátí na původní hodnoty.\n\nStoupne-li některý článek příliš vysoko, nejdřív se sníží výkon a pak nabíjení skončí. Několik hodin před plným nabitím dostanete oznámení. V kartě můžete příští nabití vynechat.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě: „Připomenout“ jen pošle oznámení, „Aktivní“ i nabíjí. Se střídačem Sungrow funkce zatím nenabíjí, tam i „Aktivní“ jen připomíná. Se střídačem Kostal nebo SMA je to zpočátku stejné: sama tam nabíjí, až když to povolíte v dialogu k řízení střídače a první běh s tlačítkem „Spustit plné nabití teď (zůstaňte u toho)“ dojde až do konce, a i potom jen v noci. Je-li zde „Sledovat“, nic se neděje a deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „full-charge guard“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Stupeň"
         },
@@ -946,16 +946,18 @@
       },
       "wr_steuern": {
         "title": "Řídit střídač {wr}",
-        "description": "**Řízení je nové a zatím málo vyzkoušené.** Se zaškrtnutými políčky smí 2.0 sama zapisovat do střídače {wr}, ale jen příkazy, které test zařízení prokázal přesně na tomto zařízení.\n\n**Se všemi zaškrtnutými políčky smí 2.0:** {belegt}\n\n**Nejvyšší výkon:** {hoechstens}\n\n**Ještě chybí:**\n\n{fehlt}\n\nRežimy „Limit nabíjení z FV“, „Limit vybíjení“ a „Limit nabíjení a vybíjení“ zde zatím nejsou k dispozici.\n\n**Potom:** Ručně řídíte pomocí výběru „{wr}: režim řízení úložiště“. Řízení baterie k tomu přepněte na „Sledovat“. Na stupni „Aktivní“ provádí řízení baterie každých 5 minut kontrolu a takové nabíjení nebo vybíjení zase ukončí. Pokud má do střídače {wr} zapisovat samo řízení baterie, nastavte v dialogu „Řízení baterie“ stupeň na „Aktivní“. Jakmile první dvě políčka zaškrtnete nebo jejich zaškrtnutí zrušíte, řízení baterie se vrátí z „Aktivní“ na „Sledovat“. „Nabít a držet“, časový plán, plné nabití a ostatní funkce zatím do střídače {wr} nic nezapisují.\n\n**Okamžitě přestat:** tlačítko „Ihned ukončit řízení střídače {wr}“. Co 2.0 právě dělá, ukazuje senzor „Řízení střídače {wr}“.",
+        "description": "**Řízení je nové a zatím málo vyzkoušené.** Se zaškrtnutými políčky smí 2.0 sama zapisovat do střídače {wr}, ale jen příkazy, které test zařízení prokázal přesně na tomto zařízení.\n\n**Se všemi zaškrtnutými políčky smí 2.0:** {belegt}\n\n**Nejvyšší výkon:** {hoechstens}\n\n**Ještě chybí:**\n\n{fehlt}\n\nRežimy „Limit nabíjení z FV“, „Limit vybíjení“ a „Limit nabíjení a vybíjení“ zde zatím nejsou k dispozici.\n\n**Potom:** Ručně řídíte pomocí výběru „{wr}: režim řízení úložiště“. Řízení baterie k tomu přepněte na „Sledovat“. Na stupni „Aktivní“ provádí řízení baterie každých 5 minut kontrolu a takové nabíjení nebo vybíjení zase ukončí. Pokud má do střídače {wr} zapisovat samo řízení baterie, nastavte v dialogu „Řízení baterie“ stupeň na „Aktivní“. Jakmile první dvě políčka zaškrtnete nebo jejich zaškrtnutí zrušíte, řízení baterie se vrátí z „Aktivní“ na „Sledovat“. „Nabít a držet“, časový plán a ostatní funkce zatím do střídače {wr} nic nezapisují.\n\n**Plné nabití:** Ruční nabíjení ze sítě končí u střídače Kostal na 95 %, u SMA na 90 %. S posledním políčkem smí 2.0 jednou za několik týdnů v noci nabít na 100 %. První běh spustíte sami tlačítkem „Spustit plné nabití teď (zůstaňte u toho)“ a zůstanete u toho. Poslední běh, který došel až do konce: {voll}.\n\n**Okamžitě přestat:** tlačítko „Ihned ukončit řízení střídače {wr}“. Co 2.0 právě dělá, ukazuje senzor „Řízení střídače {wr}“.",
         "data": {
           "wr_steuern_erlaubt": "2.0 smí řídit tuto baterii",
           "wr_steuern_allein": "Nic jiného baterii neřídí",
-          "wr_steuern_netz": "U mě je povoleno nabíjení ze sítě i vybíjení do sítě"
+          "wr_steuern_netz": "U mě je povoleno nabíjení ze sítě i vybíjení do sítě",
+          "wr_steuern_voll": "2.0 smí baterii sama plně nabít"
         },
         "data_description": {
           "wr_steuern_erlaubt": "Funguje jen společně s dalším políčkem. Bez zaškrtnutí obou 2.0 neřídí, vše ostatní běží jako dosud.",
           "wr_steuern_allein": "Vypnuté jsou například evcc, vlastní automatizace, jiné programy Modbus a nabíjení podle předpovědi v Sunny Home Manageru.",
-          "wr_steuern_netz": "V případě pochybností se zeptejte svého instalačního technika. Bez zaškrtnutí smí 2.0 jen blokovat nabíjení nebo vybíjení."
+          "wr_steuern_netz": "V případě pochybností se zeptejte svého instalačního technika. Bez zaškrtnutí smí 2.0 jen blokovat nabíjení nebo vybíjení.",
+          "wr_steuern_voll": "Funguje jen společně se všemi ostatními políčky. Bez tohoto zaškrtnutí 2.0 plné nabití jen připomíná. Je-li plné nabití v kartě na „Aktivní“, 2.0 ho při zaškrtnutí vrátí na „Připomenout“."
         }
       },
       "kostal_geraetetest": {
@@ -1043,7 +1045,9 @@
       "kt_ui": "Zadejte prosím verzi rozhraní (UI) z webového portálu: alespoň jedna číslice, nejvýše 40 znaků.",
       "smt_nicht_sma": "Test zařízení funguje jen se střídačem SMA se zadanou adresou (dialog „Střídač“).",
       "smt_bestaetigen": "Potvrďte prosím, že jste na místě a že do střídače nezapisuje nic jiného.",
-      "tausch_bad": "Vyberte datum nejpozději dnešní: den, kdy byl modul vyměněn. Chcete-li datum smazat, zaškrtněte políčko pod ním."
+      "tausch_bad": "Vyberte datum nejpozději dnešní: den, kdy byl modul vyměněn. Chcete-li datum smazat, zaškrtněte políčko pod ním.",
+      "voll_alle_haekchen": "„2.0 smí baterii sama plně nabít“ funguje jen společně se všemi ostatními políčky.",
+      "voll_stufe": "Plné nabití je v kartě na „Aktivní“ a nepodařilo se ho vrátit. Nastavte ho tam na „Připomenout“ a potom znovu uložte."
     }
   },
   "issues": {
@@ -1671,6 +1675,9 @@
       },
       "sma_steuerung_freigeben": {
         "name": "Znovu povolit řízení střídače SMA"
+      },
+      "vollladen_start": {
+        "name": "Spustit plné nabití teď (zůstaňte u toho)"
       }
     },
     "text": {
@@ -1783,6 +1790,12 @@
     },
     "wr_steuern_nur_admin": {
       "message": "Znovu povolit řízení mohou jen administrátoři."
+    },
+    "vollladen_nur_admin": {
+      "message": "Plné nabití mohou ručně spustit jen administrátoři."
+    },
+    "vollladen_nicht_moeglich": {
+      "message": "Nespuštěno: {gruende}"
     }
   }
 }

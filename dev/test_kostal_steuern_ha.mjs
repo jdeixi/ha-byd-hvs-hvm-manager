@@ -25,6 +25,7 @@ await steuern({
     beenden: [[SOLL, 0], ...offen], beenden_nach_sperre: offen },
   davor: [], // nach einem Start schreibt 2.0 vor dem ersten Befehl nichts
   weg: { 1080: ["u16", 0] }, da: { 1080: ["u16", 2] },
+  oben: 95, soc: (p) => ({ 514: ["u16", p], 210: ["f32", p] }),
   voll: { 514: ["u16", 96], 210: ["f32", 96] }, normal: { 514: ["u16", 57], 210: ["f32", 57.4] },
   unlesbar: { 514: ["u16", 150], 210: ["f32", 150] }, // kein Ladestand: Die Lese-Probe besteht nicht
   falsch: { 768: ["str:32", "PIKO IQ 5.5"] }, richtig: { 768: ["str:32", "PLENTICORE plus 5.5"] },

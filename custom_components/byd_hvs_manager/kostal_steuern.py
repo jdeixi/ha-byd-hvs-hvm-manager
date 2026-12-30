@@ -31,6 +31,7 @@ from typing import Any
 from . import sprachen
 from . import steuern_kern as SK
 from . import testergebnisse as TE
+from . import vollladen_wr_kern as VW
 from .const import CONF_KT_WARTEZEIT
 from .kostal_lesen import BESTANDEN, STEUERUNG_MODBUS, wortfolge_geprueft
 from .kostal_schreiben import ENTLADE_MAX, GRENZE_MAX_W, LADE_MAX, SOLLWERT, SOLLWERT_DECKEL_W, SOLLWERT_MAX_W
@@ -320,7 +321,8 @@ def werte(wartezeit_s: int | None, daten: dict[str, Any] | None = None) -> SK.We
 
 
 class Regeln:
-    """``gelesen``: ``steuerung`` (1080), ``soc`` (514), ``min_soc`` (1042), ``akku_w`` (582). Alles außer ``lesbar`` und
+    """``gelesen``: ``steuerung`` (1080), ``soc`` (514), ``min_soc`` (1042), ``akku_w`` (582), dazu
+    ``bis_voll`` (``vollladen_wr_kern``, darf fehlen). Alles außer ``lesbar`` und
     ``ende`` setzt voraus, dass ``lesbar`` wahr ist. Leistungen ``w`` sind Beträge."""
 
     def __init__(self, werte: SK.Werte) -> None:
@@ -347,7 +349,7 @@ class Regeln:
         if not self.lesbar(gelesen):
             return None
         ueber_minimum = gelesen["soc"] - gelesen["min_soc"]
-        if modus == SK.LADEN and gelesen["soc"] >= self.werte.laden_ende_soc:
+        if modus == SK.LADEN and gelesen["soc"] >= self.werte.laden_ende_soc and not VW.darf_ueber(gelesen):
             return "soc_oben"
         if modus == SK.ENTLADEN and ueber_minimum <= self.werte.entladen_ende_soc:
             return "soc_unten"
@@ -402,4 +404,6 @@ class Regeln:
         grenze = zurueck.get(LADE_MAX if modus == SK.LADEN else ENTLADE_MAX)
         if (min(w, grenze) if zahl(grenze) else w) < self.werte.folgt_ab_w:  # kalt oder fast voll: der Kostal kappt selbst
             return None
+        if modus == SK.LADEN and gelesen["soc"] >= self.werte.laden_ende_soc:  # Vollladen: Fast voll nimmt er immer weniger auf
+            return False if akku > SPERRE_W else None
         return (-akku if modus == SK.LADEN else akku) > STEHT_W

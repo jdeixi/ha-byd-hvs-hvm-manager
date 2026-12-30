@@ -8,6 +8,7 @@ im Betrieb nach. Geprüft wird nur die Form – verbunden wird im Dialog nicht."
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any
 
 import voluptuous as vol
@@ -15,6 +16,7 @@ import voluptuous as vol
 from homeassistant.config_entries import (ConfigEntry, ConfigEntryDisabler, ConfigEntryState, ConfigFlow, ConfigFlowResult,
                                           OptionsFlow)
 from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (BooleanSelector, DateSelector, EntitySelector, EntitySelectorConfig,
@@ -35,6 +37,7 @@ from . import sma_steuern as _MS
 from . import sprachen
 from . import steuern_kern as _SK
 from . import testergebnisse as _TE
+from . import vollladen_kern as _VL
 from .const import (CONF_KT_BESTAETIGT, CONF_KT_ERLAUBT, CONF_KT_HOCH, CONF_KT_NETZLADEN, CONF_KT_SCHRITT, CONF_KT_UI,
                     CONF_KT_WARTEZEIT)
 from .const import (CONF_SMT_BESTAETIGT, CONF_SMT_ENTLADEN, CONF_SMT_ERLAUBT, CONF_SMT_HOCH, CONF_SMT_NETZLADEN,
@@ -66,6 +69,7 @@ from .const import (CONF_WR_ANLAGE, CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, 
                     CONF_WOCHE_STUFE, WOCHE_KAPAZITAET, WOCHE_LISTEN, WOCHE_PFLICHT_GEMEINSAM, WOCHE_ROLLEN, WOCHE_TAG,
                     WOCHE_TAG_VORGABE, WOCHE_UHRZEIT, WOCHE_UHRZEIT_VORGABE)
 
+_LOGGER = logging.getLogger(__name__)
 _ENERGY = (CONF_ENERGY_IN, CONF_ENERGY_OUT)
 _KT_UI_MAX = 40  # Zeichen
 _WR_STEUERN = {WR_TYP_KOSTAL: ("Kostal", _KS), WR_TYP_SMA: ("SMA", _MS)}  # Hersteller, die 2.0 steuern kann
@@ -966,10 +970,11 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         ein fehlendes verdeckte, was der Gerätetest noch zeigen muss."""
         sp = sprache(self.hass.config.language)
         nichts = sprachen.satz(("nichts", "nothing"), __name__, sp)
+        voll = self._voll_stand(sp)
         frei = self._steuer_freigabe({**self._entry.options,
                                       **dict.fromkeys((_SK.OPT_ERLAUBT, _SK.OPT_ALLEIN, _SK.OPT_NETZ), True)})
         if frei is None:
-            return {"wr": self._wr_name(), "belegt": nichts, "hoechstens": "–", "fehlt": nichts}
+            return {"wr": self._wr_name(), "belegt": nichts, "hoechstens": "–", "fehlt": nichts, "voll": voll}
         kern = _WR_STEUERN[self._wr_typ()][1]
         fehlt = [kern.text(g, sp) for g in frei.gruende if g != "kein_befehl"]  # der verweist nur hierher
         if not {"modell", "test_fehlt"} & set(frei.gruende):  # sonst sagt der eine Grund alles
@@ -981,14 +986,22 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         erlaubt = [(sprachen.satz(_WR_BEFEHLE[m], __name__, sp), frei.befehle[m]) for m in _WR_BEFEHLE if m in frei.befehle]
         return {"wr": self._wr_name(), "belegt": ", ".join(name for name, _ in erlaubt) or nichts,
                 "hoechstens": ", ".join(f"{name} {w} W" for name, w in erlaubt if w) or "–",
-                "fehlt": "\n".join(f"- {x}" for x in fehlt) or nichts}
+                "fehlt": "\n".join(f"- {x}" for x in fehlt) or nichts, "voll": voll}
+
+    def _voll_stand(self, sp: str) -> str:
+        """Ging an diesem Gerät schon ein Vollladen bis zum Ende?"""
+        steuern = getattr(getattr(getattr(self._entry, "runtime_data", None), "wr", None), "steuern", None)
+        lauf = steuern.voll.erster_lauf if steuern is not None else None
+        if lauf is None or (tag := dt_util.parse_datetime(lauf["datum"])) is None:
+            return sprachen.satz(("noch keiner", "none yet"), __name__, sp)
+        return f"{dt_util.as_local(tag):%d.%m.%Y}, {lauf['soc']:g} %"
 
     async def async_step_wr_steuern(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Darf 2.0 diesen Kostal oder SMA steuern? Speichern geht auch, solange der Gerätetest fehlt; dann lehnt 2.0 jeden
         Befehl ab, und der Sensor sagt, warum."""
         o = self._entry.options
         typ = self._wr_typ()
-        felder = (_SK.OPT_ERLAUBT, _SK.OPT_ALLEIN, *((_SK.OPT_NETZ,) if typ == WR_TYP_KOSTAL else ()))
+        felder = (_SK.OPT_ERLAUBT, _SK.OPT_ALLEIN, *((_SK.OPT_NETZ,) if typ == WR_TYP_KOSTAL else ()), _SK.OPT_VOLL)
         errors: dict[str, str] = {}
         if user_input is not None:
             neu = {k: bool(user_input.get(k)) for k in felder}
@@ -996,6 +1009,10 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                 errors["base"] = "wr_steuern_nur"
             elif neu[_SK.OPT_ERLAUBT] != neu[_SK.OPT_ALLEIN]:
                 errors["base"] = "beide_haekchen"
+            elif neu[_SK.OPT_VOLL] and not all(neu.values()):
+                errors["base"] = "voll_alle_haekchen"
+            elif neu[_SK.OPT_VOLL] and o.get(_SK.OPT_VOLL) is not True and not await self._voll_nur_erinnern():
+                errors["base"] = "voll_stufe"
             else:
                 data = {**o, **neu}
                 if neu[_SK.OPT_ERLAUBT] != (o.get(_SK.OPT_ERLAUBT) is True):
@@ -1005,6 +1022,18 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="wr_steuern", errors=errors, description_placeholders=self._steuern_stand(),
             data_schema=vol.Schema({vol.Required(k, default=bool(cur.get(k))): BooleanSelector() for k in felder}))
+
+    async def _voll_nur_erinnern(self) -> bool:
+        """Steht das Vollladen in der Karte schon auf „Aktiv“, soll das neue Häkchen allein nichts starten: auf „Nur erinnern“.
+        → Hat es geklappt?"""
+        eid = str(self._entry.options.get("vl_stufe") or VOLLLADEN_ROLLEN["vl_stufe"][1])
+        if self.hass.states.is_state(eid, _VL.AKTIV):
+            try:
+                await self.hass.services.async_call("input_select", "select_option",
+                                                    {"entity_id": eid, "option": _VL.ERINNERN}, blocking=True)
+            except HomeAssistantError as err:
+                _LOGGER.warning("Stufe Vollladen ließ sich nicht umstellen (%s)", err)
+        return not self.hass.states.is_state(eid, _VL.AKTIV)
 
     async def async_step_kostal_geraetetest(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Kostal-Gerätetest (Stufe 4 des Testplans, Z-079): erlauben, bestätigen, Version der Oberfläche, Wartezeit,
@@ -1157,6 +1186,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                         _nur_beobachten(data)
                     data.pop(_SK.OPT_ALLEIN, None)
                     data.pop(_SK.OPT_NETZ, None)
+                    data.pop(_SK.OPT_VOLL, None)
                 bleiben = wr_lesen.unique_ids(self._entry.entry_id, neu_typ) if neu_typ else set()
                 reg = er.async_get(self.hass)
                 for opt in _ST_ROLLE:

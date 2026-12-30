@@ -373,7 +373,7 @@
       },
       "vollladen": {
         "title": "Plné nabitie",
-        "description": "Každých niekoľko týždňov batériu raz úplne nabije, aby údaj BMS o stave nabitia zostal presný. Ak batéria nebola plná dlhšie, než je nastavené na karte, v čase kontroly ju funkcia nabije zo siete na 100 %. Potom sú cieľ, výkon a maximálna doba opäť ako predtým.\n\nAk niektorý článok stúpne príliš vysoko, najprv klesne výkon, potom sa nabíjanie ukončí. Niekoľko hodín pred plným nabitím príde oznámenie. Na karte môžete najbližšie nabitie vynechať.\n\n**Najprv nastavte:** „Riadenie batérie“ a „Nabiť a držať“.\n\n**Dva prepínače:** Tu integrácii funkciu povolíte, najlepšie rovno stupňom „Aktívne“. V bežnej prevádzke prepínate na karte: „Pripomenúť“ len pošle oznámenie, „Aktívne“ aj nabíja. S meničmi Kostal, SMA alebo Sungrow funkcia zatiaľ nenabíja, tam aj „Aktívne“ len pripomína. Ak je tu nastavené „Sledovať“, nič sa nestane a denník ukazuje, čo by funkcia urobila.\n\n**Len pri presune z 1.x:** „Aktívne“ začne platiť, až keď bude stará automatizácia „full-charge guard“ (alebo vami napísaná s rovnakými pomocníkmi) vypnutá. Ešte zapnuté: {alte_vl}.",
+        "description": "Každých niekoľko týždňov batériu raz úplne nabije, aby údaj BMS o stave nabitia zostal presný. Ak batéria nebola plná dlhšie, než je nastavené na karte, v čase kontroly ju funkcia nabije zo siete na 100 %. Potom sú cieľ, výkon a maximálna doba opäť ako predtým.\n\nAk niektorý článok stúpne príliš vysoko, najprv klesne výkon, potom sa nabíjanie ukončí. Niekoľko hodín pred plným nabitím príde oznámenie. Na karte môžete najbližšie nabitie vynechať.\n\n**Najprv nastavte:** „Riadenie batérie“ a „Nabiť a držať“.\n\n**Dva prepínače:** Tu integrácii funkciu povolíte, najlepšie rovno stupňom „Aktívne“. V bežnej prevádzke prepínate na karte: „Pripomenúť“ len pošle oznámenie, „Aktívne“ aj nabíja. S meničom Sungrow funkcia zatiaľ nenabíja, tam aj „Aktívne“ len pripomína. S meničom Kostal alebo SMA je to spočiatku rovnaké: sama tam nabíja, až keď to povolíte v dialógu na riadenie meniča a prvý beh s tlačidlom „Spustiť plné nabitie teraz (zostaňte pri tom)“ prejde až do konca, a aj potom len v noci. Ak je tu nastavené „Sledovať“, nič sa nestane a denník ukazuje, čo by funkcia urobila.\n\n**Len pri presune z 1.x:** „Aktívne“ začne platiť, až keď bude stará automatizácia „full-charge guard“ (alebo vami napísaná s rovnakými pomocníkmi) vypnutá. Ešte zapnuté: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Stupeň"
         },
@@ -946,16 +946,18 @@
       },
       "wr_steuern": {
         "title": "Riadiť menič {wr}",
-        "description": "**Riadenie je nové a zatiaľ málo vyskúšané.** Po zaškrtnutí políčok smie 2.0 sama zapisovať do meniča {wr}, ale len príkazy, ktoré sa pri teste zariadenia osvedčili presne na tomto zariadení.\n\n**Keď sú zaškrtnuté všetky políčka, 2.0 smie:** {belegt}\n\n**Najvyšší výkon:** {hoechstens}\n\n**Ešte chýba:**\n\n{fehlt}\n\nRežimy „Limit nabíjania z FV“, „Limit vybíjania“ a „Limit nabíjania a vybíjania“ tu zatiaľ nie sú.\n\n**Potom:** Ručne riadite výberom „{wr}: režim riadenia úložiska“. Riadenie batérie predtým nastavte na „Sledovať“. Keď je na „Aktívne“, každých 5 minút robí kontrolu a také nabíjanie alebo vybíjanie zase ukončí. Ak má do meniča {wr} zapisovať samo riadenie batérie, nastavte v dialógu „Riadenie batérie“ stupeň na „Aktívne“. Hneď ako zaškrtnete prvé dve políčka alebo ich zaškrtnutie zrušíte, riadenie batérie sa vráti z „Aktívne“ na „Sledovať“. „Nabiť a držať“, časový plán, plné nabitie a ostatné funkcie zatiaľ do meniča {wr} nič nezapisujú.\n\n**Okamžite prestať:** tlačidlo „Ihneď ukončiť riadenie meniča {wr}“. Čo 2.0 práve robí, ukazuje senzor „Riadenie meniča {wr}“.",
+        "description": "**Riadenie je nové a zatiaľ málo vyskúšané.** Po zaškrtnutí políčok smie 2.0 sama zapisovať do meniča {wr}, ale len príkazy, ktoré sa pri teste zariadenia osvedčili presne na tomto zariadení.\n\n**Keď sú zaškrtnuté všetky políčka, 2.0 smie:** {belegt}\n\n**Najvyšší výkon:** {hoechstens}\n\n**Ešte chýba:**\n\n{fehlt}\n\nRežimy „Limit nabíjania z FV“, „Limit vybíjania“ a „Limit nabíjania a vybíjania“ tu zatiaľ nie sú.\n\n**Potom:** Ručne riadite výberom „{wr}: režim riadenia úložiska“. Riadenie batérie predtým nastavte na „Sledovať“. Keď je na „Aktívne“, každých 5 minút robí kontrolu a také nabíjanie alebo vybíjanie zase ukončí. Ak má do meniča {wr} zapisovať samo riadenie batérie, nastavte v dialógu „Riadenie batérie“ stupeň na „Aktívne“. Hneď ako zaškrtnete prvé dve políčka alebo ich zaškrtnutie zrušíte, riadenie batérie sa vráti z „Aktívne“ na „Sledovať“. „Nabiť a držať“, časový plán a ostatné funkcie zatiaľ do meniča {wr} nič nezapisujú.\n\n**Plné nabitie:** Ručné nabíjanie zo siete sa pri meniči Kostal končí na 95 %, pri SMA na 90 %. S posledným políčkom smie 2.0 raz za niekoľko týždňov v noci nabiť na 100 %. Prvý beh spustíte sami tlačidlom „Spustiť plné nabitie teraz (zostaňte pri tom)“ a zostanete pri tom. Posledný beh, ktorý prešiel až do konca: {voll}.\n\n**Okamžite prestať:** tlačidlo „Ihneď ukončiť riadenie meniča {wr}“. Čo 2.0 práve robí, ukazuje senzor „Riadenie meniča {wr}“.",
         "data": {
           "wr_steuern_erlaubt": "2.0 smie riadiť túto batériu",
           "wr_steuern_allein": "Nič iné batériu neriadi",
-          "wr_steuern_netz": "Nabíjanie zo siete a vybíjanie do siete sú u mňa povolené"
+          "wr_steuern_netz": "Nabíjanie zo siete a vybíjanie do siete sú u mňa povolené",
+          "wr_steuern_voll": "2.0 smie batériu sama úplne nabiť"
         },
         "data_description": {
           "wr_steuern_erlaubt": "Funguje len spolu s nasledujúcim políčkom. Bez týchto dvoch 2.0 neriadi, všetko ostatné beží ako doteraz.",
           "wr_steuern_allein": "Vypnuté sú napríklad evcc, vlastné automatizácie, iné programy cez Modbus a nabíjanie podľa predpovede v Sunny Home Manager.",
-          "wr_steuern_netz": "Ak si nie ste istí, opýtajte sa svojho inštalatéra. Bez zaškrtnutia smie 2.0 len blokovať nabíjanie alebo vybíjanie."
+          "wr_steuern_netz": "Ak si nie ste istí, opýtajte sa svojho inštalatéra. Bez zaškrtnutia smie 2.0 len blokovať nabíjanie alebo vybíjanie.",
+          "wr_steuern_voll": "Funguje len spolu so všetkými ostatnými políčkami. Bez tohto zaškrtnutia 2.0 plné nabitie len pripomína. Ak je plné nabitie na karte na „Aktívne“, 2.0 ho pri zaškrtnutí vráti na „Pripomenúť“."
         }
       },
       "kostal_geraetetest": {
@@ -1043,7 +1045,9 @@
       "kt_ui": "Zadajte, prosím, verziu rozhrania (UI) z webového portálu: aspoň jedna číslica, najviac 40 znakov.",
       "smt_nicht_sma": "Test zariadenia funguje len s meničom SMA so zadanou adresou (dialóg „Menič“).",
       "smt_bestaetigen": "Potvrďte, prosím, že ste pri zariadení a že nič iné do meniča nezapisuje.",
-      "tausch_bad": "Vyberte dátum najneskôr dnešný: deň, keď bol modul vymenený. Ak chcete dátum vymazať, označte políčko pod ním."
+      "tausch_bad": "Vyberte dátum najneskôr dnešný: deň, keď bol modul vymenený. Ak chcete dátum vymazať, označte políčko pod ním.",
+      "voll_alle_haekchen": "„2.0 smie batériu sama úplne nabiť“ funguje len spolu so všetkými ostatnými políčkami.",
+      "voll_stufe": "Plné nabitie je na karte na „Aktívne“ a nepodarilo sa ho vrátiť. Nastavte ho tam na „Pripomenúť“ a potom znova uložte."
     }
   },
   "issues": {
@@ -1671,6 +1675,9 @@
       },
       "sma_steuerung_freigeben": {
         "name": "Znova povoliť riadenie meniča SMA"
+      },
+      "vollladen_start": {
+        "name": "Spustiť plné nabitie teraz (zostaňte pri tom)"
       }
     },
     "text": {
@@ -1783,6 +1790,12 @@
     },
     "wr_steuern_nur_admin": {
       "message": "Riadenie môžu znova povoliť len správcovia."
+    },
+    "vollladen_nur_admin": {
+      "message": "Plné nabitie môžu ručne spustiť len administrátori."
+    },
+    "vollladen_nicht_moeglich": {
+      "message": "Nespustené: {gruende}"
     }
   }
 }

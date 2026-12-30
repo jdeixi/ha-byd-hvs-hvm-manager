@@ -758,7 +758,7 @@ class Anlage:
         return lambda: self.nb.werte.update({nr: wert})
 
     def ladestand(self, prozent):
-        self.nb.werte.update({514: ("u16", prozent)} if self.typ == "kostal" else {30845: prozent})
+        self.nb.werte.update({514: ("u16", prozent), 210: ("f32", float(prozent))} if self.typ == "kostal" else {30845: prozent})
         self.hass.states.async_set(SOC, str(prozent))
 
     def steuerung_da(self, da):

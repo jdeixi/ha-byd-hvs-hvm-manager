@@ -48,6 +48,7 @@ from . import steuerung_kern as AK
 from .const import CONF_STEUER_ZIEL, DOMAIN, STEUER_ROLLEN, STUFE_AKTIV, WARN_SEITENLEISTE, WR_TYP_KOSTAL, WR_TYP_SMA
 from .push import FRIST_LAUF_S, async_push
 from .sprachen import satz
+from .vollladen_wr import WrVollladen
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -292,6 +293,7 @@ class WrSteuern:
         self.weg = WEGE[wr.typ]()
         self._optionen = dict(entry.options)  # wie geladen: Ein geändertes Häkchen lädt den Eintrag neu
         self.erlaubt = self._optionen.get(SK.OPT_ERLAUBT) is True
+        self.voll = WrVollladen(hass, entry, self)  # darf das Vollladen über 95/90 % laden? (Z-218)
         self.takt: SK.Takt  # aus ``async_laden``
 
         self._gemerkt = dict.fromkeys(ROLLE_MODUS, 0.0)  # Leistung, die gerade zu keinem Befehl gehört
@@ -356,7 +358,8 @@ class WrSteuern:
 
     def geaendert(self, options: dict[str, Any]) -> bool:
         """Wurde der Dialog „steuern“ geändert, seit dieser Eintrag geladen ist?"""
-        return any(options.get(k) != self._optionen.get(k) for k in (SK.OPT_ERLAUBT, SK.OPT_ALLEIN, SK.OPT_NETZ))
+        return any(options.get(k) != self._optionen.get(k)
+                   for k in (SK.OPT_ERLAUBT, SK.OPT_ALLEIN, SK.OPT_NETZ, SK.OPT_VOLL))
 
     @callback
     def async_optionen(self) -> None:
@@ -473,7 +476,7 @@ class WrSteuern:
         return {"erlaubt": self.erlaubt, "frei": f.frei, "gruende": list(f.gruende), "befehle": dict(f.befehle),
                 "gesperrt": dict(f.gesperrt), "sperre_direkt": f.sperre_direkt, "offen": list(f.offen) if f.offen else None,
                 "zustand": t.zustand, "modus": t.modus, "leistung_w": t.leistung_w, "grund": t.grund, "sperre": t.sperre,
-                "sperr_code": t.sperr_code, "beschaeftigt": t.beschaeftigt,
+                "sperr_code": t.sperr_code, "beschaeftigt": t.beschaeftigt, "vollladen": self.voll.diagnose(),
                 "zeiten": {k: getattr(t.werte, k) for k in ("lesen_s", "schreiben_s", "verloren_s", "pause_s", "neu_ab_s")},
                 "letztes_schreiben": self._letztes[0].isoformat(timespec="seconds") if self._letztes else None,
                 "letzter_satz": {str(r): w for r, w in self._letztes[1].items()} if self._letztes else None}
@@ -734,6 +737,8 @@ class WrSteuern:
                             gelesen = {n: w for n, w in gelesen.items() if n == self.weg.steuerung}
                     self._stillstand_pruefen()  # noch einmal: Auch mitten im Lesen kann alles stehen bleiben
                     jetzt = self._uhr()
+                    if self.voll.runde(gelesen, jetzt):  # Schluss: Alles Weitere geht wie bei „Jetzt beenden“
+                        self._helfer_zurueck()
                     with self._am_takt() as takt:
                         auftrag = takt.runde(gelesen, jetzt)
                     if auftrag.art != SK.NICHTS:
@@ -995,13 +1000,23 @@ class WrSteuern:
         sm = getattr(getattr(getattr(st, "kern", None), "r", None), "steuermodus", None)
         return sm is None or sm == self.wr.steuer_entitaeten().get("steuermodus")
 
+    @property
+    def akku_modus(self) -> str | None:
+        return self._helfer_stand()
+
+    @property
+    def befehl_der_akku_steuerung(self) -> bool:
+        return self._befehl_der_akku_steuerung
+
+    def akku_steuerung_gilt(self) -> bool:
+        """Steuert die Akku-Steuerung von 2.0 gerade diesen Wechselrichter?"""
+        st = self._steuerung()
+        return getattr(st, "kern", None) is not None and st.wirksam() == STUFE_AKTIV and self._gehoert_mir(st)
+
     def _akku_steuerung_pruefen(self) -> None:
         """Gab die Akku-Steuerung den laufenden Befehl und gilt sie nicht mehr (andere Stufe, angehalten, eine alte
         Automation ist an), beendet ihn niemand mehr: Dann endet er hier. Was jemand von Hand wählte, läuft weiter."""
-        if self.takt.modus == SK.AUTO or not self._befehl_der_akku_steuerung:
-            return
-        st = self._steuerung()
-        if getattr(st, "kern", None) is not None and st.wirksam() == STUFE_AKTIV and self._gehoert_mir(st):
+        if self.takt.modus == SK.AUTO or not self._befehl_der_akku_steuerung or self.akku_steuerung_gilt():
             return
         with self._am_takt() as takt:
             takt.modus_waehlen(SK.AUTO, self._uhr())
@@ -1037,6 +1052,7 @@ class WrSteuern:
     def _geendet(self, code: str | None) -> None:
         """Ein Befehl endete von selbst oder durch den Knopf."""
         if self._zu is None and code is not None and code not in STILL:
+            self.voll.takt_endete(code)
             self._berichten(code)
             self._helfer_zurueck()
 

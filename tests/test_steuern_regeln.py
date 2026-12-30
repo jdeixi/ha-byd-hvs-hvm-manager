@@ -334,6 +334,39 @@ class Zurueck(unittest.TestCase):
             self.assertIs(S.zurueck_ok(S.satz(modus, 500 if modus in ZWANG else 0, FG_S), {}), True)
 
 
+class Vollladen(unittest.TestCase):
+    """Z-218: Nur solange das Vollladen selbst lädt (``bis_voll``), endet das Laden nicht bei 95 bzw. 90 %."""
+
+    def test_ende(self):
+        for r, g, oben in ((K, kostal, 95), (S, sma, 90)):
+            for soc in (oben, 99, 100):
+                with self.subTest(oben=oben, soc=soc):
+                    self.assertEqual(r.ende(LADEN, g(soc=soc)), "soc_oben")
+                    self.assertEqual(r.ende(LADEN, {**g(soc=soc), "bis_voll": False}), "soc_oben")
+                    self.assertIsNone(r.ende(LADEN, {**g(soc=soc), "bis_voll": True}))
+                    self.assertIsNone(r.start(LADEN, {**g(soc=soc), "bis_voll": True}))
+        self.assertIsNone(S.ende(LADEN, {**sma(soc=57, soc_byd=100), "bis_voll": True}))
+
+    def test_alles_andere_endet_wie_sonst(self):
+        weg = ((K, kostal(steuerung=0)), (S, sma(steuerung_verfuegbar=1130)))
+        for r, g in weg:
+            self.assertEqual(r.ende(LADEN, {**g, "bis_voll": True}), "steuerung_weg")
+        for r, g in ((K, kostal(soc=5)), (S, sma(soc=5))):
+            self.assertEqual(r.ende(ENTLADEN, {**g, "bis_voll": True}), r.ende(ENTLADEN, g))
+            self.assertIsNotNone(r.ende(ENTLADEN, g))
+
+    def test_folgt(self):
+        """Fast voll nimmt der Akku immer weniger auf: Das ist kein „folgt nicht“. Entlädt er stattdessen, schon."""
+        satz = K.satz(LADEN, 500, FG_K)
+        for akku_w, erwartet in ((-500, None), (0, None), (300, None), (301, False)):
+            with self.subTest(akku_w=akku_w):
+                self.assertIs(K.folgt(LADEN, 500, {**kostal(soc=95, akku_w=akku_w), "bis_voll": True}, satz), erwartet)
+                g = sma(soc=90, laden_w=max(0, -akku_w), entladen_w=max(0, akku_w))
+                self.assertIs(S.folgt(LADEN, 500, {**g, "bis_voll": True}, {}), erwartet)
+        self.assertIs(K.folgt(LADEN, 500, {**kostal(soc=94, akku_w=0), "bis_voll": True}, satz), False)
+        self.assertIs(S.folgt(LADEN, 500, {**sma(soc=89, laden_w=0, entladen_w=0), "bis_voll": True}, {}), False)
+
+
 class Folgt(unittest.TestCase):
     def kostal(self, modus, w, akku_w, erwartet, **grenzen):
         zurueck = {LADE_MAX: grenzen.get("laden", OFFEN_K[0]), ENTLADE_MAX: grenzen.get("entladen", OFFEN_K[1])}

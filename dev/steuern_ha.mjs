@@ -19,6 +19,7 @@
 // Ohne TEIL laufen alle nacheinander (gut zwei Stunden). TEIL=k/n: der k-te von n Teilen, für n Läufe nebeneinander, je in
 // einem eigenen Wegwerf-HA. 1/3 sind die Abschnitte 1, 4 und 7, 2/3 sind 2 und 5, 3/3 sind 3 und 6, je 30 bis 50 Minuten.
 // TEIL=k: nur Abschnitt k. Nur Testdaten.
+// WAS=vollladen: stattdessen die fünf Abschnitte aus dev/steuern_vollladen_ha.mjs (Z-218).
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -26,6 +27,7 @@ import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { haTest } from "./ha_test.mjs";
+import { vollladen } from "./steuern_vollladen_ha.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", CONTAINER = process.env.HA_CONTAINER || "zwei-null-ha";
 const HIER = path.dirname(fileURLToPath(import.meta.url));
@@ -51,8 +53,9 @@ const CODE = {
 };
 
 /** Speicher der Testergebnisse, wie ihn die Gerätetests am Nachbau füllen. ``teil`` 1: nur Teil 1 gelaufen, 2: beide.
- * Laden ist bis 1500 W belegt, bei 3000 W folgte er nicht. ``nach_sollwert``: Befund A1 (Kostal) bzw. T1 (SMA). */
-export function belege(typ, anlage, { teil, nach_sollwert, zeit_s }) {
+ * Laden ist bis 1500 W belegt, bei 3000 W folgte er nicht. ``nach_sollwert``: Befund A1 (Kostal) bzw. T1 (SMA).
+ * ``voll``: Ein Vollladen ging hier schon bis zum Ende (Z-218). */
+export function belege(typ, anlage, { teil, nach_sollwert, zeit_s, voll }) {
   const datum = "2026-12-22T18:00:00+00:00", fassung = 1;
   const befehl = (t, gemessen_w, urteil = "folgt") => ({ datum, urteil, grund: null, gemessen_w, teil: t, fassung });
   const rueckfall = (t) =>
@@ -66,6 +69,7 @@ export function belege(typ, anlage, { teil, nach_sollwert, zeit_s }) {
       laden_sperren: { 0: befehl(1, 0) }, entladen_sperren: { 0: befehl(1, 0) } },
     rueckfall: { entladen_sperren: rueckfall(1) }, befunde: {},
     ...(kostal && { offen: { laden_w: 5000, entladen_w: 5000, datum } }),
+    ...(voll && { voll: { datum, soc: 100, zelle_v: 3.48, dauer_s: 21600 } }),
   };
   if (teil === 2) {
     block.befehle.netzladen = { 500: befehl(2, -498), 1500: befehl(2, -1497), 3000: befehl(2, -1600, "folgt_nicht") };
@@ -1183,7 +1187,10 @@ export async function steuern(H) {
   }
 
   // ---- alles zusammen ----
-  const ABSCHNITTE = [["Dialog und Freigabe", freigabe], ["Knöpfe, Steuerung weg, zweites Programm", stoerungen],
+  const ABSCHNITTE = process.env.WAS === "vollladen" ? vollladen({ H, NEU, DATEI, J, dir, ha: () => ha, nb, check, bis, sleep, dienst,
+    zustand, dialog, reg, saetze, gleich, kommt, kurz, ruhe, frei, gesperrt, setzen, helfer, helferStellen, zahlStellen, waehlen, leistung,
+    versuch, grund, kamMeldung, meldungen, nichtsSeit, einrichten, aktivStellen, loeschen, lage, gewaehlt, lesen, alsBenutzer, neuladen,
+    geladen, wiederAuf, neustart, druecken, stufe, wirksam, diagnose }) : [["Dialog und Freigabe", freigabe], ["Knöpfe, Steuerung weg, zweites Programm", stoerungen],
     ["von Hand", hand], ["Verbindung weg", verbindung], ["Ende von selbst, „Alles zurücksetzen“", selbst],
     ["Neuladen, Neustart, hartes Ende", neustarts], ["andere Firmware", firmware]];
   const nummern = auswahl(process.env.TEIL, ABSCHNITTE.length);

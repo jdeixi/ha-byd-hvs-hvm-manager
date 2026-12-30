@@ -1,7 +1,7 @@
 """Knöpfe „BMS-Log jetzt lesen“, „Tagesarchiv jetzt schreiben“, „Tageslogs von heute schreiben“ und (2.0) „Test-Push“,
 „Alles zurücksetzen“ (Z-046) und – nur mit Kostal oder SMA und dem Häkchen im Dialog – „Gerätetest starten/abbrechen“ und
 „Gerätetest Teil 2 starten“ (Z-079), beim Kostal „Grenzen zurückstellen“ (Z-214), „Steuerung sofort beenden“ und „Steuerung
-wieder freigeben“ (Stufe 5)."""
+wieder freigeben“ (Stufe 5), mit einem weiteren Häkchen „Vollladen jetzt starten (dabeibleiben)“ (Z-218)."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .ablauf import sprache
 from .const import DOMAIN, WR_TYP_KOSTAL
 from .entity import IdMixin, device_info
+from .vollladen_wr_kern import text as vollladen_text
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
@@ -32,6 +33,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
             async_add_entities([KostalGrenzenButton(entry)])
     if wr is not None and wr.steuern is not None and wr.steuern.erlaubt:  # Kostal/SMA steuern (Stufe 5)
         async_add_entities([WrSteuerungBeendenButton(entry, wr.typ), WrSteuerungFreigebenButton(entry, wr.typ)])
+        if wr.steuern.voll.erlaubt:
+            async_add_entities([VollladenStartButton(entry)])
 
 
 class BmsReadButton(IdMixin, ButtonEntity):
@@ -239,6 +242,32 @@ class WrSteuerungFreigebenButton(IdMixin, ButtonEntity):
         if user is None or not user.is_admin:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="wr_steuern_nur_admin")
         await self._entry.runtime_data.wr.steuern.async_freigeben()
+
+
+class VollladenStartButton(IdMixin, ButtonEntity):
+    """„Vollladen jetzt starten (dabeibleiben)“ (Z-218): lädt einen Kostal- oder SMA-Akku einmal bis 100 %, auch am Tag. Der
+    erste Lauf, der bis zum Ende geht, wird gespeichert; erst danach darf der Wächter von selbst laden.
+    Nur Admins; ohne Benutzer (Automation) nicht – es soll jemand dabei sein."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "vollladen_start"
+    _attr_icon = "mdi:battery-arrow-up-outline"
+
+    def __init__(self, entry: ConfigEntry) -> None:
+        self._entry = entry
+        self._attr_unique_id = f"{entry.entry_id}_vollladen_start"
+        self._attr_device_info = device_info(entry)
+
+    async def async_press(self) -> None:
+        user_id = self._context.user_id if self._context else None
+        user = await self.hass.auth.async_get_user(user_id) if user_id is not None else None
+        if user is None or not user.is_admin:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="vollladen_nur_admin")
+        if codes := self._entry.runtime_data.vollladen.von_hand(user_id):
+            sp = sprache(self.hass.config.language)
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="vollladen_nicht_moeglich",
+                                         translation_placeholders={"gruende": " ".join(
+                                             vollladen_text(f"hindernis_{c}", sp) for c in codes)})
 
 
 class ZuruecksetzenButton(IdMixin, ButtonEntity):

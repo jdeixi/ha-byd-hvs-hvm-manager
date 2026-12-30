@@ -31,6 +31,7 @@ await steuern({
     beenden: OFFEN, beenden_nach_sperre: OFFEN },
   davor: [OFFEN],
   weg: { 31061: 1130 }, da: { 31061: 1129 },
+  oben: 90, soc: (p) => ({ 30845: p }),
   voll: { 30845: 91 }, normal: { 30845: 57 },
   unlesbar: { 30845: 150 }, // kein Ladestand: Die Lese-Probe besteht nicht
   falsch: { 30053: 9999 }, richtig: { 30053: 19048 },

@@ -54,6 +54,7 @@ ALLE_BEFEHLE = frozenset((*MIT_LEISTUNG, ENTLADEN_SPERREN, LADEN_SPERREN))
 OPT_ERLAUBT = "wr_steuern_erlaubt"  # „2.0 darf diesen Akku steuern“
 OPT_ALLEIN = "wr_steuern_allein"  # „Nichts anderes steuert den Akku“
 OPT_NETZ = "wr_steuern_netz"  # nur Kostal: „Netzladen und Entladen ins Netz sind bei mir erlaubt“
+OPT_VOLL = "wr_steuern_voll"  # „2.0 darf den Akku von selbst voll laden“ (Z-218)
 
 # Zustände (Sensor)
 AUS, BEREIT, STEUERT, WARTET, GESTOERT, GESPERRT = "aus", "bereit", "steuert", "wartet", "gestoert", "gesperrt"

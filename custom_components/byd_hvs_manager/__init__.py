@@ -563,8 +563,14 @@ class BmsScheduler(_Listeners):
 
     async def _check(self, _now) -> None:
         nxt = self.next_run
-        if nxt and dt_util.utcnow() >= nxt:
+        if nxt and dt_util.utcnow() >= nxt and not self._vollladen():
             await self.async_run()
+
+    def _vollladen(self) -> bool:
+        """Lädt 2.0 gerade einen Kostal- oder SMA-Akku bis 100 %? Beim Lesen kämen minutenlang keine Zellwerte, dann hörte das Laden
+        auf (Z-218). Das Log kommt danach dran."""
+        steuern = getattr(getattr(getattr(self.entry, "runtime_data", None), "wr", None), "steuern", None)
+        return steuern is not None and steuern.voll.laedt
 
     async def async_refresh_summary(self, _now=None) -> None:
         """Zusammenfassung aus der Datenbank neu (ohne den Akku anzufragen)."""

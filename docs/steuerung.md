@@ -376,6 +376,8 @@ verloren.
 Das BMS rechnet seinen Ladestand mit. Nach einem Vollladen stimmt er am besten. Im Sommer macht das die Sonne, im Winter
 oft wochenlang nicht.
 
+Mit einem Kostal oder SMA braucht es vorher mehr: [Vollladen mit Kostal oder SMA](anleitung.md#vollladen-mit-kostal-oder-sma-test).
+
 - War der Akku länger als **14 Tage** nicht voll, ist es fällig. Geprüft wird nachts um 01:00. Uhrzeit und Tage stellst
   du in der Karte ein, die Tage ab 1. Hat der Wächter selbst voll geladen, zählen die Tage ab dem Start dieser Ladung.
   Bei „alle 1 Tag“ lädt er also jede Nacht. Zeitplan, Winter-Schonung, Ausgleichs-Halten und Netzladen nach Strompreis

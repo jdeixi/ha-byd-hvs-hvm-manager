@@ -29,6 +29,9 @@ er aus einem Entladebefehl zurück, steht der Akku erst so lange still, bevor er
 steht. Auf „Intern“ (1080 ≠ 2) zeigt er dann wie das echte Gerät die Werte ab Werk. Mit ``werte`` 1038 = 1040 = 0 dazu sieht
 er aus wie der Kostal, dessen Akku auf „Extern“ nichts mehr tat.
 
+``akku_voll`` (Z-218): Der Akku nimmt nichts mehr auf, egal was befohlen ist; entladen geht weiter. Den Ladestand (514, 210)
+stellt der Test selbst.
+
 Einstellbar: ``abcd`` (Wortfolge), ``g1``, ``alte_fw``, ``geraet``, ``still`` (Register ohne jede Antwort), ``stumm``
 (gar keine Antwort), ``werte`` (Testwerte).
 
@@ -137,6 +140,7 @@ class Nachbau:
         self.sollwert_nach_sperre, self.sofort_s = "lebt", 5.0
         self.wacht_auf = self.nach_rueckfall_taub = self.null_ist_frei = self.grenzen_bleiben = False
         self.laden_hoechstens_w = self.pause_s = 0.0
+        self.akku_voll = False
         self._pause_bis = -math.inf
         self.rueckfaelle = 0  # so oft ist er schon auf intern zurückgefallen
         self._sollwert_zeit = -math.inf  # letztes Schreiben von 1034 (monotonic)
@@ -165,7 +169,7 @@ class Nachbau:
         if not self.extern() or self.folgt_nicht:
             if self.grenzen_bleiben and self._steuerung() == 2:
                 intern = max(-self.werte[1038][1], min(self.werte[1040][1], intern)) + 0.0
-            return 0.0 if time.monotonic() < self._pause_bis else intern
+            return 0.0 if time.monotonic() < self._pause_bis or (self.akku_voll and intern < 0) else intern
         p = self.wirkt.get(1034, intern)  # minus = laden, wie 582
         if self.null_ist_frei and self.wirkt.get(1034) == 0:
             p = intern
@@ -173,6 +177,8 @@ class Nachbau:
             p = max(p, -self.wirkt.get(1038, math.inf))
             if self.laden_hoechstens_w:
                 p = max(p, -self.laden_hoechstens_w)
+            if self.akku_voll:
+                p = 0.0
         elif p > 0:
             p = min(p, self.wirkt.get(1040, math.inf))
         return p + 0.0

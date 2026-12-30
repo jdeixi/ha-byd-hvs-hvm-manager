@@ -373,7 +373,7 @@
       },
       "vollladen": {
         "title": "Full charge",
-        "description": "Charges the battery completely full every few weeks so that the BMS can keep its state of charge accurate. If it has not been full for longer than set in the card, it charges from the grid to 100 % at the check time. Afterwards target, power and maximum duration are back as before.\n\nIf a cell gets too high, the power drops first, then charging ends. An announcement comes a few hours before the full charge. You can skip the next charge in the card.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card: “Remind” only sends a message, “Active” also charges. With Kostal, SMA or Sungrow the full charge cannot charge yet, so “Active” only reminds you there. With “Observe only” here nothing happens, and the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “full-charge guard” (or one you wrote yourself with the same helpers) is off. Still on: {alte_vl}.",
+        "description": "Charges the battery completely full every few weeks so that the BMS can keep its state of charge accurate. If it has not been full for longer than set in the card, it charges from the grid to 100 % at the check time. Afterwards target, power and maximum duration are back as before.\n\nIf a cell gets too high, the power drops first, then charging ends. An announcement comes a few hours before the full charge. You can skip the next charge in the card.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card: “Remind” only sends a message, “Active” also charges. With a Sungrow the full charge does not charge yet, “Active” only reminds you there too. With a Kostal or SMA it starts out the same way: it only charges by itself once you have allowed it in the dialog for controlling the inverter and a first run with the button “Start full charge now (stay with it)” went to the end, and even then only at night. With “Observe only” here nothing happens, and the logbook shows what the function would have done.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “full-charge guard” (or one you wrote yourself with the same helpers) is off. Still on: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Stage"
         },
@@ -946,16 +946,18 @@
       },
       "wr_steuern": {
         "title": "Control {wr}",
-        "description": "**Controlling is new and has hardly been tried out yet.** With the ticks 2.0 may write to the {wr} by itself, but only commands that the device test has shown on exactly this device.\n\n**With all ticks 2.0 may:** {belegt}\n\n**Highest power:** {hoechstens}\n\n**Still missing:**\n\n{fehlt}\n\nThe modes “PV charge limit”, “Discharge limit” and “Charge and discharge limit” are not available here yet.\n\n**Afterwards:** By hand you control with the selection “{wr} storage control mode”. Set battery control to “Observe only” for this. On “Active” it checks every 5 minutes and ends such charging or discharging again. If battery control itself should write to the {wr}, set the stage in the dialog “Battery control” to “Active”. As soon as you set or remove the first two ticks, it goes back from “Active” to “Observe only”. Charge & hold, the schedule, full charging and the other functions write nothing to the {wr} for now.\n\n**Stop at once:** button “Stop {wr} control now”. The sensor “{wr} control” shows what 2.0 is doing.",
+        "description": "**Controlling is new and has hardly been tried out yet.** With the ticks 2.0 may write to the {wr} by itself, but only commands that the device test has shown on exactly this device.\n\n**With all ticks 2.0 may:** {belegt}\n\n**Highest power:** {hoechstens}\n\n**Still missing:**\n\n{fehlt}\n\nThe modes “PV charge limit”, “Discharge limit” and “Charge and discharge limit” are not available here yet.\n\n**Afterwards:** By hand you control with the selection “{wr} storage control mode”. Set battery control to “Observe only” for this. On “Active” it checks every 5 minutes and ends such charging or discharging again. If battery control itself should write to the {wr}, set the stage in the dialog “Battery control” to “Active”. As soon as you set or remove the first two ticks, it goes back from “Active” to “Observe only”. Charge & hold, the schedule and the other functions write nothing to the {wr} for now.\n\n**Full charge:** By hand, charging from the grid ends at 95 % on the Kostal and at 90 % on the SMA. With the last tick 2.0 may charge to 100 % at night every few weeks. You start the first run yourself with the button “Start full charge now (stay with it)” and stay with it. Last run that went to the end: {voll}.\n\n**Stop at once:** button “Stop {wr} control now”. The sensor “{wr} control” shows what 2.0 is doing.",
         "data": {
           "wr_steuern_erlaubt": "2.0 may control this battery",
           "wr_steuern_allein": "Nothing else controls the battery",
-          "wr_steuern_netz": "Grid charging and discharging to the grid are allowed for me"
+          "wr_steuern_netz": "Grid charging and discharging to the grid are allowed for me",
+          "wr_steuern_voll": "2.0 may charge the battery fully by itself"
         },
         "data_description": {
           "wr_steuern_erlaubt": "Only works together with the next tick. Without the two, 2.0 does not control and everything else runs as before.",
           "wr_steuern_allein": "For example evcc, your own automations, other Modbus programs and forecast-based charging in the Sunny Home Manager are off.",
-          "wr_steuern_netz": "If in doubt, ask your installer. Without the tick 2.0 may only block charging or discharging."
+          "wr_steuern_netz": "If in doubt, ask your installer. Without the tick 2.0 may only block charging or discharging.",
+          "wr_steuern_voll": "Only works together with all other ticks. Without this one 2.0 only reminds you of the full charge. If full charge is set to “Active” in the card, setting the tick puts it back to “Remind”."
         }
       },
       "kostal_geraetetest": {
@@ -1043,7 +1045,9 @@
       "kt_ui": "Please enter the version of the user interface (UI) from the web portal: at least one digit, at most 40 characters.",
       "smt_nicht_sma": "The device test only works with an SMA with an address (dialog “Inverter”).",
       "smt_bestaetigen": "Please confirm that you are there and that nothing else writes to the inverter.",
-      "tausch_bad": "Choose a date up to today: the day the module was replaced. To clear the date, tick the box below it."
+      "tausch_bad": "Choose a date up to today: the day the module was replaced. To clear the date, tick the box below it.",
+      "voll_alle_haekchen": "“2.0 may charge the battery fully by itself” only works together with all other ticks.",
+      "voll_stufe": "Full charge is set to “Active” in the card and could not be put back. Set it to “Remind” there, then save again."
     }
   },
   "issues": {
@@ -1671,6 +1675,9 @@
       },
       "sma_steuerung_freigeben": {
         "name": "Re-enable SMA control"
+      },
+      "vollladen_start": {
+        "name": "Start full charge now (stay with it)"
       }
     },
     "text": {
@@ -1783,6 +1790,12 @@
     },
     "wr_steuern_nur_admin": {
       "message": "Only administrators can re-enable the control."
+    },
+    "vollladen_nur_admin": {
+      "message": "Only administrators can start a full charge by hand."
+    },
+    "vollladen_nicht_moeglich": {
+      "message": "Not started: {gruende}"
     }
   }
 }

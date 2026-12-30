@@ -21,6 +21,7 @@ from typing import Any
 from . import sprachen
 from . import steuern_kern as SK
 from . import testergebnisse as TE
+from . import vollladen_wr_kern as VW
 from .kostal_steuern import (BEFEHL, GRENZ_MODI, SPERRE_W, SPERREN, der_neuere, rueckfaelle, unbelegt, welcher_text, zahl,
                              zusammen)
 from .sma_befehle import (AUTOMATIK, BETRIEBSART, ENTLADEN as ZWANG_ENTLADEN, ENTLADEN_MAX, ENTLADEN_MIN, FREI_W,
@@ -196,7 +197,7 @@ def _satz(art: int, laden: tuple[int, int], entladen: tuple[int, int]) -> dict[i
 
 class Regeln:
     """``gelesen``: ``steuerung_verfuegbar`` (31061), ``soc`` (30845), ``laden_w`` (31393), ``entladen_w`` (31395), dazu
-    ``soc_byd`` (darf fehlen). Alles außer ``lesbar`` und ``ende`` setzt voraus, dass ``lesbar`` wahr ist. ``w`` ist immer
+    ``soc_byd`` und ``bis_voll`` (``vollladen_wr_kern``; dürfen fehlen). Alles außer ``lesbar`` und ``ende`` setzt voraus, dass ``lesbar`` wahr ist. ``w`` ist immer
     ein Betrag."""
 
     def __init__(self, werte: SK.Werte) -> None:
@@ -229,7 +230,7 @@ class Regeln:
         if not self.lesbar(gelesen):
             return None
         unten, oben = self._soc(gelesen)
-        if modus == SK.LADEN and oben >= self.werte.laden_ende_soc:
+        if modus == SK.LADEN and oben >= self.werte.laden_ende_soc and not VW.darf_ueber(gelesen):
             return "soc_oben"
         if modus == SK.ENTLADEN and unten < self.werte.entladen_ende_soc:
             return "soc_unten"
@@ -268,6 +269,8 @@ class Regeln:
             return None
         if modus in SPERREN:
             return not (-akku if modus == SK.LADEN_SPERREN else akku) > SPERRE_W
-        if w < self.werte.folgt_ab_w or (modus == SK.LADEN and self._soc(gelesen)[1] >= self.werte.laden_ende_soc):
+        if w < self.werte.folgt_ab_w:
             return None
+        if modus == SK.LADEN and self._soc(gelesen)[1] >= self.werte.laden_ende_soc:  # Vollladen: Fast voll nimmt er immer weniger auf
+            return False if akku > SPERRE_W else None
         return (-akku if modus == SK.LADEN else akku) >= STEHT_W

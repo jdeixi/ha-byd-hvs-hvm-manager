@@ -373,7 +373,7 @@
       },
       "vollladen": {
         "title": "Pełne ładowanie",
-        "description": "Co kilka tygodni ładuje baterię raz całkowicie do pełna, aby BMS mógł dokładnie określać stan naładowania. Jeśli od ostatniego pełnego naładowania minęło więcej czasu, niż ustawiono w karcie, funkcja o godzinie sprawdzenia ładuje baterię z sieci do 100 %. Potem cel, moc i maksymalny czas są znów takie jak wcześniej.\n\nGdy napięcie któregoś ogniwa wzrośnie za bardzo, najpierw spada moc, a potem ładowanie się kończy. Kilka godzin przed pełnym ładowaniem przychodzi zapowiedź. W karcie możesz pominąć następne ładowanie.\n\n**Najpierw skonfiguruj:** „Sterowanie baterią” i „Naładuj i utrzymaj”.\n\n**Dwa przełączniki:** Tutaj zezwalasz integracji na tę funkcję, najlepiej od razu „Aktywny”. Na co dzień przełączasz w karcie: „Przypominaj” tylko wysyła powiadomienie, „Aktywny” także ładuje. Z falownikiem Kostal, SMA lub Sungrow ta funkcja jeszcze nie ładuje, tam także „Aktywny” tylko przypomina. Gdy tutaj ustawisz „Obserwuj”, nic się nie dzieje, a w dzienniku widać, co funkcja by zrobiła.\n\n**Tylko przy migracji z 1.x:** „Aktywny” działa dopiero wtedy, gdy stara automatyzacja „full-charge guard” (albo własna z tymi samymi pomocnikami) jest wyłączona. Nadal włączone: {alte_vl}.",
+        "description": "Co kilka tygodni ładuje baterię raz całkowicie do pełna, aby BMS mógł dokładnie określać stan naładowania. Jeśli od ostatniego pełnego naładowania minęło więcej czasu, niż ustawiono w karcie, funkcja o godzinie sprawdzenia ładuje baterię z sieci do 100 %. Potem cel, moc i maksymalny czas są znów takie jak wcześniej.\n\nGdy napięcie któregoś ogniwa wzrośnie za bardzo, najpierw spada moc, a potem ładowanie się kończy. Kilka godzin przed pełnym ładowaniem przychodzi zapowiedź. W karcie możesz pominąć następne ładowanie.\n\n**Najpierw skonfiguruj:** „Sterowanie baterią” i „Naładuj i utrzymaj”.\n\n**Dwa przełączniki:** Tutaj zezwalasz integracji na tę funkcję, najlepiej od razu „Aktywny”. Na co dzień przełączasz w karcie: „Przypominaj” tylko wysyła powiadomienie, „Aktywny” także ładuje. Z falownikiem Sungrow ta funkcja jeszcze nie ładuje, tam także „Aktywny” tylko przypomina. Z falownikiem Kostal lub SMA na początku jest tak samo: sama ładuje dopiero wtedy, gdy zezwolisz na to w oknie dialogowym do sterowania falownikiem, a pierwsze ładowanie przyciskiem „Uruchom pełne ładowanie teraz (zostań na miejscu)” dojdzie do końca, a i wtedy tylko w nocy. Gdy tutaj ustawisz „Obserwuj”, nic się nie dzieje, a w dzienniku widać, co funkcja by zrobiła.\n\n**Tylko przy migracji z 1.x:** „Aktywny” działa dopiero wtedy, gdy stara automatyzacja „full-charge guard” (albo własna z tymi samymi pomocnikami) jest wyłączona. Nadal włączone: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Poziom"
         },
@@ -946,16 +946,18 @@
       },
       "wr_steuern": {
         "title": "Steruj falownikiem {wr}",
-        "description": "**Sterowanie jest nowe i jeszcze mało sprawdzone.** Po zaznaczeniu pól wersja 2.0 może sama zapisywać do falownika {wr}, ale tylko polecenia, których działanie test urządzenia wykazał właśnie na tym urządzeniu.\n\n**Polecenia dozwolone dla 2.0 po zaznaczeniu wszystkich pól:** {belegt}\n\n**Najwyższa moc:** {hoechstens}\n\n**Tego jeszcze brakuje:**\n\n{fehlt}\n\nTryby „Limit ładowania z PV”, „Limit rozładowania” oraz „Limit ładowania i rozładowania” nie są tu jeszcze dostępne.\n\n**Potem:** Ręcznie sterujesz listą wyboru „{wr}: tryb sterowania magazynem”. W tym celu ustaw sterowanie baterią na „Obserwuj”. Przy poziomie „Aktywny” sterowanie baterią sprawdza stan co 5 minut i kończy takie ręczne ładowanie lub rozładowanie. Jeśli sterowanie baterią ma samo zapisywać do falownika {wr}, ustaw w oknie dialogowym „Sterowanie baterią” poziom „Aktywny”. Gdy tylko zaznaczysz lub odznaczysz dwa pierwsze pola, poziom wraca z „Aktywny” na „Obserwuj”. „Naładuj i utrzymaj”, harmonogram, pełne ładowanie i pozostałe funkcje na razie nic nie zapisują do falownika {wr}.\n\n**Natychmiastowe zakończenie:** przycisk „Zakończ natychmiast sterowanie falownikiem {wr}”. Co wersja 2.0 właśnie robi, pokazuje czujnik „Sterowanie falownikiem {wr}”.",
+        "description": "**Sterowanie jest nowe i jeszcze mało sprawdzone.** Po zaznaczeniu pól wersja 2.0 może sama zapisywać do falownika {wr}, ale tylko polecenia, których działanie test urządzenia wykazał właśnie na tym urządzeniu.\n\n**Polecenia dozwolone dla 2.0 po zaznaczeniu wszystkich pól:** {belegt}\n\n**Najwyższa moc:** {hoechstens}\n\n**Tego jeszcze brakuje:**\n\n{fehlt}\n\nTryby „Limit ładowania z PV”, „Limit rozładowania” oraz „Limit ładowania i rozładowania” nie są tu jeszcze dostępne.\n\n**Potem:** Ręcznie sterujesz listą wyboru „{wr}: tryb sterowania magazynem”. W tym celu ustaw sterowanie baterią na „Obserwuj”. Przy poziomie „Aktywny” sterowanie baterią sprawdza stan co 5 minut i kończy takie ręczne ładowanie lub rozładowanie. Jeśli sterowanie baterią ma samo zapisywać do falownika {wr}, ustaw w oknie dialogowym „Sterowanie baterią” poziom „Aktywny”. Gdy tylko zaznaczysz lub odznaczysz dwa pierwsze pola, poziom wraca z „Aktywny” na „Obserwuj”. „Naładuj i utrzymaj”, harmonogram i pozostałe funkcje na razie nic nie zapisują do falownika {wr}.\n\n**Pełne ładowanie:** Uruchomione ręcznie ładowanie z sieci kończy się przy falowniku Kostal na 95 %, a przy SMA na 90 %. Po zaznaczeniu ostatniego pola wersja 2.0 może co kilka tygodni ładować w nocy do 100 %. Za pierwszym razem uruchamiasz je samodzielnie przyciskiem „Uruchom pełne ładowanie teraz (zostań na miejscu)” i zostajesz na miejscu. Ostatnie ładowanie, które doszło do końca: {voll}.\n\n**Natychmiastowe zakończenie:** przycisk „Zakończ natychmiast sterowanie falownikiem {wr}”. Co wersja 2.0 właśnie robi, pokazuje czujnik „Sterowanie falownikiem {wr}”.",
         "data": {
           "wr_steuern_erlaubt": "2.0 może sterować tą baterią",
           "wr_steuern_allein": "Nic innego nie steruje baterią",
-          "wr_steuern_netz": "Ładowanie z sieci i rozładowanie do sieci są u mnie dozwolone"
+          "wr_steuern_netz": "Ładowanie z sieci i rozładowanie do sieci są u mnie dozwolone",
+          "wr_steuern_voll": "2.0 może samodzielnie naładować baterię do pełna"
         },
         "data_description": {
           "wr_steuern_erlaubt": "Działa tylko razem z następnym polem. Bez zaznaczenia obu pól wersja 2.0 nie steruje, a wszystko inne działa jak dotąd.",
           "wr_steuern_allein": "To znaczy, że wyłączone są na przykład evcc, własne automatyzacje, inne programy Modbus i ładowanie na podstawie prognozy w Sunny Home Manager.",
-          "wr_steuern_netz": "W razie wątpliwości zapytaj instalatora. Bez zaznaczenia tego pola wersja 2.0 może tylko blokować ładowanie lub rozładowanie."
+          "wr_steuern_netz": "W razie wątpliwości zapytaj instalatora. Bez zaznaczenia tego pola wersja 2.0 może tylko blokować ładowanie lub rozładowanie.",
+          "wr_steuern_voll": "Działa tylko razem ze wszystkimi pozostałymi polami. Bez zaznaczenia tego pola wersja 2.0 tylko przypomina o pełnym ładowaniu. Jeśli w karcie pełne ładowanie ma poziom „Aktywny”, przy zaznaczeniu pola wersja 2.0 cofa go na „Przypominaj”."
         }
       },
       "kostal_geraetetest": {
@@ -1043,7 +1045,9 @@
       "kt_ui": "Wpisz wersję interfejsu (UI) z portalu WWW: co najmniej jedna cyfra, najwyżej 40 znaków.",
       "smt_nicht_sma": "Test urządzenia działa tylko z falownikiem SMA z wpisanym adresem (okno dialogowe „Falownik”).",
       "smt_bestaetigen": "Potwierdź, że jesteś na miejscu i nic innego nie zapisuje do falownika.",
-      "tausch_bad": "Wybierz datę nie późniejszą niż dzisiaj: dzień wymiany modułu. Aby usunąć datę, zaznacz pole poniżej."
+      "tausch_bad": "Wybierz datę nie późniejszą niż dzisiaj: dzień wymiany modułu. Aby usunąć datę, zaznacz pole poniżej.",
+      "voll_alle_haekchen": "„2.0 może samodzielnie naładować baterię do pełna” działa tylko razem ze wszystkimi pozostałymi polami.",
+      "voll_stufe": "Pełne ładowanie ma w karcie poziom „Aktywny” i nie udało się go cofnąć. Ustaw go tam na „Przypominaj” i zapisz jeszcze raz."
     }
   },
   "issues": {
@@ -1671,6 +1675,9 @@
       },
       "sma_steuerung_freigeben": {
         "name": "Odblokuj ponownie sterowanie falownikiem SMA"
+      },
+      "vollladen_start": {
+        "name": "Uruchom pełne ładowanie teraz (zostań na miejscu)"
       }
     },
     "text": {
@@ -1783,6 +1790,12 @@
     },
     "wr_steuern_nur_admin": {
       "message": "Tylko administratorzy mogą ponownie odblokować sterowanie."
+    },
+    "vollladen_nur_admin": {
+      "message": "Pełne ładowanie mogą uruchomić ręcznie tylko administratorzy."
+    },
+    "vollladen_nicht_moeglich": {
+      "message": "Nie uruchomiono: {gruende}"
     }
   }
 }

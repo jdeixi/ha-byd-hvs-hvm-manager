@@ -1,7 +1,8 @@
 """Vollladen mit Kostal, SMA oder Sungrow (Z-132, nur 2.0, darum ohne Blueprint-Vergleich).
 
-2.0 schreibt dort nichts an den Wechselrichter. Stellte der Wächter bei „Aktiv“ den Akku-Modus um und meldete „Lädt jetzt
-aus dem Netz“, lüde trotzdem niemand. Darum erinnert er dann nur.
+Steuert 2.0 den Wechselrichter nicht, schreibt es dort nichts. Stellte der Wächter bei „Aktiv“ den Akku-Modus um und meldete
+„Lädt jetzt aus dem Netz“, lüde trotzdem niemand. Darum erinnert er dann nur. Steuert 2.0 einen Kostal oder SMA (Z-218), lädt er
+selbst, sobald nichts mehr dagegen spricht; was dagegen spricht, liefert hier der Test (sonst ``vollladen_wr``).
 
 Dazu, woher der Wächter weiß, dass Laden & Halten noch aufräumt (1.x B-189, Z-142): aus dessen Entitäten in den Optionen.
 """
@@ -115,6 +116,115 @@ class OhneSteuerung(unittest.TestCase):
         w = lauf(soc=100, zuletzt=20, eingaben={"check_time": "15:35:00"})  # erst 2 min voll, dann die Prüfzeit
         self.assertEqual(len(S.schreib(w, S.ZULETZT)), 1)
         self.assertEqual(S.anlaesse(w), [])
+
+
+class _MitKnopf(S.B.KernAusfuehrer):
+    """Drückt zu dieser Sekunde „Vollladen jetzt starten (dabeibleiben)“."""
+
+    knopf_s: int | None = None
+    sekunde = 0
+
+    def takt(self, prev):
+        self.sekunde += 1
+        return super().takt(prev) + (self._fire(S.VL.Ausloeser(S.VL.KNOPF)) if self.sekunde == self.knopf_s else [])
+
+
+def am_wr(codes=(), sprache: str = "de", minuten: int = 6, hoechstens_w=3000.0, knopf_s=None, **welt):
+    """Der Wächter am eigenen Kostal oder SMA. ``codes``: was dagegen spricht, auch als Funktion der Sekunde."""
+    ab = []
+
+    def fabrik(e, spr):
+        k = S.fabrik(e, spr)
+        k = S.VL.Vollladen(replace(k.r, sanft=None), replace(k.e, ohne_steuerung=True))
+
+        def hindernisse(_w, wann):
+            ab.append(wann)
+            return list(codes(aus.sekunde) if callable(codes) else codes)
+        k.hindernisse, k.hoechstens_w = hindernisse, lambda: hoechstens_w
+        return k
+
+    aus = _MitKnopf(fabrik, sprache)
+    aus.knopf_s = knopf_s
+    w = S.lauf(aus, {"minuten": minuten, "welt": welt})
+    w.ab, w.kern = ab, aus
+    return w
+
+
+class AmWechselrichter(unittest.TestCase):
+    """Z-218: Der Wächter lädt über den Kostal oder SMA."""
+
+    def text(self, code, sprache="de"):
+        return S.VL.VW.text(f"hindernis_{code}", sprache)
+
+    def test_nichts_dagegen_er_laedt(self):
+        w = am_wr()
+        self.assertEqual(S.anlaesse(w)[0], "start")
+        self.assertEqual([x[2] for x in w.spur if x[1] == "dienst" and x[3] == S.EINGRIFF][:1], ["input_boolean.turn_on"])
+        self.assertEqual((S.schreib(w, S.MODUS)[0], S.schreib(w, S.ZIEL)[0]), ("Laden aus Netz", 100))
+
+    def test_nicht_mit_mehr_als_belegt(self):
+        self.assertEqual(S.schreib(am_wr(hoechstens_w=1500.0), S.LEISTUNG)[0], 1500)
+        mehr = S.schreib(am_wr(hoechstens_w=99999.0), S.LEISTUNG)
+        self.assertEqual(mehr, S.schreib(lauf(ohne=False), S.LEISTUNG))  # sonst wie am Fronius
+        self.assertEqual(S.schreib(am_wr(hoechstens_w=None), S.LEISTUNG), mehr)
+
+    def test_etwas_dagegen_er_erinnert_und_sagt_warum(self):
+        for sprache in ("de", "en"):
+            for codes in (["erster_lauf"], ["haekchen"], ["steuerung", "pruefzeit"]):
+                with self.subTest(sprache=sprache, codes=codes):
+                    w = am_wr(codes, sprache)
+                    self.assertEqual((S.anlaesse(w), S.schreib(w, S.MODUS), S.schreib(w, S.MERKER)), (["erinnerung"], [], []))
+                    self.assertTrue(S.meldung(w, "erinnerung").endswith(" ".join(self.text(c, sprache) for c in codes)))
+
+    def test_ohne_steuerung_bleibt_der_alte_satz(self):
+        for stufe in ("Aktiv", "Nur erinnern"):
+            self.assertEqual(S.meldung(am_wr(["ohne"], stufe=stufe), "erinnerung"), S.meldung(lauf(stufe=stufe), "erinnerung"))
+
+    def test_nur_erinnern(self):
+        """Ohne das Häkchen steht es dabei, sonst nennt der Satz die zwei Wege."""
+        self.assertIn(self.text("haekchen"), S.meldung(am_wr(["haekchen"], stufe="Nur erinnern"), "erinnerung"))
+        for codes in ([], ["erster_lauf"], ["pruefzeit"]):
+            text = S.meldung(am_wr(codes, stufe="Nur erinnern"), "erinnerung")
+            self.assertIn("„Vollladen jetzt starten (dabeibleiben)“", text)
+            self.assertIn("„Aktiv“", text)
+
+    def test_wartet_kurz_auf_zellwerte(self):
+        """Liest 2.0 zur Prüfzeit gerade das BMS-Log, kommen minutenlang keine Zellwerte."""
+        w = am_wr(lambda s: ["zelle"] if s < 400 else [], minuten=9)
+        self.assertEqual(S.anlaesse(w)[0], "start")
+        self.assertGreaterEqual(w.spur[0][0], 400)
+        w = am_wr(["zelle"], minuten=15)
+        self.assertEqual(S.anlaesse(w), ["erinnerung"])
+        self.assertGreaterEqual(w.spur[0][0], 700)  # Prüfzeit nach 120 s, dazu 10 Minuten
+        self.assertLess(am_wr(["zelle", "erster_lauf"]).spur[0][0], 130)  # darauf zu warten hilft nicht
+
+    def test_vorankuendigung_nur_wenn_er_dann_laedt(self):
+        welt = {"eingaben": {"check_time": "18:31:00", "announce_hours": 3}}
+        w = am_wr(**welt)
+        self.assertEqual(S.anlaesse(w), ["vorschau"])
+        self.assertIn("18:31", {f"{x:%H:%M}" for x in w.ab})  # gefragt ist, was zur Prüfzeit gilt, nicht jetzt
+        self.assertEqual(S.anlaesse(am_wr(["erster_lauf"], **welt)), [])
+
+    def test_knopf(self):
+        """Er startet auch, wenn nichts fällig ist, die Stufe auf „Nur erinnern“ steht oder der Tag ausgesetzt ist."""
+        for sprache, dabei in (("de", "Bleib dabei"), ("en", "Stay with it")):
+            for welt in ({"zuletzt": 2}, {"stufe": "Nur erinnern", "zuletzt": 2}, {"stufe": "Aus"}, {"aussetzen": 86400}):
+                with self.subTest(sprache=sprache, **welt):
+                    w = am_wr(["erster_lauf"], sprache, knopf_s=10, minuten=1, **welt)
+                    self.assertEqual((S.anlaesse(w)[:1], S.schreib(w, S.MODUS)[:1]), (["start"], ["Laden aus Netz"]))
+                    self.assertIn(dabei, S.meldung(w, "start"))
+
+    def test_knopf_dagegen(self):
+        for welt, soll in (({}, []), ({"eingriff": "on"}, ["laeuft"]), ({"modus": "Entladen", "rate": 0}, ["modus"]),
+                           ({"halten": "on"}, ["halten"]), ({"modus": "Entladen", "rate": 0, "sperre": "on"}, ["modus", "halten"])):
+            with self.subTest(**welt):
+                w = am_wr(["erster_lauf"], minuten=1, stufe="Aus", **welt)
+                self.assertEqual(w.kern.kern.knopf_dagegen(w.kern.kw), soll)
+
+    def test_knopf_wenn_inzwischen_etwas_dazwischenkam(self):
+        w = am_wr(knopf_s=10, minuten=1, zuletzt=2, modus="Entladen", rate=0)
+        self.assertEqual((S.anlaesse(w), S.schreib(w, S.MODUS)), ([], []))
+        self.assertTrue([x for x in S.logs(w) if x.startswith("nicht gestartet: ")], S.logs(w))
 
 
 class LadenHalten(unittest.TestCase):

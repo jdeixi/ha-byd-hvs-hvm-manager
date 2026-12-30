@@ -1426,5 +1426,53 @@ class AbendsDannSonne(unittest.TestCase):
                 self.assertEqual(TE.befund(d, r, name), "wirkt")
 
 
+class Voll(unittest.TestCase):
+    """Z-218: das letzte Vollladen, das an diesem Gerät bis zum Ende ging."""
+
+    EINTRAG = {"datum": DATUM, "soc": 100.0, "zelle_v": 3.48, "dauer_s": 21600}
+
+    def eintragen(self, d, r, soc=100.0, zelle_v=3.48, dauer_s=21600.2, jetzt=JETZT):
+        return TE.voll_eintragen(d, r, soc, zelle_v, dauer_s, jetzt)
+
+    def test_hin_und_zurueck(self):
+        for r in (K, S):
+            with self.subTest(r.hersteller):
+                alt = beide()
+                davor = copy.deepcopy(alt)
+                d = self.eintragen(alt, r)
+                self.assertEqual(alt, davor)
+                self.assertEqual(TE.voll(d, r), self.EINTRAG)
+                self.assertIsNone(TE.voll(d, S if r is K else K))
+                self.assertEqual(TE.sauber(json.loads(json.dumps(d))), d)  # Neustart
+                self.assertEqual({k: v for k, v in d[r.hersteller].items() if k != "voll"}, alt[r.hersteller])
+
+    def test_ein_neuer_geraetetest_laesst_es_stehen(self):
+        d = folge(lauf(erg(TE.LADEN_SPERREN, TE.FOLGT)), alt=self.eintragen(beide(), K), jetzt=SPAETER)
+        self.assertEqual(TE.voll(d, K), self.EINTRAG)
+
+    def test_nur_an_diesem_geraet(self):
+        d = self.eintragen(beide(), K)
+        for teil in ANDERS:
+            self.assertIsNone(TE.voll(d, anders(teil)), teil)
+            self.assertNotIn("kostal", TE.ausmustern(d, anders(teil))[0])
+
+    def test_ohne_geraetetest_kein_platz(self):
+        self.assertEqual(self.eintragen({}, K), {})
+        self.assertEqual(self.eintragen(beide(), anders("firmware")), beide())
+
+    def test_das_letzte_zaehlt(self):
+        d = self.eintragen(self.eintragen(beide(), K), K, soc=98.0, zelle_v=None, jetzt=SPAETER)
+        self.assertEqual(TE.voll(d, K), {"datum": DATUM_SPAETER, "soc": 98.0, "zelle_v": None, "dauer_s": 21600})
+
+    def test_unbrauchbares_gilt_nicht(self):
+        for falsch in ({"soc": 101.0}, {"soc": None}, {"soc": True}, {"zelle_v": "3.4"}, {"dauer_s": -1}, {"datum": 5}):
+            with self.subTest(**falsch):
+                d = self.eintragen(beide(), K)
+                d["kostal"]["voll"] = {**self.EINTRAG, **falsch}
+                self.assertIsNone(TE.voll(TE.sauber(d), K))
+                self.assertTrue(TE.belegt(TE.sauber(d), K, TE.NETZLADEN))
+        self.assertIsNone(TE.voll(self.eintragen(beide(), K, soc=float("nan")), K))
+
+
 if __name__ == "__main__":
     unittest.main()
