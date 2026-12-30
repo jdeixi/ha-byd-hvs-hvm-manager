@@ -2,9 +2,10 @@
 
   python3 dev/s1/ladesperre_fehlerprobe.py
 
-Stand 28.12. (1.x a2f6ff9): 169 von 177 gefangen, die übrigen acht sind gleichwertig (siehe ``GLEICHWERTIG``).
+Stand 30.12. (1.x 2e3c031): alle gefangen, bis auf die gleichwertigen (siehe ``GLEICHWERTIG``).
 """
 from pathlib import Path
+import os
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -44,9 +45,6 @@ M = [
  ('automatik = w.zustand(r.modus) == AUTOMATIK', 'automatik = w.zustand(r.modus) != "Entladen"'),
  ('entladesperre = self._haelt(w)', 'entladesperre = False'),
  ('soll = an and sperre and automatik and not entladesperre and merker_da', 'soll = an and sperre and automatik and merker_da'),
- ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff or (vorher >= 20 and not belegt)) and (a.id == "halten" or ruhig):'),
- ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and ruhig:'),
- ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff) and (a.id == "halten" or ruhig):'),
  ('if eingriff and w.zustand(r.steuermodus) == e.opt_sperren:', 'if eingriff:'),
  ('if eingriff and w.zustand(r.steuermodus) == e.opt_sperren:', 'if w.zustand(r.steuermodus) == e.opt_sperren:'),
  ('yield Warte(lambda: self._frei(w), 60)\n            elif', 'yield Warte(lambda: self._frei(w), 30)\n            elif'),
@@ -54,8 +52,8 @@ M = [
  ('if eingriff and geloest:\n                yield Aufruf("input_boolean.turn_off", r.merker)', 'if geloest:\n                yield Aufruf("input_boolean.turn_off", r.merker)'),
  ('if sperre:\n                yield Aufruf("input_boolean.turn_off", r.sperre)', 'if True:\n                yield Aufruf("input_boolean.turn_off", r.sperre)'),
  ('{"value": min([100, vorher])}', '{"value": vorher}'),
- ('if eingriff and (geloest or a.id in ("halten", "start")) and', 'if eingriff and geloest and'),
- ('if eingriff and (geloest or a.id in ("halten", "start")) and', 'if eingriff and'),
+ ('if eingriff and war_gesperrt and (geloest or a.id in ("halten", "start")) and', 'if eingriff and geloest and'),
+ ('if eingriff and war_gesperrt and (geloest or a.id in ("halten", "start")) and', 'if eingriff and'),
  ('(t["ende_ziel"].format(v=ganz(vorher)) if vorher >= 10 else "")', '(t["ende_ziel"].format(v=ganz(vorher)) if vorher >= 50 else "")'),
  ('yield self._melde("ende" if geloest else "fehler", "titel_ende", ende)', 'yield self._melde("ende", "titel_ende", ende)'),
  ('if soll and wr_da and (wr != e.opt_sperren or not eingriff):', 'if soll and (wr != e.opt_sperren or not eingriff):'),
@@ -71,9 +69,6 @@ M = [
   'yield Logbuch(tl["log"], tl["geloest"].format(grund=grund), r.halten)'),
  ('if a.id == "laedt":', 'if a.id in ("laedt", "takt"):'),
  # Ende, während geladen oder entladen wird
- ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff or vorher >= 10) and (a.id == "halten" or ruhig):'),
- ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):', 'if not an and (sperre or eingriff or (vorher > 10 and not belegt)) and (a.id == "halten" or ruhig):'),
- ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):', 'if not an and not belegt and (sperre or eingriff or vorher >= 10) and (a.id == "halten" or ruhig):'),
  ('belegt = w.zustand(r.modus) in (LADEN, ENTLADEN)', 'belegt = w.zustand(r.modus) == LADEN'),
  ('belegt = w.zustand(r.modus) in (LADEN, ENTLADEN)', 'belegt = w.zustand(r.modus) == ENTLADEN'),
  ('belegt = w.zustand(r.modus) in (LADEN, ENTLADEN)', 'belegt = not automatik'),
@@ -162,13 +157,6 @@ M = [
  ('Das Laden wird gesperrt, sobald er wieder da ist.', 'Das Laden wird gesperrt, wenn er wieder da ist.'),
  ('The inverter cannot be read right now.', 'The inverter is not readable right now.'),
  # Ergänzt in 1.79.0 (a2f6ff9): Nachzügler am Ende, fehlender Helfer, Entladesperre von Laden & Halten, gleich sichern (1.x B-251)
- ('or nachzuegler\n', '\n'),
- ('nachzuegler = (not an and sperre and a.id in', 'nachzuegler = (not an and a.id in'),
- ('nachzuegler = (not an and sperre and a.id in', 'nachzuegler = (sperre and a.id in'),
- ('a.id in ("halten", "start") and wr == e.opt_sperren and w.zustand(r.merker) != "on")', 'wr == e.opt_sperren and w.zustand(r.merker) != "on")'),
- ('a.id in ("halten", "start") and wr == e.opt_sperren and w.zustand(r.merker) != "on")', 'a.id == "halten" and wr == e.opt_sperren and w.zustand(r.merker) != "on")'),
- ('a.id in ("halten", "start") and wr == e.opt_sperren and w.zustand(r.merker) != "on")', 'a.id == "start" and wr == e.opt_sperren and w.zustand(r.merker) != "on")'),
- ('a.id in ("halten", "start") and wr == e.opt_sperren and w.zustand(r.merker) != "on")', 'a.id in ("halten", "start") and w.zustand(r.merker) != "on")'),
  ('            if nachzuegler:\n                yield Aufruf("input_boolean.turn_on", r.merker)\n', ''),
  ('            if nachzuegler:\n', '            if eingriff:\n'),
  ('merker_da = w.zustand(r.merker) in ("on", "off")', 'merker_da = True'),
@@ -189,11 +177,11 @@ M = [
  ('if an and not sperre and not eingriff and not entladesperre and a.id', 'if an and not sperre and not eingriff and a.id'),
  ('if w.zustand(r.modus) not in (LADEN, ENTLADEN):', 'if False:'),
  ('if w.zustand(r.modus) not in (LADEN, ENTLADEN):', 'if w.zustand(r.modus) != ENTLADEN:'),
- ('if sperre or zurueck or (eingriff and geloest):', 'if True:'),
- ('if sperre or zurueck or (eingriff and geloest):', 'if zurueck or (eingriff and geloest):'),
- ('if sperre or zurueck or (eingriff and geloest):', 'if sperre or (eingriff and geloest):'),
- ('if sperre or zurueck or (eingriff and geloest):', 'if sperre or zurueck:'),
- ('if sperre or zurueck or (eingriff and geloest):', 'if sperre or zurueck or eingriff:'),
+ ('if sperre or zurueck or ziel_alt >= 10 or (eingriff and geloest):', 'if True:'),
+ ('if sperre or zurueck or ziel_alt >= 10 or (eingriff and geloest):', 'if zurueck or (eingriff and geloest):'),
+ ('if sperre or zurueck or ziel_alt >= 10 or (eingriff and geloest):', 'if sperre or (eingriff and geloest):'),
+ ('if sperre or zurueck or ziel_alt >= 10 or (eingriff and geloest):', 'if sperre or zurueck:'),
+ ('if sperre or zurueck or ziel_alt >= 10 or (eingriff and geloest):', 'if sperre or zurueck or eingriff:'),
  ('                if a.id != "takt":\n                    yield SICHERN\n', ''),
  ('                if a.id != "takt":\n                    yield SICHERN\n', '                yield SICHERN\n'),
  ('if a.id == "takt" and not eingriff and (ok or w.zustand(r.steuermodus) in NICHT_DA):', 'if False:'),
@@ -203,6 +191,66 @@ M = [
  ('if a.id == "takt" and not eingriff and (ok or w.zustand(r.steuermodus) in NICHT_DA):', 'if a.id == "takt" and not eingriff and ok:'),
  ('if a.id == "takt" and not eingriff and (ok or w.zustand(r.steuermodus) in NICHT_DA):', 'if a.id == "takt" and not eingriff and w.zustand(r.steuermodus) in NICHT_DA:'),
  ('                yield Aufruf("input_boolean.turn_off", r.merker)\n                yield SICHERN\n                grund', '                yield Aufruf("input_boolean.turn_off", r.merker)\n                grund'),
+ # 1.x 1.79.5: Schalter und Ziel gleich beim Ende zurück, Merker vorher an (B-244, B-245, B-286)
+ ('aufraeumen = sperre or eingriff or ziel_alt >= 10 or', 'aufraeumen = eingriff or ziel_alt >= 10 or'),
+ ('aufraeumen = sperre or eingriff or ziel_alt >= 10 or', 'aufraeumen = sperre or ziel_alt >= 10 or'),
+ ('aufraeumen = sperre or eingriff or ziel_alt >= 10 or', 'aufraeumen = sperre or eingriff or'),
+ ('or (vorher >= 10 and not belegt)', ''),
+ ('or (vorher >= 10 and not belegt)', 'or vorher >= 10'),
+ ('or (vorher >= 10 and not belegt)', 'or (vorher > 10 and not belegt)'),
+ ('or (vorher >= 10 and not belegt)', 'or (vorher >= 20 and not belegt)'),
+ ('if not an and aufraeumen and ((a.id', 'if not an and not belegt and aufraeumen and ((a.id'),
+ ('if not an and aufraeumen and ((a.id == "halten" and not neu) or ruhig):', 'if not an and aufraeumen and ruhig:'),
+ ('if not an and aufraeumen and ((a.id == "halten" and not neu) or ruhig):', 'if not an and aufraeumen and (a.id == "halten" and not neu):'),
+ ('if not an and aufraeumen and ((a.id == "halten" and not neu) or ruhig):', 'if not an and aufraeumen and (a.id == "halten" or ruhig):'),
+ ('if not an and aufraeumen and ((a.id == "halten" and not neu) or ruhig):', 'if not an and aufraeumen:'),
+ ('zu_ende = a.id == "halten" and a.alt == "on" and', 'zu_ende = a.id == "halten" and'),
+ ('zu_ende = a.id == "halten" and a.alt == "on" and', 'zu_ende = a.alt == "on" and'),
+ ('and a.alt == "on" and w.zustand(r.halten) == "off"', 'and a.alt == "on"'),
+ ('and a.alt == "on" and w.zustand(r.halten) == "off"', 'and a.alt == "on" and w.zustand(r.halten) != "on"'),
+ ('sperre_alt = zu_ende and w.zustand(r.sperre) == "on"', 'sperre_alt = False'),
+ ('sperre_alt = zu_ende and w.zustand(r.sperre) == "on"', 'sperre_alt = w.zustand(r.sperre) == "on"'),
+ ('sperre_alt = zu_ende and w.zustand(r.sperre) == "on"', 'sperre_alt = zu_ende'),
+ ('gesperrt_vorher = not zu_ende or w.zustand(r.merker) == "on"', 'gesperrt_vorher = True'),
+ ('gesperrt_vorher = not zu_ende or w.zustand(r.merker) == "on"', 'gesperrt_vorher = not zu_ende'),
+ ('gesperrt_vorher = not zu_ende or w.zustand(r.merker) == "on"', 'gesperrt_vorher = w.zustand(r.merker) == "on"'),
+ ('if zu_ende and w.zustand(r.modus) not in (LADEN, ENTLADEN) else 0', 'if zu_ende else 0'),
+ ('if zu_ende and w.zustand(r.modus) not in (LADEN, ENTLADEN) else 0', 'if zu_ende and w.zustand(r.modus) != LADEN else 0'),
+ ('if zu_ende and w.zustand(r.modus) not in (LADEN, ENTLADEN) else 0', 'if zu_ende and w.zustand(r.modus) != ENTLADEN else 0'),
+ ('if zu_ende and w.zustand(r.modus) not in (LADEN, ENTLADEN) else 0', 'if w.zustand(r.modus) not in (LADEN, ENTLADEN) else 0'),
+ ('            if w.zustand(r.merker) == "off":\n                yield Aufruf("input_boolean.turn_on", r.merker)\n', ''),
+ ('            if w.zustand(r.merker) == "off":\n', '            if True:\n'),
+ ('            if w.zustand(r.merker) == "off":\n', '            if w.zustand(r.merker) != "on":\n'),
+ ('        if ziel_alt >= 10:\n', '        if ziel_alt >= 9:\n'),
+ ('        if ziel_alt >= 10:\n', '        if ziel_alt > 80:\n'),
+ ('{"value": min([100, ziel_alt])}', '{"value": ziel_alt}'),
+ ('if not sperre_alt and not gesperrt_vorher:', 'if True:'),
+ ('if not sperre_alt and not gesperrt_vorher:', 'if not sperre_alt:'),
+ ('if not sperre_alt and not gesperrt_vorher:', 'if not gesperrt_vorher:'),
+ ('if not sperre_alt and not gesperrt_vorher:', 'if False:'),
+ ('neu = a.id == "halten" and a.neu is not None and (', 'neu = a.neu is not None and ('),
+ ('neu = a.id == "halten" and a.neu is not None and (', 'neu = a.id == "halten" and ('),
+ ('and (sperre or (vorher >= 10 and self._seither(w, a)))', 'and sperre'),
+ ('and (sperre or (vorher >= 10 and self._seither(w, a)))', 'and (vorher >= 10 and self._seither(w, a))'),
+ ('and (sperre or (vorher >= 10 and self._seither(w, a)))', 'and (sperre or vorher >= 10)'),
+ ('and (sperre or (vorher >= 10 and self._seither(w, a)))', 'and (sperre or self._seither(w, a))'),
+ ('seit > a.daten', 'seit >= a.daten'),
+ ('nachzuegler = not an and sperre and ruhig and', 'nachzuegler = sperre and ruhig and'),
+ ('nachzuegler = not an and sperre and ruhig and', 'nachzuegler = not an and ruhig and'),
+ ('nachzuegler = not an and sperre and ruhig and', 'nachzuegler = not an and sperre and'),
+ ('ruhig and wr == e.opt_sperren and w.zustand(r.merker) != "on"', 'ruhig and w.zustand(r.merker) != "on"'),
+ ('ruhig and wr == e.opt_sperren and w.zustand(r.merker) != "on"', 'ruhig and wr == e.opt_sperren'),
+ ('== "on" or nachzuegler or (sperre_alt', '== "on" or (sperre_alt'),
+ ('or nachzuegler or (sperre_alt and wr == e.opt_sperren)', 'or nachzuegler'),
+ ('or nachzuegler or (sperre_alt and wr == e.opt_sperren)', 'or nachzuegler or sperre_alt'),
+ ('if sperre or zurueck or ziel_alt >= 10 or (eingriff and geloest):', 'if sperre or zurueck or (eingriff and geloest):'),
+ ('war_gesperrt = gesperrt_vorher or wr == e.opt_sperren', 'war_gesperrt = gesperrt_vorher'),
+ ('war_gesperrt = gesperrt_vorher or wr == e.opt_sperren', 'war_gesperrt = wr == e.opt_sperren'),
+ ('war_gesperrt = gesperrt_vorher or wr == e.opt_sperren', 'war_gesperrt = True'),
+ ('                zurueck = zurueck or ziel_alt >= 10\n', ''),
+ ('ziel_alt if zahl(w.zustand(r.ziel), 0) == min([100, ziel_alt]) else 0', 'ziel_alt'),
+ ('ziel_alt if zahl(w.zustand(r.ziel), 0) == min([100, ziel_alt]) else 0', '0'),
+ ('ziel_alt if zahl(w.zustand(r.ziel), 0) == min([100, ziel_alt]) else 0', 'ziel_alt if zahl(w.zustand(r.ziel), 0) == ziel_alt else 0'),
 ]
 
 # „geloest“ zählt nur, wenn eingegriffen wurde – ohne Eingriff ist es egal, ob „not eingriff or …“ davorsteht
@@ -211,17 +259,23 @@ M = [
 # - „zurueck“ statt „belegt“: liest den Akku-Modus seit 1.79.0 vor dem Warten, dazwischen liegt nur das Ausschalten des Schalters
 # - „not wr_da“ vor dem Warten: Ist der Steuermodus lesbar (auch leer), ist die Bedingung sofort erfüllt
 GLEICHWERTIG = {
+ # „neu“ zählt nur zusammen mit dem Auslöser „halten“
+ ('neu = a.id == "halten" and a.neu is not None and (', 'neu = a.neu is not None and ('),
  # Unterschied nur beim Auslöser „laedt“, und der braucht einen lesbaren Steuermodus
  ('if an and eingriff and not soll and wr_da:', 'if an and eingriff and not soll:'),
  ('geloest = not eingriff or self._frei(w)', 'geloest = self._frei(w)'),
  ('zurueck = vorher >= 10 and w.zustand(r.modus) not in (LADEN, ENTLADEN)', 'zurueck = vorher >= 10 and not belegt'),
+ # „belegt“ spart nur den leeren Durchlauf (siehe oben)
+ ('or (vorher >= 10 and not belegt)', 'or vorher >= 10'),
  ('if geloest and vorher >= 10 and not zurueck:', 'if geloest and vorher >= 10 and belegt:'),
  ('if eingriff and not wr_da:\n                yield Warte', 'if eingriff:\n                yield Warte'),
- ('if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):',
-  'if not an and (sperre or eingriff or vorher >= 10) and (a.id == "halten" or ruhig):'),
  ('belegt = w.zustand(r.modus) in (LADEN, ENTLADEN)', 'belegt = w.zustand(r.modus) == LADEN'),
  ('belegt = w.zustand(r.modus) in (LADEN, ENTLADEN)', 'belegt = w.zustand(r.modus) == ENTLADEN'),
 }
 
 if __name__ == "__main__":
+    teil = os.environ.get("FP_TEIL")
+    if teil:
+        k, n = (int(x) for x in teil.split("/"))
+        M = M[k::n]
     sys.exit(0 if probe("ladesperre_kern.py", "ladesperre_s1.py", M, GLEICHWERTIG) else 1)

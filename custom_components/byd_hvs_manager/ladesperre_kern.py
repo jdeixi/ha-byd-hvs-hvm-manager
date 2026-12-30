@@ -1,7 +1,7 @@
 """Ladesperre beim Halten ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_ladesperre(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``a2f6ff9``
-(Paket 1.79.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+Übertragen aus dem Blueprint ``fronius_akku_ladesperre(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``2e3c031``
+(Paket 1.79.5). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Ergänzt Laden & Halten: Solange es läuft und der Schalter „Ladesperre“ an ist, steht der Speicher-Steuermodus auf
@@ -18,6 +18,11 @@ Kommt ein hängender Befehl genau am Ende doch noch an (``nachzuegler``), wird a
 wird nicht gesperrt, sondern gemeldet. Beginn und Ende werden gleich gesichert (B-251): Home Assistant merkt sich Helfer sonst nur alle
 15 Minuten, und nach einem Absturz bliebe „Laden sperren“ stehen.
 
+**Ab 1.79.5 (B-244, B-245, B-286): Schalter und Ziel gehen gleich beim Ende zurück,** nicht erst nach den 15 s. Sonst erbte sie ein
+neues Halten, das in dieser Zeit beginnt. Der Merker geht vorher an und bleibt bis zum Lösen, das wie bisher nach 15 s kommt: Startet
+Home Assistant dazwischen neu, weiß der Takt, dass es unsere Sperre ist. Hat in den 15 s schon wieder jemand Ladesperre oder „Ziel
+vorher“ gesetzt (``neu``), gehören die Werte dem neuen Lauf. Einen Nachzügler erkennt jetzt auch der 5-Minuten-Takt.
+
 **Wie Home Assistant (mode: queued, max 10):** Der Blueprint hat keine Bedingung und keine obersten Variablen, die vom
 Zustand abhängen – alles wird im Lauf gelesen (nach der Pause von 15 s bei „halten“, „sperre“, „modus“).
 """
@@ -25,7 +30,7 @@ Zustand abhängen – alles wird im Lauf gelesen (nach der Pause von 15 s bei �
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from .ablauf import (
@@ -65,6 +70,7 @@ TEXTE = {
         "ende_gleich": "Laden & Halten ist beendet, die Ladesperre ist gelöst. Der Ziel-Ladestand steht gleich wieder auf {v} %.",
         "ende_laden": "lädt der Akku aus dem Netz",
         "ende_entladen": "entlädt der Akku",
+        "ziel_wieder": "Ziel-Ladestand wieder {v} %",
         "nachgeholt": "Ziel-Ladestand wieder {v} % (Laden & Halten war schon beendet)",
         "ende_nicht": "Laden & Halten ist beendet, aber der Steuermodus steht noch auf „{ist}“ – der Akku lädt NICHT. "
                       "Wechselrichter bzw. fronius_modbus prüfen; neuer Versuch alle 5 Minuten.",
@@ -99,6 +105,7 @@ TEXTE = {
                        "{v} %.",
         "ende_laden": "charging from the grid",
         "ende_entladen": "discharging",
+        "ziel_wieder": "target state of charge back to {v} %",
         "nachgeholt": "target state of charge back to {v} % (charge & hold had already ended)",
         "ende_nicht": "Charge & hold has ended, but the control mode is still “{ist}” – the battery is NOT charging. Check "
                       "the inverter or fronius_modbus; retrying every 5 minutes.",
@@ -184,8 +191,9 @@ class Ladesperre:
         return (w.zustand(r.merker) == "on" and w.zustand(r.steuermodus) == e.opt_sperren
                 and (0 - p if e.vorzeichen == "discharge" else p) > 150)
 
-    def schnappschuss(self, w: Welt, a: Ausloeser) -> Ausloeser | None:  # noqa: ARG002 – keine Bedingung
-        return a
+    def schnappschuss(self, w: Welt, a: Ausloeser) -> Ausloeser | None:
+        """Keine Bedingung; bei „halten“ merken, seit wann der neue Zustand steht (``trigger.to_state.last_changed``)."""
+        return replace(a, daten=w.geaendert(self.r.halten)) if a.id == "halten" and a.neu is not None else a
 
     # ---- Ablauf -----------------------------------------------------------------------------------------------------
 
@@ -207,6 +215,11 @@ class Ladesperre:
         """Laden & Halten hält über die Entladesperre (eigener Merker): Dann gehört ihm der Steuermodus."""
         return self.r.halten_merker not in ("", None) and w.zustand(self.r.halten_merker) == "on"
 
+    def _seither(self, w: Welt, a: Ausloeser) -> bool:
+        """„Ziel vorher“ ist erst nach diesem Wechsel von „Laden & Halten“ gesetzt worden."""
+        seit = w.geaendert(self.r.ziel_vorher)
+        return seit is not None and a.daten is not None and seit > a.daten
+
     def _zuletzt(self, w: Welt) -> bool:
         """Der Schalter „Ladesperre“ wurde nicht vor „Laden & Halten“ geschaltet."""
         halten, sperre = w.geaendert(self.r.halten), w.geaendert(self.r.sperre)
@@ -214,6 +227,20 @@ class Ladesperre:
 
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901, PLR0912 – folgt dem Blueprint
         r, e, tl = self.r, self.e, self.tl
+        # ---------- Laden & Halten ist eben zu Ende: Schalter und Ziel gleich zurück, der Merker geht vorher an ----------
+        zu_ende = a.id == "halten" and a.alt == "on" and w.zustand(r.halten) == "off"
+        sperre_alt = zu_ende and w.zustand(r.sperre) == "on"
+        gesperrt_vorher = not zu_ende or w.zustand(r.merker) == "on"
+        ziel_alt = zahl(w.zustand(r.ziel_vorher), 0) if zu_ende and w.zustand(r.modus) not in (LADEN, ENTLADEN) else 0
+        if sperre_alt:
+            if w.zustand(r.merker) == "off":
+                yield Aufruf("input_boolean.turn_on", r.merker)
+            yield Aufruf("input_boolean.turn_off", r.sperre)
+        if ziel_alt >= 10:
+            yield Aufruf("input_number.set_value", r.ziel, {"value": min([100, ziel_alt])}, weiter=True)
+            yield Aufruf("input_number.set_value", r.ziel_vorher, {"value": 0})
+            if not sperre_alt and not gesperrt_vorher:  # ohne Sperre kommt am Ende keine Meldung
+                yield Logbuch(tl["log"], tl["ziel_wieder"].format(v=ganz(ziel_alt)), r.sperre)
         if a.id in ("halten", "sperre", "modus"):
             yield Pause(15)
         an = w.zustand(r.halten) == "on"
@@ -221,23 +248,29 @@ class Ladesperre:
         automatik = w.zustand(r.modus) == AUTOMATIK
         wr = w.zustand(r.steuermodus)
         wr_da = wr not in NICHT_DA
-        # Merker aus, weil alle Versuche gescheitert waren, und der hängende Befehl kam genau am Ende doch noch an: Das ist unsere Sperre
-        nachzuegler = (not an and sperre and a.id in ("halten", "start") and wr == e.opt_sperren and w.zustand(r.merker) != "on")
-        eingriff = w.zustand(r.merker) == "on" or nachzuegler
+        vorher = zahl(w.zustand(r.ziel_vorher), 0)
+        ruhig = self._ruhig(w)
+        # In den 15 s nach dem Ende hat schon wieder jemand Ladesperre oder „Ziel vorher“ gesetzt: Da beginnt ein neuer Lauf, und die Werte
+        # gehören ihm. Kommt er doch nicht zustande, räumt der 5-Minuten-Takt auf.
+        neu = a.id == "halten" and a.neu is not None and (sperre or (vorher >= 10 and self._seither(w, a)))
+        # Schalter noch an, obwohl Laden & Halten längst aus ist, Merker aus, und es ist gesperrt: Alle Versuche waren gescheitert, und der
+        # hängende Befehl kam doch noch an. Das ist unsere Sperre
+        nachzuegler = not an and sperre and ruhig and wr == e.opt_sperren and w.zustand(r.merker) != "on"
+        # „sperre_alt“ mit gesperrt: Der Merker fehlt (Helfer gelöscht), gelöst wird trotzdem
+        eingriff = w.zustand(r.merker) == "on" or nachzuegler or (sperre_alt and wr == e.opt_sperren)
         entladesperre = self._haelt(w)
         # Ohne Merker (Helfer gelöscht oder umbenannt) wüsste niemand, dass gesperrt ist: dann nicht sperren, sondern melden
         merker_da = w.zustand(r.merker) in ("on", "off")
         soll = an and sperre and automatik and not entladesperre and merker_da
-        vorher = zahl(w.zustand(r.ziel_vorher), 0)
         # Solange aus dem Netz geladen (Vollladen: 100 %) oder entladen wird, gehört das Ziel diesem Modus: das alte bleibt
         # gemerkt und kommt 15 s nach dem Moduswechsel oder im 5-Minuten-Takt (1.61.4, 1.61.5). Sonst hörte das Laden beim
         # alten Ziel auf, und „Entladen“ endete sofort, wenn der Ladestand nicht darüber liegt.
         belegt = w.zustand(r.modus) in (LADEN, ENTLADEN)
         ziel = zahl(w.zustand(r.ziel), 0)
-        ruhig = self._ruhig(w)
 
         # ---------- Laden & Halten ist aus (gleich warum): Schalter aus, Ziel zurück (nicht, solange belegt), Sperre lösen ----------
-        if not an and (sperre or eingriff or (vorher >= 10 and not belegt)) and (a.id == "halten" or ruhig):
+        aufraeumen = sperre or eingriff or ziel_alt >= 10 or (vorher >= 10 and not belegt)
+        if not an and aufraeumen and ((a.id == "halten" and not neu) or ruhig):
             if nachzuegler:
                 yield Aufruf("input_boolean.turn_on", r.merker)
             # Schalter und Ziel zuerst, ohne zu warten: Startet jemand Laden & Halten in der Zwischenzeit neu, gehören sie schon
@@ -262,11 +295,16 @@ class Ladesperre:
             geloest = not eingriff or self._frei(w)
             if eingriff and geloest:
                 yield Aufruf("input_boolean.turn_off", r.merker)
-            if sperre or zurueck or (eingriff and geloest):  # auch das Ende sichern, sonst sperrte es nach einem Absturz wieder
+            if sperre or zurueck or ziel_alt >= 10 or (eingriff and geloest):  # auch das Ende sichern, sonst sperrte es nach einem Absturz wieder
                 yield SICHERN
             # melden nur, wenn wirklich gesperrt war: beim Ende einmal, misslungenes Lösen beim ersten Mal. Läuft Laden & Halten
-            # schon wieder, meldet der neue Lauf
-            if eingriff and (geloest or a.id in ("halten", "start")) and w.zustand(r.halten) != "on":
+            # schon wieder, meldet der neue Lauf. ``gesperrt_vorher``: der Merker stand schon vor dem Ende
+            war_gesperrt = gesperrt_vorher or wr == e.opt_sperren
+            if eingriff and war_gesperrt and (geloest or a.id in ("halten", "start")) and w.zustand(r.halten) != "on":
+                # das gleich beim Ende zurückgestellte Ziel nur nennen, wenn seither niemand ein anderes gewählt hat
+                zurueck = zurueck or ziel_alt >= 10
+                vorher = max([vorher, ziel_alt if zahl(w.zustand(r.ziel), 0) == min([100, ziel_alt]) else 0])
+
                 def ende(t: Any) -> str:
                     if geloest and vorher >= 10 and not zurueck:
                         if w.zustand(r.modus) not in (LADEN, ENTLADEN):
