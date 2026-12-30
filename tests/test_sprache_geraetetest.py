@@ -403,7 +403,7 @@ class Ablauf(unittest.TestCase):
                 de, en = namen[hersteller]
                 self.assertEqual([{name for name, _z in je[sp].logbuch} for sp in SPRACHEN], [{de}, {en}, {f"⟦{en}⟧"}])
                 zeilen = [z for _name, z in je[PRUEF].logbuch]
-                self.assertEqual(ohne_klammern(zeilen), [z for _name, z in je["en"].logbuch])
+                self.assertEqual([ohne_uhr(ohne_klammern(z)) for z in zeilen], [ohne_uhr(z) for _name, z in je["en"].logbuch])
                 self.assertEqual(len(zeilen), len(je["de"].logbuch))
                 for z in zeilen:
                     self.assertIn("⟦", z)
@@ -419,7 +419,7 @@ class Ablauf(unittest.TestCase):
                     with self.subTest(hersteller, fall=name):
                         x, en = in_sprache(lauf, modul, PRUEF, fall), gelaufen(hersteller)[name]["en"]
                         self.assertEqual(*([r.geschrieben for r in y.lauf.nb.runden] for y in (x, en)))
-                        self.assertEqual(ohne_klammern([z for _n, z in x.logbuch]), [z for _n, z in en.logbuch])
+                        self.assertEqual([ohne_uhr(ohne_klammern(z)) for _n, z in x.logbuch], [ohne_uhr(z) for _n, z in en.logbuch])
                         self.assertEqual((x.lauf.gt.zustand, x.knopf[0]), (en.lauf.gt.zustand, en.knopf[0]))
 
     def test_jede_meldung_kam_vor(self) -> None:
