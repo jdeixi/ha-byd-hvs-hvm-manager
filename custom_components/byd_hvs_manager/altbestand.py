@@ -59,6 +59,14 @@ def art(pfad: str | None) -> str | None:
     return next((a for a, namen in BLUEPRINTS.items() if name in namen), None)
 
 
+def _automationen(hass: HomeAssistant) -> list[Any]:
+    """Alle geladenen Automationen, nur zum Lesen. Die einzige Stelle, die dafür in ``hass.data`` von Home Assistant sieht.
+
+    Welche Automation welchen Blueprint nutzt, sagt HA öffentlich (``automations_with_blueprint``), ihre **Eingaben** aber
+    nicht. Ohne sie ließen sich die Einstellungen von 1.x nicht vorschlagen. Fehlt die Komponente, ist die Liste leer."""
+    return list(getattr(hass.data.get("automation"), "entities", None) or [])  # EntityComponent (DATA_COMPONENT)
+
+
 def _eingaben(ent: Any) -> dict[str, Any]:
     """Die Eingaben einer Blueprint-Automation, wie sie in ihrer Konfiguration stehen (ohne die Vorgaben des Blueprints).
 
@@ -83,8 +91,7 @@ def warn_automationen(hass: HomeAssistant) -> dict[str, list[tuple[str, dict[str
 
     Erkannt über ``referenced_blueprint`` (dasselbe liefert das öffentliche ``blueprint_in_automation``)."""
     gefunden: dict[str, list[tuple[str, dict[str, Any]]]] = {ZELL: [], FRUEH: []}
-    komponente = hass.data.get("automation")  # EntityComponent der Automationen (DATA_COMPONENT, in beiden Fassungen)
-    for ent in list(getattr(komponente, "entities", None) or []):
+    for ent in _automationen(hass):
         if a := art(getattr(ent, "referenced_blueprint", None)):
             gefunden[a].append((ent.entity_id, _eingaben(ent)))
     return gefunden
@@ -187,8 +194,7 @@ STEUER_BLUEPRINTS = ("fronius_akku_steuerung.yaml", "fronius_akku_steuerung_en.y
 @callback
 def steuer_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Akku-Steuerung“ von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in STEUER_BLUEPRINTS]
 
 
@@ -267,8 +273,7 @@ HALTEN_BLUEPRINTS = ("fronius_akku_laden_halten.yaml", "fronius_akku_laden_halte
 @callback
 def halten_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Laden & Halten“ von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in HALTEN_BLUEPRINTS]
 
 
@@ -318,8 +323,7 @@ LADESPERRE_BLUEPRINTS = ("fronius_akku_ladesperre.yaml", "fronius_akku_ladesperr
 @callback
 def ladesperre_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Ladesperre“ von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in LADESPERRE_BLUEPRINTS]
 
 
@@ -360,8 +364,7 @@ LADE_BREMSE_BLUEPRINTS = ("fronius_akku_lade_bremse.yaml", "fronius_akku_lade_br
 @callback
 def lade_bremse_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Lade-Bremse“ von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in LADE_BREMSE_BLUEPRINTS]
 
 
@@ -451,8 +454,7 @@ ENTLADE_BREMSE_BLUEPRINTS = ("fronius_akku_entlade_bremse.yaml", "fronius_akku_e
 @callback
 def entlade_bremse_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Entlade-Bremse“ von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in ENTLADE_BREMSE_BLUEPRINTS]
 
 
@@ -511,8 +513,7 @@ VOLLLADEN_BLUEPRINTS = ("fronius_akku_vollladen.yaml", "fronius_akku_vollladen_e
 @callback
 def vollladen_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Vollladen“ von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in VOLLLADEN_BLUEPRINTS]
 
 
@@ -561,7 +562,7 @@ def vollladen_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
     # des Wechselrichters nimmt. Heißt er hier anders, las sie nichts: Dann bleibt es bei dem der Steuerung. Sind ihre
     # Eingaben nicht lesbar, bleibt alles leer: Sonst verdeckte der eine Wert, was beim Umzug gemerkt wurde (vorgaben)
     if "vl_soc" not in optionen and hass.states.get(STEUER_ROLLEN["st_soc"][1]) is not None and any(
-            ent.entity_id == liste[0][0] and _lesbar(ent) for ent in hass.data["automation"].entities):
+            ent.entity_id == liste[0][0] and _lesbar(ent) for ent in _automationen(hass)):
         optionen["vl_soc"] = STEUER_ROLLEN["st_soc"][1]
     return optionen
 
@@ -575,8 +576,7 @@ SANFT_BLUEPRINTS = ("fronius_akku_netzladen_sanft.yaml", "fronius_akku_netzladen
 @callback
 def sanft_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Sanftes Netzladen“ von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in SANFT_BLUEPRINTS]
 
 
@@ -636,8 +636,7 @@ ZEITPLAN_BLUEPRINTS = ("fronius_akku_zeitplan.yaml", "fronius_akku_zeitplan_en.y
 @callback
 def zeitplan_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Zeitplan“ von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in ZEITPLAN_BLUEPRINTS]
 
 
@@ -694,8 +693,7 @@ NETZZIEL_BLUEPRINTS = ("fronius_akku_netzziel.yaml", "fronius_akku_netzziel_en.y
 @callback
 def netzziel_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Netzziel“ von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in NETZZIEL_BLUEPRINTS]
 
 
@@ -752,8 +750,7 @@ LASTSPITZEN_BLUEPRINTS = ("fronius_akku_lastspitzen.yaml", "fronius_akku_lastspi
 @callback
 def lastspitzen_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Lastspitzen“ von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in LASTSPITZEN_BLUEPRINTS]
 
 
@@ -804,8 +801,7 @@ RESERVE_BLUEPRINTS = ("akku_reserve_nachfuehren.yaml", "akku_reserve_nachfuehren
 @callback
 def reserve_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Reserve nachführen“ von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in RESERVE_BLUEPRINTS]
 
 
@@ -865,8 +861,7 @@ WINTER_BLUEPRINTS = ("fronius_akku_winter_schonung.yaml", "fronius_akku_winter_s
 @callback
 def winter_automationen(hass: HomeAssistant) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus dem Blueprint „Winter-Schonung“ von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in WINTER_BLUEPRINTS]
 
 
@@ -926,8 +921,7 @@ AUSGLEICH_BLUEPRINTS = ("fronius_akku_ausgleich.yaml", "fronius_akku_ausgleich_e
 @callback
 def _bp_automationen(hass: HomeAssistant, namen: tuple[str, ...]) -> list[tuple[str, dict[str, Any]]]:
     """[(entity_id, Eingaben)] aller geladenen Automationen aus einem Blueprint von 1.x."""
-    komponente = hass.data.get("automation")
-    return [(ent.entity_id, _eingaben(ent)) for ent in list(getattr(komponente, "entities", None) or [])
+    return [(ent.entity_id, _eingaben(ent)) for ent in _automationen(hass)
             if PurePosixPath(str(getattr(ent, "referenced_blueprint", None) or "")).name in namen]
 
 
@@ -1316,8 +1310,7 @@ def aufraeum_daten(hass: HomeAssistant, options: dict[str, Any], gemerkt: Any,
     funktionen: list[Any] = []
     try:
         from homeassistant.components.automation import automations_with_entity, blueprint_in_automation  # noqa: PLC0415
-        komponente = hass.data.get("automation")
-        ents = {ent.entity_id: ent for ent in list(getattr(komponente, "entities", None) or [])}
+        ents = {ent.entity_id: ent for ent in _automationen(hass)}
     except Exception:  # noqa: BLE001
         _LOGGER.warning("Aufräum-Liste: Automationen nicht lesbar", exc_info=True)
         ents = None
