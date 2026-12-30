@@ -63,6 +63,7 @@
           "winter": "Winter-Schonung (schwache Zelle nicht lange fast leer liegen lassen)",
           "kalibrierhilfe": "Kalibrierhilfe (Ladestand des BMS genauer machen)",
           "ausgleich": "Ausgleichs-Halten (Zellen über Nacht angleichen)",
+          "meldungen": "Meldungen (eigenes Ziel je Funktion)",
           "knoepfe": "Knöpfe in Meldungen (am Handy beenden oder aussetzen)",
           "wochenbericht": "Wochenbericht (einmal pro Woche: Eingriffe, Kalibrierungen, Netzladen)",
           "wechselrichter": "Wechselrichter (Fronius; andere Hersteller – Test)",
@@ -161,7 +162,7 @@
           "steuerung_ziel": "Meldung an"
         },
         "data_description": {
-          "steuerung_ziel": "Meldet das Ende (Ziel oder Höchstdauer), Korrekturen, Fehler und zurückgenommene Änderungen anderer Benutzer. Fehlt das Handy, kommt die Meldung in Home Assistant."
+          "steuerung_ziel": "Meldet das Ende (Ziel oder Höchstdauer), Korrekturen, Fehler und zurückgenommene Änderungen anderer Benutzer. Fehlt das Handy, kommt die Meldung in Home Assistant. Alle anderen Funktionen melden auch dorthin, außer du wählst im Menü „Meldungen“ etwas Eigenes."
         },
         "sections": {
           "wechselrichter": {
@@ -872,6 +873,20 @@
               "ag_kal": "Nach einer Kalibrierung zählen ältere Ziele nicht mehr. Leer = der Sensor „BMS letzte Kalibrierung“ dieser Integration."
             }
           }
+        }
+      },
+      "meldungen": {
+        "title": "Meldungen",
+        "description": "Ohne eigene Wahl meldet jede Funktion dorthin, wohin auch die Akku-Steuerung meldet. Hier schickst du einzelne woandershin, zum Beispiel den Wochenbericht nur nach Home Assistant und das Vollladen aufs Handy.\n\nWas hier fehlt, schickt keine Meldungen. Zellwarnung und Frühwarnung haben ihr Ziel im eigenen Dialog.\n\n**Nur beim Umzug von 1.x:** Melden die alten Automationen woandershin, steht das hier schon. Es gilt erst, wenn du speicherst.",
+        "data": {
+          "meldeziel_halten": "Laden & Halten",
+          "meldeziel_ladesperre": "Ladesperre",
+          "meldeziel_vollladen": "Vollladen",
+          "meldeziel_reserve": "Reserve nachführen",
+          "meldeziel_kalib": "Kalibrierhilfe",
+          "meldeziel_lade_grenze": "Lade-Grenze",
+          "meldeziel_netzziel": "Netzziel",
+          "meldeziel_woche": "Wochenbericht"
         }
       },
       "knoepfe": {
@@ -1722,6 +1737,12 @@
     },
     "warn_ziel": {
       "options": {
+        "seitenleiste": "Meldung in Home Assistant"
+      }
+    },
+    "meldeziel": {
+      "options": {
+        "wie_steuerung": "Wie die Akku-Steuerung",
         "seitenleiste": "Meldung in Home Assistant"
       }
     },

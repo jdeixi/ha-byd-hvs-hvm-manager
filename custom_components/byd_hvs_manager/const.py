@@ -127,6 +127,14 @@ WARN_ZAHLEN = {
 # und schreiben dieselben); welche, steht in den Optionen (Vorgabe: die Namen aus der Helfer-Datei von 1.x).
 CONF_STEUER_STUFE = "steuerung_stufe"
 CONF_STEUER_ZIEL = "steuerung_ziel"  # wie CONF_WARN_ZIEL
+# Eigenes Ziel je Funktion, die Meldungen schickt (Z-114, Menü „Meldungen“): Funktion (wie in altbestand) → Option. Nichts oder
+# MELDEZIEL_GLEICH: dorthin, wohin auch die Akku-Steuerung meldet (bis 2.0.0b25 die einzige Möglichkeit)
+MELDEZIELE = {
+    "halten": "meldeziel_halten", "ladesperre": "meldeziel_ladesperre", "vollladen": "meldeziel_vollladen",
+    "reserve": "meldeziel_reserve", "kalib": "meldeziel_kalib", "lade_grenze": "meldeziel_lade_grenze",
+    "netzziel": "meldeziel_netzziel", "woche": "meldeziel_woche",
+}
+MELDEZIEL_GLEICH = "wie_steuerung"
 CONF_STEUER_ERLAUBT = "steuerung_erlaubt"  # Benutzer-IDs, durch Komma getrennt; leer = keine Sperre
 CONF_STEUER_SKRIPT = "steuerung_skript"  # script.<…>, läuft 3 s nach „auto“ (optional)
 STEUER_ROLLEN = {  # Option → (Feld in steuerung_kern.SteuerRollen, Vorgabe, Pflicht)

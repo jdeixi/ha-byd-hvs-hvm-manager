@@ -60,7 +60,7 @@ from homeassistant.util.ulid import ulid_now
 
 from . import logbuch_kern as LK
 from .ablauf import SICHERN, Aufruf, Ausloeser, Logbuch, Meldung, Pause, Warte
-from .const import CONF_KNOEPFE_STUFE, CONF_STEUER_ZIEL, DOMAIN, STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN, WARN_SEITENLEISTE
+from .const import CONF_KNOEPFE_STUFE, CONF_STEUER_ZIEL, DOMAIN, MELDEZIEL_GLEICH, MELDEZIELE, STUFE_AKTIV, STUFE_AUS, STUFE_BEOBACHTEN, WARN_SEITENLEISTE
 from .push import FRIST_LAUF_S, async_push
 from .sprachen import logsprache, satz
 from .wochenbericht_kern import DID_RE, WOULD_RE
@@ -306,6 +306,7 @@ class Treiber:
 
     NAME = "Akku-Steuerung"  # für das Protokoll
     MELDUNG = "akku_steuerung"  # Kennung der Meldung in der Seitenleiste; Fehler: …_fehler
+    MELDEZIEL = ""  # Schlüssel in const.MELDEZIELE; leer = meldet wie die Akku-Steuerung
     WR_FREI = False  # darf dieser Ablauf Kostal/SMA steuern, sobald 2.0 dort freigegeben ist (wr_steuern)?
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, verbund: Verbund) -> None:
@@ -820,6 +821,12 @@ class Treiber:
         finally:
             self._wach.discard(wach)
 
+    def meldeziel(self) -> str:
+        """Wohin diese Funktion meldet: das eigene Ziel aus dem Menü „Meldungen“ (Z-114), sonst das der Akku-Steuerung."""
+        o = self.entry.options
+        eigen = str(o.get(MELDEZIELE.get(self.MELDEZIEL, "")) or MELDEZIEL_GLEICH)
+        return str(o.get(CONF_STEUER_ZIEL) or WARN_SEITENLEISTE) if eigen == MELDEZIEL_GLEICH else eigen
+
     async def _melde(self, m: Meldung) -> None:
         m = replace(m, titel=self._eigener_name(m.titel), text=self._eigener_name(m.text),
                     log=tuple(self._eigener_name(x) for x in m.log) if m.log else m.log)
@@ -830,7 +837,7 @@ class Treiber:
                          __name__, logsprache(self.hass.config.language))
             self._log(name, zeile.format(titel=titel, text=text), ent, anlass=m.anlass)
             return
-        ziel = str(self.entry.options.get(CONF_STEUER_ZIEL) or WARN_SEITENLEISTE)
+        ziel = self.meldeziel()
         if ziel != WARN_SEITENLEISTE and self.hass.services.has_service("notify", ziel):
             daten: dict[str, Any] = {"title": m.titel, "message": m.text}
             m = self._ohne_tote_knoepfe(m)

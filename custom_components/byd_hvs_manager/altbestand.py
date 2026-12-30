@@ -116,6 +116,21 @@ def _ziel(eingaben: dict[str, Any]) -> str | None:
     return name if domain == "notify" and name and name not in _KEIN_ZIEL else None
 
 
+@callback
+def meldeziele(hass: HomeAssistant) -> dict[str, str]:
+    """{Option: Ziel} für das Menü „Meldungen“ (Z-114): wohin die alte Automation einer Funktion meldet – nur, wenn es genau
+    eine lesbare gibt und ihr Ziel eindeutig ist. In 1.x hat jede Automation ihr eigenes. Nie eine Ausnahme."""
+    erg: dict[str, str] = {}
+    for art_, opt in _const.MELDEZIELE.items():
+        try:
+            alte = [ent for ent in _automationen(hass) if PurePosixPath(_bp_pfad(ent)).name in _AUFRAEUM[art_][2]]
+            if len(alte) == 1 and _lesbar(alte[0]) and (ziel := _ziel(_eingaben(alte[0]))) is not None:
+                erg[opt] = ziel
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Meldeziel der alten Automation nicht lesbar (%s)", art_)
+    return erg
+
+
 def _zahl(opt: str, wert: Any) -> float | None:
     try:
         z = float(wert)

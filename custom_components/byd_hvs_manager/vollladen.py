@@ -122,6 +122,7 @@ class VollladenTreiber(AusloeserTreiber):
 
     NAME = "Vollladen"
     MELDUNG = "akku_vollladen"
+    MELDEZIEL = "vollladen"
 
     @property
     def stufe(self) -> str:

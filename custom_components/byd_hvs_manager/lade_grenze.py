@@ -74,6 +74,7 @@ class LadeGrenzeTreiber(AusloeserTreiber):
 
     NAME = "Lade-Grenze"
     MELDUNG = "akku_lade_grenze"
+    MELDEZIEL = "lade_grenze"
 
     @property
     def stufe(self) -> str:

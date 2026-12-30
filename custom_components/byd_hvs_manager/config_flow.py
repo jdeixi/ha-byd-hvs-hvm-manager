@@ -38,7 +38,7 @@ from . import sprachen
 from . import steuern_kern as _SK
 from . import testergebnisse as _TE
 from . import vollladen_kern as _VL
-from .const import (CONF_KT_BESTAETIGT, CONF_KT_ERLAUBT, CONF_KT_HOCH, CONF_KT_NETZLADEN, CONF_KT_SCHRITT, CONF_KT_UI,
+from .const import (MELDEZIEL_GLEICH, MELDEZIELE, CONF_KT_BESTAETIGT, CONF_KT_ERLAUBT, CONF_KT_HOCH, CONF_KT_NETZLADEN, CONF_KT_SCHRITT, CONF_KT_UI,
                     CONF_KT_WARTEZEIT)
 from .const import (CONF_SMT_BESTAETIGT, CONF_SMT_ENTLADEN, CONF_SMT_ERLAUBT, CONF_SMT_HOCH, CONF_SMT_NETZLADEN,
                     CONF_SMT_RUECKFALL, CONF_SMT_SCHRITT)
@@ -122,6 +122,22 @@ def _ziele(hass, gewaehlt: str) -> list[SelectOptionDict]:
         dienste.insert(0, gewaehlt)
     return [SelectOptionDict(value=WARN_SEITENLEISTE, label=WARN_SEITENLEISTE)] + [
         SelectOptionDict(value=d, label=f"notify.{d}") for d in dienste]
+
+
+def _meldeziel_schema(hass, o: dict[str, Any], alte: dict[str, str]) -> vol.Schema:
+    """Menü „Meldungen“ (Z-114). ``alte``: Ziele der alten Automationen – vorgeschlagen nur, solange hier noch nie gespeichert
+    wurde und das Ziel ein anderes ist als das der Akku-Steuerung."""
+    haupt = str(o.get(CONF_STEUER_ZIEL) or WARN_SEITENLEISTE)
+    felder = {}
+    for opt in MELDEZIELE.values():
+        wert = str(o.get(opt) or "")
+        if not wert:
+            wert = alte[opt] if alte.get(opt, haupt) != haupt else MELDEZIEL_GLEICH
+        felder[vol.Required(opt, default=wert)] = SelectSelector(SelectSelectorConfig(
+            options=[SelectOptionDict(value=MELDEZIEL_GLEICH, label=MELDEZIEL_GLEICH),
+                     *_ziele(hass, "" if wert == MELDEZIEL_GLEICH else wert)],
+            translation_key="meldeziel", mode=SelectSelectorMode.DROPDOWN))
+    return vol.Schema(felder)
 
 
 def _warn_schema(hass, o: dict[str, Any]) -> vol.Schema:
@@ -936,7 +952,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         await self.hass.async_add_executor_job(sprachen.laden, self.hass.config.language)
         menue = ["allgemein", "warnungen", "steuerung", "laden_halten", "bremsen", "vollladen", "netzladen_sanft",
                  "zeitplan", "preisladen", "netzziel", "lastspitzen", "reserve", "winter", "kalibrierhilfe", "ausgleich",
-                 "knoepfe", "wochenbericht", "wechselrichter", "aufraeumen"]
+                 "meldungen", "knoepfe", "wochenbericht", "wechselrichter", "aufraeumen"]
         if self._wr_typ() in _WR_STEUERN:  # kommt nach dem Gerätetest: Ohne ihn darf 2.0 nichts
             menue.insert(menue.index("wechselrichter") + 1, "wr_steuern")
         if self._kostal():  # Kostal-Gerätetest (Stufe 4, Z-079) nur mit Kostal und Adresse
@@ -1803,6 +1819,13 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
                 data.pop(CONF_WARN_LINK, None)
             return self.async_create_entry(data=data)
         return self.async_show_form(step_id="warnungen", data_schema=_warn_schema(self.hass, dict(o)))
+
+    async def async_step_meldungen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Eigenes Meldeziel je Funktion (Z-114)."""
+        o = dict(self._entry.options)
+        if user_input is not None:
+            return self.async_create_entry(data={**o, **user_input})
+        return self.async_show_form(step_id="meldungen", data_schema=_meldeziel_schema(self.hass, o, altbestand.meldeziele(self.hass)))
 
     async def async_step_allgemein(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}

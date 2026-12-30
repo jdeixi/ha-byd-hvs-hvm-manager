@@ -20,7 +20,7 @@ Teil der [Anleitung](anleitung.md) · English: [control.md](control.md)
 - Reserve und Netz: [Reserve nachführen](#reserve-nachführen) · [Lastspitzen](#lastspitzen) ·
   [Einspeisen](#einspeisen) · [Eigenverbrauch](#eigenverbrauch)
 - Extras: [Ladesperre](#ladesperre-modul-nachrüsten) · [Handbetrieb](#handbetrieb) ·
-  [Knöpfe in Meldungen](#knöpfe-in-meldungen) · [Wochenbericht](#wochenbericht)
+  [Meldungen: wohin?](#meldungen-wohin) · [Knöpfe in Meldungen](#knöpfe-in-meldungen) · [Wochenbericht](#wochenbericht)
 - [Wenn Home Assistant ausfällt](#wenn-home-assistant-ausfällt)
 - [Wenn die BYD-Sensoren kurz ausfallen](#wenn-die-byd-sensoren-kurz-ausfallen)
 - [Sicherheit](#sicherheit)
@@ -670,6 +670,15 @@ Zum Probieren von Hand, z. B. direkt in fronius_modbus. Auf der Seite „Steueru
 stellt die Akku-Steuerung Steuermodus und Leistung nicht zurück. Die anderen Funktionen laufen weiter. Danach gilt
 wieder die normale Prüfung. Der Kasten erscheint nur für Admins und nur, wenn die Akku-Steuerung im Menü nicht auf „Aus“
 steht.
+
+## Meldungen: wohin?
+
+Alle Funktionen melden dorthin, was du im Menü **Akku-Steuerung** unter **Meldung an** gewählt hast. Soll eine Funktion
+woandershin melden, geht das im Menü **Meldungen**: je Funktion dein Handy, nur Home Assistant oder „Wie die
+Akku-Steuerung“. Das gilt für Laden & Halten, Ladesperre, Vollladen, Reserve nachführen, Kalibrierhilfe, Lade-Grenze,
+Netzziel und Wochenbericht. Die anderen Funktionen schicken keine Meldungen.
+
+Kommst du von 1.x und meldet dort eine Automation woandershin, steht das schon im Dialog. Es gilt erst, wenn du speicherst.
 
 ## Knöpfe in Meldungen
 

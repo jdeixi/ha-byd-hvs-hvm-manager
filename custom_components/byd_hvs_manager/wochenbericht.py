@@ -116,6 +116,7 @@ class WochenberichtTreiber(AusloeserTreiber):
 
     NAME = "Wochenbericht"
     MELDUNG = "akku_wochenbericht"
+    MELDEZIEL = "woche"
 
     @property
     def stufe(self) -> str:

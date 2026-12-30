@@ -92,6 +92,7 @@ class KalibrierhilfeTreiber(AusloeserTreiber):
 
     NAME = "Kalibrierhilfe"
     MELDUNG = "akku_kalibrierhilfe"
+    MELDEZIEL = "kalib"
 
     @property
     def stufe(self) -> str:

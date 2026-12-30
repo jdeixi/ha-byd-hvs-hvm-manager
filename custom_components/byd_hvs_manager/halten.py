@@ -126,6 +126,7 @@ class LadenHaltenTreiber(AusloeserTreiber):
 
     NAME = "Laden & Halten"
     MELDUNG = "akku_laden_halten"
+    MELDEZIEL = "halten"
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, verbund: Verbund) -> None:
         super().__init__(hass, entry, verbund)

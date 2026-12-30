@@ -64,6 +64,7 @@ class NetzzielTreiber(AusloeserTreiber):
 
     NAME = "Netzziel"
     MELDUNG = "akku_netzziel"
+    MELDEZIEL = "netzziel"
 
     @property
     def stufe(self) -> str:

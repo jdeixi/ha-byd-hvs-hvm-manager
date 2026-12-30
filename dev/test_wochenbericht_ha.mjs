@@ -324,6 +324,34 @@ const m6 = await memo();
 check("Bericht: alle 10 Punkte Netzladen, keine Nachladung", m6 && m6.l === 1 && m6.lk === 1000 && !("n" in m6) && m6.e > 0, J(m6));
 await steuerung("aus");
 
+// ---- 7) Eigenes Meldeziel (Z-114): der Bericht nur in Home Assistant, obwohl die Akku-Steuerung ans Handy meldet ----
+const meldeDialog = async () => {
+  const x = await ha.api("/api/config/config_entries/options/flow", { handler: eintrag.entry_id });
+  return ha.api(`/api/config/config_entries/options/flow/${x.flow_id}`, { next_step_id: "meldungen" });
+};
+const ACHT = ["halten", "ladesperre", "vollladen", "reserve", "kalib", "lade_grenze", "netzziel", "woche"].map((x) => `meldeziel_${x}`);
+f = await meldeDialog();
+check("Dialog „Meldungen“: acht Funktionen, alle „wie die Akku-Steuerung“ (die alte meldet ans selbe Handy)",
+  J((f.data_schema || []).map((x) => [x.name, vorschlag(f.data_schema, x.name)])) === J(ACHT.map((x) => [x, "wie_steuerung"])), J(f));
+const wahl = JSON.stringify((f.data_schema || []).find((x) => x.name === "meldeziel_woche")?.selector || {});
+check("Dialog „Meldungen“: zur Wahl stehen auch Home Assistant und das Handy", wahl.includes("seitenleiste") && wahl.includes("mobile_app_testhandy"), wahl);
+await optionen("steuerung", { steuerung_stufe: "aus", steuerung_ziel: "seitenleiste", wechselrichter: WR, helfer: {}, erweitert: {} });
+f = await meldeDialog();
+check("Dialog „Meldungen“: meldet die Steuerung woandershin, steht das Ziel der alten Automation da",
+  vorschlag(f.data_schema, "meldeziel_woche") === "mobile_app_testhandy" && vorschlag(f.data_schema, "meldeziel_vollladen") === "wie_steuerung", J(f));
+await steuerung("aus");
+check("Dialog „Meldungen“: Wochenbericht nur in Home Assistant", (await optionen("meldungen",
+  { ...Object.fromEntries(ACHT.map((x) => [x, "wie_steuerung"])), meldeziel_woche: "seitenleiste" })).type === "create_entry");
+await svc("persistent_notification", "dismiss_all");
+await svc("nachbau_handy", "leeren");
+tag = await heute(); uhr = await berichtZeit();
+check("Dialog: Aktiv, Bericht heute " + uhr, (await woche("aktiv", uhr, tag)).type === "create_entry");
+const p7 = await bis(async () => (await ha.callWS({ type: "persistent_notification/get" })).find((m) => m.title === "Akku – deine Woche"), 200000);
+check("Eigenes Ziel: der Bericht steht in Home Assistant", !!p7 && p7.message.includes("Laden aus Netz: 1×"), J(p7));
+check("Eigenes Ziel: nichts am Handy", (await pushes()).length === 0, J(await pushes()));
+await optionen("meldungen", Object.fromEntries(ACHT.map((x) => [x, "wie_steuerung"])));
+await svc("persistent_notification", "dismiss_all");
+
 // ---- aufräumen ----
 await woche("aus");
 await sanft("aus");

@@ -20,7 +20,8 @@ Part of the [guide](guide.md) · Deutsch: [steuerung.md](steuerung.md)
 - Reserve and grid: [Follow-down reserve](#follow-down-reserve) · [Peak loads](#peak-loads) · [Feed-in](#feed-in) ·
   [Self-consumption](#self-consumption)
 - Extras: [Charge block](#charge-block-add-a-module) · [Manual mode](#manual-mode) ·
-  [Buttons in notifications](#buttons-in-notifications) · [Weekly report](#weekly-report)
+  [Notifications: where to?](#notifications-where-to) · [Buttons in notifications](#buttons-in-notifications) ·
+  [Weekly report](#weekly-report)
 - [If Home Assistant fails](#if-home-assistant-fails)
 - [If the BYD sensors fail briefly](#if-the-byd-sensors-fail-briefly)
 - [Safety](#safety)
@@ -660,6 +661,15 @@ for the days until the installation.
 For trying things by hand, e.g. directly in fronius_modbus. At the bottom of the "Control" page: **1 h** or **4 h**.
 During that time battery control does not reset control mode and power. The other functions keep running. Afterwards the
 normal check applies again. The box appears only for admins and only if battery control is not "Off" in the menu.
+
+## Notifications: where to?
+
+All functions report to the place you chose in the **Battery control** menu under **Notify**. If a function
+should report elsewhere, use the **Notifications** menu: for each function your phone, only Home Assistant or "Same as the
+battery control". This applies to charge & hold, charge block, full charge, follow-down reserve, calibration aid, charge
+limit, grid target and weekly report. The other functions send no notifications.
+
+If you come from 1.x and an automation there reports elsewhere, the dialog already shows it. It only applies once you save.
 
 ## Buttons in notifications
 

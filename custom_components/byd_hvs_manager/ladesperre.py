@@ -62,6 +62,7 @@ class LadesperreTreiber(AusloeserTreiber):
 
     NAME = "Ladesperre"
     MELDUNG = "akku_ladesperre"
+    MELDEZIEL = "ladesperre"
 
     @property
     def stufe(self) -> str:

@@ -141,6 +141,7 @@ class ReserveTreiber(AusloeserTreiber):
 
     NAME = "Reserve nachführen"
     MELDUNG = "akku_reserve"
+    MELDEZIEL = "reserve"
     _gefahr_gemeldet: str | None = None  # Z-064: einmal ins Protokoll, solange derselbe Wechselrichter
 
     @property

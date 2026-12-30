@@ -63,6 +63,7 @@
           "winter": "Winter care (don't leave a weak cell almost empty for long)",
           "kalibrierhilfe": "Calibration aid (make the BMS state of charge more accurate)",
           "ausgleich": "Balancing hold (balance the cells overnight)",
+          "meldungen": "Notifications (a separate target per function)",
           "knoepfe": "Buttons in notifications (stop or skip on your phone)",
           "wochenbericht": "Weekly report (once a week: interventions, calibrations, grid charging)",
           "wechselrichter": "Inverter (Fronius; other makes – test)",
@@ -161,7 +162,7 @@
           "steuerung_ziel": "Notify"
         },
         "data_description": {
-          "steuerung_ziel": "Reports the end (target or maximum duration), corrections, errors and reverted changes by other users. If the phone is missing, the message appears in Home Assistant."
+          "steuerung_ziel": "Reports the end (target or maximum duration), corrections, errors and reverted changes by other users. If the phone is missing, the message appears in Home Assistant. All other functions report there too, unless you choose something else in the “Notifications” menu."
         },
         "sections": {
           "wechselrichter": {
@@ -872,6 +873,20 @@
               "ag_kal": "After a calibration, older targets no longer count. Empty = the sensor “BMS last calibration” of this integration."
             }
           }
+        }
+      },
+      "meldungen": {
+        "title": "Notifications",
+        "description": "Without a choice of its own, every function reports to the same place as the battery control. Here you send individual ones elsewhere, for example the weekly report only to Home Assistant and the full charge to your phone.\n\nWhat is missing here sends no notifications. Cell warning and early warning have their target in their own dialog.\n\n**Only when moving from 1.x:** if the old automations report elsewhere, that is already filled in here. It only applies once you save.",
+        "data": {
+          "meldeziel_halten": "Charge & hold",
+          "meldeziel_ladesperre": "Charge block",
+          "meldeziel_vollladen": "Full charge",
+          "meldeziel_reserve": "Follow-down reserve",
+          "meldeziel_kalib": "Calibration aid",
+          "meldeziel_lade_grenze": "Charge limit",
+          "meldeziel_netzziel": "Grid target",
+          "meldeziel_woche": "Weekly report"
         }
       },
       "knoepfe": {
@@ -1722,6 +1737,12 @@
     },
     "warn_ziel": {
       "options": {
+        "seitenleiste": "Notification in Home Assistant"
+      }
+    },
+    "meldeziel": {
+      "options": {
+        "wie_steuerung": "Same as the battery control",
         "seitenleiste": "Notification in Home Assistant"
       }
     },
