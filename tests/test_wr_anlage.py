@@ -135,7 +135,7 @@ class NachDerProbe(unittest.TestCase):
 class HomeAssistantWirdBeendet(unittest.TestCase):
     """Ein Gerätetest hört dann sofort auf, auch wenn er nach dem Knopfdruck erst noch liest."""
 
-    def starten(self, geraetetest):
+    def starten(self, geraetetest, steuern=None):
         """``async_start`` mit Adresse im Dialog. → (WrLesen, {Ereignis: Zuhörer})"""
         hoerer = {}
 
@@ -144,9 +144,12 @@ class HomeAssistantWirdBeendet(unittest.TestCase):
             return lambda: hoerer.pop(ereignis)
         wr = WL.WrLesen.__new__(WL.WrLesen)
         wr.hass = types.SimpleNamespace(bus=types.SimpleNamespace(async_listen=zuhoeren))
-        wr.entry, wr.typ, wr.ziel, wr._test_art = None, "kostal", ("kostal", "wr.test", 1502, 71), None
+        wr.steuern, self.register = steuern, mock.Mock()
+        self.register.async_get_entity_id = lambda *x: ".".join(x)
+        wr.entry, wr.typ, wr.ziel, wr._test_art = types.SimpleNamespace(entry_id="e"), "kostal", ("kostal", "wr.test", 1502, 71), None
         wr.geraetetest, wr._unsubs, wr._gestoppt = geraetetest, [], False
-        with mock.patch.multiple(WL, async_andere_entfernen=mock.Mock(), async_at_started=lambda *_a: lambda: None):
+        with mock.patch.multiple(WL, async_andere_entfernen=mock.Mock(), async_at_started=lambda *_a: lambda: None,
+                                 er=types.SimpleNamespace(async_get=lambda _h: self.register)):
             wr.async_start()
         return wr, hoerer
 
@@ -165,6 +168,16 @@ class HomeAssistantWirdBeendet(unittest.TestCase):
             fn(None)
         wr.async_stop()
         self.assertEqual(hoerer, {})
+
+    def test_knopf_vollladen_nur_mit_haekchen(self):
+        """Ohne das Häkchen (Z-218) gibt es den Knopf nicht, auch nicht als alten Eintrag. Mit einem Fronius gibt es kein ``steuern``."""
+        def mit(voll):
+            return types.SimpleNamespace(erlaubt=True, voll=types.SimpleNamespace(erlaubt=voll))
+        for name, steuern, weg in (("Häkchen", mit(True), 0), ("kein Häkchen", mit(False), 1), ("steuert nicht", None, 1)):
+            with self.subTest(name):
+                self.starten(None, steuern)
+                self.assertEqual([x.args for x in self.register.async_remove.mock_calls],
+                                 [(f"button.{WL.DOMAIN}.e_vollladen_start",)] * weg)
 
 
 if __name__ == "__main__":

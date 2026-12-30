@@ -167,7 +167,7 @@ All cards adapt to the phone. If you prefer it plainer, switch to the classic vi
 - BYD Battery-Box Premium HVS or HVM, reachable in your home network
 - the integration [byd_hvs](https://github.com/bbr111/byd_hvs)
 - for the control only: Fronius GEN24 Plus and the integration
-  [fronius_modbus](https://github.com/callifo/fronius_modbus). As a test, by hand only: Kostal Plenticore plus (G1) or
+  [fronius_modbus](https://github.com/callifo/fronius_modbus). As a test, by hand and for the full charge: Kostal Plenticore plus (G1) or
   SMA Sunny Tripower Smart Energy ([more](docs/guide.md#control-kostal-or-sma-by-hand-test))
 
 ## Quick start

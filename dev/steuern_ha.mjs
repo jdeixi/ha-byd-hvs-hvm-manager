@@ -19,7 +19,7 @@
 // Ohne TEIL laufen alle nacheinander (gut zwei Stunden). TEIL=k/n: der k-te von n Teilen, für n Läufe nebeneinander, je in
 // einem eigenen Wegwerf-HA. 1/3 sind die Abschnitte 1, 4 und 7, 2/3 sind 2 und 5, 3/3 sind 3 und 6, je 30 bis 50 Minuten.
 // TEIL=k: nur Abschnitt k. Nur Testdaten.
-// WAS=vollladen: stattdessen die fünf Abschnitte aus dev/steuern_vollladen_ha.mjs (Z-218).
+// WAS=vollladen: stattdessen die sechs Abschnitte aus dev/steuern_vollladen_ha.mjs (Z-218).
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

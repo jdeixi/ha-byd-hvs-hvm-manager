@@ -299,6 +299,27 @@ class Schluss(Fall):
                 self.assertEqual(a.steuern.voll.lauf.grund, VW.HAEKCHEN)
         self.je(los, faelle(typ=TYPEN))
 
+    def test_haekchen_weg_raeumt_gleich_auf(self):
+        """Nach dem Neuladen lädt niemand mehr. Der Akku-Modus steht aber noch auf Laden: Das stellt 2.0 gleich zurück."""
+        async def los(typ, soc, haekchen, eingriff):
+            async with anlage(typ) as a:
+                await laedt(a, soc=60)
+                a.ladestand(soc)
+                if not eingriff:  # jemand anderes lädt, der Lauf ist nur noch ein Rest
+                    a.hass.states.async_set(EINGRIFF, "off")
+                await a.neu_laden(wr_steuern_voll=haekchen)
+                a.steuern.voll.nach_dem_laden(R)
+                await asyncio.sleep(0.05)
+                weg = eingriff and not haekchen
+                self.assertEqual(a.hass.states.get(HELFER).state, H_AUTO if weg else H_LADEN)
+                self.assertEqual(a.steuern.voll.lauf.grund, VW.HAEKCHEN if weg else None)
+                if weg:
+                    await bis(lambda: a.takt.zustand == "bereit", "wieder bereit", a)
+                    self.assertIsNone(a.takt.sperre)
+                    aus(a)
+                    self.assertEqual(a.steuern.voll.abschliessen(R)[0], "ende_haekchen")
+        self.je(los, faelle(typ=TYPEN, soc=(60, 97), haekchen=(False, True), eingriff=(True, False)))
+
     def test_neustart(self):
         """Nach einem Neustart weiß niemand mehr, bis wann der Lauf dürfte: Schluss, auch unter 95/90 %."""
         async def los(typ, soc):

@@ -166,6 +166,12 @@ class VollladenTreiber(AusloeserTreiber):
 
     # ---- Kostal und SMA (Z-218) -------------------------------------------------------------------------------------
 
+    @callback
+    def _beim_start(self, _hass: HomeAssistant) -> None:
+        super()._beim_start(_hass)
+        if (voll := self._am_wr()) is not None and self.wirksam() == STUFE_AKTIV:
+            voll.nach_dem_laden(self.kern.r)
+
     def _hindernisse(self, voll: Any, ab: datetime, hand: bool = False) -> list[str]:
         k = self.kern
         s = k.schnappschuss(self.welt, Ausloeser(VL.KNOPF)).daten  # mit den Feineinstellungen der Karte

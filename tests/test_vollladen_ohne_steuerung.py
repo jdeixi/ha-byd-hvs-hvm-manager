@@ -259,6 +259,22 @@ class LadenHalten(unittest.TestCase):
         self.assertNotEqual(stand(), stand(st_merker="input_boolean.eigen"))
 
 
+class NachDemNeuladen(unittest.TestCase):
+    """Kam das Häkchen mitten im Laden heraus, räumt der Wächter gleich auf, wenn er wieder läuft: Er fragt dann ``vollladen_wr``."""
+
+    def test_fragt_nur_wenn_er_steuert(self):
+        for wirksam, am_wr, gefragt in (("aktiv", True, 1), ("beobachten", True, 0), ("aktiv", False, 0)):
+            with self.subTest(wirksam=wirksam, am_wr=am_wr):
+                folge, voll = [], mock.Mock()
+                voll.nach_dem_laden.side_effect = lambda r: folge.append(r)
+                t = VT.VollladenTreiber.__new__(VT.VollladenTreiber)
+                t.kern = SimpleNamespace(r="Rollen")
+                with mock.patch.object(VT.AusloeserTreiber, "_beim_start", lambda _s, _h: folge.append("läuft")), \
+                        mock.patch.multiple(VT.VollladenTreiber, wirksam=lambda _s: wirksam, _am_wr=lambda _s: voll if am_wr else None):
+                    t._beim_start(None)
+                self.assertEqual(folge, ["läuft"] + ["Rollen"] * gefragt)
+
+
 class Geraetetest(unittest.TestCase):
     """Was den Gerätetest von Kostal und SMA sperrt: jede Funktion auf „Aktiv“, aber nicht die bloße Erinnerung."""
 

@@ -326,6 +326,10 @@ class WrLesen:
             for dom, u in STEUERN_UIDS:
                 if (eid := reg.async_get_entity_id(dom, DOMAIN, f"{self.entry.entry_id}_{self.typ}_{u}")) is not None:
                     reg.async_remove(eid)
+        if getattr(getattr(self.steuern, "voll", None), "erlaubt", False) is not True:  # und beim Vollladen (Z-218)
+            reg = er.async_get(self.hass)
+            if (eid := reg.async_get_entity_id("button", DOMAIN, f"{self.entry.entry_id}_vollladen_start")) is not None:
+                reg.async_remove(eid)
         if not self.aktiv:
             return
         if self.geraetetest is not None:

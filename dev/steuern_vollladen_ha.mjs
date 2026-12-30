@@ -1,17 +1,19 @@
 // Vollladen über einen Kostal oder SMA (Z-218) im Wegwerf-HA: die Abschnitte von dev/steuern_ha.mjs mit WAS=vollladen.
 //   WAS=vollladen TEIL=1 HA_CONTAINER=… HA_TEST_URL=… node dev/test_kostal_steuern_ha.mjs <Ordner>      (oder test_sma_steuern_ha)
-// Fünf Abschnitte, jeder richtet sich selbst ein. Am besten jeder in einem eigenen Wegwerf-HA (TEIL=1 … TEIL=5):
+// Sechs Abschnitte, jeder richtet sich selbst ein. Am besten jeder in einem eigenen Wegwerf-HA (TEIL=1 … TEIL=6):
 //   1 Häkchen, Erinnerung mit Grund, Knopf, erster Lauf bis 100 %: Er wird gespeichert
 //   2 nachts von selbst; bei 97 % neu geladen; das BMS bleibt bei 99 % stehen
 //   3 Zellwerte weg, Zelle zu hoch, jemand stellt am Steuermodus um, zweites Programm, Verbindung kurz weg: jedes Mal über 95/90 %
 //   4 Home Assistant bei 97 % neu gestartet; das Vollladen steht auf „Nur beobachten“
 //   5 Die Sonne geht mitten im Laden auf (dauert 40 Minuten)
+//   6 bei 97 % von Hand gestoppt: Automatik gewählt, „sofort beenden“, „Alles zurücksetzen“, Häkchen weg; am Tag lädt es nicht von selbst
 // Ladestand und Zellen stellt der Test, die Uhrzeit des Rechners bleibt: Nacht wird es durch Zeitzone und Längengrad.
 import fs from "node:fs";
 import path from "node:path";
 
 const STUFE = "input_select.akku_vollladen", ZULETZT = "input_datetime.akku_zuletzt_voll";
 const EINGRIFF = "input_boolean.akku_vollladen_eingriff", MERKER = "input_text.akku_vollladen_merker";
+const FEIN = "input_text.akku_vollladen_werte";
 const ZAHLEN = ["akku_ziel_ladestand", "akku_ladeleistung", "akku_hochstdauer"];
 const MODUS = "input_select.akku_modus", AUTOMATIK = "Automatik", H_LADEN = "Laden aus Netz";
 
@@ -109,8 +111,9 @@ export function vollladen(t) {
 
   // ---- Uhrzeit und Sonne ----
   /** In Home Assistant ist es jetzt kurz nach 1 Uhr, am Äquator: Die Sonne geht dort um 6 auf. Gilt ab dem nächsten Start. */
-  function nacht() {
-    let o = 1 - new Date().getUTCHours();
+  const nacht = () => esIst(1);
+  function esIst(stunde) {
+    let o = stunde - new Date().getUTCHours();
     if (o < -11) o += 24;
     const zone = o === 0 ? "Etc/GMT" : `Etc/GMT${o > 0 ? "-" : "+"}${Math.abs(o)}`, datei = path.join(t.dir, "configuration.yaml");
     const neu = fs.readFileSync(datei, "utf8").replace(/^ {2}(latitude|longitude): .*\n/gm, "")
@@ -390,7 +393,92 @@ export function vollladen(t) {
     await loeschen();
   }
 
+  // ---- 6 ----
+  async function vonHandGestoppt() {
+    const { zone } = esIst(12);
+    await bereit();
+    await mitHaekchen();
+    await vollladenStufe("aktiv");
+    const taste = async (k) => (await reg()).find((x) => x.unique_id.endsWith(`_${H.typ}_${k}`))?.entity_id;
+    const mittendrin = async (was) => {
+      if (!await druecktKnopf(was)) return false;
+      await akku(97);
+      await laedtWeiter("bei 97 %");
+      await ruhe();
+      return true;
+    };
+    const danach = async (was, ab, ...muster) => {
+      await aufgeraeumt(was);
+      await endmeldung(was, ab, /Als erster Lauf zählt das noch nicht/, ...muster);
+      check("… kein Lauf gespeichert", !lesen(DATEI)?.data?.[H.typ]?.voll, J(lesen(DATEI)?.data?.[H.typ]?.voll));
+      await zurueckAuf57();
+    };
+
+    // „Jetzt beenden“ der Karte stellt den Akku-Modus auf „Automatik“
+    if (await mittendrin("„Jetzt beenden“")) {
+      const ab = Date.now();
+      await helferStellen(AUTOMATIK);
+      await endet("„Jetzt beenden“ bei 97 %", ab, 30000);
+      await frei("„Jetzt beenden“ bei 97 %");
+      await danach("„Jetzt beenden“ bei 97 %", ab);
+    }
+
+    // Der Knopf „sofort beenden“ am Wechselrichter sperrt, bis jemand wieder freigibt
+    if (await mittendrin("„sofort beenden“")) {
+      const ab = Date.now();
+      await druecken(await taste("steuerung_beenden"));
+      await endet("„sofort beenden“ bei 97 %", ab, 30000);
+      await gesperrt("„sofort beenden“ bei 97 %", "bis_freigabe", "knopf");
+      await danach("„sofort beenden“ bei 97 %", ab);
+      await druecken(await taste("steuerung_freigeben"));
+      await frei("„wieder freigeben“");
+    }
+
+    if (await mittendrin("„Alles zurücksetzen“")) {
+      const ab = Date.now(), zurueck = (mehr = {}) => t.ha().callWS({ type: `${NEU}/zuruecksetzen`, ...mehr });
+      await zurueck({ starten: true });
+      await endet("„Alles zurücksetzen“ bei 97 %", ab, 60000);
+      const r = await bis(async () => { const z = await zurueck(); return z.phase !== "laeuft" ? z : null; }, 420000);
+      check("… fertig, nichts offen", ["fertig", "nachgeholfen"].includes(r?.phase) && !(r.offen || []).length, J(r));
+      await frei("„Alles zurücksetzen“ bei 97 %", H.pause_ms + 90000);
+      await danach("„Alles zurücksetzen“ bei 97 %", ab);
+      await werteStellen();
+    }
+
+    if (await mittendrin("Häkchen weg")) {
+      const ab = Date.now();
+      const r = await dialog("wr_steuern", { ...H.haken(true), wr_steuern_voll: false });
+      check("Häkchen bei 97 % herausgenommen", r.type === "create_entry", `${r.type} ${J(r.errors || {})}`);
+      await endet("Häkchen weg", ab, 120000);
+      await danach("Häkchen weg", ab, /Häkchen „2\.0 darf den Akku von selbst voll laden“ ist weg/);
+      await frei("Häkchen weg");
+      const seither = await saetze(ab);
+      check("… danach wurde nicht noch einmal geladen", seither.every((s) => gleich(s.satz, H.satz.beenden)), kurz(seither));
+      check("… den Knopf gibt es nicht mehr", !(await knopf()), await knopf());
+    }
+    pulsAus();
+    await loeschen();
+
+    // Am Tag lädt es nicht von selbst, auch nach dem ersten Lauf. Es zählt die Prüfzeit der Karte, nicht die im Dialog
+    await bereit({ voll: true });
+    await mitHaekchen();
+    const uhr = await vorlage("{{ now().strftime('%H:%M') }}");
+    check(`In Home Assistant ist es Mittag (${zone})`, /^1[23]:/.test(uhr), uhr);
+    await dienst("input_select", "select_option", { entity_id: STUFE, option: "Aktiv" });
+    await vollladenStufe("aktiv", "01:00:00");
+    await faellig();
+    const ab = Date.now(), pruef = (await gleichGeprueft()).slice(0, 5);
+    await dienst("input_text", "set_value", { entity_id: FEIN, value: J({ u: pruef }) });
+    check(`fällig, Prüfzeit der Karte ${pruef}: Es kommt nur die Erinnerung, mit dem Grund`,
+      await bis(() => kamMeldung(ab, /Von selbst lädt 2\.0 nur nachts/), 180000), `${await wert(FEIN)} ${J(await meldungen())}`);
+    await nichtsSeit(ab, "am Tag", H.takt_ms);
+    await dienst("input_text", "set_value", { entity_id: FEIN, value: "" });
+    pulsAus();
+    await loeschen();
+  }
+
   return [["Häkchen, Knopf, erster Lauf", ersterLauf], ["nachts von selbst", vonSelbst], ["Störungen über 95/90 %", dazwischen],
-    ["Neustart, „Nur beobachten“", neustartMittendrin], ["Sonnenaufgang", sonnenaufgang]]
+    ["Neustart, „Nur beobachten“", neustartMittendrin], ["Sonnenaufgang", sonnenaufgang],
+    ["bei 97 % von Hand gestoppt, am Tag", vonHandGestoppt]]
     .map(([name, tun]) => [name, async () => { try { await tun(); } finally { pulsAus(); } }]);
 }

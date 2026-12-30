@@ -165,6 +165,14 @@ class WrVollladen:
         if (lauf := self.lauf) is not None:
             lauf.grund = VW.ZELLE
 
+    def nach_dem_laden(self, r: Any) -> None:
+        """Der Wächter läuft wieder. Kam das Häkchen mitten im Laden heraus, endet das Laden gleich. Sonst stünde der Akku-Modus
+        noch auf „Laden aus Netz“, und die Akku-Steuerung finge bei ihrer 5-Minuten-Prüfung noch einmal an."""
+        if self.erlaubt or (lauf := self.lauf) is None or lauf.vorbei or not self.hass.states.is_state(r.eingriff, "on"):
+            return
+        lauf.grund, lauf.bis_voll = lauf.grund or VW.HAEKCHEN, False
+        self.steuern._helfer_zurueck()
+
     def aufgeraeumt(self) -> None:
         """Der Eingriff des Wächters ist aus."""
         if (lauf := self.lauf) is not None:
