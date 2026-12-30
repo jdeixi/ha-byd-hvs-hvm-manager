@@ -163,7 +163,7 @@
           "steuerung_ziel": "Pošalji obavijest na"
         },
         "data_description": {
-          "steuerung_ziel": "Javlja kraj (cilj ili maksimalno trajanje), ispravke, greške i poništene promjene drugih korisnika. Ako mobitel nije pronađen, obavijest se prikazuje u Home Assistantu. Tamo šalju obavijesti i sve druge funkcije, osim ako u izborniku „Obavijesti” odaberete nešto drugo."
+          "steuerung_ziel": "Javlja kraj (cilj ili maksimalno trajanje), ispravke, greške i poništene promjene drugih korisnika. Ako mobitel nije pronađen, obavijest se prikazuje u Home Assistantu. Ovdje odabranom primatelju šalju obavijesti i sve ostale funkcije, osim ako u izborniku „Obavijesti” odaberete nešto drugo."
         },
         "sections": {
           "wechselrichter": {

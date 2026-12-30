@@ -163,7 +163,7 @@
           "steuerung_ziel": "Notifica a"
         },
         "data_description": {
-          "steuerung_ziel": "Notifica la fine (obiettivo o durata massima), le correzioni, gli errori e le modifiche annullate di altri utenti. Se il telefono manca, la notifica compare in Home Assistant. Anche tutte le altre funzioni inviano lì le notifiche, a meno che tu non scelga altro nel menu «Notifiche»."
+          "steuerung_ziel": "Notifica la fine (obiettivo o durata massima), le correzioni, gli errori e le modifiche annullate di altri utenti. Se il telefono manca, la notifica compare in Home Assistant. Il destinatario scelto qui vale anche per tutte le altre funzioni, a meno che tu non scelga altro nel menu «Notifiche»."
         },
         "sections": {
           "wechselrichter": {

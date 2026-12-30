@@ -163,7 +163,7 @@
           "steuerung_ziel": "Meldung an"
         },
         "data_description": {
-          "steuerung_ziel": "Meldet das Ende (Ziel oder Höchstdauer), Korrekturen, Fehler und zurückgenommene Änderungen anderer Benutzer. Fehlt das Handy, kommt die Meldung in Home Assistant. Alle anderen Funktionen melden auch dorthin, außer du wählst im Menü „Meldungen“ etwas Eigenes."
+          "steuerung_ziel": "Meldet das Ende (Ziel oder Höchstdauer), Korrekturen, Fehler und zurückgenommene Änderungen anderer Benutzer. Fehlt das Handy, kommt die Meldung in Home Assistant. Das hier gewählte Ziel gilt auch für alle anderen Funktionen, außer du wählst im Menü „Meldungen“ etwas Eigenes."
         },
         "sections": {
           "wechselrichter": {

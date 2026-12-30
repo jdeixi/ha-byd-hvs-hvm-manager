@@ -163,7 +163,7 @@
           "steuerung_ziel": "Melding sturen naar"
         },
         "data_description": {
-          "steuerung_ziel": "Meldt het einde (doel of maximale duur), correcties, fouten en teruggedraaide wijzigingen van andere gebruikers. Ontbreekt de telefoon, dan komt de melding in Home Assistant. Alle andere functies melden ook daar, tenzij je in het menu “Meldingen” iets anders kiest."
+          "steuerung_ziel": "Meldt het einde (doel of maximale duur), correcties, fouten en teruggedraaide wijzigingen van andere gebruikers. Ontbreekt de telefoon, dan komt de melding in Home Assistant. De hier gekozen ontvanger geldt ook voor alle andere functies, tenzij je in het menu “Meldingen” iets anders kiest."
         },
         "sections": {
           "wechselrichter": {

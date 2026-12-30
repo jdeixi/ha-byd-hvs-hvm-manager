@@ -163,7 +163,7 @@
           "steuerung_ziel": "Kam posielať oznámenia"
         },
         "data_description": {
-          "steuerung_ziel": "Oznamuje koniec (cieľ alebo maximálna doba), opravy, chyby a zmeny iných používateľov vrátené späť. Ak mobil chýba, oznámenie sa zobrazí v Home Assistante. Tam posielajú oznámenia aj všetky ostatné funkcie, ak v ponuke „Oznámenia“ nezvolíte niečo iné."
+          "steuerung_ziel": "Oznamuje koniec (cieľ alebo maximálna doba), opravy, chyby a zmeny iných používateľov vrátené späť. Ak mobil chýba, oznámenie sa zobrazí v Home Assistante. Tu zvolený príjemca platí aj pre všetky ostatné funkcie, ak v ponuke „Oznámenia“ nezvolíte niečo iné."
         },
         "sections": {
           "wechselrichter": {

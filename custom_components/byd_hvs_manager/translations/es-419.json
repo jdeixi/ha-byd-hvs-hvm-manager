@@ -163,7 +163,7 @@
           "steuerung_ziel": "Notificar a"
         },
         "data_description": {
-          "steuerung_ziel": "Notifica el final (objetivo o duración máxima), las correcciones, los errores y los cambios de otros usuarios que se han deshecho. Si falta el móvil, la notificación aparece en Home Assistant. Todas las demás funciones también notifican ahí, salvo que elijas otra cosa en el menú «Notificaciones»."
+          "steuerung_ziel": "Notifica el final (objetivo o duración máxima), las correcciones, los errores y los cambios de otros usuarios que se han deshecho. Si falta el móvil, la notificación aparece en Home Assistant. El destino elegido aquí también vale para todas las demás funciones, salvo que elijas otra cosa en el menú «Notificaciones»."
         },
         "sections": {
           "wechselrichter": {

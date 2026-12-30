@@ -163,7 +163,7 @@
           "steuerung_ziel": "Envoyer les notifications à"
         },
         "data_description": {
-          "steuerung_ziel": "Signale la fin (cible ou durée maximale), les corrections, les erreurs et les modifications annulées d’autres utilisateurs. Si le téléphone est introuvable, la notification s’affiche dans Home Assistant. Toutes les autres fonctions envoient aussi leurs notifications à cet endroit, sauf si vous choisissez autre chose dans le menu « Notifications »."
+          "steuerung_ziel": "Signale la fin (cible ou durée maximale), les corrections, les erreurs et les modifications annulées d’autres utilisateurs. Si le téléphone est introuvable, la notification s’affiche dans Home Assistant. Le destinataire choisi ici vaut aussi pour toutes les autres fonctions, sauf si vous choisissez autre chose dans le menu « Notifications »."
         },
         "sections": {
           "wechselrichter": {

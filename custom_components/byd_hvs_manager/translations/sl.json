@@ -163,7 +163,7 @@
           "steuerung_ziel": "Obvestilo pošlji na"
         },
         "data_description": {
-          "steuerung_ziel": "Javi konec (cilj ali maks. trajanje), popravke, napake in razveljavljene spremembe drugih uporabnikov. Če telefona ni, se obvestilo prikaže v Home Assistantu. Tja pošiljajo obvestila tudi vse druge funkcije, razen če v meniju „Obvestila“ izberete kaj drugega."
+          "steuerung_ziel": "Javi konec (cilj ali maks. trajanje), popravke, napake in razveljavljene spremembe drugih uporabnikov. Če telefona ni, se obvestilo prikaže v Home Assistantu. Tukaj izbranemu prejemniku pošiljajo obvestila tudi vse druge funkcije, razen če v meniju „Obvestila“ izberete kaj drugega."
         },
         "sections": {
           "wechselrichter": {

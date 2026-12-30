@@ -163,7 +163,7 @@
           "steuerung_ziel": "Enviar notificação para"
         },
         "data_description": {
-          "steuerung_ziel": "Informa sobre o fim (alvo ou duração máxima), correções, erros e alterações de outros utilizadores que foram anuladas. Se o telemóvel não estiver disponível, a notificação aparece no Home Assistant. Todas as outras funções também notificam para aí, a não ser que escolha outra coisa no menu «Notificações»."
+          "steuerung_ziel": "Informa sobre o fim (alvo ou duração máxima), correções, erros e alterações de outros utilizadores que foram anuladas. Se o telemóvel não estiver disponível, a notificação aparece no Home Assistant. O destino escolhido aqui também vale para todas as outras funções, a não ser que escolha outra coisa no menu «Notificações»."
         },
         "sections": {
           "wechselrichter": {

@@ -163,7 +163,7 @@
           "steuerung_ziel": "Notify"
         },
         "data_description": {
-          "steuerung_ziel": "Reports the end (target or maximum duration), corrections, errors and reverted changes by other users. If the phone is missing, the message appears in Home Assistant. All other functions report there too, unless you choose something else in the “Notifications” menu."
+          "steuerung_ziel": "Reports the end (target or maximum duration), corrections, errors and reverted changes by other users. If the phone is missing, the message appears in Home Assistant. The target chosen here also applies to all other functions, unless you choose something else in the “Notifications” menu."
         },
         "sections": {
           "wechselrichter": {

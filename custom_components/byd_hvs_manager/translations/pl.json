@@ -163,7 +163,7 @@
           "steuerung_ziel": "Wyślij powiadomienie do"
         },
         "data_description": {
-          "steuerung_ziel": "Powiadamia o zakończeniu (cel lub maksymalny czas), korektach, błędach i cofniętych zmianach innych użytkowników. Jeśli telefonu brakuje, powiadomienie pojawi się w Home Assistant. Tam trafiają też powiadomienia wszystkich innych funkcji, chyba że w menu „Powiadomienia” wybierzesz coś innego."
+          "steuerung_ziel": "Powiadamia o zakończeniu (cel lub maksymalny czas), korektach, błędach i cofniętych zmianach innych użytkowników. Jeśli telefonu brakuje, powiadomienie pojawi się w Home Assistant. Wybrany tutaj odbiorca obowiązuje też dla wszystkich innych funkcji, chyba że w menu „Powiadomienia” wybierzesz coś innego."
         },
         "sections": {
           "wechselrichter": {

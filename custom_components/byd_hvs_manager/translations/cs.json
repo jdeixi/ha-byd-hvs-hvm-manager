@@ -163,7 +163,7 @@
           "steuerung_ziel": "Kam posílat oznámení"
         },
         "data_description": {
-          "steuerung_ziel": "Oznamuje konec (cíl nebo maximální doba), opravy, chyby a změny jiných uživatelů vrácené zpět. Chybí-li telefon, zobrazí se oznámení v Home Assistantu. Tam posílají oznámení i všechny ostatní funkce, pokud v nabídce „Oznámení“ nezvolíte něco jiného."
+          "steuerung_ziel": "Oznamuje konec (cíl nebo maximální doba), opravy, chyby a změny jiných uživatelů vrácené zpět. Chybí-li telefon, zobrazí se oznámení v Home Assistantu. Zde zvolený příjemce platí i pro všechny ostatní funkce, pokud v nabídce „Oznámení“ nezvolíte něco jiného."
         },
         "sections": {
           "wechselrichter": {
