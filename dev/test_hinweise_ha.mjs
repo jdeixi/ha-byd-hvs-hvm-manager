@@ -96,7 +96,7 @@ const kalib = (stufe) => optionen("kalibrierhilfe", { kalib_stufe: stufe, entita
 const netzziel = (stufe) => optionen("netzziel", { netzziel_stufe: stufe, wechselrichter: { nz_optimierung: OPT, nz_einspeisung: ZE }, sonne: { nz_prognose_min: 25 }, entitaeten: {} });
 const stelle = (id, option) => svc("input_select", "select_option", { entity_id: id, option });
 const aus = (id) => svc("input_boolean", "turn_off", { entity_id: id });
-const meldungen = async (id) => (await ha.callWS({ type: "persistent_notification/get" })).filter((m) => m.notification_id === id);
+const meldungen = async (teil) => ((await zustand("sensor.nachbau_handy"))?.attributes.meldungen || []).filter((m) => (m.message || "").includes(teil));  // Meldungen gehen an das nachgebaute Handy
 const zeilen = async (seit, teil) => (await logbuch(seit)).filter((m) => m.includes(teil));
 const minute = async (n = 1) => { for (let i = 0; i < n; i++) await takt(5); };
 
@@ -107,6 +107,7 @@ await svc("input_datetime", "set_datetime", { entity_id: ZULETZT, timestamp: 170
 await svc("input_text", "set_value", { entity_id: NZM, value: J({ w: 0, s: "", p: 0, k: 0, f: 0, b: 0, r: 0 }) });
 await nachbau({ modus: "auto", soc: 20, optimierung: "auto", einspeisung: 20 });
 for (const [id, v, e] of [[P, 500, "W"], [ZMIN, 3.25, "V"], [UBAT, 400, "V"], [TUERME, 2]]) await sensor(id, v, e);
+await svc("nachbau_handy", "leeren");
 check("Akku-Steuerung aktiv", (await steuerung("aktiv")).type === "create_entry");
 
 // ---- 1) Kalibrierhilfe: Die Entladeleistung kommt nicht an ----
@@ -116,9 +117,9 @@ const t1 = await haJetzt(), NIMMT = "nimmt die Entladeleistung nicht an";
 await stelle(STUFE, "Aktiv"); await minute(2);
 check("1: begrenzt, aber die Entladebegrenzung bleibt auf 12800 W", (await wert(KALIB)) === "on" && (await wert(EG)) === "12800.0" && (await wert(SM)) === "discharge_limit",
   J([await wert(KALIB), await wert(EG), await wert(SM)]));
-check("1: noch keine Meldung", !(await zeilen(t1, NIMMT)).length && !(await meldungen("akku_kalibrierhilfe_fehler")).length);
+check("1: noch keine Meldung", !(await zeilen(t1, NIMMT)).length && !(await meldungen(NIMMT)).length);
 await nachbau({ alt: { [KALIB]: 9.5 * 60 } }); await minute(4);
-const m1 = await meldungen("akku_kalibrierhilfe_fehler"), z1 = await zeilen(t1, NIMMT);
+const m1 = await meldungen(NIMMT), z1 = await zeilen(t1, NIMMT);
 check("1: eine Meldung mit 1300 W und 12800 W", m1.length === 1 && m1[0].message.includes("1300 W") && m1[0].message.includes("12800 W"), J(m1.map((m) => m.message)));
 check("1: genau einmal im Logbuch", z1.length === 1, J(z1));
 check("1: gelöst wird nicht", (await wert(KALIB)) === "on" && (await wert(SM)) === "discharge_limit");
@@ -136,7 +137,7 @@ check("2: noch keine Meldung", !(await zeilen(t2, WARTET)).length);
 await svc("input_text", "set_value", { entity_id: NZM, value: J({ ...(await mk()), r: (await epoch()) - 601 }) });
 check("2: nach 10 Minuten gemeldet (r = 1)", (await bis(async () => (await mk()).r === 1, 150000)) !== null, await wert(NZM));
 await minute(3);
-const m2 = await meldungen("akku_netzziel"), z2 = await zeilen(t2, WARTET);
+const m2 = await meldungen(WARTET), z2 = await zeilen(t2, WARTET);
 check("2: eine Meldung mit −500 W", m2.length === 1 && m2[0].message.startsWith("Das Spitzenkappen wartet") && /[-−]500 W/.test(m2[0].message), J(m2.map((m) => m.message)));
 check("2: genau einmal im Logbuch", z2.length === 1, J(z2));
 check("2: der fremde Wert bleibt", (await wert(OPT)) === "manual" && (await wert(ZE)) === "-500.0" && !(await geschrieben()).length, J(await geschrieben()));
@@ -152,10 +153,10 @@ let jetzt = await epoch(); if (300 - (jetzt % 300) < 20) { await sleep(30000); j
 await nachbau({ alt: { [SM]: jetzt - ((Math.floor(jetzt / 300) + 1 - 73) * 300 + 20) }, liste_leeren: true });
 check("3: noch keine Meldung", !(await zeilen(t3, GESPERRT)).length);
 await sleep((300 - ((await epoch()) % 300) + 15) * 1000);
-const m3 = await meldungen("akku_steuerung_fehler");
+const m3 = await meldungen(GESPERRT);
 check("3: Meldung beim nächsten Takt", m3.length === 1 && m3[0].message.includes(GESPERRT) && m3[0].message.includes("block_discharging"), J(m3.map((m) => m.message)));
 await sleep(301000);
-check("3: einen Takt später nicht noch einmal", (await zeilen(t3, GESPERRT)).length === 1, J(await zeilen(t3, GESPERRT)));
+check("3: einen Takt später nicht noch einmal", (await zeilen(t3, GESPERRT)).length === 1 && (await meldungen(GESPERRT)).length === 1, J(await zeilen(t3, GESPERRT)));
 check("3: gelöst wird nicht", (await wert(SM)) === "block_discharging" && !(await geschrieben()).length, J([await wert(SM), await geschrieben()]));
 await nachbau({ modus: "auto" }); await steuerung("aus");
 console.log(`${ok} bestanden, ${fail} fehlgeschlagen – HA ${(await ha.callWS({ type: "get_config" })).version}`); process.exit(fail ? 1 : 0);
