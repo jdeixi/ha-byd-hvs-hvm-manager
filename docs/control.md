@@ -188,6 +188,7 @@ fields are empty at the start:
 | Calibration aid | **Discharge limit** |
 | Grid target | **Self-consumption optimisation** and **Target feed-in** |
 | Peak loads | **Grid import meter** and **Grid power now** |
+| Cap peaks without web access | **Grid power now** and **Discharge limit** |
 | Grid charging by price | **Electricity price sensor** and **PV forecast** |
 
 Follow-down reserve, winter care, balancing hold and the discharge brake take the backup reserve from "Charge & hold".
@@ -620,6 +621,39 @@ Some grid operators charge for the highest quarter-hour of the month. Three part
 
 Capping costs a little more electricity. It only pays off if your grid operator charges for the peak.
 
+### Cap peaks without web access
+
+> **Experimental and not yet tested on any inverter.** Even with a demand charge it saves little: by calculation, nothing
+> to a few euros a year.
+
+"Cap peaks" in the menu Grid target needs the customer password of the inverter. This function has its own menu and does
+without it, via Modbus only:
+
+- **State of charge below the level kept for peaks** (default 20 %): it blocks discharging. The house runs from the grid
+  and what is left in the battery is kept for peaks.
+- **Peak:** if the house needs more than your limit for longer than about 40 seconds, it releases as much as is above it,
+  in steps of 500 W. Then it blocks again.
+- **State of charge 3 points above that level:** it lifts the block.
+
+**Setting it up:**
+
+1. Set up **Battery control** and **Peak loads**.
+2. Create the text helper the function needs: **Settings → Devices & services → Helpers → Create helper → Text**, name
+   "Akku Spitzen Modbus Merker". The card does not create it. If it is missing, the dialog says so.
+3. Menu **Cap peaks without web access**: tick **Switched on** and choose the stage "Observe only" first.
+4. In the card, switch on the stage of **Peak loads**. It applies to both functions at once: if it is on "Active" and the
+   menu is too, the function intervenes.
+
+All other functions have priority. "Cap peaks" via web access rules it out. Below the level kept for peaks the
+calibration aid does not start, so the BMS corrects its state of charge less often.
+
+> **Caution:** the inverter keeps the block even if Home Assistant fails. In winter the battery may then supply nothing for
+> days. If you have backup power, do not set the function to "Active": it is not known whether the battery supplies power
+> in an outage despite the block.
+>
+> **To switch it off,** first untick the box, wait four minutes, then set the stage to "Off". If you switched the stage off
+> first, a notice under **Repairs** tells you how to lift the block.
+
 ## Feed-in
 
 <img src="bilder/en/32-feed-in.png" width="420" alt="Feed-in">
@@ -667,7 +701,7 @@ normal check applies again. The box appears only for admins and only if battery 
 All functions report to the place you chose in the **Battery control** menu under **Notify**. If a function
 should report elsewhere, use the **Notifications** menu: for each function your phone, only Home Assistant or "Same as the
 battery control". This applies to charge & hold, charge block, full charge, follow-down reserve, calibration aid, charge
-limit, grid target and weekly report. The other functions send no notifications.
+limit, grid target, cap peaks without web access and weekly report. The other functions send no notifications.
 
 If you come from 1.x and an automation there reports elsewhere, the dialog already shows it. It only applies once you save.
 
@@ -694,7 +728,7 @@ from the grid. With an electricity price sensor also roughly what it cost. If no
 |---|---|
 | Charge & hold (via reserve), discharge brake, follow-down reserve | The reserve stays. The battery just does not discharge further. |
 | Charge from grid | The inverter keeps charging, in the worst case to 100 %. |
-| Charge block, discharge block, charge brake, charge limit, calibration aid | The block or limit stays. |
+| Charge block, discharge block, charge brake, charge limit, calibration aid, cap peaks without web access | The block or limit stays. |
 | Cap peaks, feed-in | The value stays. The battery keeps charging or discharging. |
 
 Once Home Assistant is running again, the integration cleans up, even after a crash: it saves every intervention at once.
@@ -737,8 +771,8 @@ start and tells you so. If a higher backup reserve was still set from holding be
   stages in the card to "Off".
 - What can run side by side? The functions sort that out themselves: charge & hold never starts twice, the charge brake
   has priority, and in the battery modes "Charge from grid" and "Discharge" the others stay quiet.
-- **Hardly or never run on a real system in 1.x either:** winter care, balancing hold, charge limit, cap peaks, feed-in,
-  full charge during the day and the discharge block during a power cut.
+- **Hardly or never run on a real system in 1.x either:** winter care, balancing hold, charge limit, cap peaks (with and
+  without web access), feed-in, full charge during the day and the discharge block during a power cut.
 
 ### Reset the rates
 

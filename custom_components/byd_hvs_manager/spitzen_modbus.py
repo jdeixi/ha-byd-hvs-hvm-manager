@@ -47,7 +47,7 @@ def vorgabe_gemeinsam(opt: str) -> str | None:
 def vorgabe_eigen(opt: str, options: dict[str, Any]) -> Any:
     """Vorgabe einer eigenen Option: die gleiche Angabe einer anderen Funktion (Kalibrierhilfe, Lastspitzen), sonst die feste."""
     fest = next((tab[opt][1] for tab in (SPITZEN_MODBUS_ROLLEN, SPITZEN_MODBUS_EINSTELLUNGEN, SPITZEN_MODBUS_TEXTE) if opt in tab), None)
-    return options.get(SPITZEN_MODBUS_ERSATZ.get(opt, "")) or fest
+    return (opt in SPITZEN_MODBUS_ERSATZ and options.get(SPITZEN_MODBUS_ERSATZ[opt])) or fest
 
 
 def skript(options: dict[str, Any]) -> str | None:

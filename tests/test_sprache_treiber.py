@@ -108,7 +108,7 @@ class TreiberTest(unittest.TestCase):
             self.addCleanup(p.stop)
 
     def test_prueflinge(self):
-        self.assertEqual(len(MODULE), 18)
+        self.assertEqual(len(MODULE), 19)
         # die Prüfsprache wirkt hier, auch auf die Vorlagen
         for en, soll in (("on", "⟦on⟧"), ("Observe only – would run {name}", "⟦Observe only – would run ⟧{name}")):
             self.assertEqual(SPR.satz(("", en), f"{_PAKET}.treiber", PRUEF), soll)

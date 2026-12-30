@@ -1,5 +1,38 @@
 # Änderungen
 
+## 2.0.0b26 (Vorabversion, nicht an einer Anlage getestet)
+
+Nach dem Update: Home Assistant neu starten und die Seite im Browser neu laden.
+
+Neu:
+
+- **Meldungen, eigenes Ziel je Funktion:** Im neuen Menü „Meldungen“ schickst du zum Beispiel den Wochenbericht nur nach Home Assistant
+  und das Vollladen aufs Handy. Ohne eigene Wahl bleibt es beim Ziel der Akku-Steuerung.
+- **Spitzen kappen ohne Web-Zugang (experimentell):** Hält einen Rest im Akku für Verbrauchsspitzen zurück, nur über Modbus und ohne das
+  Kunden-Passwort des Wechselrichters. Bisher gab es das nur in 1.x. Ab Werk ist es aus, und es ist noch an keinem Wechselrichter
+  getestet.
+- **Hinweis „Vollladen: niemand lädt aus dem Netz“:** Steht das Vollladen auf „Aktiv“, die Akku-Steuerung aber nicht, meldete es bisher
+  „lädt“, ohne dass etwas geschah. Jetzt steht das unter Reparaturen.
+- **Hinweis „Helfer fehlen“:** Braucht eine eingeschaltete Funktion einen Helfer, den es nicht gibt, nennt 2.0 ihn unter Reparaturen.
+- **Hinweis „Akku nicht erreichbar“:** Kommen 30 Minuten lang keine Werte vom Akku, steht das unter Reparaturen. Ist die Zellwarnung auf
+  „Aktiv“, kommt dazu einmal eine Meldung. Beides braucht byd_hvs ab 0.9.0.
+- **Dashboard „BYD Akku“, Reiter übernehmen:** Hast du schon eine eigene Seite mit einer Reiter-Karte, zeigt das Dashboard auf Wunsch
+  genau deren Reiter mit allen Einstellungen. Das Feld „Reiter übernehmen von“ steht im Formular der Karte.
+
+Geändert:
+
+- **Energiefluss, „autark“:** Rechnet jetzt wie die PV-Auswertung. Strom, der aus dem Netz in den Akku ging, zählt nicht mehr als
+  eigener Strom.
+- **Kostal und SMA:** Vor den Häkchen fürs Steuern bittet der Dialog dich, dich vorher im Photovoltaikforum oder auf GitHub zu melden.
+- **„Aktivität“ statt „Logbuch“:** Texte und Anleitungen nennen die Seite so, wie sie im neuen Home Assistant heißt.
+- **Anleitung:** Dort steht jetzt, wo du den Balancing-Sensor von byd_hvs findest, wenn er in der Liste fehlt. Das Bild vom Umzugs-Dialog
+  ist neu.
+
+Behoben:
+
+- **Fehlermeldungen bei Kostal und SMA:** Sie nannten „fronius_modbus“, obwohl 2.0 dort selbst schreibt.
+- **Zellwarnung und Frühwarnung:** Zahlen in den Meldungen haben jetzt ein Komma statt eines Punkts, außer auf Englisch.
+
 ## 2.0.0b25 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten.

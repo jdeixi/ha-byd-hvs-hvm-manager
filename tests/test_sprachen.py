@@ -182,7 +182,8 @@ class AbzugTest(unittest.TestCase):
 
 # ---- Prüfsprache ----------------------------------------------------------------------------------------------------------
 PRUEF = "qps"
-S1 = sorted(p.stem for p in Path(B.__file__).parent.glob("*_s1.py"))
+# „Spitzen kappen ohne Web-Zugang“ hat einen anders gebauten Prüfstand und darum einen eigenen Test (test_spitzen_modbus)
+S1 = sorted(p.stem for p in Path(B.__file__).parent.glob("*_s1.py") if p.stem != "spitzen_modbus_s1")
 KERNE = sorted(p.stem for p in _ORDNER.glob("*_kern.py"))
 TABELLEN = ("aufraeumen", *KERNE)
 
@@ -313,6 +314,32 @@ class PruefspracheTest(unittest.TestCase):
                     self.assertEqual([m.log for m in m_de], [(m.titel, m.text) for m in m_de])
         self.assertEqual({k: v for k, v in aussen.items() if v}, self.ERLAUBT)
         self.assertTrue(all(komma.get(name) for name in self.MIT_KOMMA), komma)
+
+    def test_spitzen_modbus(self):
+        """Dasselbe für „Spitzen kappen ohne Web-Zugang“: eigener Prüfstand, die Zufallsabläufe nur auf Deutsch."""
+        M = importlib.import_module("spitzen_modbus_s1")
+        kern, spuren, meldungen = M.SW.SM, {}, {}
+        self.assertIs(kern, B.kern_laden("spitzen_modbus_kern"))
+        with mock.patch.object(kern, "Meldung", self._merken), mock.patch.dict(os.environ, {"S1_PROZESSE": "1"}):
+            for sp in ("en", PRUEF):
+                self.meldungen = []
+                erg = M.durchlauf("kern", sp)
+                self.assertEqual([n for n, (ok, _m, _s) in erg.items() if not ok], [], sp)
+                spuren[sp], meldungen[sp] = {n: s for n, (_ok, _m, s) in erg.items()}, self.meldungen
+        self.assertGreater(len(spuren["en"]), 300)
+        self.assertEqual(_ohne_klammern(spuren[PRUEF]), _ohne_klammern(spuren["en"]))
+        aussen, zahl = set(), 0
+        for name, welten in spuren[PRUEF].items():
+            for w, w_en in zip(welten, spuren["en"][name], strict=True):
+                self.assertEqual(w["logbuch"], w_en["logbuch"], f"{name}: Logbuch-Zeile nicht englisch")
+                for _zeit, *texte in w["meldungen"]:
+                    zahl += 1
+                    for text in texte:
+                        self.assertIn("⟦", text)
+                        aussen |= _aussen(text)
+        self.assertGreater(zahl, 20)
+        self.assertEqual(aussen, {"auto", "block_discharging", "discharge_limit", "# W", "input_text.merker"})
+        self.assertEqual([m.log for m in meldungen[PRUEF]], [(m.titel, m.text) for m in meldungen["en"]])
 
     def _nur(self, qps, en, werte):
         """Gleich wie Englisch, und außerhalb der Klammern steht nur, was in ``werte`` steht."""

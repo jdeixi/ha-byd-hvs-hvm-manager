@@ -1008,9 +1008,7 @@ The move takes over the settings, the state and the entities of the companion in
 History, statistics, dashboards and your automations carry on.
 
 1. Do you have the automation **"Akku – BMS-Log lesen"** (read BMS log)? Switch it off. Otherwise two places read the
-   log. Do you use **"Cap peaks without web access"** (1.x from 1.79.0 on)? In the "Battery
-   control" card set the stage of "Peak loads" to **Off**, **wait four minutes** and only then switch the automation
-   off. Otherwise the inverter can stay on "block discharging". 2.0 does not have this function.
+   log.
 2. **Settings → Devices & services → BYD HVS/HVM Logger** → ⋮ → **Disable**. **Do not delete it:** 2.0 can only take
    over from a disabled 1.x.
 3. **Add integration** → "BYD HVS/HVM Manager". **"Take over from 1.x"** appears. Leave the box ticked → **Submit**.
@@ -1065,6 +1063,8 @@ One function at a time, preferably battery control first:
    battery mode is "Automatic" and nothing is charging, holding or braking. Otherwise nobody ends it. For charging from
    the grid the card then shows a warning, and **Reset** ends it. With several inverters with a battery the warning needs
    the register sensors ([Control](control.md)).
+   For **"Cap peaks without web access"** first set the stage of "Peak loads" in the card to **Off** and **wait four
+   minutes**. Otherwise the inverter can stay on "block discharging".
 3. Stage **Active**.
 
 While the old automation is still on, 2.0 keeps observing. So two places never switch the inverter. **Repairs** names

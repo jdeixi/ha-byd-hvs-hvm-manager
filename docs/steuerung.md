@@ -195,6 +195,7 @@ sind am Anfang leer:
 | Kalibrierhilfe | **Entladebegrenzung** |
 | Netzziel | **Eigenverbrauchs-Optimierung** und **Ziel-Einspeisung** |
 | Lastspitzen | **Zähler Netzbezug** und **Netzleistung jetzt** |
+| Spitzen kappen ohne Web-Zugang | **Netzleistung jetzt** und **Entladebegrenzung** |
 | Netzladen nach Strompreis | **Strompreis-Sensor** und **PV-Prognose** |
 
 Reserve nachführen, Winter-Schonung, Ausgleichs-Halten und die Entlade-Bremse nehmen die Notstromreserve aus „Laden &
@@ -628,6 +629,39 @@ Manche Netzbetreiber verrechnen die höchste Viertelstunde im Monat. Drei Teile,
 
 Das Kappen kostet etwas mehr Strom. Es lohnt sich nur, wenn dein Netzbetreiber die Spitze verrechnet.
 
+### Spitzen kappen ohne Web-Zugang
+
+> **Experimentell und noch an keinem Wechselrichter getestet.** Auch mit Leistungspreis bringt es wenig: gerechnet null
+> bis wenige Euro im Jahr.
+
+„Spitzen kappen“ im Menü Netzziel braucht das Kunden-Passwort des Wechselrichters. Diese Funktion hat ein eigenes Menü
+und kommt ohne aus, nur über Modbus:
+
+- **Ladestand unter dem Vorrat** (Vorgabe 20 %): Sie sperrt das Entladen. Das Haus läuft aus dem Netz, der Rest im Akku
+  bleibt für Spitzen.
+- **Spitze:** Braucht das Haus länger als rund 40 Sekunden mehr als deine Obergrenze, gibt sie so viel frei, wie darüber
+  liegt, in Schritten von 500 W. Danach sperrt sie wieder.
+- **Ladestand 3 Punkte über dem Vorrat:** Sie löst die Sperre.
+
+**Einrichten:**
+
+1. **Akku-Steuerung** und **Lastspitzen** einrichten.
+2. Den Text-Helfer anlegen, den die Funktion braucht: **Einstellungen → Geräte & Dienste → Helfer → Helfer erstellen →
+   Text-Eingabe**, Name „Akku Spitzen Modbus Merker“. Die Karte legt ihn nicht an. Fehlt er, sagt es der Dialog.
+3. Menü **Spitzen kappen ohne Web-Zugang**: Häkchen **Eingeschaltet** setzen, zuerst die Stufe „Nur beobachten“ wählen.
+4. In der Karte die Stufe von **Lastspitzen** einschalten. Sie gilt für beide Funktionen zugleich: Steht sie auf „Aktiv“
+   und das Menü auch, greift sie ein.
+
+Alle anderen Funktionen haben Vorrang. „Spitzen kappen“ über den Web-Zugang schließt sie aus. Unter dem Vorrat startet die
+Kalibrierhilfe nicht, das BMS stellt seinen Ladestand dann seltener nach.
+
+> **Achtung:** Der Wechselrichter behält die Sperre, auch wenn Home Assistant ausfällt. Im Winter kann der Akku dann
+> tagelang nichts liefern. Hast du Notstrom, stelle die Funktion nicht auf „Aktiv“: Ob der Akku bei einem Stromausfall
+> trotz Sperre liefert, ist nicht geklärt.
+>
+> **Zum Ausschalten** zuerst das Häkchen wegnehmen, vier Minuten warten, dann die Stufe auf „Aus“. Hast du die Stufe
+> zuerst ausgeschaltet, sagt dir ein Hinweis unter **Reparaturen**, wie du die Sperre löst.
+
 ## Einspeisen
 
 <img src="bilder/de/32-einspeisen.png" width="420" alt="Einspeisen">
@@ -676,7 +710,7 @@ steht.
 Alle Funktionen melden dorthin, was du im Menü **Akku-Steuerung** unter **Meldung an** gewählt hast. Soll eine Funktion
 woandershin melden, geht das im Menü **Meldungen**: je Funktion dein Handy, nur Home Assistant oder „Wie die
 Akku-Steuerung“. Das gilt für Laden & Halten, Ladesperre, Vollladen, Reserve nachführen, Kalibrierhilfe, Lade-Grenze,
-Netzziel und Wochenbericht. Die anderen Funktionen schicken keine Meldungen.
+Netzziel, Spitzen kappen ohne Web-Zugang und Wochenbericht. Die anderen Funktionen schicken keine Meldungen.
 
 Kommst du von 1.x und meldet dort eine Automation woandershin, steht das schon im Dialog. Es gilt erst, wenn du speicherst.
 
@@ -704,7 +738,7 @@ nichts.
 |---|---|
 | Laden & Halten (über Reserve), Entlade-Bremse, Reserve nachführen | Die Reserve bleibt stehen. Der Akku wird nur nicht weiter entladen. |
 | Laden aus Netz | Der Wechselrichter lädt weiter, schlimmstenfalls bis 100 %. |
-| Ladesperre, Entladesperre, Lade-Bremse, Lade-Grenze, Kalibrierhilfe | Die Sperre oder Grenze bleibt stehen. |
+| Ladesperre, Entladesperre, Lade-Bremse, Lade-Grenze, Kalibrierhilfe, Spitzen kappen ohne Web-Zugang | Die Sperre oder Grenze bleibt stehen. |
 | Spitzen kappen, Einspeisen | Der Wert bleibt stehen. Der Akku lädt oder entlädt weiter. |
 
 Läuft Home Assistant wieder, räumt die Integration auf, auch nach einem Absturz: Jeden Eingriff sichert sie sofort. Nur
@@ -749,7 +783,7 @@ Stand vom Halten davor noch eine höhere Notstromreserve, stellt es sie dabei gl
 - Was kann nebeneinander laufen? Das regeln die Funktionen selbst: Laden & Halten startet nie doppelt, die Lade-Bremse
   geht vor, und im Akku-Modus „Laden aus Netz“ oder „Entladen“ halten die anderen still.
 - **Auch in 1.x noch nicht oder kaum an einer Anlage gelaufen:** Winter-Schonung, Ausgleichs-Halten, Lade-Grenze,
-  Spitzen kappen, Einspeisen, Vollladen tagsüber und die Entladesperre bei Stromausfall.
+  Spitzen kappen (mit und ohne Web-Zugang), Einspeisen, Vollladen tagsüber und die Entladesperre bei Stromausfall.
 
 ### Raten zurücksetzen
 

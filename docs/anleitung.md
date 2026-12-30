@@ -1013,9 +1013,6 @@ Der Umzug übernimmt Einstellungen, Zustand und Entitäten der Begleit-Integrati
 Verlauf, Statistik, Dashboards und deine Automationen laufen weiter.
 
 1. Hast du die Automation **„Akku – BMS-Log lesen“**? Dann ausschalten. Sonst lesen zwei Stellen das Log.
-   Nutzt du **„Spitzen kappen ohne Web-Zugang“** (1.x ab 1.79.0)? In der Karte „Akku-Steuerung“ die
-   Stufe von „Lastspitzen“ auf **Aus** stellen, **vier Minuten warten** und erst dann die Automation ausschalten. Sonst
-   kann der Wechselrichter auf „Entladen sperren“ stehen bleiben. 2.0 hat diese Funktion nicht.
 2. **Einstellungen → Geräte & Dienste → BYD HVS/HVM Logger** → ⋮ → **Deaktivieren**. **Nicht löschen:** Nur aus einer
    deaktivierten 1.x kann 2.0 übernehmen.
 3. **Integration hinzufügen** → „BYD HVS/HVM Manager“. Es erscheint **„Von 1.x übernehmen“**. Den Haken lassen →
@@ -1069,6 +1066,8 @@ Für jede Funktion einzeln, am besten zuerst die Akku-Steuerung:
    Akku-Modus auf „Automatik“ steht und gerade nichts lädt, hält oder bremst. Sonst beendet es niemand. Beim Netzladen
    warnt die Karte dann, und **Zurücksetzen** beendet es. Mit mehreren Wechselrichtern mit Akku braucht die Warnung die
    Register-Sensoren ([Steuerung](steuerung.md)).
+   Bei **„Spitzen kappen ohne Web-Zugang“** vorher in der Karte die Stufe von „Lastspitzen“ auf **Aus** stellen und
+   **vier Minuten warten**. Sonst kann der Wechselrichter auf „Entladen sperren“ stehen bleiben.
 3. Stufe **Aktiv**.
 
 Ist die alte Automation noch an, bleibt 2.0 beim Beobachten. So schalten nie zwei Stellen den Wechselrichter. Welche

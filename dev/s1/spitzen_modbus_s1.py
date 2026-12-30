@@ -528,6 +528,11 @@ def zufall_alle():
 # Ablauf
 
 
+def fabrik(_welt, sprache):
+    """Der Ablauf wie im Prüfstand (für tests/test_sprache_treiber.py)."""
+    return Kern(sprache).kern
+
+
 def _ausfuehrer(art_, sprache, pfad):
     return Blueprint(pfad) if art_ == "blueprint" else Kern(sprache)
 
