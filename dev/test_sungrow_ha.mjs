@@ -195,8 +195,8 @@ const funktionenStand = async () => {
 };
 const fs0 = await funktionenStand();
 const fl = Object.entries(fs0.funktionen || {});
-check("Funktionen: oben „wr“ = sungrow, alle 14 mit grund „wechselrichter“, wirksam aus",
-  fs0.wr === "sungrow" && fl.length === 14 && fl.every(([, f]) => f.grund === "wechselrichter" && f.wirksam === "aus"),
+check("Funktionen: oben „wr“ = sungrow, alle 15 mit grund „wechselrichter“, wirksam aus",
+  fs0.wr === "sungrow" && fl.length === 15 && fl.every(([, f]) => f.grund === "wechselrichter" && f.wirksam === "aus"),
   J({ wr: fs0.wr, n: fl.length, anders: fl.filter(([, f]) => f.grund !== "wechselrichter").map(([k, f]) => `${k}:${f.grund}`) }));
 
 // ---- zurück auf Fronius ----
