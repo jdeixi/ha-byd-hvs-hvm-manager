@@ -1424,6 +1424,71 @@ class HomeAssistantStoppt(Fall):
         self.je(los, faelle(typ=TYPEN))
 
 
+class GrenzenDanach(Fall):
+    """Z-217: Nach „Beenden“ sieht der Gerätetest am Kostal still nach, ob 1038 und 1040 wieder offen sind."""
+
+    def _nachgesehen(self, a):
+        return a.wr.geraetetest.grenzen.get("urteil")
+
+    def setUp(self):
+        kg = M.WL.geraetetest.KG
+        kuerzer = mock.patch.object(kg, "NACHLAUF_S", 0.3)  # für alle Fälle zugleich: Sie laufen nebeneinander
+        kuerzer.start()
+        self.addCleanup(kuerzer.stop)
+
+    async def _ende(self, a, wie, klein=False):
+        await a.laeuft_schon(LADEN, 1500)
+        if wie == "knopf":
+            await a.steuern.async_beenden("knopf")
+        else:
+            await a.steuern.async_modus(AUTO)
+        await bis(lambda: not a.takt.beschaeftigt, "beendet", a)
+        a.nb.extern_bis = 0.0  # seine Wartezeit ist um
+        if klein:
+            a.nb.werte.update({1038: ("f32", 0.0), 1040: ("f32", 0.0)})
+
+    def test_offen_steht_nichts_im_logbuch(self):
+        async def los(wie):
+            async with Anlage("kostal", werte={"verloren_s": 1.0}) as a:
+                a.nb.werte.update({1038: ("f32", OFFEN[0]), 1040: ("f32", OFFEN[1])})
+                await self._ende(a, wie)
+                self.assertIn("intern_ab", a.wr.geraetetest.grenzen)
+                zeit = [t for t in a.hass.logbuch if "wieder auf intern" in t]
+                self.assertEqual(len(zeit), 1 if wie == "knopf" else 0, a.hass.logbuch)
+                await bis(lambda: self._nachgesehen(a), "nachgesehen", a)
+                self.assertEqual(self._nachgesehen(a), "stehen")
+                self.assertFalse([t for t in a.hass.logbuch if "Grenzen geprüft" in t], a.hass.logbuch)
+        self.je(los, faelle(wie=("knopf", "auto")))
+
+    def test_zu_klein_steht_es_im_logbuch(self):
+        async def los(wie):
+            async with Anlage("kostal", werte={"verloren_s": 1.0}) as a:
+                await self._ende(a, wie, klein=True)
+                await bis(lambda: self._nachgesehen(a), "nachgesehen", a)
+                self.assertEqual(self._nachgesehen(a), "klein")
+                [zeile] = [t for t in a.hass.logbuch if "Grenzen geprüft" in t]
+                self.assertIn("1038 = 0 W", zeile)
+        self.je(los, faelle(wie=("knopf", "auto")))
+
+    def test_ein_neuer_befehl_geht_vor(self):
+        async def los():
+            async with Anlage("kostal", werte={"verloren_s": 1.0}) as a:
+                await self._ende(a, "auto", klein=True)
+                await a.befehl(LADEN, 1500)
+                await asyncio.sleep(1.8)
+                self.assertIsNone(self._nachgesehen(a))
+                self.assertFalse([t for t in a.hass.logbuch if "Grenzen geprüft" in t], a.hass.logbuch)
+        self.je(los, [{}])
+
+    def test_der_sma_hat_nichts_nachzusehen(self):
+        async def los():
+            async with Anlage("sma") as a:
+                await a.laeuft_schon(LADEN, 1500)
+                await a.steuern.async_beenden("knopf")
+                self.assertFalse([t for t in a.hass.logbuch if "intern" in t], a.hass.logbuch)
+        self.je(los, [{}])
+
+
 class Sperren(Fall):
     """Was gesperrt ist, was davon einen Neustart übersteht und was es wieder löst."""
 

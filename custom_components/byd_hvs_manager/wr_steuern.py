@@ -148,6 +148,12 @@ class _KostalWeg:
                 pass
         return aus
 
+    def beendet(self, wr: Any, auftrag: SK.Auftrag, werte: SK.Werte) -> str | None:
+        """Das Beenden ist geschrieben: den Gerätetest nachsehen lassen, ob die Grenzen danach offen sind (Z-217). → was jemand
+        wissen muss, der den Kostal jetzt auf „Intern“ stellen will."""
+        offen = auftrag.satz[kostal_schreiben.LADE_MAX], auftrag.satz[kostal_schreiben.ENTLADE_MAX]
+        return wr.geraetetest.nach_beenden(offen, werte.verloren_s)
+
 
 class _SmaSchreiber(sma_schreiben.Schreiber):
     vor_jedem: Callable[[], None] | None = None
@@ -186,6 +192,9 @@ class _SmaWeg(_KostalWeg):
     def ergaenzen(self, wr: Any, gelesen: dict[str, Any]) -> None:
         if (soc := wr._byd_soc()) is not None:
             gelesen["soc_byd"] = soc
+
+    def beendet(self, wr: Any, auftrag: SK.Auftrag, werte: SK.Werte) -> str | None:
+        return None  # eine andere Umschaltung gibt es hier nicht
 
     async def satz(self, wr: Any, s: Any, auftrag: SK.Auftrag, vor_jedem: Callable[[], None]) -> None:
         s.laden_max_w = sma_schreiben.laden_max_pruefen(auftrag.laden_max_w)
@@ -862,6 +871,10 @@ class WrSteuern:
         self._ueberholt = False
         with self._am_takt() as takt:
             takt.geschrieben(auftrag, zurueck, self._uhr())
+        if auftrag.art == SK.BEENDEN and self.takt.modus == SK.AUTO:
+            hinweis = self.weg.beendet(self.wr, auftrag, self.takt.werte)
+            if hinweis and self.takt.sperr_code == "knopf":  # wer ihn drückt, stellt den Kostal danach vielleicht zurück
+                async_log_entry(self.hass, self._name(), hinweis, DOMAIN, self._log_eid)
 
     # ---- Aufhören ----------------------------------------------------------------------------------------------------
 

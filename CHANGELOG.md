@@ -4,7 +4,7 @@
 
 Nach dem Update: Home Assistant neu starten.
 
-Neu, nur für den Kostal-Gerätetest:
+Neu, nur für Kostal:
 
 - **Wann wieder auf „Intern“:** Nach jedem Test, der etwas geschrieben hat, steht im Logbuch, ab wieviel Uhr du den Kostal wieder auf
   „Intern“ stellen darfst. Zu früh umgestellt, blieben an einem Kostal vermutlich beide Grenzen (1038, 1040) für „Extern“ auf 0 stehen.
@@ -12,6 +12,9 @@ Neu, nur für den Kostal-Gerätetest:
   sind.
 - **Knopf „Kostal-Grenzen zurückstellen“:** Er schreibt einmal Sollwert 0 und die Grenzen von vor dem letzten Test. An einem echten
   Kostal ist er noch nicht ausprobiert.
+- **Dasselbe nach dem Steuern von Hand:** Endet ein Befehl, sieht 2.0 nach der Wartezeit still nach, ob beide Grenzen wieder offen
+  sind, und schreibt nur etwas ins Logbuch, wenn nicht. Nach „Kostal-Steuerung sofort beenden“ steht dort auch, ab wieviel Uhr du den
+  Kostal wieder auf „Intern“ stellen darfst.
 
 Behoben:
 

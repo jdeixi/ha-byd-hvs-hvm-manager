@@ -864,7 +864,9 @@ dorthin, wo auch die Akku-Steuerung meldet. Der Sensor zeigt „Gesperrt“, sei
   nach einem Neustart, schreibt der Knopf nichts, wenn dafür Ergebnisse des Gerätetests fehlen oder dagegen sprechen oder
   wenn nach dem Gerätetest kein Befehl frei ist. Dann sperrt er nur, und die Meldung sagt, warum und was du tun kannst. Fehlt
   nach dem Neustart nur noch die Lese-Probe, wartet er auf sie.
-- **Kostal:** Nach dem Laden oder Entladen kann der Akku stillstehen, bis die Wartezeit um ist.
+- **Kostal:** Nach dem Laden oder Entladen kann der Akku stillstehen, bis die Wartezeit um ist. Stell ihn erst danach wieder
+  auf „Intern“. Nach dem Knopf „sofort beenden“ steht die Uhrzeit im Logbuch. Danach sieht 2.0 von selbst nach, ob seine
+  Grenzen wieder offen sind, und schreibt es ins Logbuch, wenn nicht.
 - **Nimmt 2.0 einen Start aus dem Reiter nicht an**, meldet es „Befehl nicht angenommen“ und den Grund. Der Akku-Modus
   geht auf „Automatik“ zurück.
 - **Meldung „2.0 steuert den Kostal nicht mehr“** (oder SMA): Sie kommt einmal, wenn 2.0 nicht mehr steuern darf, während

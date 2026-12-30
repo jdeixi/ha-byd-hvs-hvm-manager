@@ -865,7 +865,9 @@ message to wherever battery control sends its own. The sensor says "Locked", and
   restart, the button writes nothing if device test results needed for it are missing or speak against it, or if no
   command is available after the device test. It then only locks, and the message says why and what you can do. If only
   the read probe is still missing after the restart, the button waits for it.
-- **Kostal:** after charging or discharging, the battery may stand still until the timeout is over.
+- **Kostal:** after charging or discharging, the battery may stand still until the timeout is over. Do not switch it back to
+  "Internal" before that. After the button "Stop … now" the logbook gives the time. 2.0 then checks by itself whether the
+  limits are open again, and writes to the logbook if they are not.
 - **If 2.0 does not accept a start from the tab**, it reports "command not accepted" and the reason. The battery mode
   goes back to "Automatic".
 - **Message "2.0 no longer controls the Kostal"** (or SMA): it comes once if 2.0 may no longer control while nothing is

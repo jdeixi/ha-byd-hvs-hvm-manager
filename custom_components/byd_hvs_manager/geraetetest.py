@@ -78,6 +78,7 @@ class _Grenzen:
     offen: tuple[float, float]
     faellig: float | None = None
     seit: datetime | None = None  # das letzte Schreiben, das ``faellig`` gilt
+    still: bool = False  # nach einem Befehl von ``wr_steuern``: ins Logbuch nur, wenn sie zu klein sind
 
 
 def info_text(info: str | Callable[[str], str] | None, sp: str) -> str | None:
@@ -1004,14 +1005,28 @@ class Geraetetest(MitSpeicher):
         # nie früher als der nächste Start (``_nachlauf_merken``), sonst widersprächen sich die beiden Uhrzeiten
         g.faellig = max(self._gesendet_zeit + max(self.frist_s, self._gemessen_s()) + KG.NACHLAUF_S,
                         self._nachlauf().get(self.wr.ziel, (0.0,))[0])
+        satz = self._intern_ab(g)
+        return [satz] if g.faellig > jetzt else []
+
+    def _intern_ab(self, g: _Grenzen) -> str:
+        """Das Nachsehen beginnen. → der Satz, ab wann der Kostal wieder auf „Intern“ darf"""
         g.seit = dt_util.now()
-        ab = g.seit + timedelta(seconds=max(0.0, g.faellig - jetzt) + 59)  # angezeigt wird die Minute, also auf die nächste
+        ab = g.seit + timedelta(seconds=max(0.0, g.faellig - self.hass.loop.time()) + 59)  # angezeigt wird die Minute, also auf die nächste
         self.grenzen = {"intern_ab": ab.replace(second=0, microsecond=0).isoformat(timespec="seconds")}
         if not self._entladen:  # sonst macht es der neue Gerätetest (``async_start``)
             self._nachsehen_starten()
-        if g.faellig <= jetzt:
-            return []
-        return [sprachen.satz(self.INTERN_AB, __name__, self._sprache()).format(uhr=f"{ab:%H:%M}")]
+        return sprachen.satz(self.INTERN_AB, __name__, self._sprache()).format(uhr=f"{ab:%H:%M}")
+
+    def nach_beenden(self, offen: tuple[float, float], frist_s: float) -> str | None:
+        """``wr_steuern`` hat einen Befehl beendet, der noch ``frist_s`` gelten kann (Z-217): danach still nachsehen, ob die
+        Grenzen offen sind. → der Satz, ab wann der Kostal wieder auf „Intern“ darf; None = der Gerätetest schreibt gerade."""
+        if self.laeuft:
+            return None
+        g = _Grenzen(offen, self.hass.loop.time() + frist_s + KG.NACHLAUF_S, still=True)
+        self._grenzen_merken(g)
+        satz = self._intern_ab(g)
+        self._melden()
+        return satz
 
     @callback
     def async_stop(self) -> None:
@@ -1053,9 +1068,10 @@ class Geraetetest(MitSpeicher):
         laden_w, entladen_w = werte.get("lade_max_w"), werte.get("entlade_max_w")
         self.grenzen = {"urteil": urteil, "laden_w": laden_w, "entladen_w": entladen_w,
                         "zeit": dt_util.now().isoformat(timespec="seconds")}
-        self._log(sprachen.satz(self.NACHGESEHEN[urteil], __name__, self._sprache()).format(
-            laden_w="–" if laden_w is None else f"{laden_w:.0f} W",
-            entladen_w="–" if entladen_w is None else f"{entladen_w:.0f} W"))
+        if not g.still or urteil == KG.KLEIN:
+            self._log(sprachen.satz(self.NACHGESEHEN[urteil], __name__, self._sprache()).format(
+                laden_w="–" if laden_w is None else f"{laden_w:.0f} W",
+                entladen_w="–" if entladen_w is None else f"{entladen_w:.0f} W"))
         self._melden()
 
     def _gesteuert_seit(self, seit: datetime | None) -> bool:
