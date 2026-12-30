@@ -256,7 +256,10 @@ class Netzziel:
         f_bis = f"{wf.get('e', '23:00')}:00"
         f_ziel = max(ganz(wf.get("s", 45), 45), 10)
         fenster = self._fenster(w, wf, f_von, f_bis)
-        sonne = (not r.prognose or zahl(w.zustand(r.prognose), 0) >= zahl(f_prog_min, 0) or m_w > 0)
+        # Die Vorhersage entscheidet nur über den Beginn: Was läuft, läuft weiter, und eine Pause „von Hand“ des Einspeisens (m_k = 0:
+        # nicht vom Kappen) bleibt, auch wenn der Sensor kurz ausfällt oder unter die Grenze sinkt (1.x B-248)
+        sonne = (not r.prognose or zahl(w.zustand(r.prognose), 0) >= zahl(f_prog_min, 0) or m_w > 0
+                 or (m_p == 1 and m_k == 0 and s_f == AKTIV))
         # Ladestand kurz weg: Das Zeitfenster gilt nur weiter, wenn schon eingespeist wird oder eine Pause läuft
         f_w = ((m_w if kurz and m_w > 0 else ganz(wf.get("p", 1500), 0)) if s_f != AUS and fenster[0] > 0 and fenster[0] != m_f
                and (soc > f_ziel if soc is not None else kurz and (m_w > 0 or m_p == 1)) and sonne else 0)

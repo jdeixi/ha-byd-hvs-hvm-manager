@@ -17,6 +17,8 @@ Behoben:
 
 - **Kostal-Gerätetest, Teil 1:** Kamen nur Sperren und Grenzen dran, etwa ohne das Häkchen fürs Netzladen, blieben am Ende die 500 W aus
   dem Test als letzter Befehl stehen. Jetzt schreibt 2.0 am Schluss einmal die Grenzen von vorher.
+- **Einspeisen, Pause „von Hand“:** Hast du den Zielwert selbst geändert, ruht das Einspeisen bis zum Ende des Zeitfensters. Fiel die
+  Vorhersage dabei kurz aus oder sank sie unter die Grenze, vergaß es die Pause und speiste gleich wieder ein. Jetzt bleibt sie.
 - **Anleitung:** Dort steht jetzt, welche Befehle beim Steuern von Hand an echten Geräten schon gewirkt haben.
 
 ## 2.0.0b24 (Vorabversion, nicht an einer Anlage getestet)

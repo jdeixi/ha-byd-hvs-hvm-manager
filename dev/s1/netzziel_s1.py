@@ -353,6 +353,23 @@ def szenarien():  # noqa: C901, PLR0915
     add("35k Lastspitzen von Hand pausiert, dann kurz weg: bleibt pausiert", 14, lambda s: (
         optionen(s) == ["manual"] and merker(s)["p"] == 1 and merker(s)["w"] == 0, f"{optionen(s)} {merker(s)}"), **KS, soc="20.0",
         ereignisse=[(200, SCO, "auto", U), (560, SOC, "unavailable", None), (680, SOC, "20.0", None)])
+    # ---- 1.x 1.79.5 (B-248): Eine Pause „von Hand“ des Einspeisens endet mit dem Zeitfenster oder der Stufe, nicht mit der Vorhersage ----
+    VS = dict(f_stufe="Aktiv", f_werte=fw(), prog="30.0", eingaben={"forecast_entity": PROG, "forecast_min": 25})
+    HAND_AUTO = (200, SCO, "auto", U)
+
+    def c_pause(s):
+        return optionen(s) == ["manual"] and werte(s) == [1500] and merker(s)["p"] == 1, f"{optionen(s)} {werte(s)} {merker(s)}"
+    for nr, was, wert in (("35ka", "fällt kurz aus", "unavailable"), ("35kb", "ist kurz unbekannt", "unknown"),
+                          ("35kc", "sinkt kurz unter die Grenze", "10.0")):
+        add(f"{nr} von Hand pausiert, Vorhersage {was}: bleibt pausiert", 16, c_pause, **VS,
+            ereignisse=[HAND_AUTO, (560, PROG, wert, None), (740, PROG, "30.0", None)])
+    add("35kd … Stufe dabei aus und wieder an: speist wieder ein", 18, lambda s: (
+        optionen(s) == ["manual", "manual"] and werte(s) == [1500, 1500], f"{optionen(s)} {werte(s)}"), **VS,
+        ereignisse=[HAND_AUTO, (560, PROG, "unavailable", None), (620, F_STUFE, "Aus", U), (740, PROG, "30.0", None),
+                    (860, F_STUFE, "Aktiv", U)])
+    add("35ke Lastspitzen von Hand pausiert, zu wenig Sonne zum Einspeisen: Pause endet mit der Stufe wie bisher", 16, lambda s: (
+        optionen(s) == ["manual"] and werte(s) == [-500] and [merker(s)[k] for k in "wpk"] == [0, 0, 0], f"{optionen(s)} {merker(s)}"),
+        **KS, **{**VS, "prog": "10.0", "f_werte": fw(s=15)}, soc="20.0", ereignisse=[HAND_AUTO, (560, SOC, "60.0", None)])
     add("35l Einspeisen „Nur beobachten“, Ladestand kurz weg: erst danach ins Logbuch", 7, lambda s: (
         len(logs(s)) == 1 and [x[0] for x in s.spur if x[1] == "logbuch"][0] >= 240, f"{s.spur}"), f_stufe="Nur beobachten", f_werte=fw(),
         soc="unavailable", ereignisse=[(230, SOC, "60.0", None)])
