@@ -17,7 +17,7 @@ const info = console.info; console.info = () => {};
 await import(pathToFileURL(path.join(K, "pv-energiefluss-card.js")));
 // Dashboard von 1.x als Attrappe: baut die Ansicht mit einer Karte, wie byd-akku-dashboard-card.js
 const bau = (k) => ({ title: "BYD Akku", views: [{ title: "Akku", path: "akku", type: "panel", cards: [k] }] });
-reg.set("ll-strategy-dashboard-byd-akku", class { static async generate(c) { return bau(c.__karte || { type: "custom:reiter-neo-card", default: "akku" }); } static async getConfigElement() { return {}; } });
+reg.set("ll-strategy-dashboard-byd-akku", class { static shouldRegenerate() { return "1.x"; } static async generate(c) { return bau(c.__karte || { type: "custom:reiter-neo-card", default: "akku" }); } static async getConfigElement() { return {}; } });
 await import(pathToFileURL(path.join(K, "dashboard-energiefluss.js")));
 console.info = info;
 
@@ -203,6 +203,25 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
   gleich("Reiter schon da: nicht doppelt", fbmMitReiter(bau({ type: "custom:reiter-neo-card", tabs: [{ card: { type: "custom:haus-verbraucher-card" } }] }), { energiefluss: false }, h, ["verbraucher"]).views[0].cards[0].tabs.length, 1);
   gleich("Texte des Dashboards: gleiche Schlüssel", Object.keys(X.FBM_D.de), Object.keys(X.FBM_D.en));
   console.warn = leise; for (const n of Object.keys(hat)) reg.delete(n);
+  // same_as: Reiter samt Einstellungen einer anderen Seite (Z-138)
+  {
+    const leise2 = console.warn; let gewarnt = 0; console.warn = () => { gewarnt++; };
+    const RK = { type: "custom:reiter-neo-card", default: "heatmap", key: "alt", back: true, grid_options: { columns: 12 }, tabs: [{ card: { type: "custom:akku-neo-card", soc_decimals: 0 } }, { id: "eigen", name: "Mein", card: { type: "custom:x", kwp: 9 } }] };
+    const SEITEN = { null: { title: "Zuhause", views: [{ title: "Leer", cards: [{ type: "entities" }] }, { title: "Solar", path: "solar", type: "sections", sections: [{ cards: [{ type: "vertical-stack", cards: [RK] }] }] }] },
+      extra: { views: [{ cards: [{ ...RK, type: "custom:reiter-neo3-card" }] }, { path: "2", title: "Klassisch", cards: [{ ...RK, type: "custom:reiter-card" }] }, { path: "ohne", cards: [{ type: "custom:reiter-neo-card" }] }] }, "byd-akku": { strategy: { type: "custom:byd-akku" } } };
+    const hw = { language: "de", callWS: async (m) => { if (m.type === "lovelace/dashboards/list") return [{ url_path: "extra", title: "Extra" }, { url_path: "byd-akku", title: "BYD Akku" }, { url_path: "weg", title: "Weg" }]; if (m.type === "lovelace/config" && SEITEN[m.url_path]) return JSON.parse(J(SEITEN[m.url_path])); throw new Error(m.type); } };
+    const { back, grid_options, ...rest } = RK, k1 = await K1({ same_as: "/lovelace/solar", energiefluss: true }, hw);
+    gleich("same_as: genau die Reiter der Seite samt Einstellungen, geöffnet wird mit Akku", k1, { ...rest, default: "akku", key: "byd-akku:" });
+    gleich("same_as: „Beim Öffnen“ des Dashboards zählt, nicht das der Seite", (await K1({ same_as: "lovelace/solar", card: { default: "statistik" } }, hw)).default, "statistik");
+    gleich("same_as: Seite nach Nummer oder Name, auch Neo 3 und die klassische Reiter-Karte", [(await K1({ same_as: "/extra/0" }, hw)).type, (await K1({ same_as: "/extra/2" }, hw)).type], ["custom:reiter-neo3-card", "custom:reiter-card"]);
+    gleich("same_as: danach baut Home Assistant nicht wegen neuer Entitäten neu", S.shouldRegenerate({ same_as: "/extra/2" }, {}, {}), false);
+    gewarnt = 0; gleich("same_as: Seite ohne Reiter, unbekannt, kein Pfad: das eigene Dashboard, mit Energiefluss", [(await ids({ same_as: "/extra/ohne" }, hw)), (await ids({ same_as: "/weg/0" }, hw)), (await ids({ same_as: "solar" }, hw)), gewarnt], [["energiefluss"], ["energiefluss"], ["energiefluss"], 2]);
+    gleich("same_as: danach entscheidet wieder 1.x über den Neubau", S.shouldRegenerate({ same_as: "/weg/0" }, {}, {}), "1.x");
+    gleich("same_as: Karten des Pakets fehlen: Hinweis bleibt", (await S.generate({ same_as: "/lovelace/solar", __karte: { type: "markdown" } }, hw)).views[0].cards, [{ type: "markdown" }]);
+    gleich("Auswahl im Formular: alle Seiten mit einer Reiter-Karte", await X.fbmSeiten(hw), [{ value: "/lovelace/solar", label: "Zuhause – Solar" }, { value: "/extra/0", label: "Extra – 1" }, { value: "/extra/2", label: "Extra – Klassisch" }]);
+    gleich("Auswahl im Formular: Home Assistant antwortet nicht", await X.fbmSeiten({ callWS: async () => { throw new Error("weg"); } }), []);
+    console.warn = leise2;
+  }
   const vorher = S.generate; await import(pathToFileURL(path.join(K, "dashboard-energiefluss.js")) + "?2"); check("zweimal geladen: nur einmal eingehängt", S.generate === vorher);
 }
 // ---- 15) Ansicht Neo2 oder Neo3 ----
@@ -459,6 +478,23 @@ const kanal = geraet("pro", "shelly", "Pro 3", ["a", "b"].flatMap((x) => [sensor
     const bau = (n) => { const m = /\/\/ >>> byd-ladestand[^]*?\/\/ <<< byd-ladestand/.exec(fs.readFileSync(new URL(n, import.meta.url), "utf8")); return m && m[0].replace(/\b(EFN|AKS)_(LST|BYD)\b/g, "$2"); };
     gleich("Baustein gleich dem der Akku-Steuerung", bau("../karten/pv-energiefluss-card.js") === bau("../custom_components/byd_hvs_manager/frontend/akku-steuerung-card.js"), true);
   }
+}
+// ---- 21) „autark“ wie die PV-Auswertung (Z-131): Netzstrom für den Akku zählt nicht als eigener Strom ----
+{
+  const K = X.PvEnergieflussCard.prototype, el = () => ({ style: { getPropertyValue: () => "", setProperty() {}, removeProperty() {} }, textContent: "", title: "", hidden: false });
+  const zeile = () => ({ sum: el(), segs: [el(), el(), el()], kpi: el(), kl: { ...el(), parentElement: el() } });
+  const tag = (e, orig, lang = "de") => {
+    e.home = Math.max(0, e.pv + e.imp + e.bout - e.exp - e.bin);
+    const k = Object.assign(Object.create(K), { _config: { energy_today: true, design: "neo2" }, _energy: e, _orig: orig, _hass: { language: lang, locale: { language: lang } }, _l: lang, _today: { box: { hidden: true }, gen: zeile(), use: zeile() } });
+    k._paintToday(); const u = k._today.use; return [u.kpi.textContent.replace(/\s/g, " "), u.kl.textContent, u.kl.parentElement.title.replace(/\s/g, " ")];
+  };
+  // erfundener Tag: nachts 5 kWh aus dem Netz in den Akku, 3 kWh aus dem Netz ins Haus, mittags 4 kWh von der Sonne in den Akku
+  const split = { pvHome: 6, pvBat: 4, pvGrid: 0, batHome: 4, gridHome: 3 }, laden = () => ({ pv: 10, imp: 8, exp: 0, bin: 9, bout: 4, split });
+  gleich("Tag mit Netzladen: (13 − 8) ÷ 13, mit Hinweis", tag(laden()), ["38 %", "autark", "5,0 kWh gingen aus dem Netz in den Akku. Sie zählen als Netzbezug, nicht als eigener Strom."]);
+  gleich("ebenso ohne 5-Minuten-Werte", tag({ ...laden(), split: null })[0], "38 %");
+  gleich("Tag ohne Netzladen: wie bisher, kein Hinweis", tag({ pv: 14, imp: 3, exp: 2, bin: 5, bout: 3, split: { pvHome: 7, pvBat: 5, pvGrid: 2, batHome: 3, gridHome: 3 } }), ["77 %", "autark", ""]);
+  gleich("mehr aus dem Netz geladen als verbraucht: 0 %, nie darunter", tag({ pv: 0, imp: 12, exp: 0, bin: 9, bout: 1, split: { pvHome: 0, pvBat: 0, pvGrid: 0, batHome: 1, gridHome: 3 } })[0], "0 %");
+  gleich("mit Akku-Herkunft (Neo3) bleibt es der Anteil der Sonne", tag(laden(), { batHomeGrid: 2 }), ["62 %", "Sonnenstrom", ""]);
 }
 console.log(`${ok} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

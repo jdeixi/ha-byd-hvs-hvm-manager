@@ -38,7 +38,8 @@ Der erste Reiter im Dashboard: die ganze Anlage in einem Bild. Er zeigt Sonne, H
 - **Sonne:** der Ring hat einen Abschnitt je String. Rechts steht jeder String einzeln.
 - **Haus:** die Farben im Ring zeigen, woher der Strom kommt: gelb Sonne, grün Akku, violett Netz.
 - **Akku:** gefüllt bis zum Ladestand. Der gestrichelte Strich ist die Notstromreserve.
-- **Heute:** wohin der Sonnenstrom ging und woher der Hausstrom kam.
+- **Heute:** wohin der Sonnenstrom ging und woher der Hausstrom kam. „Autark“ rechnet wie die PV-Auswertung: Strom, der
+  aus dem Netz in den Akku ging, zählt nicht als eigener Strom.
 
 **Antippen und wischen**
 
@@ -581,6 +582,17 @@ akku:
 energiefluss_karte:
   battery:
     soc_decimals: 0
+```
+
+**Reiter von einer anderen Seite übernehmen:** Hast du schon eine eigene Seite mit einer Reiter-Karte, wählst du sie im
+Formular bei **Reiter übernehmen von**. Das Dashboard zeigt dann genau diese Reiter mit allen Einstellungen. Änderst du
+dort etwas, gilt es hier beim nächsten Öffnen auch. „Energiefluss“, „Verbraucher“, „Grundlast“ und „Einstrahlung“ kommen
+dann nicht von selbst dazu, die trägst du auf deiner Seite ein. Das Feld erscheint nur, wenn es so eine Seite gibt. Im
+Code-Editor:
+
+```yaml
+type: custom:byd-akku
+same_as: /lovelace/solar
 ```
 
 Die wichtigsten Schlüssel der Akku-Karte:

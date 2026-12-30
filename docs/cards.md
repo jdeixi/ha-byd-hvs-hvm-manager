@@ -38,7 +38,8 @@ The first tab of the dashboard: the whole system in one picture. It shows sun, h
 - **Sun:** the ring has one section per string. Each string is listed on the right.
 - **Home:** the colours of the ring show where the power comes from: yellow sun, green battery, purple grid.
 - **Battery:** filled up to the state of charge. The dashed line is the backup reserve.
-- **Today:** where the solar power went and where the power for your home came from.
+- **Today:** where the solar power went and where the power for your home came from. "Self-sufficient" is worked out like
+  in the PV analysis: power that went from the grid into the battery does not count as your own.
 
 **Tap and swipe**
 
@@ -579,6 +580,16 @@ akku:
 energiefluss_karte:
   battery:
     soc_decimals: 0
+```
+
+**Copy the tabs from another page:** if you already have a page of your own with a tab card, choose it in the form under
+**Copy the tabs from**. The dashboard then shows exactly these tabs with all their settings. If you change something
+there, it applies here too the next time you open it. "Energy flow", "Consumers", "Base load" and "Irradiance" are then
+not added by themselves; add them on your page. The field only appears if there is such a page. In the code editor:
+
+```yaml
+type: custom:byd-akku
+same_as: /lovelace/solar
 ```
 
 The most important keys of the battery card:

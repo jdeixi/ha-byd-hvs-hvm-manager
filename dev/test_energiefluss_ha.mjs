@@ -149,6 +149,18 @@ check("„false“: kein Reiter", !!l && !l.includes("energiefluss") && l.length
   check("zwei Dashboards: jedes behält seinen angetippten Reiter", t3 === "statistik" && z1 === "heatmap" && z2 === "akku" && g7 === "statistik" && z3 === "akku", [t3, z1, z2, g7, z3]);
   check("Wahl gelöscht: öffnet mit Akku, danach zählt der angetippte", g8 === "akku" && g9 === "heatmap", [g8, g9]);
 }
+// ---- 4c) Reiter samt Einstellungen von einer anderen Seite (same_as, Z-138) ----
+{
+  const quelle = (tabs) => dash("test-quelle", { title: "Quelle", views: [{ title: "Leer", cards: [] }, { title: "Solar", path: "solar", cards: [{ type: "vertical-stack", cards: [{ type: "custom:reiter-neo-card", default: "heatmap", tabs }] }] }] });
+  const reiter = `(() => { const r = __alle("reiter-neo-card").find((x) => x.isConnected); return r && r._config && r._config.tabs[r._sel] ? { ids: r._config.tabs.map((t) => t.id), offen: r._config.tabs[r._sel].id, karte: (r._config.tabs.find((t) => t.id === "akku") || {}).card } : null; })()`;
+  const A = { card: { type: "custom:akku-neo-card", soc_decimals: 2 } }, H = { card: { type: "custom:mppt-heatmap-neo-card" } };
+  await quelle([H, A]); await dash("test-akku", { strategy: { type: "custom:byd-akku", same_as: "/test-quelle/solar" } }); await auf("test-akku"); let q = await bis(reiter); await sleep(1500); q = await ev(reiter);
+  check("same_as: genau die Reiter der anderen Seite samt Einstellungen, geöffnet mit Akku", !!q && J(q.ids) === J(["heatmap", "akku"]) && q.offen === "akku" && q.karte.soc_decimals === 2, q); await bild("05b-uebernommen");
+  await quelle([A, H, { id: "verlauf", name: "Verlauf", card: { type: "custom:pv-statistik-neo-card" } }]); await auf("test-akku"); await bis(reiter); await sleep(1500); q = await ev(reiter);
+  check("same_as: Änderung dort gilt beim nächsten Öffnen", !!q && J(q.ids) === J(["akku", "heatmap", "verlauf"]), q);
+  await dash("test-akku", { strategy: { type: "custom:byd-akku", same_as: "/test-quelle/gibtsnicht" } }); await auf("test-akku"); await bis(reiter); await sleep(1500); q = await ev(reiter);
+  check("same_as: Seite nicht gefunden – das eigene Dashboard mit Energiefluss", !!q && q.ids[0] === "energiefluss" && q.ids.includes("akku") && q.offen === "akku", q);
+}
 // ---- 5) Energie-Dashboard geht vor (neue HA: Leistungen, alte: nur Zähler) ----
 const W = { unit_of_measurement: "W", device_class: "power", state_class: "measurement" }, K = { unit_of_measurement: "kWh", device_class: "energy", state_class: "total_increasing" };
 for (const [i, v] of [["sued", 2600], ["garage", 1400], ["server", 85], ["waschmaschine", 1900]]) { await zustand(`sensor.test_${i}_power`, v, { ...W, friendly_name: `Test ${i}` }); await zustand(`sensor.test_${i}_energy`, 5, { ...K, friendly_name: `Test ${i}` }); }
@@ -230,6 +242,13 @@ c.commit()`], { input: J(fuenf) });
   const h1 = await bis(`(() => { const k = __karte(); return k && k._orig ? { q: k._orig.q, stufen: k._orig.pts.length, t: k._batO.t.textContent, zu: k._batO.t.style.display } : null; })()`, 20000);
   check("Neo3 mit 5-Minuten-Werten: Herkunft des Akkustroms stimmt und steht am Akku", !!h1 && Math.abs(h1.q - q0) < 0.05 && h1.stufen > Math.max(1, jh * 10) && h1.zu !== "none" && h1.t.includes(`${Math.round((1 - h1.q) * 100)} % von der Sonne`), { erwartet: +q0.toFixed(3), ...h1 });
   check("Neo3: kein Fehler in der Konsole", !fehler().length, fehler().slice(0, 3).join(" | ")); await bild("11-neo3");
+  // „autark“ (Neo2) wie die PV-Statistik daneben: Netzstrom für den Akku zählt nicht als eigener Strom (Z-131)
+  await dash("test-fluss", { views: [{ title: "Test", cards: [{ type: "custom:pv-energiefluss-card" }, { type: "custom:pv-statistik-neo-card" }] }] }); await auf("test-fluss/0");
+  const au = await bis(`(() => { const k = __karte(), t = k && k._today && k._today.use, e = k && k._energy, p = __alle("pv-statistik-neo-card").find((x) => x.isConnected), h = p && p.shadowRoot && p.shadowRoot.querySelector(".nhead"); if (!t || !e || !/\\d/.test(t.kpi.textContent) || !h || !/\\d+\\s?%/.test(h.textContent)) return null;
+    return { fluss: parseInt(t.kpi.textContent), wort: t.kl.textContent, hinweis: t.kl.parentElement.title, auswertung: +/(\\d+)\\s?%/.exec(h.textContent)[1], kopf: h.textContent, bin: e.bin, imp: e.imp, home: e.home }; })()`, 30000);
+  check("„autark“ im Energiefluss = PV-Auswertung (Tag mit Netzladen)", !!au && au.wort === "autark" && Math.abs(au.fluss - au.auswertung) <= 1, au);
+  check("Hinweis nennt den Netzstrom im Akku", !!au && (jh < 1.5 || /kWh gingen aus dem Netz in den Akku/.test(au.hinweis)), au); await bild("11b-autark");
+  await neo3();
   // Rückblick: Wischen spult, höchstens 24 Stunden; die Herkunft stimmt auch gestern (jeden Tag dieselbe Rechnung)
   const maus = (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 }), F = await ev(`(() => { const b = __karte()._svg.getBoundingClientRect(); return [b.x, b.width, b.y + b.height * 0.06]; })()`);
   const wisch = async (a, b) => { await maus("mousePressed", F[0] + F[1] * a, F[2]); for (let i = 1; i <= 10; i++) { await maus("mouseMoved", F[0] + F[1] * (a + ((b - a) * i) / 10), F[2]); await sleep(16); } await sleep(80); await maus("mouseReleased", F[0] + F[1] * b, F[2]); };
@@ -306,6 +325,13 @@ const dk = await ev(`(() => { const f = __ed._k.energiefluss.ed._f; f.dispatchEv
 check("Dashboard-Formular: Einstellungen der Karte", J(dk) === J({ type: "custom:byd-akku", title: "Mein Akku", energiefluss_karte: { sky: false } }), dk);
 const dt = await ev(`(() => { const f = __ed._o._f; f.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...f.data, title: "Neu" } } })); return JSON.parse(JSON.stringify(window.__cfg)); })()`);
 check("Dashboard-Formular: das bisherige Formular schreibt weiter und behält den Rest", dt && dt.title === "Neu" && dt.energiefluss_karte && dt.energiefluss_karte.sky === false, dt);
+// Reiter übernehmen (Z-138): zur Wahl stehen die Seiten mit einer Reiter-Karte
+const sa = async (v) => ev(`(() => { const f = __ed._f; f.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...f.data, same_as: ${J(v)} } } })); return { c: JSON.parse(JSON.stringify(window.__cfg)), felder: f.schema.map((x) => x.name), oben: __ed._o._f.schema.map((x) => x.name), karten: Object.values(__ed._k).filter((x) => !x.d.hidden).length, name: f.computeLabel(f.schema[0]), hilfe: f.computeHelper(f.schema[0]) }; })()`);
+const sw = await bis(`(() => { const x = (__ed._f.schema || []).find((y) => y.name === "same_as"); return x ? x.selector.select.options : null; })()`);
+check("Dashboard-Formular: „Reiter übernehmen von“ nennt die Seite", !!sw && sw[0].label === "nichts übernehmen" && sw.some((x) => x.value === "/test-quelle/solar" && / – Solar$/.test(x.label)), sw);
+await ev(`__ed.setConfig({ type: "custom:byd-akku", title: "Mein Akku" })`); const s1 = await sa("/test-quelle/solar"); await sleep(500); await bild("08a-uebernehmen"); const s2 = await sa("-");
+check("Dashboard-Formular: gewählt gilt nur noch die Übernahme", J(s1.c) === J({ type: "custom:byd-akku", title: "Mein Akku", same_as: "/test-quelle/solar" }) && J(s1.felder) === J(["same_as"]) && J(s1.oben) === J(["title", "default"]) && s1.karten === 0 && s1.name === "Reiter übernehmen von" && /bei jedem Öffnen neu/.test(s1.hilfe), s1);
+check("Dashboard-Formular: „nichts übernehmen“ stellt alles zurück", J(s2.c) === J({ type: "custom:byd-akku", title: "Mein Akku" }) && s2.felder.length > 3 && s2.oben.length === 4 && s2.karten > 0, s2);
 // oben bei „Beim Öffnen“: Energiefluss (Z-124). Wie im echten Dialog kommt jede Änderung als setConfig zurück; gewählt wird
 // am Auswahlfeld selbst, damit auch das Ereignis aus dem Inneren von ha-form vorbeikommt
 await ev(`(() => { __ed.addEventListener("config-changed", (x) => __ed.setConfig(JSON.parse(JSON.stringify(x.detail.config)))); __ed.setConfig({ type: "custom:byd-akku", title: "Mein Akku" }); })()`); await sleep(500);
