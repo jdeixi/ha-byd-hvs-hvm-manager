@@ -685,7 +685,8 @@ etwas geschrieben hat, auch nach einem Abbruch:
 
 **Knopf „Kostal-Grenzen zurückstellen“** (nur Admins, nur mit dem Häkchen „Gerätetest erlauben“): Er schreibt genau einmal
 1034 = 0 und in beide Grenzen die Werte, die vor dem letzten Test dort standen. Der Akku steht dann still, bis die Wartezeit um
-ist. Danach sieht 2.0 wieder nach. **An einem echten Kostal ist der Knopf noch nicht ausprobiert.**
+ist. Danach sieht 2.0 wieder nach. An einem echten Kostal (Plenticore plus, G1) wurde der Knopf bisher
+einmal gedrückt und hat gewirkt.
 
 Der Knopf schreibt nichts und nennt den Grund, wenn
 

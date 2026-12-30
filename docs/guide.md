@@ -679,7 +679,7 @@ test that wrote something, also after an abort, 2.0 takes care of it:
 
 **Button "Reset Kostal limits"** (admins only, only with the tick "Allow the device test"): it writes 1034 = 0 exactly once and
 sets both limits to the values they had before the last test. The battery then stands still until the timeout ends. After that 2.0
-checks again. **The button has not been tried on a real Kostal yet.**
+checks again. So far the button has been pressed once on a real Kostal (Plenticore plus, G1), and it worked.
 
 The button writes nothing and gives the reason if
 
