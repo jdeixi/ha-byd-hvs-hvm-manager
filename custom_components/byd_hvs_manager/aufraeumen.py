@@ -71,13 +71,15 @@ TITEL = {
            "vollladen": "Vollladen", "sanft": "Sanftes Netzladen", "zeitplan": "Zeitplan", "netzziel": "Netzziel",
            "lastspitzen": "Lastspitzen", "reserve": "Reserve nachführen", "winter": "Winter-Schonung",
            "kalib": "Kalibrierhilfe", "ausgleich": "Ausgleichs-Halten", "knoepfe": "Knöpfe in Meldungen",
-           "woche": "Wochenbericht", "lade_grenze": "Lade-Grenze"},
+           "woche": "Wochenbericht", "lade_grenze": "Lade-Grenze",
+           "spitzen_modbus": "Spitzen kappen ohne Web-Zugang"},
     "en": {"zell": "Cell warning", "frueh": "Early warning", "steuerung": "Battery control", "halten": "Charge & hold",
            "ladesperre": "Charge block", "lade_bremse": "Charge brake", "entlade_bremse": "Discharge brake",
            "vollladen": "Full charge", "sanft": "Gentle grid charging", "zeitplan": "Schedule", "netzziel": "Grid target",
            "lastspitzen": "Peak loads", "reserve": "Follow-down reserve", "winter": "Winter care",
            "kalib": "Calibration aid", "ausgleich": "Balancing hold", "knoepfe": "Buttons in notifications",
-           "woche": "Weekly report", "lade_grenze": "Charge limit"},
+           "woche": "Weekly report", "lade_grenze": "Charge limit",
+           "spitzen_modbus": "Cap peaks without web access"},
 }
 DIALOG = {
     "de": {"zell": "Zell- und Frühwarnung", "frueh": "Zell- und Frühwarnung", "ladesperre": "Laden & Halten",

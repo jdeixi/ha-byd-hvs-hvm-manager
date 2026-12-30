@@ -94,6 +94,7 @@ from .reserve import ReserveTreiber
 from .wr_lesen import WrLesen
 from .winter_schonung import WinterTreiber
 from .kalibrierhilfe import KalibrierhilfeTreiber
+from .spitzen_modbus import SpitzenModbusTreiber
 from .ausgleich import AusgleichTreiber
 from .knoepfe import KnoepfeTreiber
 from .wochenbericht import WochenberichtTreiber
@@ -191,6 +192,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     zeitplan = ZeitplanTreiber(hass, entry, verbund)
     netzziel = NetzzielTreiber(hass, entry, verbund)
     lastspitzen = LastspitzenTreiber(hass, entry, verbund)
+    spitzen_modbus = SpitzenModbusTreiber(hass, entry, verbund)
     reserve = ReserveTreiber(hass, entry, verbund)
     winter = WinterTreiber(hass, entry, verbund)
     kalib = KalibrierhilfeTreiber(hass, entry, verbund)
@@ -204,6 +206,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                                  sanft=sanft, zeitplan=zeitplan, netzziel=netzziel, lastspitzen=lastspitzen, reserve=reserve,
                                  winter=winter, kalib=kalib, ausgleich=ausgleich, knoepfe=knoepfe,
                                  woche=woche, lade_grenze=lade_grenze, modul_soc=ms, preisladen=preisladen,
+                                 spitzen_modbus=spitzen_modbus,
                                  wr=WrLesen(hass, entry, testspeicher))
     entry.runtime_data.zuruecksetzen = Zuruecksetzen(hass, entry)  # „Alles zurücksetzen“ (Z-046), Knopf am Gerät
     # Kostal/SMA steuern (Stufe 5): vor den Entitäten, sie zeigen seinen Stand. Ohne das Häkchen schläft es
@@ -238,6 +241,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     zeitplan.async_start()  # Zeitplan (2.0, Baustein 3): eigene Stufe, Vorgabe „aus“
     netzziel.async_start()  # Netzziel (2.0, Baustein 3): eigene Stufe, Vorgabe „aus“
     lastspitzen.async_start()  # Lastspitzen (2.0, Baustein 4): eigene Stufe, Vorgabe „aus“
+    spitzen_modbus.async_start()  # Spitzen kappen ohne Web-Zugang (2.0, Z-117): eigene Stufe, Vorgabe „aus“
     reserve.async_start()  # Reserve nachführen (2.0, Baustein 4): eigene Stufe, Vorgabe „aus“
     winter.async_start()  # Winter-Schonung (2.0, Baustein 4): eigene Stufe, Vorgabe „aus“
     kalib.async_start()  # Kalibrierhilfe (2.0, Baustein 5): eigene Stufe, Vorgabe „aus“
@@ -288,6 +292,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.runtime_data.netzziel.async_stop()
     if entry.runtime_data.lastspitzen is not None:
         entry.runtime_data.lastspitzen.async_stop()
+    if entry.runtime_data.spitzen_modbus is not None:
+        entry.runtime_data.spitzen_modbus.async_stop()
     if entry.runtime_data.reserve is not None:
         entry.runtime_data.reserve.async_stop()
     if entry.runtime_data.winter is not None:
@@ -384,6 +390,8 @@ async def _options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
         entry.runtime_data.netzziel.apply()
     if entry.runtime_data.lastspitzen is not None:
         entry.runtime_data.lastspitzen.apply()
+    if entry.runtime_data.spitzen_modbus is not None:
+        entry.runtime_data.spitzen_modbus.apply()
     if entry.runtime_data.reserve is not None:
         entry.runtime_data.reserve.apply()
     if entry.runtime_data.winter is not None:
@@ -922,6 +930,7 @@ class Runtime:
     zeitplan: ZeitplanTreiber | None = None  # Zeitplan (2.0, Baustein 3)
     netzziel: NetzzielTreiber | None = None  # Spitzen kappen und Einspeisen (2.0, Baustein 3)
     lastspitzen: LastspitzenTreiber | None = None  # Monatsspitze und Netzladen begrenzen (2.0, Baustein 4)
+    spitzen_modbus: SpitzenModbusTreiber | None = None  # Spitzen kappen ohne Web-Zugang (2.0, Z-117)
     reserve: ReserveTreiber | None = None  # Reserve nachführen (2.0, Baustein 4)
     winter: WinterTreiber | None = None  # Winter-Schonung (2.0, Baustein 4)
     kalib: KalibrierhilfeTreiber | None = None  # Kalibrierhilfe (2.0, Baustein 5)

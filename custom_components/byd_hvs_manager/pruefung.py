@@ -43,7 +43,7 @@ from .vollladen import ohne_steuerung
 from .const import (BMS_DEFAULT, BMS_SERVICE, BYD_DOMAIN, CONF_BMS, CONF_BMS_SOURCE, CONF_FRUEH_STUFE, CONF_HALTEN_STUFE,
                     CONF_ENTLADE_BREMSE_STUFE, CONF_LADE_BREMSE_STUFE, CONF_LADESPERRE_STUFE, CONF_STEUER_STUFE,
                     CONF_LADE_GRENZE_STUFE, LADE_GRENZE_ROLLEN,
-                    CONF_NETZZIEL_STUFE, CONF_LASTSPITZEN_STUFE, CONF_RESERVE_STUFE, CONF_SANFT_STUFE, CONF_WINTER_STUFE, CONF_KALIB_STUFE, CONF_AUSGLEICH_STUFE, CONF_KNOEPFE_STUFE, CONF_WOCHE_STUFE,
+                    CONF_NETZZIEL_STUFE, CONF_LASTSPITZEN_STUFE, CONF_SPITZEN_MODBUS_STUFE, CONF_RESERVE_STUFE, CONF_SANFT_STUFE, CONF_WINTER_STUFE, CONF_KALIB_STUFE, CONF_AUSGLEICH_STUFE, CONF_KNOEPFE_STUFE, CONF_WOCHE_STUFE,
                     KALIB_ROLLEN, KALIB_TEXTE, AUSGLEICH_ROLLEN, AUSGLEICH_SUCHE, CONF_VOLLLADEN_STUFE, CONF_ZEITPLAN_STUFE, ENTLADE_BREMSE_ROLLEN, LADE_BREMSE_EINSTELLUNGEN, STEUER_ROLLEN, VOLLLADEN_ROLLEN,
                     CONF_ZELL_STUFE, DOMAIN, KENNZAHL_IDS, NETZZIEL_ROLLEN, LASTSPITZEN_ROLLEN, RESERVE_ROLLEN, WINTER_ROLLEN, STEUER_OPTIONEN, LINK_BYD, LINK_EIGEN, LINKS, STUFE_AKTIV, STUFE_AUS)
 
@@ -74,6 +74,8 @@ ZEITPLAN_DOPPELT = "zeitplan_doppelt"  # ab 2.0, Baustein 3 (Z-031)
 NETZZIEL_DOPPELT = "netzziel_doppelt"  # ab 2.0, Baustein 3 (Z-031)
 NETZZIEL_HAENGT = "netzziel_haengt"  # ab 2.0, Baustein 3: der Wechselrichter steht auf einem Netzziel, niemand stellt zurück
 LASTSPITZEN_DOPPELT = "lastspitzen_doppelt"  # ab 2.0, Baustein 4 (Z-031)
+SPITZEN_MODBUS_DOPPELT = "spitzen_modbus_doppelt"  # ab 2.0.0b26 (Z-117)
+SPITZEN_MODBUS_HAENGT = "spitzen_modbus_haengt"  # ab 2.0.0b26 (Z-117): Entladen gesperrt oder begrenzt, niemand löst
 LASTSPITZEN_HAENGT = "lastspitzen_haengt"  # ab 2.0, Baustein 4: Netz-Ladeleistung begrenzt, Netzladen läuft, niemand führt nach
 RESERVE_DOPPELT = "reserve_doppelt"  # ab 2.0, Baustein 4 (Z-031)
 WINTER_DOPPELT = "winter_doppelt"  # ab 2.0, Baustein 4 (Z-031)
@@ -100,7 +102,8 @@ HINWEISE = (BYD_FEHLT, MODULE_FEHLEN, BALANCING_AUS, ADRESSE_FEHLT, KENNZAHL_VER
             ZEITPLAN_DOPPELT, NETZZIEL_DOPPELT, NETZZIEL_HAENGT, LASTSPITZEN_DOPPELT, LASTSPITZEN_HAENGT,
             LASTSPITZEN_ZAEHLT_NICHT, RESERVE_DOPPELT, RESERVE_HAENGT, WINTER_DOPPELT, WINTER_HAENGT, KALIB_DOPPELT,
             KALIB_HAENGT, AUSGLEICH_DOPPELT, AUSGLEICH_HAENGT, KNOEPFE_DOPPELT, WOCHE_DOPPELT, LADE_GRENZE_DOPPELT,
-            LADE_GRENZE_HAENGT, AUSGLEICH_SENSOR, AUSGLEICH_SENSOR_FEST, VOLLLADEN_OHNE_STEUERUNG, HELFER_FEHLEN, AKKU_WEG)
+            LADE_GRENZE_HAENGT, AUSGLEICH_SENSOR, AUSGLEICH_SENSOR_FEST, VOLLLADEN_OHNE_STEUERUNG, HELFER_FEHLEN, AKKU_WEG,
+            SPITZEN_MODBUS_DOPPELT, SPITZEN_MODBUS_HAENGT)
 
 JA, NEIN, OFFEN = "✓", "✗", "–"
 
@@ -197,6 +200,10 @@ class Befund:
     # ab 2.0.0b26 (Z-175): (Option, Entitäts-ID) der Pflicht-Helfer, die einer eingeschalteten Funktion fehlen
     helfer_fehlen: tuple[tuple[str, str], ...] = ()
     akku_weg: bool = False  # ab 2.0.0b26 (Z-181)
+    spitzen_modbus_doppelt: tuple[str, ...] = ()  # ab 2.0.0b26 (Z-117)
+    # … ihr Merker steht auf „an“ und der Wechselrichter sperrt oder begrenzt das Entladen, aber weder 2.0 („Aktiv“) noch eine alte
+    # Automation löst: Der Akku entlädt nicht mehr
+    spitzen_modbus_haengt: bool = False
 
     def as_dict(self) -> dict:
         # Automationen nur als Zahl: ihre Namen gehören nicht in die Diagnose
@@ -212,6 +219,7 @@ class Befund:
                 "knoepfe_doppelt": len(self.knoepfe_doppelt), "woche_doppelt": len(self.woche_doppelt),
                 "lade_grenze_doppelt": len(self.lade_grenze_doppelt), "ausgleich_sensor": bool(self.ausgleich_sensor),
                 "ausgleich_sensor_fest": bool(self.ausgleich_sensor_fest),
+                "spitzen_modbus_doppelt": len(self.spitzen_modbus_doppelt),
                 "helfer_fehlen": [opt for opt, _eid in self.helfer_fehlen]}  # selbst gewählte IDs können Namen enthalten
 
 
@@ -621,6 +629,35 @@ def kalib_haengt(hass: HomeAssistant) -> bool:
 
 
 @callback
+def spitzen_modbus_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
+    """Alte Automationen „Spitzen kappen ohne Web-Zugang“, die noch laufen, obwohl sie in 2.0 auf „Aktiv“ steht (Z-031)."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_SPITZEN_MODBUS_STUFE) != STUFE_AKTIV:
+        return ()
+    return tuple(altbestand.alte_spitzen_modbus(hass, eigen.options) or ())
+
+
+@callback
+def spitzen_modbus_haengt(hass: HomeAssistant) -> bool:
+    """„Spitzen kappen ohne Web-Zugang“ sperrt oder begrenzt das Entladen (ihr Merker, und der Steuermodus gehört keiner anderen
+    Funktion), aber niemand kann lösen: 2.0 steht nicht auf „Aktiv“ und keine alte Automation ist an. Unklar = kein Hinweis. Nur gelesen."""
+    eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
+    if eigen is None or eigen.options.get(CONF_SPITZEN_MODBUS_STUFE) == STUFE_AKTIV:
+        return False
+    from . import zuruecksetzen, zuruecksetzen_kern as ZK  # noqa: PLC0415 – vermeidet einen Kreis beim Laden
+
+    def zustand(eid: str) -> str | None:
+        st = hass.states.get(eid)
+        return st.state if st is not None else None
+
+    r = zuruecksetzen.rollen(hass, eigen)
+    if not ZK.sm_steht(zustand, r) or zustand(r.steuermodus or "") in (None, *ZK.FEHLT):
+        return False
+    alte = altbestand.alte_spitzen_modbus(hass, eigen.options)
+    return alte is not None and not alte
+
+
+@callback
 def ausgleich_doppelt(hass: HomeAssistant) -> tuple[str, ...]:
     """Alte Automationen „Ausgleichs-Halten“, die noch laufen, obwohl es in 2.0 auf „Aktiv“ steht (Z-031)."""
     eigen = next((e for e in hass.config_entries.async_entries(DOMAIN) if not e.disabled_by), None)
@@ -798,6 +835,8 @@ def pruefen(hass: HomeAssistant) -> Befund:
               "netzziel_haengt": netzziel_haengt(hass),
               "lastspitzen_doppelt": lastspitzen_doppelt(hass),
               "lastspitzen_haengt": lastspitzen_haengt(hass),
+              "spitzen_modbus_doppelt": spitzen_modbus_doppelt(hass),
+              "spitzen_modbus_haengt": spitzen_modbus_haengt(hass),
               "lastspitzen_zaehlt_nicht": lastspitzen_zaehlt_nicht(hass),
               "reserve_doppelt": reserve_doppelt(hass),
               "reserve_haengt": reserve_haengt(hass),
@@ -867,6 +906,8 @@ def hinweise(b: Befund) -> set[str]:
                | ({NETZZIEL_DOPPELT} if b.netzziel_doppelt else set()) | ({NETZZIEL_HAENGT} if b.netzziel_haengt else set())
                | ({LASTSPITZEN_DOPPELT} if b.lastspitzen_doppelt else set())
                | ({LASTSPITZEN_HAENGT} if b.lastspitzen_haengt else set())
+               | ({SPITZEN_MODBUS_DOPPELT} if b.spitzen_modbus_doppelt else set())
+               | ({SPITZEN_MODBUS_HAENGT} if b.spitzen_modbus_haengt else set())
                | ({LASTSPITZEN_ZAEHLT_NICHT} if b.lastspitzen_zaehlt_nicht else set())
                | ({RESERVE_DOPPELT} if b.reserve_doppelt else set()) | ({RESERVE_HAENGT} if b.reserve_haengt else set())
                | ({WINTER_DOPPELT} if b.winter_doppelt else set()) | ({WINTER_HAENGT} if b.winter_haengt else set())

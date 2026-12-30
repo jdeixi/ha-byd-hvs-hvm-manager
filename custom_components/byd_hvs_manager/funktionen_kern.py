@@ -43,6 +43,9 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
         "reserve_max": int,      # diese drei nur „fronius_akku_laden_halten“, ab 2.0.0b22 (Z-150 / 1.x B-206), immer
         "sperre": bool,          # (halten.halten_felder): „Höchste Notstromreserve“ (50–100) und „Halten über Entladesperre“
         "ausfall": bool          # aus dem Dialog – die Helfer o und s gehen vor; sieht 2.0 einen Stromausfall (Sensor eingetragen)?
+        "ein": bool,             # diese drei nur „fronius_akku_spitzen_modbus“, ab 2.0.0b26 (Z-117): Schalter und Vorrat in %
+        "vorrat": int,           # aus dem Dialog (in 1.x „kd“ und „s“ im Helfer der Lastspitzen, die 2.0 dort nicht liest) – immer;
+        "merker": entity_id      # ihr Text-Helfer, solange die Funktion läuft
     }, …},
      "ids": {"<1.x-Vorgabe>": entity_id, …},   # ab 2.0.0b7 (Z-049 / 1.x B-072 Teil 2, abgestimmt 14.12.)
      "ids_konflikt": ["<1.x-Vorgabe>", …],
@@ -97,6 +100,7 @@ FUNKTIONEN: dict[str, tuple[str, tuple[str, ...]]] = {
     "fronius_akku_kalibrierhilfe": ("kalib", ("stufe",)),
     "fronius_akku_lastspitzen": ("lastspitzen", ("stufe",)),
     "fronius_akku_netzziel": ("netzziel", ("stufe_k", "stufe_f")),
+    "fronius_akku_spitzen_modbus": ("spitzen_modbus", ("stufe",)),  # ab 2.0.0b26 (Z-117)
     "fronius_akku_winter_schonung": ("winter", ("stufe",)),
     "fronius_akku_ausgleich": ("ausgleich", ("stufe",)),
     "fronius_akku_lade_grenze": ("lade_grenze", ("stufe",)),  # ab Karte 0.40.0 (1.x fa55ba9, B-102)
@@ -114,6 +118,7 @@ WR_ROLLEN: dict[str, tuple[tuple[str, ...], ...]] = {
     "fronius_akku_ausgleich": (("ag_reserve", "lh_reserve"),),
     "fronius_akku_lade_bremse": (("lb_pv_grenze",),),
     "fronius_akku_kalibrierhilfe": (("kh_entladegrenze",),),
+    "fronius_akku_spitzen_modbus": (("sm_entladegrenze", "kh_entladegrenze"),),
     "fronius_akku_netzziel": (("nz_optimierung",), ("nz_einspeisung",)),
 }
 WR_FRONIUS = "fronius"
@@ -157,18 +162,20 @@ def wr_kann_nicht(schluessel: str, options: dict[str, Any], gibt_es: Callable[[s
 
 
 # Zusätzliche Felder je Eintrag: Feld in kern.r → Schlüssel im Eintrag (nur, wenn gesetzt)
-ZUSATZ: dict[str, tuple[str, ...]] = {"fronius_akku_steuerung": ("handbetrieb",)}
+ZUSATZ: dict[str, tuple[str, ...]] = {"fronius_akku_steuerung": ("handbetrieb",), "fronius_akku_spitzen_modbus": ("merker",)}
 
 
 # Einstellungen je Eintrag (immer, unabhängig von der Stufe): Option → (Schlüssel im Eintrag, Vorgabe, kleinster, größter Wert)
 EINSTELLUNGEN: dict[str, dict[str, tuple[str, int, int, int]]] = {
     "fronius_akku_vollladen": {"vl_neuer_versuch": ("neuer_versuch", 3, 1, 14)},  # Z-089 / 1.x B-159
+    "fronius_akku_spitzen_modbus": {"sm_vorrat": ("vorrat", 20, 10, 50)},  # Z-117; in 1.x „s“ im Helfer
 }
 
 
 # Was 2.0 bei einer Funktion schon kann, und Schalter aus dem Dialog (Option → Schlüssel im Eintrag) – beides immer
 KANN: dict[str, tuple[str, ...]] = {"fronius_akku_ausgleich": ("werte", "suche"), "fronius_akku_laden_halten": ("halten_e",)}
-SCHALTER: dict[str, dict[str, str]] = {"fronius_akku_ausgleich": {"ag_suche": "suche"}}
+SCHALTER: dict[str, dict[str, str]] = {"fronius_akku_ausgleich": {"ag_suche": "suche"},
+                                       "fronius_akku_spitzen_modbus": {"sm_ein": "ein"}}  # in 1.x „kd“ im Helfer
 
 
 def einstellungen(schluessel: str, options: dict[str, Any]) -> dict[str, Any]:

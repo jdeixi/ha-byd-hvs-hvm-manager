@@ -39,7 +39,14 @@ def _kern(modul: str, **rollen: str):
 def _zeilen(name: str):
     """(Szenario, Schlüssel, deutsche Zeile, englische Zeile) aus dem Prüfstand."""
     rollen = LK.AUTOMATIKEN[f"{name}_kern"]
-    for s in json.loads((GOLDEN / f"{name}.json").read_text(encoding="utf-8"))["szenarien"]:
+    golden = json.loads((GOLDEN / f"{name}.json").read_text(encoding="utf-8"))
+    if "szenarien" not in golden:  # Spitzen kappen ohne Web-Zugang: eigener Aufbau; Englisch gibt es nur für einen Teil
+        for n, welten in golden["en"].items():
+            for de, en in zip(golden["de"][n], welten, strict=True):
+                for a, b in zip(de["logbuch"], en["logbuch"], strict=True):
+                    yield n, rollen["stufe"], a[1], b[1]
+        return
+    for s in golden["szenarien"]:
         de, en = ([x for x in s[sp]["spur"] if x[1] == "logbuch"] for sp in ("de", "en"))
         for a, b in zip(de, en, strict=True):
             k = rollen["stufe"] if "stufe" in rollen else rollen["stufe_f" if "einspeis" in a[4] else "stufe_k"]
@@ -104,7 +111,7 @@ class PruefstandTest(unittest.TestCase):
         self.assertEqual({k for rollen in LK.AUTOMATIKEN.values() for k in rollen.values()}, set(LK.EINGRIFF_RE))
         self.assertEqual({m.removesuffix("_kern") for m in LK.AUTOMATIKEN}, {
             "ausgleich", "entlade_bremse", "kalibrierhilfe", "lade_bremse", "lade_grenze", "lastspitzen", "netzladen_sanft", "netzziel",
-            "reserve", "vollladen", "winter_schonung", "zeitplan"})
+            "reserve", "spitzen_modbus", "vollladen", "winter_schonung", "zeitplan"})
 
     def test_jede_rolle_gibt_es(self) -> None:
         for modul, rollen in LK.AUTOMATIKEN.items():

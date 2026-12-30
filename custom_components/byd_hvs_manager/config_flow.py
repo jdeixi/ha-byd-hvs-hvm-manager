@@ -67,7 +67,9 @@ from .const import (CONF_WR_ANLAGE, CONF_WR_GERAET, CONF_WR_HOST, CONF_WR_PORT, 
                     AUSGLEICH_LISTEN, AUSGLEICH_PFLICHT_GEMEINSAM, AUSGLEICH_ROLLEN, AUSGLEICH_SUCHE, AUSGLEICH_ZEITEN,
                     CONF_KNOEPFE_LINK, CONF_KNOEPFE_PERSONEN, CONF_KNOEPFE_STUFE, KNOEPFE_PFLICHT_GEMEINSAM,
                     CONF_WOCHE_STUFE, WOCHE_KAPAZITAET, WOCHE_LISTEN, WOCHE_PFLICHT_GEMEINSAM, WOCHE_ROLLEN, WOCHE_TAG,
-                    WOCHE_TAG_VORGABE, WOCHE_UHRZEIT, WOCHE_UHRZEIT_VORGABE)
+                    WOCHE_TAG_VORGABE, WOCHE_UHRZEIT, WOCHE_UHRZEIT_VORGABE,
+                    CONF_SPITZEN_MODBUS_EIN, CONF_SPITZEN_MODBUS_SKRIPT, CONF_SPITZEN_MODBUS_STUFE, SPITZEN_MODBUS_EINSTELLUNGEN,
+                    SPITZEN_MODBUS_ERSATZ, SPITZEN_MODBUS_LISTEN, SPITZEN_MODBUS_PFLICHT_GEMEINSAM, SPITZEN_MODBUS_ROLLEN, SPITZEN_MODBUS_TEXTE)
 
 _LOGGER = logging.getLogger(__name__)
 _ENERGY = (CONF_ENERGY_IN, CONF_ENERGY_OUT)
@@ -676,6 +678,36 @@ def _kalib_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
     })
 
 
+_SM_ENT = {"sm_netzleistung": ("sensor", None), "sm_leistung": ("sensor", None), "sm_entladegrenze": ("number", "fronius_modbus")}
+_SM_LISTEN = {"sm_backup": "binary_sensor", "sm_netzstatus": "sensor"}
+_SM_VORRAT = {"sm_vorrat": (10, 50, 1, "%")}
+_SM_ZAHLEN = {"sm_freigabe": (1000, 40000, 100, "W")}
+
+
+def _spitzen_modbus_schema(o: dict[str, Any], vorgaben: dict[str, Any]) -> vol.Schema:
+    """Werte: eigene Einstellung, sonst die der alten Automation (Schalter und Vorrat: Helfer der Karte), sonst die gleiche Angabe von
+    Kalibrierhilfe, Lastspitzen, Akku-Steuerung und Laden & Halten, sonst Vorgabe (Z-117)."""
+    from .spitzen_modbus import skript, vorgabe_eigen  # noqa: PLC0415 – nur hier gebraucht
+
+    def wert(opt: str, vorgabe: Any = None) -> Any:
+        return o.get(opt, vorgaben.get(opt, vorgabe))
+
+    einst = {opt: (f, vorgabe_eigen(opt, o)) for opt, (f, _v) in SPITZEN_MODBUS_EINSTELLUNGEN.items()}
+    notstrom = {vol.Optional(opt, description={"suggested_value": wert(opt, o.get(SPITZEN_MODBUS_LISTEN[opt][1]) or [])}):
+                EntitySelector(EntitySelectorConfig(domain=dom, multiple=True)) for opt, dom in _SM_LISTEN.items()}
+    mehr: dict[Any, Any] = {vol.Required(opt, default=str(wert(opt, vorgabe_eigen(opt, o)))): TextSelector() for opt in SPITZEN_MODBUS_TEXTE}
+    mehr[vol.Optional(CONF_SPITZEN_MODBUS_SKRIPT, description={"suggested_value": wert(CONF_SPITZEN_MODBUS_SKRIPT, skript(o))})] = \
+        EntitySelector(EntitySelectorConfig(domain="script"))
+    return vol.Schema({
+        **_stufe_feld(o, CONF_SPITZEN_MODBUS_STUFE),
+        vol.Required(CONF_SPITZEN_MODBUS_EIN, default=wert(CONF_SPITZEN_MODBUS_EIN, False) is True): BooleanSelector(),
+        **_zahlen(_SM_VORRAT, einst, wert),
+        vol.Required("entitaeten"): section(vol.Schema(_entitaeten(_SM_ENT, wert, lambda x: vorgabe_eigen(x, o))), {"collapsed": False}),
+        vol.Required("notstrom"): section(vol.Schema(notstrom), {"collapsed": True}),
+        vol.Required("einstellungen"): section(vol.Schema({**_zahlen(_SM_ZAHLEN, einst, wert), **mehr}), {"collapsed": True}),
+    })
+
+
 def _ausgleich_schema(o: dict[str, Any], vorgaben: dict[str, Any], hass: Any, entry_id: str) -> vol.Schema:
     """Werte: eigene Einstellung, sonst Eingabe der alten Automation „Ausgleichs-Halten“, sonst Vorgabe. Zellen,
     Ladestand, Notstromreserve und Notstrom-Sensoren leer: die der Bremsen, der Steuerung bzw. von Laden & Halten. „Ziel
@@ -951,8 +983,8 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         # Texte aus dem Code: Läuft der Eintrag nicht (Fehler beim Einrichten), hat sie noch niemand geladen
         await self.hass.async_add_executor_job(sprachen.laden, self.hass.config.language)
         menue = ["allgemein", "warnungen", "steuerung", "laden_halten", "bremsen", "vollladen", "netzladen_sanft",
-                 "zeitplan", "preisladen", "netzziel", "lastspitzen", "reserve", "winter", "kalibrierhilfe", "ausgleich",
-                 "meldungen", "knoepfe", "wochenbericht", "wechselrichter", "aufraeumen"]
+                 "zeitplan", "preisladen", "netzziel", "lastspitzen", "spitzen_modbus", "reserve", "winter", "kalibrierhilfe",
+                 "ausgleich", "meldungen", "knoepfe", "wochenbericht", "wechselrichter", "aufraeumen"]
         if self._wr_typ() in _WR_STEUERN:  # kommt nach dem Gerätetest: Ohne ihn darf 2.0 nichts
             menue.insert(menue.index("wechselrichter") + 1, "wr_steuern")
         if self._kostal():  # Kostal-Gerätetest (Stufe 4, Z-079) nur mit Kostal und Adresse
@@ -1523,6 +1555,49 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="lastspitzen", data_schema=_lastspitzen_schema(jetzt if user_input else dict(o), vorgaben), errors=errors,
             description_placeholders={"alte_ls": ", ".join(alte) if alte else "–"})
+
+    async def async_step_spitzen_modbus(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Spitzen kappen ohne Web-Zugang (Z-117): Stufe, Schalter und Vorrat (in 1.x im Helfer der Karte), eigene Entitäten,
+        Notstrom-Sensoren, Einstellungen. Gemeinsames kommt aus „Akku-Steuerung“, „Bremsen“, „Netzziel“ und „Lastspitzen“. Ohne
+        ihren Text-Helfer beginnt die Funktion nie; die Karte legt ihn mit 2.0 nicht an, darum nennt ihn schon der Dialog."""
+        from .spitzen_modbus import merker, vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
+        o = self._entry.options
+        errors: dict[str, str] = {}
+        vorgaben = {**self._kopf("sm_leistung"), **altbestand.spitzen_modbus_schalter(self.hass, o.get("nz_werte_k")),
+                    **self._vorgaben("spitzen_modbus")}
+        if user_input is not None:
+            neu = _flach(user_input)
+            for opt in (*SPITZEN_MODBUS_ROLLEN, CONF_SPITZEN_MODBUS_SKRIPT, *SPITZEN_MODBUS_TEXTE):
+                neu[opt] = str(neu.get(opt) or "").strip()
+            for opt in SPITZEN_MODBUS_LISTEN:
+                neu[opt] = [str(x).strip() for x in (neu.get(opt) or []) if str(x or "").strip()]
+            for opt in SPITZEN_MODBUS_EINSTELLUNGEN:
+                if opt in neu:
+                    neu[opt] = _zahl_sauber(neu[opt])
+            an = neu.get(CONF_SPITZEN_MODBUS_STUFE, STUFE_AUS) != STUFE_AUS
+            if an and (any(pflicht and not (neu[opt] or vorgabe_eigen(opt, o)) for opt, (_f, _v, pflicht) in SPITZEN_MODBUS_ROLLEN.items())
+                       or any(not (o.get(opt) or vorgabe_gemeinsam(opt)) for opt in SPITZEN_MODBUS_PFLICHT_GEMEINSAM)):
+                errors["base"] = "spitzen_modbus_unvollstaendig"
+            elif an and self.hass.states.get(merker(dict(o))) is None:
+                errors["base"] = "spitzen_modbus_helfer"
+            else:
+                data = {**o, **neu}
+                # leer oder dasselbe wie dort: nichts Eigenes, sie folgt der anderen Funktion (Kalibrierhilfe, Lastspitzen). Den Wert der
+                # alten Automation schlüge der Dialog sonst bei jedem Öffnen wieder vor
+                for opt in (*SPITZEN_MODBUS_ERSATZ, "sm_leistung"):
+                    if not data.get(opt) or (opt not in vorgaben and data[opt] == vorgabe_eigen(opt, o)):
+                        data.pop(opt, None)
+                for opt in SPITZEN_MODBUS_LISTEN:  # leer = wie Laden & Halten
+                    if not data.get(opt):
+                        data.pop(opt, None)
+                return self.async_create_entry(data=data)
+        # nach einem Fehler: Ein geleertes Feld fehlt in der Eingabe und soll leer bleiben, nicht den alten Wert wieder zeigen
+        jetzt = {**o, **({**dict.fromkeys(SPITZEN_MODBUS_ROLLEN), **_flach(user_input)} if user_input else {})}
+        alte = altbestand.alte_spitzen_modbus(self.hass, jetzt) or []
+        return self.async_show_form(
+            step_id="spitzen_modbus", data_schema=_spitzen_modbus_schema(
+                tuerme.gezeigt(self.hass, jetzt), tuerme.gezeigt(self.hass, vorgaben)), errors=errors,
+            description_placeholders={"alte_sm": ", ".join(alte) if alte else "–", "merker": merker(dict(o))})
 
     async def async_step_reserve(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Reserve nachführen (Baustein 4): Stufe, eigene Entitäten, Notstrom-Sensoren, Einstellungen. Akku-Modus und

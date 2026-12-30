@@ -59,6 +59,7 @@
           "preisladen": "Grid charging by price (cheapest hours of the night)",
           "netzziel": "Grid target (cap peaks and feed in)",
           "lastspitzen": "Peak loads (monthly peak, limit grid charging)",
+          "spitzen_modbus": "Cap peaks without web access (Modbus only, experimental)",
           "reserve": "Follow-down reserve (backup reserve follows self-discharge)",
           "winter": "Winter care (don't leave a weak cell almost empty for long)",
           "kalibrierhilfe": "Calibration aid (make the BMS state of charge more accurate)",
@@ -196,7 +197,7 @@
               "st_modus": "Nothing to change here. Empty = the helper the card creates.",
               "st_halten": "If “Charge & hold” holds via the discharge block, the control switches directly to “Block discharging” when “Charge from grid” ends.",
               "st_handbetrieb": "Until this time the control does not reset the storage control mode or the grid charge/discharge power, so you can try things by hand. Battery mode, target, maximum duration and the other functions keep running. Without the helper there is no manual mode.",
-              "st_spitzen": "Only if this automation from 1.x is still running: while it blocks discharging, the control does not report a forgotten block. If the helper is missing, nothing changes."
+              "st_spitzen": "The helper of “Cap peaks without web access”: while that function blocks discharging, the control does not report a forgotten block. If the helper is missing, nothing changes."
             }
           },
           "erweitert": {
@@ -617,6 +618,58 @@
           }
         }
       },
+      "spitzen_modbus": {
+        "title": "Cap peaks without web access",
+        "description": "**Experimental and not yet tested on any inverter.** Keeps some charge in the battery for consumption peaks, via Modbus only and without the customer password of the inverter. Only worthwhile for tariffs with a demand charge, and even then it saves little: by calculation, nothing to a few euros a year.\n\n**How it works:** When the state of charge drops below the level kept for peaks, it blocks discharging and the house runs from the grid. If the house needs more than your limit for longer than about 40 seconds, it releases as much as is above it. When the state of charge is 3 points above that level, it lifts the block.\n\n**Caution:** The inverter keeps the block even if Home Assistant fails. If you have backup power, do not set it to “Active”: it is not known whether the battery supplies power in an outage despite the block.\n\n**Set up first:** “Battery control” and “Peak loads”. It needs the helper {merker}. The card does not create it.\n\n**Switching on:** Tick the box and choose the stage here. The stage of “Peak loads” in the card applies as well, for both functions at once: if it is on “Active” there, this one works too. The limit and the months also come from there. “Cap peaks” via web access rules it out.\n\n**Switching off:** First untick the box and wait four minutes, then set the stage to “Off”. That way it still lifts its block.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Cap peaks without web access” is off. Still on: {alte_sm}.",
+        "data": {
+          "spitzen_modbus_stufe": "Stage",
+          "sm_ein": "Switched on",
+          "sm_vorrat": "Level kept for peaks"
+        },
+        "data_description": {
+          "sm_ein": "Without the tick it does not start. If you remove it, it lifts a block it is currently holding.",
+          "sm_vorrat": "Below this state of charge it saves the battery for peaks. The calibration aid does not start then."
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Grid, battery and inverter",
+            "data": {
+              "sm_netzleistung": "Grid power now (W or kW)",
+              "sm_leistung": "Battery power (W or kW)",
+              "sm_entladegrenze": "Discharge limit (inverter)"
+            },
+            "data_description": {
+              "sm_netzleistung": "Import positive, feed-in negative. Empty = the one of “Peak loads”.",
+              "sm_leistung": "Positive = discharging. Empty = sensor.byd_power.",
+              "sm_entladegrenze": "Number entity of fronius_modbus that limits discharging (W). Empty = the one of the calibration aid."
+            }
+          },
+          "notstrom": {
+            "name": "Backup power",
+            "data": {
+              "sm_backup": "Backup power active (binary sensors)",
+              "sm_netzstatus": "Grid status (sensors)"
+            },
+            "data_description": {
+              "sm_backup": "If one shows “On”, it lifts the block at once, as long as Home Assistant is running. Empty = the ones of charge & hold.",
+              "sm_netzstatus": "If one is off_grid or off_grid_operating, it lifts the block at once. Empty = the ones of charge & hold."
+            }
+          },
+          "einstellungen": {
+            "name": "Settings",
+            "data": {
+              "sm_freigabe": "Release value",
+              "sm_opt_grenze": "Option “Discharge Limit” of the storage control mode",
+              "sm_skript": "Script after releasing (optional)"
+            },
+            "data_description": {
+              "sm_freigabe": "The discharge limit is set back to this value when releasing, at most to the number's maximum.",
+              "sm_opt_grenze": "Value of the storage control mode with which fronius_modbus limits discharging.",
+              "sm_skript": "Runs after each release. Suggested: the one of the battery control."
+            }
+          }
+        }
+      },
       "reserve": {
         "title": "Follow-down reserve",
         "description": "For winter with little PV: below the start value the battery keeps a reserve for backup power. The BMS itself needs a little power, so the state of charge sinks slowly. The function lowers the reserve along with it, always by 1 point, so that the inverter does not charge from the grid. It never goes below the floor. When PV charges the battery above the start value again, the reserve rises too.\n\nIt pauses when charge & hold, the discharge brake or the calibration aid are acting or the battery mode is not “Automatic”.\n\n**Set up first:** “Battery control” and “Charge & hold”.\n\n**Two switches:** Here you allow the integration to run the function, best set to “Active” right away. Day to day you switch it in the card (Off / Observe / Active). It only acts when both are on “Active”. If one is on “Observe”, the “Activity” page shows what the function would have done. If you switch it “Off” in the card, the reserve from before comes back.\n\n**Other inverters:** Developed and observed on a Fronius GEN24, never tested on other inverters. On Sungrow, SMA and GoodWe there is no “Active” here: a Sungrow recharges from the grid as soon as the state of charge is below the reserve – but this function deliberately keeps the reserve just above the state of charge. SMA and GoodWe store the reserve permanently in the device and do not intend it for continuous writing. “Observe only” writes nothing to the inverter.\n\n**Only when moving from 1.x:** “Active” takes effect once the old automation “Follow-down reserve” (or one you wrote yourself with the same helpers) is off. Still on: {alte_rn}.",
@@ -886,6 +939,7 @@
           "meldeziel_kalib": "Calibration aid",
           "meldeziel_lade_grenze": "Charge limit",
           "meldeziel_netzziel": "Grid target",
+          "meldeziel_spitzen_modbus": "Cap peaks without web access",
           "meldeziel_woche": "Weekly report"
         }
       },
@@ -1039,6 +1093,8 @@
       "zeitplan_unvollstaendig": "Schedule: an entity is missing – the helpers, in the dialog “Battery control” the battery mode, target, state of charge and the switch “Charge & hold”, and in “Charge & hold” “Hold until”, the remembered backup reserve and the backup reserve are needed.",
       "netzziel_unvollstaendig": "Grid target: an entity is missing – self-consumption optimisation, target feed-in and the helpers are needed, and in the dialog “Battery control” storage control mode, state of charge, battery mode and the switch “Charge & hold”.",
       "lastspitzen_unvollstaendig": "Peak loads: an entity is missing – grid import meter, grid power and the helpers are needed, and in the dialog “Battery control” storage control mode and grid charging power.",
+      "spitzen_modbus_unvollstaendig": "Cap peaks without web access: an entity is missing – grid power, battery power and discharge limit are needed, and in the dialog “Battery control” state of charge and storage control mode.",
+      "spitzen_modbus_helfer": "The helper {merker} is missing; without it the function does not start. To create it: Settings → Devices & services → Helpers → Create helper → Text, name “Akku Spitzen Modbus Merker”. Then submit here again.",
       "reserve_unvollstaendig": "Follow-down reserve: an entity is missing – backup reserve, state of charge and the helpers are needed, and the battery mode in the dialog “Battery control” and the remembered backup reserve in “Charge & hold”.",
       "winter_unvollstaendig": "Winter care: an entity is missing – lowest cell, state of charge, backup reserve and the helpers are needed, and in the dialog “Battery control” battery mode, target and “Charge & hold”, in “Charge & hold” “Hold until” and the remembered backup reserve, and in “Brakes” the flag of the calibration aid.",
       "kalib_unvollstaendig": "Calibration aid: an entity is missing – battery power, lowest cell, battery voltage, towers, discharge limit, “Switch in the card (helper)” and “Last complete run (helper)” are needed, and in the dialog “Battery control” state of charge and storage control mode, and in “Brakes” the flag of the calibration aid.",
@@ -1163,6 +1219,14 @@
     "lastspitzen_haengt": {
       "title": "Peak loads: grid charging power stays limited",
       "description": "Peak loads has limited the charging power from the grid, but is not on “Active” now. The charge therefore runs with less power until it ends.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → set **Peak loads** to “Active”. It then keeps adjusting the power again.\n\nThis notice disappears by itself."
+    },
+    "spitzen_modbus_doppelt": {
+      "title": "Old automation “Cap peaks without web access” is still running",
+      "description": "“Cap peaks without web access” of BYD HVS/HVM Manager is set to “Active”, but these automations still use the same helpers: {spitzen_modbus_links}. So that the inverter is not set twice, BYD HVS/HVM Manager only observes until then. Turn them off under Settings → Automations & scenes (you can delete them later). Nothing is changed for you; this notice disappears by itself."
+    },
+    "spitzen_modbus_haengt": {
+      "title": "Cap peaks without web access: discharging stays blocked",
+      "description": "“Cap peaks without web access” has blocked or limited discharging, but is not on “Active” now. The battery therefore still supplies nothing or only little.\n\n**How to fix it:** Settings → Devices & services → BYD HVS/HVM Manager → Configure → **Cap peaks without web access**: remove the tick at “Switched on” and set the stage to “Active”. The function then lifts the block. After four minutes you can set the stage to “Off”. Or set the storage control mode back yourself.\n\nThis notice disappears by itself."
     },
     "lastspitzen_zaehlt_nicht": {
       "title": "Peak loads: nobody counts the monthly peak",

@@ -38,7 +38,8 @@ DATEIEN = {"steuerung": ("steuerung", "steuerung_kern"), "halten": ("halten", "l
            "sanft": ("netzladen_sanft", "netzladen_sanft_kern"), "entlade_bremse": ("entlade_bremse", "entlade_bremse_kern"),
            "kalib": ("kalibrierhilfe", "kalibrierhilfe_kern"), "lastspitzen": ("lastspitzen", "lastspitzen_kern"),
            "netzziel": ("netzziel", "netzziel_kern"), "winter": ("winter_schonung", "winter_schonung_kern"),
-           "ausgleich": ("ausgleich", "ausgleich_kern"), "lade_grenze": ("lade_grenze", "lade_grenze_kern")}
+           "ausgleich": ("ausgleich", "ausgleich_kern"), "lade_grenze": ("lade_grenze", "lade_grenze_kern"),
+           "spitzen_modbus": ("spitzen_modbus", "spitzen_modbus_kern")}
 
 
 class Eintrag(unittest.TestCase):
@@ -102,7 +103,7 @@ class Eintrag(unittest.TestCase):
         self.assertNotIn("handbetrieb", FK.eintrag("aktiv", True, "aktiv", [], [], {"handbetrieb": None}))
         self.assertNotIn("handbetrieb", FK.eintrag("aktiv", True, "aktiv", [], [], {"handbetrieb": ""}))
         self.assertNotIn("handbetrieb", FK.eintrag("aktiv", True, "aktiv", [], []))
-        self.assertEqual(FK.ZUSATZ, {"fronius_akku_steuerung": ("handbetrieb",)})
+        self.assertEqual(FK.ZUSATZ, {"fronius_akku_steuerung": ("handbetrieb",), "fronius_akku_spitzen_modbus": ("merker",)})
 
 
 class SteuerFelder(unittest.TestCase):
@@ -152,13 +153,16 @@ class Einstellungen(unittest.TestCase):
         self.assertEqual([k for k in FK.FUNKTIONEN if "kann" in FK.einstellungen(k, {})], ["fronius_akku_laden_halten", "fronius_akku_ausgleich"])
 
     def test_passt_zu_const_und_dialog(self):
-        """Option, Vorgabe und Grenzen wie in const.VOLLLADEN_EINSTELLUNGEN und im Dialog (config_flow: 1–14 d)."""
+        """Option, Vorgabe und Grenzen wie in const.py und im Dialog (config_flow, z. B. 1–14 d)."""
+        tabellen = {"fronius_akku_vollladen": (C.VOLLLADEN_EINSTELLUNGEN, "d"), "fronius_akku_spitzen_modbus": (C.SPITZEN_MODBUS_EINSTELLUNGEN, "%")}
+        self.assertEqual(set(tabellen), set(FK.EINSTELLUNGEN))
         for schluessel, felder in FK.EINSTELLUNGEN.items():
             self.assertIn(schluessel, FK.FUNKTIONEN)
             for opt, (feld, vorgabe, lo, hi) in felder.items():
-                self.assertEqual(C.VOLLLADEN_EINSTELLUNGEN[opt], (feld, vorgabe))
+                tabelle, einheit = tabellen[schluessel]
+                self.assertEqual(tabelle[opt], (feld, vorgabe))
                 flow = (_ORDNER / "config_flow.py").read_text(encoding="utf-8")
-                self.assertIn(f'"{opt}": ({lo}, {hi}, 1, "d")', flow)
+                self.assertIn(f'"{opt}": ({lo}, {hi}, 1, "{einheit}")', flow)
 
     def test_befehle_haengt_sie_an(self):
         quelle = (_ORDNER / "befehle.py").read_text(encoding="utf-8")

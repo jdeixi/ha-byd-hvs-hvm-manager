@@ -339,6 +339,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             data["netzziel"] = rt.netzziel.diagnose()
         if getattr(rt, "lastspitzen", None) is not None:
             data["lastspitzen"] = rt.lastspitzen.diagnose()
+        if getattr(rt, "spitzen_modbus", None) is not None:
+            data["spitzen_modbus"] = rt.spitzen_modbus.diagnose()
         if getattr(rt, "reserve", None) is not None:
             data["reserve"] = rt.reserve.diagnose()
         if getattr(rt, "winter", None) is not None:

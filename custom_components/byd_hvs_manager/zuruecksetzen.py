@@ -80,6 +80,7 @@ def rollen(hass: HomeAssistant, entry: ConfigEntry) -> ZK.Rollen:
         vl_eingriff=_rolle(o, "vl_eingriff"), vl_merker=_rolle(o, "vl_merker"), kalib=_rolle(o, "eb_kalib"),
         zp_merker=_rolle(o, "zp_merker"),
         ws_merker=_rolle(o, "ws_merker"), ag_merker=_rolle(o, "ag_merker"), nz_merker=_rolle(o, "nz_merker"),
+        sm_merker=_rolle(o, "st_spitzen"), opt_spitzen=str(o.get("sm_opt_grenze") or opt["kh_opt_grenze"]),
         lg_stufe=_rolle(o, "lg_stufe"), lg_merker=_rolle(o, "lg_merker"), optimierung=_rolle(o, "nz_optimierung"),
         preis_merker=merker_id(hass, entry.entry_id),
         stufen={k: _rolle(o, opt) for k, opt in ZK.STUFEN.items()},
@@ -220,6 +221,12 @@ class Zuruecksetzen:
                 n += 1
                 if (text := self._t("h_merker", name=ZK.name(k, self._sprache()))) not in erledigt:
                     erledigt.append(text)
+        # „Spitzen kappen ohne Web-Zugang“: Ist 2.0 dort „Aktiv“, leert sie ihn selbst
+        if (ZK.sm_frei(self._z, r, time.time()) and not getattr(self._treiber_von("spitzen_modbus"), "beschaeftigt", False)
+                and await self._rufen("input_text.set_value", {"entity_id": r.sm_merker, "value": ""}, Context())):
+            n += 1
+            if (text := self._t("h_merker", name=ZK.name("peaks", self._sprache()))) not in erledigt:
+                erledigt.append(text)
         return n
 
     def _treiber_von(self, name: str) -> Any:

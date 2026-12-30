@@ -8,8 +8,8 @@ Die Karte von 1.x macht das im Browser, solange die Seite offen ist. In 2.0 läu
   Lade-Grenze und Entlade-Bremse bleiben, wie sie sind (Zellschutz).
 - **Läuft:** Akku-Modus „Laden aus Netz“/„Entladen“, Laden & Halten an, Vollladen und Kalibrierhilfe greifen ein,
   Zeitplan/Winter-Schonung/Ausgleich mit ihrem Merker (nur solange Laden & Halten an ist), Spitzen kappen/Einspeisen
-  mit ihrem Merker, Eigenverbrauch „manual“ ohne eine der beiden als Grund. Neu in 2.0: Netzladen nach Strompreis
-  (Merker „an“).
+  mit ihrem Merker, Eigenverbrauch „manual“ ohne eine der beiden als Grund. „Spitzen kappen“ läuft auch, solange „Spitzen
+  kappen ohne Web-Zugang“ sperrt oder begrenzt (``sm_steht``, wie ``_kdSteht``). Neu in 2.0: Netzladen nach Strompreis (Merker „an“).
 - **Sperre:** Merker der Entladesperre (Laden & Halten) oder der Ladesperre an.
 - **Wechselrichter weicht ab:** Speicher-Steuermodus nicht „auto“, ohne dass Lade-Bremse, Kalibrierhilfe oder die
   Lade-Grenze das erklären.
@@ -19,7 +19,8 @@ Die Karte von 1.x macht das im Browser, solange die Seite offen ist. In 2.0 läu
   Versuch, danach ist sie „offen“. Stellt der Nutzer sie selbst wieder auf „Aktiv“, bleibt sie so.
 - **Merker der drei Sperren** (Ladesperre, Entladesperre, Kalibrierhilfe; 1.x B-242): An ihnen erkennt die Funktion, dass sie noch
   lösen muss, und versucht es immer wieder. Sie gehen erst aus, wenn der Steuermodus lesbar ist und nicht mehr sperrt
-  (``sperrt``). Ohne sie bliebe der Akku gesperrt, sobald der Wechselrichter mit der Sperre zurückkommt.
+  (``sperrt``). Ohne sie bliebe der Akku gesperrt, sobald der Wechselrichter mit der Sperre zurückkommt. Ebenso der Text-Merker von
+  „Spitzen kappen ohne Web-Zugang“ (``sm_frei``, wie ``_kdLeer``).
 - **Kein „auto“** gegen eine Sperre, die Laden & Halten gerade hält, etwa neu gestartet während des Ablaufs (``halten_sperrt``).
 """
 
@@ -49,6 +50,7 @@ KARENZ_S = 60  # nach dem Umstellen: so lange ohne Lauf, bevor nachgeholfen wird
 NACH_HILFE_S = 60  # so lange nach dem Nachhelfen, dann „nicht alles“
 NOCHMAL_S = 20  # so lange nach einer abgelehnten Stufe: zweiter Versuch
 TAKT_S = 3
+SM_SICHER_S = 150  # so lange nach seinem letzten Befehl kann von „Spitzen kappen ohne Web-Zugang“ noch einer unterwegs sein
 FEHLT = ("unavailable", "unknown", "none", "")
 
 NAMEN = {
@@ -108,6 +110,8 @@ class Rollen:
     opt_laden_sperren: str = "block_charging"
     opt_entladen_sperren: str = "block_discharging"
     opt_kalib: str = "discharge_limit"
+    opt_spitzen: str = "discharge_limit"  # „Spitzen kappen ohne Web-Zugang“: Option zum Begrenzen; sperren wie Laden & Halten
+    sm_merker: str | None = None  # … und ihr Text-Merker
     bremse: str | None = None  # Lade-Bremse greift ein
     eb_eingriff: str | None = None  # Entlade-Bremse greift ein
     vl_eingriff: str | None = None
@@ -191,6 +195,31 @@ def _netzziel(z: Zustand, r: Rollen) -> float:
     return _zahl(m.get("w")) if m.get("s") in ("ok", "weg") else 0.0
 
 
+def sm_steht(z: Zustand, r: Rollen) -> bool:
+    """„Spitzen kappen ohne Web-Zugang“ sperrt oder begrenzt gerade. Der Merker bleibt nach dem Lösen noch bis zu 3,5 Minuten an;
+    ist der Wechselrichter schon frei oder gehört die Einstellung jemand anderem (Laden & Halten sperrt, die Kalibrierhilfe begrenzt,
+    ein Akku-Modus läuft), zählt er nicht. Ist der Steuermodus nicht lesbar, gilt der Merker."""
+    if r.trocken or not r.steuermodus or merker(z, r.sm_merker).get("s") != "an":
+        return False
+    if r.modus and (z(r.modus) or "") not in (AUTOMATIK, *FEHLT):
+        return False
+    v = z(r.steuermodus) or ""
+    if v == r.opt_spitzen:
+        return not _an(z, r.kalib)
+    if v == r.opt_entladen_sperren:
+        return not _an(z, r.st_merker)
+    return v in FEHLT
+
+
+def sm_frei(z: Zustand, r: Rollen, jetzt: float) -> bool:
+    """Ihr Merker steht noch auf „an“, und sicher ist: Am Wechselrichter steht nichts mehr von ihr, und kein Befehl ist unterwegs.
+    Nur dann darf „Alles zurücksetzen“ ihn leeren."""
+    m = merker(z, r.sm_merker)
+    v = (z(r.steuermodus) if r.steuermodus else None) or ""
+    return (m.get("s") == "an" and abs(jetzt - _zahl(m.get("t"))) >= SM_SICHER_S
+            and v not in (*FEHLT, r.opt_spitzen, r.opt_entladen_sperren))
+
+
 def nur_meldung(z: Zustand, r: Rollen) -> bool:
     """Das Vollladen hat schon aufgeräumt und wartet nur noch mit seiner Meldung auf das BMS (Text-Merker „w“, bis 3 min,
     ohne lesbaren Ladestand rund eine halbe Stunde) – kein Grund, mit „Alles zurücksetzen“ zu warten (1.x B-229)."""
@@ -211,7 +240,7 @@ def laeuft(z: Zustand, r: Rollen) -> list[str]:
         "balance": halten and bool(r.stufen.get("balance"))
         and merker(z, r.ag_merker).get("s") in ("laden", "senken", "fenster"),
         "feed_in": bool(r.stufen.get("feed_in")) and nz > 0,
-        "peaks": bool(r.stufen.get("peaks")) and nz < 0,
+        "peaks": bool(r.stufen.get("peaks")) and (nz < 0 or sm_steht(z, r)),
         "preis": merker(z, r.preis_merker).get("s") == "an",
     }
     lauf["eig"] = (bool(r.optimierung) and z(r.optimierung) == "manual"
@@ -232,11 +261,11 @@ def bremse_greift(z: Zustand, r: Rollen) -> bool:
 
 
 def wr_weicht_ab(z: Zustand, r: Rollen) -> bool:
-    """Speicher-Steuermodus nicht „auto“, ohne dass Lade-Bremse, Kalibrierhilfe oder Lade-Grenze es erklären (wie _rsInv
-    ohne Steuerregister)."""
+    """Speicher-Steuermodus nicht „auto“, ohne dass Lade-Bremse, Kalibrierhilfe, Lade-Grenze oder „Spitzen kappen ohne Web-Zugang“ es
+    erklären (wie _rsInv ohne Steuerregister)."""
     v = z(r.steuermodus) if r.steuermodus else None
     return (bool(v) and v not in (r.opt_auto, "unavailable", "unknown") and not _an(z, r.bremse) and not _an(z, r.kalib)
-            and not lade_grenze_begrenzt(z, r))
+            and not lade_grenze_begrenzt(z, r) and not sm_steht(z, r))
 
 
 def sperrt(z: Zustand, a: Attribut, r: Rollen, opt: str) -> bool | None:

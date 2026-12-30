@@ -166,6 +166,7 @@ class Hinweise:
                                               "netzziel_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.netzziel_doppelt),
                                               # ab 2.0, Baustein 4
                                               "lastspitzen_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.lastspitzen_doppelt),
+                                              "spitzen_modbus_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.spitzen_modbus_doppelt),
                                               "reserve_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.reserve_doppelt),
                                               "winter_links": ", ".join(f"[{e}](/config/entities?search={e})" for e in b.winter_doppelt),
                                               # ab 2.0, Baustein 5

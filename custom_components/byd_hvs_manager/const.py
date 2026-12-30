@@ -132,7 +132,7 @@ CONF_STEUER_ZIEL = "steuerung_ziel"  # wie CONF_WARN_ZIEL
 MELDEZIELE = {
     "halten": "meldeziel_halten", "ladesperre": "meldeziel_ladesperre", "vollladen": "meldeziel_vollladen",
     "reserve": "meldeziel_reserve", "kalib": "meldeziel_kalib", "lade_grenze": "meldeziel_lade_grenze",
-    "netzziel": "meldeziel_netzziel", "woche": "meldeziel_woche",
+    "netzziel": "meldeziel_netzziel", "spitzen_modbus": "meldeziel_spitzen_modbus", "woche": "meldeziel_woche",
 }
 MELDEZIEL_GLEICH = "wie_steuerung"
 CONF_STEUER_ERLAUBT = "steuerung_erlaubt"  # Benutzer-IDs, durch Komma getrennt; leer = keine Sperre
@@ -151,8 +151,8 @@ STEUER_ROLLEN = {  # Option → (Feld in steuerung_kern.SteuerRollen, Vorgabe, P
     "st_merker": ("merker", "input_boolean.akku_halten_sperre_eingriff", False),
     "st_bremse": ("bremse", "input_boolean.akku_bremse_eingriff", False),
     "st_handbetrieb": ("handbetrieb", "input_datetime.akku_handbetrieb_bis", False),  # ab 1.56.0 (B-118)
-    # Text-Helfer der Automation „Spitzen kappen ohne Web-Zugang“ (gibt es nur in 1.x): sperrt sie das Entladen, meldet die Steuerung
-    # keine vergessene Sperre (ab 1.79.5, B-261)
+    # Text-Helfer von „Spitzen kappen ohne Web-Zugang“ (Automation von 1.x oder spitzen_modbus.py): Sperrt sie das Entladen, meldet die
+    # Steuerung keine vergessene Sperre (ab 1.79.5, B-261)
     "st_spitzen": ("spitzen", "input_text.akku_spitzen_modbus_merker", False),
 }
 STEUER_OPTIONEN = {"st_opt_auto": ("auto", "auto"), "st_opt_laden": ("laden", "charge_from_grid"),
@@ -435,6 +435,33 @@ LASTSPITZEN_ROLLEN = {  # Option → (Feld in lastspitzen_kern.LastspitzenRollen
 LASTSPITZEN_BP_EINGABEN = {"import_entity": "sp_zaehler", "grid_power_entity": "sp_netzleistung", "months_entity": "sp_monate",
                            "memo_entity": "sp_merker"}
 
+# Spitzen kappen ohne Web-Zugang (2.0, Z-117; spitzen_modbus.py, spitzen_modbus_kern.py): nur über Modbus, ohne Netzziel. Gemeinsam:
+# Akku-Steuerung, Entlade-Bremse (Merker der Kalibrierhilfe), Netzziel (Stufe, Werte, Merker) und Lastspitzen (Monatsspitzen). Eigen:
+# Entladebegrenzung (leer = die der Kalibrierhilfe), Netzleistung (leer = die von „Lastspitzen“), Akku-Leistung.
+CONF_SPITZEN_MODBUS_STUFE = "spitzen_modbus_stufe"
+CONF_SPITZEN_MODBUS_EIN = "sm_ein"  # in 1.x „kd“ im Helfer der Karte; die Karte zeigt den Schalter mit 2.0 nicht
+CONF_SPITZEN_MODBUS_SKRIPT = "sm_skript"  # script.<…> nach dem Lösen; nie gespeichert = das der Akku-Steuerung
+SPITZEN_MODBUS_GEMEINSAM = {"st_steuermodus": "steuermodus", "st_soc": "soc", "st_modus": "modus", "st_halten": "halten",
+                            "st_merker": "halte_sperre", "st_bremse": "bremse", "st_handbetrieb": "handbetrieb", "st_spitzen": "merker",
+                            "eb_kalib": "kalib", "nz_stufe_k": "stufe", "nz_werte_k": "werte", "nz_merker": "netzziel",
+                            "sp_monate": "monate"}
+SPITZEN_MODBUS_PFLICHT_GEMEINSAM = ("st_steuermodus", "st_soc", "st_modus", "st_halten", "st_spitzen", "nz_stufe_k", "nz_werte_k",
+                                    "sp_monate")
+SPITZEN_MODBUS_ROLLEN = {  # Option → (Feld in spitzen_modbus_kern.SpitzenModbusRollen, Vorgabe, Pflicht)
+    "sm_entladegrenze": ("entladegrenze", None, True),
+    "sm_netzleistung": ("netzleistung", None, True),
+    "sm_leistung": ("leistung", "sensor.byd_power", True),
+}
+SPITZEN_MODBUS_ERSATZ = {"sm_entladegrenze": "kh_entladegrenze", "sm_netzleistung": "sp_netzleistung", "sm_freigabe": "kh_freigabe",
+                         "sm_opt_grenze": "kh_opt_grenze"}  # leer bzw. nie gespeichert: die andere Option
+SPITZEN_MODBUS_LISTEN = {"sm_backup": ("backup", "lh_backup"), "sm_netzstatus": ("netzstatus", "lh_netzstatus")}
+SPITZEN_MODBUS_EINSTELLUNGEN = {"sm_vorrat": ("vorrat", 20), "sm_freigabe": ("freigabe", 12800)}
+SPITZEN_MODBUS_TEXTE = {"sm_opt_grenze": ("opt_grenze", "discharge_limit")}
+# Eingaben des Blueprints fronius_akku_spitzen_modbus (1.x) → Option (nur die eigenen; Schalter und Vorrat stehen im Helfer der Karte)
+SPITZEN_MODBUS_BP_EINGABEN = {"grid_power_entity": "sm_netzleistung", "discharge_limit_entity": "sm_entladegrenze",
+                              "power_entity": "sm_leistung", "release_power": "sm_freigabe", "option_limit": "sm_opt_grenze",
+                              "backup_entities": "sm_backup", "grid_status_entities": "sm_netzstatus"}
+
 # Reserve nachführen (2.0, Baustein 4 – reserve.py, reserve_kern.py). Eigene Stufe (Vorgabe „aus“) im Dialog „Reserve
 # nachführen“. Der Helfer „Akku Reserve nachführen“ von 1.x bleibt der Schalter der Karte. Gemeinsam (nur gelesen): mit der
 # Steuerung Akku-Modus und Schalter „Laden & Halten“, mit Laden & Halten die Reserve von vorher, mit der Entlade-Bremse
@@ -647,8 +674,8 @@ SOC_WIE_STEUERUNG = ("vl_soc", "ag_soc")
 # funktionen_kern.ids; Z-049 / 1.x B-072 Teil 2). Eine neue *_ROLLEN-Tabelle gehört hier hinein (Test prüft das).
 ROLLEN_TABELLEN = (STEUER_ROLLEN, HALTEN_ROLLEN, LADESPERRE_ROLLEN, LADE_BREMSE_ROLLEN, LADE_GRENZE_ROLLEN,
                    ENTLADE_BREMSE_ROLLEN, VOLLLADEN_ROLLEN, SANFT_ROLLEN, ZEITPLAN_ROLLEN, NETZZIEL_ROLLEN,
-                   LASTSPITZEN_ROLLEN, RESERVE_ROLLEN, WINTER_ROLLEN, PREISLADEN_ROLLEN, KALIB_ROLLEN, AUSGLEICH_ROLLEN,
-                   WOCHE_ROLLEN)
+                   LASTSPITZEN_ROLLEN, SPITZEN_MODBUS_ROLLEN, RESERVE_ROLLEN, WINTER_ROLLEN, PREISLADEN_ROLLEN, KALIB_ROLLEN,
+                   AUSGLEICH_ROLLEN, WOCHE_ROLLEN)
 
 # Wechselrichter (Z-069, Z-071, Z-072): Fronius wie bisher; SMA, Kostal und Sungrow nur lesend (Stufe 2 des Testplans für andere
 # Wechselrichter)

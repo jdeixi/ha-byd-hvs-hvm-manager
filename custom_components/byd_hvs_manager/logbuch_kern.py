@@ -57,6 +57,7 @@ AUTOMATIKEN: dict[str, dict[str, str]] = {
     "entlade_bremse_kern": {"stufe": "dis"},
     "zeitplan_kern": {"stufe": "zp"},
     "lastspitzen_kern": {"stufe": "peaks"},
+    "spitzen_modbus_kern": {"stufe": "peaks"},
     "netzziel_kern": {"stufe_k": "peaks", "stufe_f": "feed_in"},
     "winter_schonung_kern": {"stufe": "winter"},
     "ausgleich_kern": {"stufe": "balance"},

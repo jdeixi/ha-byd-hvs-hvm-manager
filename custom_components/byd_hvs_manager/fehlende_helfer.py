@@ -31,6 +31,7 @@ FUNKTIONEN: dict[str, tuple[dict[str, tuple], tuple[str, ...], tuple[str, ...]]]
     "netzziel": (C.NETZZIEL_ROLLEN, C.NETZZIEL_PFLICHT_GEMEINSAM, ("nz_stufe_k", "nz_stufe_f")),
     # ohne die Helfer von „Sanftes Netzladen“ (ns_…): Fehlen sie, gilt es dort als aus
     "lastspitzen": (C.LASTSPITZEN_ROLLEN, tuple(o for o in C.LASTSPITZEN_PFLICHT_GEMEINSAM if not o.startswith("ns_")), ("nz_stufe_k",)),
+    "spitzen_modbus": (C.SPITZEN_MODBUS_ROLLEN, C.SPITZEN_MODBUS_PFLICHT_GEMEINSAM, ("nz_stufe_k",)),
     "reserve": (C.RESERVE_ROLLEN, (), ("rn_stufe",)),
     "winter": (C.WINTER_ROLLEN, C.WINTER_PFLICHT_GEMEINSAM, ("ws_stufe",)),
     "kalib": (C.KALIB_ROLLEN, C.KALIB_PFLICHT_GEMEINSAM, ("kh_stufe",)),

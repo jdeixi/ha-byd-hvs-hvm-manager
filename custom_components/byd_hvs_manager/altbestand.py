@@ -41,7 +41,9 @@ from .const import (CONF_LADE_BREMSE_SKRIPT, CONF_LADE_GRENZE_SKRIPT, LADE_GRENZ
                     ZEITPLAN_BP_EINGABEN, ZEITPLAN_ROLLEN, NETZZIEL_BP_EINGABEN, NETZZIEL_ROLLEN, LASTSPITZEN_BP_EINGABEN,
                     LASTSPITZEN_ROLLEN, RESERVE_BP_EINGABEN, RESERVE_ROLLEN, WINTER_BP_EINGABEN, WINTER_ROLLEN, WARN_SEITENLEISTE, WARN_ZAHLEN,
                     AUSGLEICH_BP_EINGABEN, AUSGLEICH_ROLLEN, AUSGLEICH_SUCHE, CONF_KALIB_SKRIPT, KALIB_BP_EINGABEN, KALIB_ROLLEN,
-                    ZELL_OPTIONEN, CONF_KNOEPFE_LINK, CONF_KNOEPFE_PERSONEN, WOCHE_BP_EINGABEN, WOCHE_ROLLEN)
+                    ZELL_OPTIONEN, CONF_KNOEPFE_LINK, CONF_KNOEPFE_PERSONEN, WOCHE_BP_EINGABEN, WOCHE_ROLLEN,
+                    CONF_SPITZEN_MODBUS_EIN, CONF_SPITZEN_MODBUS_SKRIPT, SPITZEN_MODBUS_BP_EINGABEN)
+from .spitzen_modbus_kern import lesen as _sm_lesen
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1008,6 +1010,41 @@ def kalib_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
     return optionen
 
 
+# Spitzen kappen ohne Web-Zugang (Z-117)
+
+SPITZEN_MODBUS_BLUEPRINTS = ("fronius_akku_spitzen_modbus.yaml", "fronius_akku_spitzen_modbus_en.yaml")
+
+
+@callback
+def alte_spitzen_modbus(hass: HomeAssistant, options: dict[str, Any]) -> list[str] | None:
+    """Eingeschaltete alte Automationen „Spitzen kappen ohne Web-Zugang“, nur aus dem Blueprint: Ihren Merker nennen auch andere, die
+    ihn bloß lesen (Akku-Steuerung ab 1.79.5). Dann bleibt 2.0 bei „Nur beobachten“. None = nicht prüfbar (ebenfalls)."""
+    return _alte_bp(hass, SPITZEN_MODBUS_BLUEPRINTS, (), "Spitzen kappen ohne Web-Zugang")
+
+
+@callback
+def spitzen_modbus_schalter(hass: HomeAssistant, helfer: Any) -> dict[str, Any]:
+    """Schalter und Vorrat, wie sie die Karte von 1.x im Helfer „Einstellungen Lastspitzen“ ablegt („kd“ und „s“)."""
+    st = hass.states.get(str(helfer or NETZZIEL_ROLLEN["nz_werte_k"][1]))
+    werte = _sm_lesen(st.state, listen=True) if st is not None else {}
+    optionen: dict[str, Any] = {CONF_SPITZEN_MODBUS_EIN: True} if werte.get("kd") == 1 else {}
+    s = werte.get("s")
+    if isinstance(s, (int, float)) and not isinstance(s, bool):
+        optionen["sm_vorrat"] = int(min(max(round(s), 10), 50))
+    return optionen
+
+
+@callback
+def spitzen_modbus_vorgaben(hass: HomeAssistant) -> dict[str, Any]:
+    """Vorgaben für den Dialog aus der alten Automation, dazu Schalter und Vorrat aus ihrem Helfer und das Skript nach dem Lösen."""
+    optionen, eingaben = _bp_vorgaben(hass, SPITZEN_MODBUS_BLUEPRINTS, SPITZEN_MODBUS_BP_EINGABEN, "Spitzen kappen ohne Web-Zugang")
+    if not optionen:
+        return {}
+    if skript := _skript(eingaben.get("release_actions")):
+        optionen[CONF_SPITZEN_MODBUS_SKRIPT] = skript
+    return {**optionen, **spitzen_modbus_schalter(hass, eingaben.get("values_entity"))}
+
+
 def ausgleich_merkmale(options: dict[str, Any]) -> tuple[str, ...]:
     """Woran ein handgeschriebenes Ausgleichs-Halten zu erkennen ist: es schreibt den Merker (nur es)."""
     e = str(options.get("ag_merker") or AUSGLEICH_ROLLEN["ag_merker"][1] or "").strip()
@@ -1118,6 +1155,7 @@ UMZUG_VORGABEN: dict[str, Any] = {
     "lade_grenze": lade_grenze_vorgaben,
     "vollladen": vollladen_vorgaben, "sanft": sanft_vorgaben, "zeitplan": zeitplan_vorgaben,
     "netzziel": netzziel_vorgaben, "lastspitzen": lastspitzen_vorgaben, "reserve": reserve_vorgaben,
+    "spitzen_modbus": spitzen_modbus_vorgaben,
     "winter": winter_vorgaben, "kalib": kalib_vorgaben, "ausgleich": ausgleich_vorgaben, "knoepfe": knoepfe_vorgaben,
     "woche": woche_vorgaben,
 }
@@ -1199,6 +1237,7 @@ _AUFRAEUM: dict[str, tuple[str, str, tuple[str, ...], Any, Any]] = {
     "netzziel": (_const.CONF_NETZZIEL_STUFE, _const.STUFE_AUS, NETZZIEL_BLUEPRINTS, netzziel_merkmale, alte_netzziel),
     "lastspitzen": (_const.CONF_LASTSPITZEN_STUFE, _const.STUFE_AUS, LASTSPITZEN_BLUEPRINTS, lastspitzen_merkmale,
                     alte_lastspitzen),
+    "spitzen_modbus": (_const.CONF_SPITZEN_MODBUS_STUFE, _const.STUFE_AUS, SPITZEN_MODBUS_BLUEPRINTS, None, alte_spitzen_modbus),
     "reserve": (_const.CONF_RESERVE_STUFE, _const.STUFE_AUS, RESERVE_BLUEPRINTS, reserve_merkmale, alte_reserve),
     "winter": (_const.CONF_WINTER_STUFE, _const.STUFE_AUS, WINTER_BLUEPRINTS, winter_merkmale, alte_winter),
     "kalib": (_const.CONF_KALIB_STUFE, _const.STUFE_AUS, KALIB_BLUEPRINTS, kalib_merkmale, alte_kalib),

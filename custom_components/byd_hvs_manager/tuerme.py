@@ -35,7 +35,7 @@ ROLLEN = ("lg_tuerme", "ns_tuerme", "kh_tuerme")  # Optionen mit dieser Vorgabe 
 _UID = re.compile(r"byd_[A-Za-z0-9]*_towers")  # wie die Karte: ^byd_[A-Za-z0-9]*_towers$
 LEISTUNG, SPANNUNG = "sensor.byd_power", "sensor.byd_battery_voltage"
 _UID_KOPF = {LEISTUNG: re.compile(r"byd_[A-Za-z0-9]*_power"), SPANNUNG: re.compile(r"byd_[A-Za-z0-9]*_battery_voltage")}
-KOPF_ROLLEN = ("lh_leistung", "lb_leistung", "eb_leistung", "kh_leistung", "kh_spannung")  # Optionen mit diesen Vorgaben
+KOPF_ROLLEN = ("lh_leistung", "lb_leistung", "eb_leistung", "kh_leistung", "kh_spannung", "sm_leistung")  # Optionen mit diesen Vorgaben
 _R = TypeVar("_R")
 
 
