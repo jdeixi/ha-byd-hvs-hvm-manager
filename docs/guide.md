@@ -89,6 +89,8 @@ compared all values there yet. Other sizes have been tested with simulated data.
      (default 30 s). If you set it to 30 to 60 s earlier: back to 600 s, otherwise the battery is polled twice.
 4. **Enable the balancing sensor:** in byd_hvs open **Entities** → "Tower 1 Balancing Status" → ⚙ → **Enabled**. With
    several towers, one per tower. Without it the cards cannot show which cells are being balanced.
+   **Not in the list?** Under **Settings → Entities**, Home Assistant hides disabled sensors. Untick "Enabled" there in
+   the filter under **Status**.
 
 > **Only one connection:** The battery usually accepts only one connection. While BYD Be Connect or a logger on a PC is
 > running, values are missing from time to time. Close Be Connect after use.
@@ -263,7 +265,8 @@ on a PC and Home Assistant 2026.11 or newer.
 ## Experimental sensors
 
 Two sensors are disabled by default. To try one: **Devices & services → BYD HVS/HVM Manager → Entities** → click the
-sensor → ⚙ → **Enabled**. After about 30 seconds the Battery cells card shows a line marked "exp." in the module box.
+sensor → ⚙ → **Enabled**. If they are not in the list, untick "Enabled" in the filter under **Status**. After about 30
+seconds the Battery cells card shows a line marked "exp." in the module box.
 
 **Balancing caught up:** how much charge a module has caught up through balancing in 30 days, e.g. "30 d +1.8 Ah". This
 is calculated from the balancing minutes, not measured.
@@ -339,18 +342,18 @@ Good to know:
 **Test stage 3 – observe only:** 2.0 also creates **SMA storage control mode**, **SMA grid charge power** and **SMA grid
 discharge power**. They write nothing as long as 2.0 [may not control](#control-kostal-or-sma-by-hand-test) the SMA.
 Enter them under **Configure → Battery control** (the dialog suggests them), stage “Observe only”. Then create the
-helpers on the **Control** tab of the "BYD battery" dashboard ([Create the
-helpers](control.md#1-create-the-helpers)). The logbook then shows what 2.0 would write, e.g. for charging from the
-grid “SMA: would write 41259 = 2289, 40793 = 500 W, 40795 = 500 W, …, every 60 s”. That is also how often 2.0 writes when
-it really controls. 2.0 never uses the setpoint (40151/40149). The card then says "Would charge from the grid to …".
-Finally press **Stop now**: while only observing, the mode does not end by itself.
+helpers on the **Control** tab of the "BYD battery" dashboard ([Create the helpers](control.md#1-create-the-helpers)).
+The "Activity" page then shows what 2.0 would write, e.g. for charging from the grid “SMA: would write 41259 = 2289,
+40793 = 500 W, 40795 = 500 W, …, every 60 s”. That is also how often 2.0 writes when it really controls. 2.0 never uses
+the setpoint (40151/40149). The card then says "Would charge from the grid to …". Finally press **Stop now**: while only
+observing, the mode does not end by itself.
 
 #### SMA device test (stage 4, test)
 
 Here 2.0 writes to the SMA for the first time, **only at the push of a button and only while you are there**. The test
-checks whether the inverter follows the commands that "Observe only" so far just writes to the logbook. Battery control
-stays on "Observe only". The test has two parts with one button each. This is part 1, followed by
-[part 2](#sma-device-test-part-2).
+checks whether the inverter follows the commands that "Observe only" so far just writes to the "Activity" page. Battery
+control stays on "Observe only". The test has two parts with one button each. This is part 1, followed by [part
+2](#sma-device-test-part-2).
 
 On a real Sunny Tripower Smart Energy 5.0 part 1 ran to the end on 22 December 2026. The inverter followed in seven of
 eight steps; "Block charging" could not be checked, because there was no sun in the evening. The battery was about 60 W
@@ -394,7 +397,7 @@ The test:
 2. Within 10 minutes, button **Start SMA device test** (admins only). It only starts with 30–80 % state of charge and if the
    inverter accepts commands from outside (31061). Otherwise a message says what is missing.
 3. With the defaults the test takes at most about 22 minutes. The sensor shows the step, its attributes the log with the
-   measured power, the logbook every step.
+   measured power, the "Activity" page every step.
 4. **Abort SMA device test** stops at once. After that 2.0 writes "Automatic with open limits" at most once, then
    nothing. The same happens if the state of charge goes below 25 % or above 85 %, the inverter refuses a command,
    battery power or state of charge is missing twice in a row, the battery charges or discharges at more than twice the
@@ -428,10 +431,10 @@ The test:
    fan heater, and leave it on until the end.
 2. Button **Start SMA read probe**, wait for "passed". Do this right after part 1 as well: the probe only counts for 10
    minutes.
-3. Button **Start SMA device test part 2** (admins only). The same conditions apply as for part 1. 2.0 first measures for 30
-   seconds. If the battery discharges with less than 800 W during that time, part 2 ends without writing anything. The
-   logbook gives the reason. If the battery already stood still with open limits in part 1, or ran at 500 W at most, part 2
-   does not start: it would leave the battery like that at the end.
+3. Button **Start SMA device test part 2** (admins only). The same conditions apply as for part 1. 2.0 first measures
+   for 30 seconds. If the battery discharges with less than 800 W during that time, part 2 ends without writing
+   anything. The "Activity" page gives the reason. If the battery already stood still with open limits in part 1, or ran
+   at 500 W at most, part 2 does not start: it would leave the battery like that at the end.
 4. After that, save and report this log too, untick "Allow the device test" and switch your own automations back on.
 
 The steps, together at most about 27 minutes with the defaults:
@@ -491,8 +494,8 @@ Good to know:
 
 #### Battery control: observe only (test)
 
-With Kostal the [battery control](control.md) can already run along **without writing anything**. The logbook shows
-what 2.0 would send to the inverter.
+With Kostal the [battery control](control.md) can already run along **without writing anything**. The "Activity" page
+shows what 2.0 would send to the inverter.
 
 1. For this 2.0 creates three entities that write nothing: **Kostal storage control mode**, **Kostal grid charge
    power** and **Kostal grid discharge power** (the name says "test, writes nothing").
@@ -501,16 +504,16 @@ what 2.0 would send to the inverter.
    too. The addition to their names is gone as soon as you set the ticks there.
 3. "BYD battery" dashboard → **Control** tab → create the helpers, as in
    [Create the helpers](control.md#1-create-the-helpers).
-4. If you start e.g. **Charge from grid**, the logbook says something like "Kostal: would write 1034 = −500 W, 1038 =
-   5200 W, 1040 = 5200 W, every 15 s". 1034 is the command. 1038 and 1040 are the charge and discharge limit, fully open
-   here: when controlling, 2.0 always writes them too. While observing, nothing changes on the inverter. The line
-   belongs to the helper **Battery mode**, not to the device "BYD HVS/HVM Manager": look in the activity without a filter
-   or at the helper. The card says "Would charge from the grid to …".
+4. If you start e.g. **Charge from grid**, the "Activity" page says something like "Kostal: would write 1034 = −500 W,
+   1038 = 5200 W, 1040 = 5200 W, every 15 s". 1034 is the command. 1038 and 1040 are the charge and discharge limit,
+   fully open here: when controlling, 2.0 always writes them too. While observing, nothing changes on the inverter. The
+   line belongs to the helper **Battery mode**, not to the device "BYD HVS/HVM Manager": look in the activity without a
+   filter or at the helper. The card says "Would charge from the grid to …".
 5. Finally press **Stop now**. While only observing, the mode does not end by itself.
 
 Leave the other control functions on "Observe only". The only exception is the full charge: it may
 [remind you](#other-inverters-test). If external battery control on the Kostal is not set to "Modbus", the
-logbook adds that the inverter would ignore the command.
+"Activity" page adds that the inverter would ignore the command.
 
 #### Kostal device test (stage 4, test)
 
@@ -543,18 +546,17 @@ part 1 does not count then either: the battery already discharged with 500 W in 
 Before the test:
 
 1. On the Kostal, set battery control to **"External via protocol (Modbus TCP)"**. This usually needs the installer
-   access in the web portal. The **timeout** of the external control is there too: that long after the last command,
-   the Kostal regulates by itself again. It is in the battery settings right below "Battery control", named roughly
+   access in the web portal. The **timeout** of the external control is there too: that long after the last command, the
+   Kostal regulates by itself again. It is in the battery settings right below "Battery control", named roughly
    **"Timeout of ext. battery control [s]"** (German portal: „Timeout ext. Batteriesteuerung [s]“). The field only
    appears once external control via protocol (Modbus TCP) is selected (seen on a Plenticore G1 with UI 01.30, set to
    180 s there). Do **not** use the waiting time under grid and system protection → start-up conditions: that one
    applies after a grid fault. 2.0 needs at least 30 seconds, because it writes again every 10 seconds, and at least 60
-   for part 2 and for [control](#control-kostal-or-sma-by-hand-test).
-   **Switching back to internal control:** only once the timeout plus one minute has passed after the end of the test
-   (also after an abort) or of controlling. After the device test, the logbook gives the time. Otherwise both limits (1038,
-   1040) may stay at 0 for external control, and the battery neither charges nor discharges there any more. This happened
-   once, the cause is not certain yet. What helps then is explained under
-   [Limits after the Kostal device test](#limits-after-the-kostal-device-test).
+   for part 2 and for [control](#control-kostal-or-sma-by-hand-test). **Switching back to internal control:** only once
+   the timeout plus one minute has passed after the end of the test (also after an abort) or of controlling. After the
+   device test, the "Activity" page gives the time. Otherwise both limits (1038, 1040) may stay at 0 for external
+   control, and the battery neither charges nor discharges there any more. This happened once, the cause is not certain
+   yet. What helps then is explained under [Limits after the Kostal device test](#limits-after-the-kostal-device-test).
 2. Nothing else may control the battery at the same time (evcc, another Modbus program, changes via the Kostal
    integration).
 3. **Configure → Kostal device test:** tick "Allow the device test" and "I am there during the test …", enter the version of
@@ -572,15 +574,15 @@ The test:
    never starts. Then lower it in the web portal for the test and set it back afterwards, preferably to well below 70 %:
    otherwise there is no room for the step "Discharging" and for part 2.
 3. With the defaults the test takes about 12 minutes plus the timeout (about 15 minutes with 180 s). The sensor shows
-   the step, its attributes the log with the measured power, the logbook every step.
+   the step, its attributes the log with the measured power, the "Activity" page every step.
 4. **Abort Kostal device test** stops writing at once. After that 2.0 writes 1034 = 0 and the limits from before exactly
    once, then nothing. The same happens if the state of charge goes below 25 % or above 85 %, the Kostal refuses a
    command, measurements are missing twice in a row, reading back the setpoint (1034) shows something else, or HA reloads.
    If 1038/1040 read back something else, the log notes it (`zurueck_abweichend`) and the test goes on. What applies after
    an abort and when you can start again is explained under [If a device test aborts](#if-a-device-test-aborts).
-5. After the test, first [save the log](#device-test-results) and wait until the logbook says whether the
-   [limits are open again](#limits-after-the-kostal-device-test). Then untick "Allow the device test" again, which removes the
-   buttons and the sensor. If you go straight on to part 2, untick it after part 2.
+5. After the test, first [save the log](#device-test-results) and wait until the "Activity" page says whether the
+   [limits are open again](#limits-after-the-kostal-device-test). Then untick "Allow the device test" again, which
+   removes the buttons and the sensor. If you go straight on to part 2, untick it after part 2.
 
 Please report the log (attribute `protokoll` of the sensor). 2.0 does not read a serial number here either.
 
@@ -609,10 +611,10 @@ The test:
    for this: lower it in the web portal for the test and set it back afterwards.
 2. Button **Start Kostal read probe**, wait for "passed". Do this right after part 1 as well: the probe only counts for 10
    minutes.
-3. Button **Start Kostal device test part 2** (admins only). Otherwise the same conditions apply as for part 1. 2.0 first
-   measures for 30 seconds. If the battery discharges with less than 800 W during that time, part 2 ends without writing
-   anything. The logbook gives the reason.
-4. After that, save and report this log too, wait until the logbook says whether the
+3. Button **Start Kostal device test part 2** (admins only). Otherwise the same conditions apply as for part 1. 2.0
+   first measures for 30 seconds. If the battery discharges with less than 800 W during that time, part 2 ends without
+   writing anything. The "Activity" page gives the reason.
+4. After that, save and report this log too, wait until the "Activity" page says whether the
    [limits are open again](#limits-after-the-kostal-device-test), then untick "Allow the device test".
 
 The steps, together at most about 40 minutes with the defaults and a timeout of 180 s, including the wait at the end:
@@ -644,10 +646,10 @@ The steps, together at most about 40 minutes with the defaults and a timeout of 
   the battery does not regulate by itself again yet, 2.0 waits up to 2 minutes longer there.
 - If the Kostal does not clearly regulate by itself again after "Discharging 500 W", 2.0 writes 1034 = 0 and the limits from
   before once at the end.
-- **Waiting at the end:** if 2.0 had to do that, or if an old setpoint came back in the last two steps, 2.0 writes nothing
-  more, waits for the timeout plus 1 minute and checks whether the battery regulates by itself again. Only then is the test
-  finished. If it does not, the logbook says what to do: switch on at least 1 kW of consumption. If the battery still
-  does not discharge, reset battery control on the inverter by hand.
+- **Waiting at the end:** if 2.0 had to do that, or if an old setpoint came back in the last two steps, 2.0 writes
+  nothing more, waits for the timeout plus 1 minute and checks whether the battery regulates by itself again. Only then
+  is the test finished. If it does not, the "Activity" page says what to do: switch on at least 1 kW of consumption. If
+  the battery still does not discharge, reset battery control on the inverter by hand.
 
 **Abort Kostal device test** stops writing at once in part 2 too. After that 2.0 writes 1034 = 0 and the limits from before
 at most once, then nothing. Part 2 aborts by itself for the same reasons as part 1. There are three more:
@@ -663,12 +665,12 @@ The Kostal has two limits: 1038 for charging and 1040 for discharging. If they a
 TCP)", the battery neither charges nor discharges there. With internal control everything looks normal meanwhile. So after every
 test that wrote something, also after an abort, 2.0 takes care of it:
 
-1. **Time in the logbook:** it says "Do not switch the Kostal back to internal control before …". That is the timeout plus 1
-   minute. If the sentence is missing, that time has already passed.
-2. **Checking:** after that, 2.0 reads both limits once and puts the result into the logbook and the sensor (attribute
-   `grenzen`). If the Kostal does not answer, it tries up to three times. It writes nothing while doing so.
+1. **Time on the "Activity" page:** it says "Do not switch the Kostal back to internal control before …". That is the
+   timeout plus 1 minute. If the sentence is missing, that time has already passed.
+2. **Checking:** after that, 2.0 reads both limits once and puts the result on the "Activity" page and into the
+   sensor (attribute `grenzen`). If the Kostal does not answer, it tries up to three times. It writes nothing while doing so.
 
-| The logbook says | What to do |
+| The "Activity" page says | What to do |
 |---|---|
 | "both are open again" | nothing. You may switch the Kostal back to internal control |
 | "That is too low" | leave the Kostal on external control and press the button **Reset Kostal limits** |
@@ -694,16 +696,16 @@ This applies to SMA and Kostal and to both parts.
 
 - **Aborting works at once**, even while 2.0 is still reading right after you press start. Then the test does not start
   at all.
-- **If resetting got through**, the logbook says what 2.0 wrote last. On a Kostal, a setpoint of 0 then applies: the battery
-  may stand still until the timeout ends. After that the Kostal should regulate by itself again. If it does not, reset
-  battery control on the inverter by hand. The logbook says so unless it has been measured that your Kostal regulates by
-  itself even at a setpoint of 0. With an SMA, one of the hints from the table appears here too if the battery already stayed
-  with the last command after "Back to automatic" in part 1.
-- **If it did not get through**, the last command may still be in effect on the inverter, for example because the connection
-  was gone. With an SMA, 2.0 deliberately writes nothing more if the open limits act as a lock. The logbook then says at the
-  end of the line what to do:
+- **If resetting got through**, the "Activity" page says what 2.0 wrote last. On a Kostal, a setpoint of 0 then applies:
+  the battery may stand still until the timeout ends. After that the Kostal should regulate by itself again. If it does
+  not, reset battery control on the inverter by hand. The "Activity" page says so unless it has been measured that your
+  Kostal regulates by itself even at a setpoint of 0. With an SMA, one of the hints from the table appears here too if
+  the battery already stayed with the last command after "Back to automatic" in part 1.
+- **If it did not get through**, the last command may still be in effect on the inverter, for example because the
+  connection was gone. With an SMA, 2.0 deliberately writes nothing more if the open limits act as a lock. The
+  "Activity" page then says at the end of the line what to do:
 
-| The logbook says | What to do |
+| The "Activity" page says | What to do |
 |---|---|
 | "falls back on its own …, this has been measured" | just wait |
 | "should fall back on its own …, but this has not been measured" | after the time given, check whether the battery regulates by itself again. If not, reset it on the inverter by hand |
@@ -717,8 +719,8 @@ It also says "does not fall back on its own" there if the battery stayed with th
 than the device test has ever measured and longer than the time in the dialog. With a Kostal this also applies if resetting
 got through.
 
-- **If a test ends without aborting** but the battery still runs as in the last step, the logbook gives the same hint. With
-  a Kostal it also says so if the end could not show whether it regulates by itself again.
+- **If a test ends without aborting** but the battery still runs as in the last step, the "Activity" page gives the same
+  hint. With a Kostal it also says so if the end could not show whether it regulates by itself again.
 
 **Starting again:** as long as an old command could still be in effect, a new test would only measure that. So 2.0 only
 accepts the start after a waiting time. If you press the button earlier, the message gives the time.
@@ -769,11 +771,11 @@ This applies to SMA and Kostal and to both parts.
   results at the next passed read probe. With a Kostal, the same goes for the UI version in the dialog. The test is then
   needed again. If 2.0 may control, it notices
   [new firmware by itself](#control-kostal-or-sma-by-hand-test). If you delete the integration, the results are gone too.
-- **Not saved:** if the model, the firmware or, with a Kostal, the UI version is missing, the logbook says "Result not saved"
-  and what is missing.
-- **The log does not stay:** it is gone as soon as you start a new test, 2.0 reloads or you untick "Allow the device test".
-  Copy the attribute `protokoll` first, or download the diagnostics (**Devices & services → BYD HVS/HVM Manager → ⋮ →
-  Download diagnostics**). The logbook still shows what happened.
+- **Not saved:** if the model, the firmware or, with a Kostal, the UI version is missing, the "Activity" page says
+  "Result not saved" and what is missing.
+- **The log does not stay:** it is gone as soon as you start a new test, 2.0 reloads or you untick "Allow the device
+  test". Copy the attribute `protokoll` first, or download the diagnostics (**Devices & services → BYD HVS/HVM Manager →
+  ⋮ → Download diagnostics**). The "Activity" page still shows what happened.
 
 ### Control Kostal or SMA (by hand, test)
 
@@ -870,9 +872,9 @@ message to wherever battery control sends its own. The sensor says "Locked", and
   restart, the button writes nothing if device test results needed for it are missing or speak against it, or if no
   command is available after the device test. It then only locks, and the message says why and what you can do. If only
   the read probe is still missing after the restart, the button waits for it.
-- **Kostal:** after charging or discharging, the battery may stand still until the timeout is over. Do not switch it back to
-  "Internal" before that. After the button "Stop … now" the logbook gives the time. 2.0 then checks by itself whether the
-  limits are open again, and writes to the logbook if they are not.
+- **Kostal:** after charging or discharging, the battery may stand still until the timeout is over. Do not switch it
+  back to "Internal" before that. After the button "Stop … now" the "Activity" page gives the time. 2.0 then checks by
+  itself whether the limits are open again, and writes to the "Activity" page if they are not.
 - **If 2.0 does not accept a start from the tab**, it reports "command not accepted" and the reason. The battery mode
   goes back to "Automatic".
 - **Message "2.0 no longer controls the Kostal"** (or SMA): it comes once if 2.0 may no longer control while nothing is
@@ -1049,9 +1051,9 @@ sensors back yourself (open the sensor → cogwheel → entity ID).
 
 One function at a time, preferably battery control first:
 
-1. Choose the stage **Observe only** in the menu. For a few days compare in the logbook what 2.0 would have done with
-   what the old automation did. Lines from 2.0 end with "(observed only)" or "(2.0 is observing)" unless they already
-   say so. Small differences are normal: a line from 2.0 can also appear one minute before the line of the old
+1. Choose the stage **Observe only** in the menu. For a few days compare on the "Activity" page what 2.0 would have done
+   with what the old automation did. Lines from 2.0 end with "(observed only)" or "(2.0 is observing)" unless they
+   already say so. Small differences are normal: a line from 2.0 can also appear one minute before the line of the old
    automation. The dialogs **Charge & hold** and **Brakes** contain several functions, each with its own stage: set the
    charge block, the discharge brake and the charge limit as well. Functions set to "Active" in the card then say in
    grey "Old automation in control, 2.0 observes" when you open them. That is how it should be. Battery control and
@@ -1178,8 +1180,8 @@ It uses the language of Home Assistant, and English for any other.
   wrong, [report it](#get-help).
 - **After changing the language,** restart Home Assistant. Messages and the names of the entities use the language of
   the system, cards and dialogs the one in your user profile.
-- **Only in German and English:** the guides. The logbook lines of the automatic functions and the log of the device test
-  also come in English in the other ten languages.
+- **Only in German and English:** the guides. The lines of the automatic functions on the "Activity" page and the log of
+  the device test also come in English in the other ten languages.
 - **Entity IDs:** new entities get German IDs on a German system and English ones on any other. Existing entities keep
   theirs. The same everywhere: the IDs of the four key figures of the cells (e.g. `sensor.akku_zellen_spreizung`) and,
   with Kostal and SMA, those of the storage control mode, grid charge power and grid discharge power.
@@ -1210,7 +1212,7 @@ once it is right.
 | ✗ byd_hvs is set up | Install and add byd_hvs: [step 1](#set-up-byd_hvs). |
 | ✗ byd_hvs delivers values | Is the battery reachable in the network? Close Be Connect and loggers on the PC. After a restart wait a few minutes. |
 | ✗ Module sensors | byd_hvs → **Configure** → switch on **Aggregate cell data per module**. |
-| ✗ Balancing sensor | byd_hvs → **Entities** → "Tower 1 Balancing Status" → ⚙ → **Enabled**, one per tower. |
+| ✗ Balancing sensor | byd_hvs → **Entities** → "Tower 1 Balancing Status" → ⚙ → **Enabled**, one per tower. Not in the list: untick "Enabled" in the filter under **Status**. |
 | ✗ Recorder | The recorder is switched off in `configuration.yaml`, or it does not start: Settings → System → Logs. |
 | – | Cannot be checked yet. It clears up once the line above is right. |
 

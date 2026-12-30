@@ -388,7 +388,9 @@
   "Vollladen jetzt starten (dabeibleiben)": "dialog:entity/button/vollladen_start/name",
   "Eigenverbrauch": "1x:akku-steuerung-card:eig.title",
   "Zurücksetzen": "1x:akku-steuerung-card:btn.reset",
-  "Spitzen kappen ohne Web-Zugang": "frei"
+  "Spitzen kappen ohne Web-Zugang": "frei",
+  "Aktivität": "ha:Aktivität",
+  "Logbuch": "ha:Logbuch (bis 2025)"
  },
  "an_stelle": {
   "dialog:options/step/steuerung/description": {

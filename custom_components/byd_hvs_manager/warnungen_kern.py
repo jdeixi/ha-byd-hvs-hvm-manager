@@ -19,7 +19,10 @@ Wiederholzeit überstehen einen Neustart (sie liegen gespeichert in warnungen.py
 
 **Schwächste Zelle benennen:** Der Blueprint zählt Türme und Module an ``sensor.byd_towers``/``sensor.byd_modules``
 (``| int(0)``). Sind die abgeschaltet (B-055), schreibt er „?“. 2.0 nimmt die Zahlen, die die Kennzahlen ohnehin
-abzählen. Das ist die einzige gewollte Abweichung.
+abzählen.
+
+**Zahlen mit Komma:** Der Blueprint schreibt „2.79 V“, 2.0 „2,79 V“, wo die Sprache ein Komma nimmt (Z-151). Mehr
+gewollte Abweichungen gibt es nicht.
 """
 
 from __future__ import annotations
@@ -28,13 +31,19 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 import math
 from numbers import Number
+import re
 import sys
 from typing import Any
 
-from .sprachen import texte
+from .sprachen import komma, texte
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Werte wie in Vorlagen
+
+
+def mit_komma(wert: str, lang: str) -> str:
+    """Eine Zahl als Text, wie die Sprache sie schreibt; alles andere („unknown“, „–“, „leer“) bleibt."""
+    return wert.replace(".", ",") if re.fullmatch(r"-?\d+\.\d+", wert) and komma(lang) else wert
 
 
 def ganzzahl(wert: Any, sonst: int | None = None) -> int | None:
@@ -260,6 +269,7 @@ def zell_meldung(grund: str, lang: str, *, zelle: str, tief: str, spreizung: str
     """Titel und Text. Alle Werte als Zustands-Text (wie ``states(…)``)."""
     t = texte(ZELL_TEXTE, __name__, lang)
     titel = t["titel_fehler"] if grund == FEHLER else t["titel"]
+    tief, spreizung, abweichung, soc = (mit_komma(x, lang) for x in (tief, spreizung, abweichung, soc))
     return titel, t[grund].format(zelle=zelle, tief=tief, spreizung=spreizung, abweichung=abweichung, soc=soc,
                                   fehler=fehler, fehler_text=fehler_text)
 
@@ -327,6 +337,9 @@ def frueh_befunde(q: FruehQuellen, e: FruehEinstellungen, jetzt: datetime, lang:
     """Die Variable ``befunde`` des Blueprints: je ausgelöster Prüfung ein Satz."""
     t = texte(FRUEH_TEXTE, __name__, lang)
     aus: list[str] = []
+
+    def zahl(wert: Any) -> str:
+        return mit_komma(text(wert), lang)
     ab = (jetzt - timedelta(days=ganzzahl(e.max_age_days, 45))).strftime("%Y-%m-%d")
     mv = kommazahl(q.modul_zustand)
     a = q.modul.get("aenderung_mv")
@@ -339,12 +352,12 @@ def frueh_befunde(q: FruehQuellen, e: FruehEinstellungen, jetzt: datetime, lang:
             aus.append(t["grenze"].format(name=name, mv=ganzzahl(mv), grenze=ganzzahl(e.module_limit_mv), tag=md))
         aend = kommazahl(e.module_change_mv, 0)
         if aend > 0 and _zahl(a) and a < -aend:
-            aus.append(t["aenderung"].format(name=name, mv=ganzzahl(-a), vorher=text(q.modul.get("vergleich_mv")), tag=md))
+            aus.append(t["aenderung"].format(name=name, mv=ganzzahl(-a), vorher=zahl(q.modul.get("vergleich_mv")), tag=md))
     j5 = q.sprung.get("mittel_letzte_5")
     jz = text(q.sprung.get("zeit") or "")
     jl = kommazahl(e.jump_limit, 0)
     if jl > 0 and _zahl(j5) and j5 >= jl and jz[:10] >= ab:
-        aus.append(t["sprung"].format(j5=text(j5), vorher=text(q.sprung.get("soc_vorher")), ziel=text(q.sprung.get("ziel")),
+        aus.append(t["sprung"].format(j5=zahl(j5), vorher=zahl(q.sprung.get("soc_vorher")), ziel=zahl(q.sprung.get("ziel")),
                                       tag=jz[:10]))
     p = q.kapazitaet.get("anteil_nenn_prozent")
     cd = text(q.kapazitaet.get("gemessen_am") or "")
@@ -352,9 +365,9 @@ def frueh_befunde(q: FruehQuellen, e: FruehEinstellungen, jetzt: datetime, lang:
     if cl > 0 and _zahl(p) and p < cl and cd[:10] >= ab:
         r = text(q.kapazitaet.get("richtung"))
         richtung = t["richtung"].get(r, t["richtung"]["sonst"]).format(r=r)
-        aus.append(t["kapazitaet"].format(kwh=q.kapazitaet_zustand, p=text(p), nenn=text(q.kapazitaet.get("nenn_kwh")),
+        aus.append(t["kapazitaet"].format(kwh=zahl(q.kapazitaet_zustand), p=zahl(p), nenn=zahl(q.kapazitaet.get("nenn_kwh")),
                                           richtung=richtung, tag=cd,
-                                          geladen=text(q.kapazitaet.get("geladen_kwh") or "–")))
+                                          geladen=zahl(q.kapazitaet.get("geladen_kwh") or "–")))
     return aus
 
 

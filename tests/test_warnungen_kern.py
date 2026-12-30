@@ -186,7 +186,13 @@ class ZellTextTest(unittest.TestCase):
     def test_de(self):
         self.assertEqual(K.zell_meldung(K.TIEF, "de", zelle="M1.15", tief="2.79", spreizung="", abweichung="", soc="8",
                                         fehler="", fehler_text=""),
-                         ("Akku: Zelle schwach", "Zelle M1.15 bei 2.79 V (Ladestand 8 %)."))
+                         ("Akku: Zelle schwach", "Zelle M1.15 bei 2,79 V (Ladestand 8 %)."))
+
+    def test_komma_je_sprache(self):
+        for lang, soll in (("de", "2,79"), ("en", "2.79"), ("es-419", "2.79"), ("ja", "2.79")):
+            self.assertEqual(K.mit_komma("2.79", lang), soll, lang)
+        for wert in ("unknown", "–", "", "8", "M1.15", "2026-12-01", "29.12."):
+            self.assertEqual(K.mit_komma(wert, "de"), wert)
 
     def test_en_fehler(self):
         self.assertEqual(K.zell_meldung(K.FEHLER, "en-GB", zelle="", tief="", spreizung="", abweichung="", soc="",
@@ -231,9 +237,9 @@ class FruehwarnungTest(unittest.TestCase):
         self.assertEqual(b, [
             "Modul 1 (Turm 1): tiefste Zelle -160 mV zum Turm-Median beim tiefsten Ladestand (Grenze -150 mV, Stand 2026-12-01).",
             "Modul 1 (Turm 1): in 30 Tagen um 45 mV schlechter geworden (vorher -110 mV, Stand 2026-12-01).",
-            "Ladestand unten: Bei „leer“ lag das BMS im Schnitt der letzten fünf Mal 12.4 Prozentpunkte zu hoch "
+            "Ladestand unten: Bei „leer“ lag das BMS im Schnitt der letzten fünf Mal 12,4 Prozentpunkte zu hoch "
             "(zuletzt 9 → 1 % am 2026-12-05).",
-            "Nutzbar zuletzt 8.9 kWh = 66 % von 13.8 kWh Nennkapazität (entladen am 2026-12-04; geladen leer → voll "
+            "Nutzbar zuletzt 8,9 kWh = 66 % von 13,8 kWh Nennkapazität (entladen am 2026-12-04; geladen leer → voll "
             "zuletzt – kWh).",
         ])
 

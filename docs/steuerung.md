@@ -58,11 +58,12 @@ Die meisten Funktionen haben zwei Schalter:
 | **Menü** der Integration | Aus / Nur beobachten / Aktiv | Darf die Integration diese Funktion überhaupt ausführen? Das stellst du einmal. |
 | **Karte** | Aus / Beobachten / Aktiv | der tägliche Schalter |
 
-Geschaltet wird nur, wenn **beide** auf „Aktiv“ stehen. Bei „Beobachten“ steht im Logbuch, was die Funktion getan hätte.
-Fehlt Vollladen oder Entlade-Bremse der Helfer, in dem sie sich die alten Werte merken, steht stattdessen der Grund da.
+Geschaltet wird nur, wenn **beide** auf „Aktiv“ stehen. Bei „Beobachten“ steht auf der Seite „Aktivität“, was die
+Funktion getan hätte. Fehlt Vollladen oder Entlade-Bremse der Helfer, in dem sie sich die alten Werte merken, steht
+stattdessen der Grund da.
 
-So fängst du an: im **Menü „Aktiv“**, in der **Karte „Beobachten“**. Nach ein paar Tagen das Logbuch ansehen. Passt es,
-in der Karte auf „Aktiv“.
+So fängst du an: im **Menü „Aktiv“**, in der **Karte „Beobachten“**. Nach ein paar Tagen die Seite „Aktivität“ ansehen.
+Passt es, in der Karte auf „Aktiv“.
 
 Nur im Menü gibt es die Stufe bei Akku-Steuerung, Laden & Halten, Ladesperre, Netzladen nach Strompreis, Knöpfen in
 Meldungen und Wochenbericht.
@@ -440,7 +441,7 @@ So arbeitet sie:
 Alle Werte stehen im Dialog. Sie setzt aus, wenn Laden & Halten schon läuft, der Akku-Modus nicht „Automatik“ ist,
 Notstrom erkannt ist, die Kalibrierhilfe eingreift, das Vollladen fällig ist, der Zeitplan die Stunden belegt oder der
 Akku schon voll genug ist. Ist eine Entladesperre vom letzten Laden & Halten noch nicht gelöst, wartet sie darauf. Jede
-Entscheidung steht im Logbuch unter „Netzladen nach Strompreis“.
+Entscheidung steht auf der Seite „Aktivität“ unter „Netzladen nach Strompreis“.
 
 Die Karte kennt diese Funktion noch nicht. Die Stufe stellst du im Menü oder am Gerät „BYD HVS/HVM Manager“. Erst
 ein paar Nächte **Nur beobachten**.
@@ -473,9 +474,10 @@ Netz.
 - Frei gibt sie, sobald der Ladestand 3 Punkte darüber liegt, und bei Stromausfall.
 - Danach stellt sie die Reserve von vorher zurück und sieht noch nach, ob sie stimmt. So lange, meist 5 bis 15 Minuten,
   macht „Reserve nachführen“ Pause.
-- Die Reserve von vorher merkt sie sich im Helfer „Akku Entlade-Bremse Merker“ (mindestens 60 Zeichen). Fehlt er oder ist er
-  zu kurz, greift sie nicht ein und schreibt den Grund ins Logbuch. Geht der Merker während eines Eingriffs verloren, gibt
-  sie trotzdem frei, kennt den alten Wert aber nicht: Dann steht im Logbuch, dass du die Reserve von Hand einstellen musst.
+- Die Reserve von vorher merkt sie sich im Helfer „Akku Entlade-Bremse Merker“ (mindestens 60 Zeichen). Fehlt er oder
+  ist er zu kurz, greift sie nicht ein und schreibt den Grund auf die Seite „Aktivität“. Geht der Merker während eines
+  Eingriffs verloren, gibt sie trotzdem frei, kennt den alten Wert aber nicht: Dann steht auf der Seite „Aktivität“,
+  dass du die Reserve von Hand einstellen musst.
 - Alle 14 Tage darf der Akku einmal ganz leer werden. Sonst stimmt der Ladestand des BMS unten nicht mehr.
 - Sie arbeitet mit der Notstromreserve. Ohne eingerichteten Notstrom hält der Wechselrichter sie nicht (an einer
   Anlage gesehen, [Voraussetzungen](#voraussetzungen)).
@@ -529,10 +531,10 @@ anderen seines Turms, hält der Akku dort, aber mindestens 5 % unter dem oberen 
 65 % nichts, endet der Durchgang.
 
 **So testest du es:** Suche einschalten, im Menü „Aktiv“ und in der Karte „Beobachten“ wählen. Läuft noch die alte
-Automation, schalte sie vorher aus, sonst kann die Zeile im Logbuch fehlen. Warte, bis der Akku einmal von selbst durch 80 bis
-65 % entlädt. Im Logbuch steht dann eine dieser Zeilen:
+Automation, schalte sie vorher aus, sonst kann die Zeile auf der Seite „Aktivität“ fehlen. Warte, bis der Akku einmal
+von selbst durch 80 bis 65 % entlädt. Auf der Seite „Aktivität“ steht dann eine dieser Zeilen:
 
-| Logbuch | Bedeutung |
+| Zeile | Bedeutung |
 | --- | --- |
 | „würde hier anhalten …: Ziel 72 %“ | Die Suche findet an deinem Akku ein Fenster. |
 | „hätte bis 65 % kein Fenster gefunden“ | Kein Modul hinkte deutlich genug hinterher, soweit die Zellwerte lesbar waren. |
@@ -609,7 +611,7 @@ beobachtet ist die Funktion nur an einem Fronius GEN24, an anderen nie getestet.
 - **Andere:** „Aktiv“ erst nach dem Häkchen „Anderer Wechselrichter: Warnung gelesen“. Die Funktion schreibt an einer
   HVS rund 3-mal am Tag. Nimmt der Wechselrichter den Wert nicht an, versucht sie es 30 Minuten lang alle 5 Minuten,
   danach einmal je Stunde.
-- „Nur beobachten“ schreibt nichts in den Wechselrichter. Das Logbuch zeigt, was die Funktion getan hätte.
+- „Nur beobachten“ schreibt nichts in den Wechselrichter. Die Seite „Aktivität“ zeigt, was die Funktion getan hätte.
 
 ## Lastspitzen
 
@@ -723,18 +725,18 @@ Stand vom Halten davor noch eine höhere Notstromreserve, stellt es sie dabei gl
 
 ## Sicherheit
 
-- **Erst beobachten, dann aktiv.** Jede Funktion ein paar Tage auf „Beobachten“ und das Logbuch ansehen.
+- **Erst beobachten, dann aktiv.** Jede Funktion ein paar Tage auf „Beobachten“ und die Seite „Aktivität“ ansehen.
 - **Nach dem ersten echten Eingriff nachsehen:** Steht der Speicher-Steuermodus wieder auf `auto` und die
   Notstromreserve auf ihrem alten Wert?
 - **Alles beenden:** Knopf **Alles zurücksetzen** am Gerät „BYD HVS/HVM Manager“ (Einstellungen → Geräte & Dienste, nur
   für Admins) oder in der Karte „Akku-Steuerung“ **Alles zurücksetzen …**. Die Karte zeigt vorher, was beendet und
-  zurückgestellt wird, und danach, wie weit es ist. Beides beendet, was läuft, stellt jede Stufe „Aktiv“ auf „Aus“
-  (auch Netzladen nach Strompreis), beendet Laden & Halten und stellt den Modus auf **Automatik**. Lade-Bremse, Lade-Grenze und Entlade-Bremse bleiben, wie sie
-  sind; „Nur beobachten“ auch. Jede Funktion räumt selbst auf, das dauert bis zu 5 Minuten. Erst dann steht im Logbuch
-  „Zurückgesetzt“. Das läuft in Home Assistant weiter, auch ohne offene Seite. Den Wechselrichter stellt der Knopf nur
-  über Funktionen auf „Aktiv“ zurück; sonst steht „Nicht alles zurückgesetzt: Wechselrichter“ im Logbuch. Während
-  Notstrom geht er nicht. Von Hand geht es so: Modus auf **Automatik**, Laden & Halten **Beenden**, die Stufen in der
-  Karte auf „Aus“.
+  zurückgestellt wird, und danach, wie weit es ist. Beides beendet, was läuft, stellt jede Stufe „Aktiv“ auf „Aus“ (auch
+  Netzladen nach Strompreis), beendet Laden & Halten und stellt den Modus auf **Automatik**. Lade-Bremse, Lade-Grenze
+  und Entlade-Bremse bleiben, wie sie sind; „Nur beobachten“ auch. Jede Funktion räumt selbst auf, das dauert bis zu 5
+  Minuten. Erst dann steht auf der Seite „Aktivität“ „Zurückgesetzt“. Das läuft in Home Assistant weiter, auch ohne
+  offene Seite. Den Wechselrichter stellt der Knopf nur über Funktionen auf „Aktiv“ zurück; sonst steht „Nicht alles
+  zurückgesetzt: Wechselrichter“ auf der Seite „Aktivität“. Während Notstrom geht er nicht. Von Hand geht es so: Modus
+  auf **Automatik**, Laden & Halten **Beenden**, die Stufen in der Karte auf „Aus“.
 - Was kann nebeneinander laufen? Das regeln die Funktionen selbst: Laden & Halten startet nie doppelt, die Lade-Bremse
   geht vor, und im Akku-Modus „Laden aus Netz“ oder „Entladen“ halten die anderen still.
 - **Auch in 1.x noch nicht oder kaum an einer Anlage gelaufen:** Winter-Schonung, Ausgleichs-Halten, Lade-Grenze,
@@ -796,7 +798,8 @@ Nach jedem Test die geänderten Werte zurückstellen.
 
 ## Wenn die Steuerung nicht tut, was sie soll
 
-Schau zuerst unter **Einstellungen → Reparaturen** und ins **Logbuch**.
+Schau zuerst unter **Einstellungen → Reparaturen** und auf der Seite **Aktivität** (in älteren Versionen von Home
+Assistant **Logbuch**).
 
 | Problem | Lösung |
 |---|---|

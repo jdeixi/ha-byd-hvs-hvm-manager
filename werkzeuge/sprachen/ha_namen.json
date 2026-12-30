@@ -300,6 +300,36 @@
    "hr": "On",
    "sk": "Aktívny",
    "nl": "Aan"
+  },
+  "Aktivität": {
+   "quelle": "panel.logbook",
+   "de": "Aktivität",
+   "en": "Activity",
+   "it": "Attività",
+   "fr": "Activité",
+   "es": "Actividad",
+   "pt": "Atividade",
+   "cs": "Aktivita",
+   "pl": "Aktywność",
+   "sl": "Dejavnost",
+   "hr": "Activity",
+   "sk": "Aktivita",
+   "nl": "Activiteit"
+  },
+  "Logbuch (bis 2025)": {
+   "quelle": "panel.logbook, Fassung 2024.11.3",
+   "de": "Logbuch",
+   "en": "Logbook",
+   "it": "Registro",
+   "fr": "Journal",
+   "es": "Registro",
+   "pt": "Diário de Bordo",
+   "cs": "Záznamy",
+   "pl": "Dziennik",
+   "sl": "Dnevnik",
+   "hr": "Dnevnik",
+   "sk": "Denník",
+   "nl": "Logboek"
   }
  }
 }

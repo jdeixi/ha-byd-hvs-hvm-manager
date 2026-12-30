@@ -58,11 +58,12 @@ Most functions have two switches:
 | **Menu** of the integration | Off / Observe only / Active | May the integration run this function at all? You set this once. |
 | **Card** | Off / Observe / Active | the everyday switch |
 
-It only switches when **both** are on "Active". On "Observe" the logbook shows what the function would have done.
-If full charge or the discharge brake lacks the helper in which it stores the old values, it shows the reason instead.
+It only switches when **both** are on "Active". On "Observe" the "Activity" page shows what the function would have
+done. If full charge or the discharge brake lacks the helper in which it stores the old values, it shows the reason
+instead.
 
-How to start: **"Active" in the menu**, **"Observe" in the card**. Look at the logbook after a few days. If it looks
-right, set the card to "Active".
+How to start: **"Active" in the menu**, **"Observe" in the card**. Look at the "Activity" page after a few days. If it
+looks right, set the card to "Active".
 
 Battery control, charge & hold, charge block, grid charging by price, buttons in notifications and weekly report have
 their stage only in the menu.
@@ -431,7 +432,7 @@ This is how it works:
 All values are in the dialog. It skips when charge & hold is already running, the battery mode is not "Automatic", a
 power cut is detected, the calibration aid is active, the full charge is due, the schedule uses the hours or the battery
 is already full enough. If a discharge block from the last charge & hold is not released yet, it waits for that. Every
-decision is in the logbook under "Grid charging by price".
+decision is on the "Activity" page under "Grid charging by price".
 
 The card does not know this function yet. Set the stage in the menu or on the "BYD HVS/HVM Manager" device. First a
 few nights on **Observe only**.
@@ -465,10 +466,10 @@ from the grid.
 - It releases as soon as the state of charge is 3 points higher, and during a power cut.
 - After that it puts the earlier reserve back and checks for a while that it is right. During this time, usually 5 to 15
   minutes, "Follow-down reserve" pauses.
-- It stores the earlier reserve in the helper "Battery discharge brake memory" (at least 60 characters). If the helper is
-  missing or too short, the brake does not act and writes the reason to the logbook. If the stored value is lost while the
-  brake is acting, it still releases, but does not know the old value: the logbook then says that you have to set the reserve
-  by hand.
+- It stores the earlier reserve in the helper "Battery discharge brake memory" (at least 60 characters). If the helper
+  is missing or too short, the brake does not act and writes the reason to the "Activity" page. If the stored value is
+  lost while the brake is acting, it still releases, but does not know the old value: the "Activity" page then says that
+  you have to set the reserve by hand.
 - Every 14 days the battery may run completely empty once. Otherwise the state of charge of the BMS is no longer right
   at the bottom.
 - It works with the backup reserve. Without backup power set up, the inverter does not hold it (seen on
@@ -521,11 +522,11 @@ target, 2.0 compares the modules every minute while discharging. If one lies at 
 for 3 minutes, the battery holds there, but at least 5 % below the top target, so at 75 % at most. If it finds nothing down
 to 65 %, the pass ends.
 
-**How to test it:** switch the search on, choose "Active" in the menu and "Observe" in the card. If the old automation is
-still running, switch it off first, otherwise the line in the logbook may be missing. Wait until the battery discharges
-through 80 to 65 % by itself. The logbook then shows one of these lines:
+**How to test it:** switch the search on, choose "Active" in the menu and "Observe" in the card. If the old automation
+is still running, switch it off first, otherwise the line on the "Activity" page may be missing. Wait until the battery
+discharges through 80 to 65 % by itself. The "Activity" page then shows one of these lines:
 
-| Logbook | Meaning |
+| Line | Meaning |
 | --- | --- |
 | "would stop here …: target 72 %" | The search finds a window on your battery. |
 | "would have found no window down to 65 %" | No module lagged clearly enough, as far as the cell values could be read. |
@@ -601,7 +602,7 @@ developed and observed only on a Fronius GEN24, never tested on other inverters.
   dialog does not allow "Active". If 2.0 does not recognise it, the warning still applies.
 - **Others:** "Active" only after the tick "Other inverter: warning read". On an HVS the function writes about 3 times a
   day. If the inverter does not accept the value, it retries every 5 minutes for 30 minutes, then once an hour.
-- "Observe only" writes nothing to the inverter. The logbook shows what the function would have done.
+- "Observe only" writes nothing to the inverter. The "Activity" page shows what the function would have done.
 
 ## Peak loads
 
@@ -712,7 +713,7 @@ start and tells you so. If a higher backup reserve was still set from holding be
 
 ## Safety
 
-- **Observe first, then activate.** Leave every function on "Observe" for a few days and read the logbook.
+- **Observe first, then activate.** Leave every function on "Observe" for a few days and read the "Activity" page.
 - **Check after the first real intervention:** is the storage control mode back to `auto` and the backup reserve at its
   old value?
 - **Stop everything:** button **Reset everything** on the device "BYD HVS/HVM Manager" (Settings → Devices & services,
@@ -720,10 +721,10 @@ start and tells you so. If a higher backup reserve was still set from holding be
   reset, then how far it has got. Both stop what is running, set every stage "Active" to "Off" (price-based grid
   charging too), end charge & hold and set the mode to **Automatic**. Charge brake, charge limit and discharge brake
   stay as they are; so does "Observe only". Every function cleans up by itself, which takes up to 5 minutes. Only then
-  does the logbook say "Reset done". It keeps running in Home Assistant, even without an open page. The button puts the
-  inverter back only through functions set to "Active"; otherwise the logbook says "Not everything reset: Inverter". It
-  does not work during backup power. By hand: mode to **Automatic**, **end** charge & hold, set the stages in the card
-  to "Off".
+  does the "Activity" page say "Reset done". It keeps running in Home Assistant, even without an open page. The button
+  puts the inverter back only through functions set to "Active"; otherwise the "Activity" page says "Not everything
+  reset: Inverter". It does not work during backup power. By hand: mode to **Automatic**, **end** charge & hold, set the
+  stages in the card to "Off".
 - What can run side by side? The functions sort that out themselves: charge & hold never starts twice, the charge brake
   has priority, and in the battery modes "Charge from grid" and "Discharge" the others stay quiet.
 - **Hardly or never run on a real system in 1.x either:** winter care, balancing hold, charge limit, cap peaks, feed-in,
@@ -785,7 +786,7 @@ Set the changed values back after every test.
 
 ## If the control does not do what it should
 
-First look under **Settings → Repairs** and in the **logbook**.
+First look under **Settings → Repairs** and on the **Activity** page (**Logbook** in older versions of Home Assistant).
 
 | Problem | Solution |
 |---|---|

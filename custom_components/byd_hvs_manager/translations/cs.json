@@ -155,7 +155,7 @@
       },
       "steuerung": {
         "title": "Řízení baterie",
-        "description": "Základ řízení: **Automaticky**, **Nabíjet ze sítě** a **Vybíjet** přes integraci fronius_modbus. Po dosažení cíle nebo po uplynutí maximální doby se řízení samo vrátí na automatiku. Každých 5 minut kontroluje, zda střídač dělá, co má.\n\n**Jste tu poprvé?** Nejdřív vytvořte pomocníky: ovládací panel „Baterie BYD“ → záložka „Řízení“ → **Zobrazit** → **Vytvořit**. Potom zde vyberte režim řízení úložiště, nabíjecí výkon ze sítě a vybíjecí výkon do sítě a nastavte stupeň na **Aktivní**.\n\n**Kostal nebo SMA (test):** Tato tři pole jsou předvyplněná entitami z 2.0. Při stupni **Sledovat** deník ukazuje, co by 2.0 zapsala. **Aktivní** je nové a funguje až po testu zařízení a se zaškrtnutými políčky v dialogu „Řídit střídač Kostal“ nebo „Řídit střídač SMA“.\n\n**Sledovat** nic nemění. Deník ukazuje, co by řízení udělalo.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Battery control“ vypnutá. Ještě zapnuté: {alte}. Vaše stará nastavení už jsou vyplněná.",
+        "description": "Základ řízení: **Automaticky**, **Nabíjet ze sítě** a **Vybíjet** přes integraci fronius_modbus. Po dosažení cíle nebo po uplynutí maximální doby se řízení samo vrátí na automatiku. Každých 5 minut kontroluje, zda střídač dělá, co má.\n\n**Jste tu poprvé?** Nejdřív vytvořte pomocníky: ovládací panel „Baterie BYD“ → záložka „Řízení“ → **Zobrazit** → **Vytvořit**. Potom zde vyberte režim řízení úložiště, nabíjecí výkon ze sítě a vybíjecí výkon do sítě a nastavte stupeň na **Aktivní**.\n\n**Kostal nebo SMA (test):** Tato tři pole jsou předvyplněná entitami z 2.0. Při stupni **Sledovat** stránka „Aktivita“ (ve starších verzích Home Assistant „Záznamy“) ukazuje, co by 2.0 zapsala. **Aktivní** je nové a funguje až po testu zařízení a se zaškrtnutými políčky v dialogu „Řídit střídač Kostal“ nebo „Řídit střídač SMA“.\n\n**Sledovat** nic nemění. Stránka „Aktivita“ ukazuje, co by řízení udělalo.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Battery control“ vypnutá. Ještě zapnuté: {alte}. Vaše stará nastavení už jsou vyplněná.",
         "data": {
           "steuerung_stufe": "Stupeň",
           "steuerung_ziel": "Kam posílat oznámení"
@@ -211,14 +211,14 @@
             "data_description": {
               "st_opt_auto": "Měňte jen tehdy, když fronius_modbus používá jiné názvy voleb.",
               "steuerung_erlaubt": "Oddělujte čárkou. Změní-li režim, výkon, cíl, maximální dobu nebo režim řízení úložiště jiný uživatel, řízení to vrátí zpět. Zrušit (Automaticky) smí každý. Prázdné = žádné omezení.",
-              "steuerung_skript": "Spustí se 3 s po přepnutí na „auto“, např. skript, který vrátí rychlosti nabíjení a vybíjení na 100 %."
+              "steuerung_skript": "Spustí se 3 s po přepnutí na „auto“, např. skript, který vrátí omezení nabíjení a vybíjení na 100 %."
             }
           }
         }
       },
       "laden_halten": {
         "title": "Nabít a držet",
-        "description": "Nabije baterii ze sítě do cíle a drží ji do zvoleného času, např. před ohlášenou odstávkou elektřiny. K držení zvýší záložní rezervu střídače. V části „Pokročilé“ lze zvolit i držení blokováním vybíjení.\n\n**Nejdřív nastavte:** „Řízení baterie“. Odtud se bere cíl, stav nabití i to, kam se posílají oznámení.\n\n**Sledovat** nic nemění. Deník ukazuje, co by funkce udělala.\n\n**Blokace nabíjení při držení** (vlastní část, vlastní stupeň): Dokud běží „Nabít a držet“ a je zapnutý přepínač „Blokace nabíjení“, baterie se nenabíjí. Hodí se to, když přidáváte modul a potřebujete udržet stav nabití.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když jsou staré automatizace vypnuté. „Charge & hold“ ještě zapnuté: {alte}. „Charge block while holding“ ještě zapnuté: {alte_ls}.",
+        "description": "Nabije baterii ze sítě do cíle a drží ji do zvoleného času, např. před ohlášenou odstávkou elektřiny. K držení zvýší záložní rezervu střídače. V části „Pokročilé“ lze zvolit i držení blokováním vybíjení.\n\n**Nejdřív nastavte:** „Řízení baterie“. Odtud se bere cíl, stav nabití i to, kam se posílají oznámení.\n\n**Sledovat** nic nemění. Stránka „Aktivita“ ukazuje, co by funkce udělala.\n\n**Blokace nabíjení při držení** (vlastní část, vlastní stupeň): Dokud běží „Nabít a držet“ a je zapnutý přepínač „Blokace nabíjení“, baterie se nenabíjí. Hodí se to, když přidáváte modul a potřebujete udržet stav nabití.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když jsou staré automatizace vypnuté. „Charge & hold“ ještě zapnuté: {alte}. „Charge block while holding“ ještě zapnuté: {alte_ls}.",
         "data": {
           "halten_stufe": "Stupeň"
         },
@@ -282,7 +282,7 @@
       },
       "bremsen": {
         "title": "Brzdy",
-        "description": "Tři funkce, každá s vlastním stupněm:\n\n**Brzda nabíjení:** Stoupne-li nejvyšší článek při nabíjení nad počáteční hodnotu, brzda sníží nabíjecí výkon z FV na 80 % a pak ho každých 30 sekund snižuje dál, ale nikdy ne pod minimální výkon. Brzda se uvolní, když článek klesne pod hodnotu pro uvolnění nebo když se baterie 10 minut nenabíjela. Krátký mrak ji neuvolní.\n\n**Brzda vybíjení:** Je-li nejnižší článek při vybíjení jednu minutu pod prahem, brzda zvýší záložní rezervu na aktuální stav nabití. Baterie se tak dál nevybíjí. Stoupne-li stav nabití o 3 body nad tuto rezervu nebo vypadne-li proud, vrátí se původní rezerva. Jednou za několik dní se baterie smí úplně vybít, aby se BMS mohl zkalibrovat.\n\n**Limit nabíjení:** Baterie se z FV nabíjí nejvýše výkonem nastaveným v kartě, a to od určitého stavu nabití nebo vždy (výchozí 5 kW od 80 %). Brzda nabíjení má přednost.\n\n**Nejdřív nastavte:** „Řízení baterie“. Všechny tři se uvolní i tehdy, když režim baterie není na „Automaticky“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: brzda nabíjení {alte_lb} · brzda vybíjení {alte_eb} · limit nabíjení {alte_lg}.",
+        "description": "Tři funkce, každá s vlastním stupněm:\n\n**Brzda nabíjení:** Stoupne-li nejvyšší článek při nabíjení nad počáteční hodnotu, brzda sníží nabíjecí výkon z FV na 80 % a pak ho každých 30 sekund snižuje dál, ale nikdy ne pod minimální výkon. Brzda se uvolní, když článek klesne pod hodnotu pro uvolnění nebo když se baterie 10 minut nenabíjela. Krátký mrak ji neuvolní.\n\n**Brzda vybíjení:** Je-li nejnižší článek při vybíjení jednu minutu pod prahem, brzda zvýší záložní rezervu na aktuální stav nabití. Baterie se tak dál nevybíjí. Stoupne-li stav nabití o 3 body nad tuto rezervu nebo vypadne-li proud, vrátí se původní rezerva. Jednou za několik dní se baterie smí úplně vybít, aby se BMS mohl zkalibrovat.\n\n**Limit nabíjení:** Baterie se z FV nabíjí nejvýše výkonem nastaveným v kartě, a to od určitého stavu nabití nebo vždy (výchozí 5 kW od 80 %). Brzda nabíjení má přednost.\n\n**Nejdřív nastavte:** „Řízení baterie“. Všechny tři se uvolní i tehdy, když režim baterie není na „Automaticky“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, stránka „Aktivita“ ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: brzda nabíjení {alte_lb} · brzda vybíjení {alte_eb} · limit nabíjení {alte_lg}.",
         "sections": {
           "lade_bremse": {
             "name": "Brzda nabíjení",
@@ -305,7 +305,7 @@
             "data_description": {
               "lb_pv_grenze": "Číselná entita z fronius_modbus, která omezuje nabíjení z FV (W).",
               "lb_leistung": "Při nabíjení záporný (byd_hvs: sensor.byd_power). Prázdné = výchozí.",
-              "lb_zelle_nr": "Volitelné, pro deník (např. M2.8).",
+              "lb_zelle_nr": "Volitelné, pro stránku „Aktivita“ (např. M2.8).",
               "lb_zellen": "Volitelné; bez této hodnoty se počítá s 32 články na modul.",
               "lb_stufe": "Zde přepínáte v běžném provozu: Vypnuto / Sledovat / Aktivní. Prázdné = pomocník, kterého vytvoří karta.",
               "lb_grenze": "Zapisuje ho brzda; 0 = nebrzdí. Prázdné = pomocník, kterého vytvoří karta.",
@@ -338,7 +338,7 @@
             "data_description": {
               "eb_leistung": "Při vybíjení kladný (byd_hvs: sensor.byd_power). Prázdné = výchozí.",
               "eb_reserve": "Číselná entita z fronius_modbus. Prázdné = stejná jako v „Nabít a držet“.",
-              "eb_zelle_nr": "Volitelné, pro deník (např. M2.8).",
+              "eb_zelle_nr": "Volitelné, pro stránku „Aktivita“ (např. M2.8).",
               "eb_zellen": "Volitelné; bez této hodnoty se počítá s 32 články na modul.",
               "eb_leer": "Senzor s atributem „zeit“. Prázdné = senzor „Skok SOC při prázdné baterii“ z této integrace.",
               "eb_stufe": "Zde přepínáte v běžném provozu: Vypnuto / Sledovat / Aktivní. Prázdné = pomocník, kterého vytvoří karta.",
@@ -375,7 +375,7 @@
       },
       "vollladen": {
         "title": "Plné nabití",
-        "description": "Jednou za několik týdnů nabije baterii úplně do plna, aby BMS dokázal přesně určovat stav nabití. Pokud baterie nebyla plná déle, než je nastaveno v kartě, funkce ji v čase kontroly nabije ze sítě na 100 %. Potom se cíl, výkon a maximální doba vrátí na původní hodnoty.\n\nStoupne-li některý článek příliš vysoko, nejdřív se sníží výkon a pak nabíjení skončí. Několik hodin před plným nabitím dostanete oznámení. V kartě můžete příští nabití vynechat.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě: „Připomenout“ jen pošle oznámení, „Aktivní“ i nabíjí. Se střídačem Sungrow funkce zatím nenabíjí, tam i „Aktivní“ jen připomíná. Se střídačem Kostal nebo SMA je to zpočátku stejné: sama tam nabíjí, až když to povolíte v dialogu k řízení střídače a první běh s tlačítkem „Spustit plné nabití teď (zůstaňte u toho)“ dojde až do konce, a i potom jen v noci. Je-li zde „Sledovat“, nic se neděje a deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „full-charge guard“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_vl}.",
+        "description": "Jednou za několik týdnů nabije baterii úplně do plna, aby BMS dokázal přesně určovat stav nabití. Pokud baterie nebyla plná déle, než je nastaveno v kartě, funkce ji v čase kontroly nabije ze sítě na 100 %. Potom se cíl, výkon a maximální doba vrátí na původní hodnoty.\n\nStoupne-li některý článek příliš vysoko, nejdřív se sníží výkon a pak nabíjení skončí. Několik hodin před plným nabitím dostanete oznámení. V kartě můžete příští nabití vynechat.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě: „Připomenout“ jen pošle oznámení, „Aktivní“ i nabíjí. Se střídačem Sungrow funkce zatím nenabíjí, tam i „Aktivní“ jen připomíná. Se střídačem Kostal nebo SMA je to zpočátku stejné: sama tam nabíjí, až když to povolíte v dialogu k řízení střídače a první běh s tlačítkem „Spustit plné nabití teď (zůstaňte u toho)“ dojde až do konce, a i potom jen v noci. Je-li zde „Sledovat“, nic se neděje a stránka „Aktivita“ ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „full-charge guard“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_vl}.",
         "data": {
           "vollladen_stufe": "Stupeň"
         },
@@ -428,7 +428,7 @@
       },
       "netzladen_sanft": {
         "title": "Šetrné nabíjení ze sítě",
-        "description": "Když se baterie nabíjí ze sítě, funkce ke konci sníží výkon ve dvou stupních, ještě než začne nejvyšší článek prudce stoupat (výchozí: od 3,40 V 1 200 W, od 3,41 V 600 W, vždy po 30 sekundách). Jednou dosažený stupeň platí až do konce nabíjení. Samotné nabíjení funkce nikdy neukončí.\n\n**Nejdřív nastavte:** „Řízení baterie“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Gentle grid charging“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_ns}.",
+        "description": "Když se baterie nabíjí ze sítě, funkce ke konci sníží výkon ve dvou stupních, ještě než začne nejvyšší článek prudce stoupat (výchozí: od 3,40 V 1200 W, od 3,41 V 600 W, vždy po 30 sekundách). Jednou dosažený stupeň platí až do konce nabíjení. Samotné nabíjení funkce nikdy neukončí.\n\n**Nejdřív nastavte:** „Řízení baterie“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, stránka „Aktivita“ ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Gentle grid charging“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_ns}.",
         "data": {
           "sanft_stufe": "Stupeň"
         },
@@ -461,7 +461,7 @@
               "ns_tuerme": "Počet věží"
             },
             "data_description": {
-              "ns_zelle_nr": "Volitelné, pro název článku v deníku (např. M2.29).",
+              "ns_zelle_nr": "Volitelné, pro název článku na stránce „Aktivita“ (např. M2.29).",
               "ns_zellen": "Volitelné; bez platné hodnoty se počítá s 32 články na modul.",
               "ns_stufe": "Zde přepínáte v běžném provozu: Vypnuto / Sledovat / Aktivní. Prázdné = pomocník, kterého vytvoří karta.",
               "ns_merker": "Interní paměť: pamatuje si dosažený stupeň. Prázdné = pomocník, kterého vytvoří karta.",
@@ -472,7 +472,7 @@
       },
       "zeitplan": {
         "title": "Časový plán",
-        "description": "Spouští „Nabít a držet“ v pevných časech, např. každou noc v levných hodinách: nabije baterii ze sítě do cíle a drží ji až do konce, nebo ji jen drží. Potom se vrátí původní cíl. Časy nastavíte v kartě.\n\nČasové okno se vynechá, když režim baterie není na „Automaticky“, když „Nabít a držet“ už běží, když je právě na řadě plné nabití nebo když zbývá méně než 15 minut. Samotné držení je možné až od stavu nabití 10 %.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Schedule“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_zp}.",
+        "description": "Spouští „Nabít a držet“ v pevných časech, např. každou noc v levných hodinách: nabije baterii ze sítě do cíle a drží ji až do konce, nebo ji jen drží. Potom se vrátí původní cíl. Časy nastavíte v kartě.\n\nČasové okno se vynechá, když režim baterie není na „Automaticky“, když „Nabít a držet“ už běží, když je právě na řadě plné nabití nebo když zbývá méně než 15 minut. Samotné držení je možné až od stavu nabití 10 %.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, stránka „Aktivita“ ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Schedule“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_zp}.",
         "data": {
           "zeitplan_stufe": "Stupeň"
         },
@@ -494,7 +494,7 @@
       },
       "preisladen": {
         "title": "Nabíjení ze sítě podle ceny",
-        "description": "Pro dynamické tarify elektřiny: Je-li na příští den předpovězeno málo slunce, baterie se v noci nabije ze sítě v nejlevnějších hodinách. Potom se vrátí původní cíl. **Zatím nevyzkoušeno na žádné elektrárně.**\n\n**Potřebujete:** senzor ceny elektřiny se seznamem cen a předpověď FV v kWh. **Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\nNabíjí se, jen když jsou tyto hodiny výrazně levnější než doba po nich, jinak stojí ztráty při nabíjení víc, než se ušetří. Nabíjení se vynechá, když „Nabít a držet“ už běží, když režim baterie není na „Automaticky“, když je výpadek proudu, když zasahuje pomoc s kalibrací, když je té noci na řadě plné nabití, když tyto hodiny zabírá časový plán nebo když už je cíl dosažen.\n\n**Sledovat** nic nemění. Deník ukazuje plán a to, co by funkce udělala.",
+        "description": "Pro dynamické tarify elektřiny: Je-li na příští den předpovězeno málo slunce, baterie se v noci nabije ze sítě v nejlevnějších hodinách. Potom se vrátí původní cíl. **Zatím nevyzkoušeno na žádné elektrárně.**\n\n**Potřebujete:** senzor ceny elektřiny se seznamem cen a předpověď FV v kWh. **Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\nNabíjí se, jen když jsou tyto hodiny výrazně levnější než doba po nich, jinak stojí ztráty při nabíjení víc, než se ušetří. Nabíjení se vynechá, když „Nabít a držet“ už běží, když režim baterie není na „Automaticky“, když je výpadek proudu, když zasahuje pomoc s kalibrací, když je té noci na řadě plné nabití, když tyto hodiny zabírá časový plán nebo když už je cíl dosažen.\n\n**Sledovat** nic nemění. Stránka „Aktivita“ ukazuje plán a to, co by funkce udělala.",
         "data": {
           "preisladen_stufe": "Stupeň"
         },
@@ -539,7 +539,7 @@
       },
       "netzziel": {
         "title": "Cíl pro síť",
-        "description": "Na určitou dobu nastaví na přípojce k síti pevnou hodnotu. Má dva úkoly, oba přepínáte v kartě:\n\n**Ořezávat špičky:** Když baterie dochází, odebírá se ze sítě rovnoměrně několik set wattů. Předejde se tak vysokým špičkám.  \n**Dodávka do sítě:** V časovém okně jde z baterie do sítě pevný výkon, dokud se nedosáhne nastaveného stavu nabití.\n\nObojí se pozastaví, když režim baterie není na „Automaticky“, když běží „Nabít a držet“, když řídí jiná funkce nebo když sami změníte optimalizaci vlastní spotřeby.\n\n**Potřebujete** fronius_modbus s webovým přístupem (zákaznické heslo). **Nejdřív nastavte:** „Řízení baterie“.\n\n**Důležité:** Střídač si hodnotu ponechá, i když Home Assistant vypadne nebo když zde zvolíte „Vypnuto“ či „Sledovat“. Baterie se pak dál nabíjí ze sítě, nebo se vybíjí až na záložní rezervu. Proto **nejdřív v kartě** přepněte „Odběrové špičky“ a „Dodávka do sítě“ na „Vypnuto“ a počkejte minutu.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Cap peaks and feed in“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_nz}.",
+        "description": "Na určitou dobu nastaví na přípojce k síti pevnou hodnotu. Má dva úkoly, oba přepínáte v kartě:\n\n**Ořezávat špičky:** Když baterie dochází, odebírá se ze sítě rovnoměrně několik set wattů. Předejde se tak vysokým špičkám.  \n**Dodávka do sítě:** V časovém okně jde z baterie do sítě pevný výkon, dokud se nedosáhne nastaveného stavu nabití.\n\nObojí se pozastaví, když režim baterie není na „Automaticky“, když běží „Nabít a držet“, když řídí jiná funkce nebo když sami změníte optimalizaci vlastní spotřeby.\n\n**Potřebujete** fronius_modbus s webovým přístupem (zákaznické heslo). **Nejdřív nastavte:** „Řízení baterie“.\n\n**Důležité:** Střídač si hodnotu ponechá, i když Home Assistant vypadne nebo když zde zvolíte „Vypnuto“ či „Sledovat“. Baterie se pak dál nabíjí ze sítě, nebo se vybíjí až na záložní rezervu. Proto **nejdřív v kartě** přepněte „Odběrové špičky“ a „Dodávka do sítě“ na „Vypnuto“ a počkejte minutu.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, stránka „Aktivita“ ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Cap peaks and feed in“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_nz}.",
         "data": {
           "netzziel_stufe": "Stupeň"
         },
@@ -587,7 +587,7 @@
       },
       "lastspitzen": {
         "title": "Odběrové špičky",
-        "description": "Pro tarify s platbou za výkon. Počítá nejvyšší čtvrthodinu odběru ze sítě v každém měsíci a ukazuje ji v kartě. Když se baterie nabíjí ze sítě, funkce na přání sníží nabíjecí výkon, aby dům a baterie dohromady zůstaly pod vaší hranicí.\n\n**Nejdřív nastavte:** „Řízení baterie“. Stupeň a hranici nastavíte v kartě, pomocníci k nim jsou v dialogu „Cíl pro síť“.\n\n**Dva přepínače:** Je-li zde „Aktivní“, funkce počítá. Omezuje, jen když jsou i „Odběrové špičky“ v kartě na „Aktivní“. Je-li zde „Sledovat“, počítá jen na zkoušku a deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Peak loads“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_ls}.",
+        "description": "Pro tarify s platbou za výkon. Počítá nejvyšší čtvrthodinu odběru ze sítě v každém měsíci a ukazuje ji v kartě. Když se baterie nabíjí ze sítě, funkce na přání sníží nabíjecí výkon, aby dům a baterie dohromady zůstaly pod vaší hranicí.\n\n**Nejdřív nastavte:** „Řízení baterie“. Stupeň a hranici nastavíte v kartě, pomocníci k nim jsou v dialogu „Cíl pro síť“.\n\n**Dva přepínače:** Je-li zde „Aktivní“, funkce počítá. Omezuje, jen když jsou i „Odběrové špičky“ v kartě na „Aktivní“. Je-li zde „Sledovat“, počítá jen na zkoušku a stránka „Aktivita“ ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Peak loads“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_ls}.",
         "data": {
           "lastspitzen_stufe": "Stupeň"
         },
@@ -618,7 +618,7 @@
       },
       "reserve": {
         "title": "Posuvná rezerva",
-        "description": "Pro zimu, kdy FV vyrábí málo: Pod počáteční hodnotou baterie drží rezervu pro záložní napájení. Trochu elektřiny spotřebuje sám BMS, proto stav nabití pomalu klesá. Funkce spolu s ním snižuje i rezervu, vždy o 1 bod, aby střídač nedobíjel ze sítě. Pod dolní mez ji nikdy nesníží. Když FV baterii znovu nabije nad počáteční hodnotu, zvýší se i rezerva.\n\nFunkce se pozastaví, když zasahuje „Nabít a držet“, brzda vybíjení nebo pomoc s kalibrací nebo když režim baterie není na „Automaticky“.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, deník ukazuje, co by funkce udělala. Přepnete-li funkci v kartě na „Vypnuto“, vrátí se předchozí rezerva.\n\n**Jiné střídače:** Vyvinuto a sledováno na Fronius GEN24, na jiných nikdy netestováno. Pro Sungrow, SMA a GoodWe zde stupeň „Aktivní“ není k dispozici: Sungrow dobíjí ze sítě, jakmile je stav nabití pod rezervou – tato funkce ale rezervu záměrně drží těsně nad stavem nabití. SMA a GoodWe ukládají rezervu trvale v zařízení a nejsou určené k průběžnému zapisování. „Sledovat“ do střídače nic nezapisuje.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Follow-down reserve“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_rn}.",
+        "description": "Pro zimu, kdy FV vyrábí málo: Pod počáteční hodnotou baterie drží rezervu pro záložní napájení. Trochu elektřiny spotřebuje sám BMS, proto stav nabití pomalu klesá. Funkce spolu s ním snižuje i rezervu, vždy o 1 bod, aby střídač nedobíjel ze sítě. Pod dolní mez ji nikdy nesníží. Když FV baterii znovu nabije nad počáteční hodnotu, zvýší se i rezerva.\n\nFunkce se pozastaví, když zasahuje „Nabít a držet“, brzda vybíjení nebo pomoc s kalibrací nebo když režim baterie není na „Automaticky“.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, stránka „Aktivita“ ukazuje, co by funkce udělala. Přepnete-li funkci v kartě na „Vypnuto“, vrátí se předchozí rezerva.\n\n**Jiné střídače:** Vyvinuto a sledováno na Fronius GEN24, na jiných nikdy netestováno. Pro Sungrow, SMA a GoodWe zde stupeň „Aktivní“ není k dispozici: Sungrow dobíjí ze sítě, jakmile je stav nabití pod rezervou – tato funkce ale rezervu záměrně drží těsně nad stavem nabití. SMA a GoodWe ukládají rezervu trvale v zařízení a nejsou určené k průběžnému zapisování. „Sledovat“ do střídače nic nezapisuje.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Follow-down reserve“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_rn}.",
         "data": {
           "reserve_stufe": "Stupeň",
           "rn_anderer_wr": "Jiný střídač: varování přečteno"
@@ -676,7 +676,7 @@
       },
       "winter": {
         "title": "Zimní ochrana",
-        "description": "Pro zimu, kdy FV vyrábí málo a některý modul je slabý: Je-li baterie téměř prázdná a nejnižší článek je mnoho hodin pod prahem, funkce baterii nabije ze sítě do cíle a nějakou dobu ji tam drží. Potom se vrátí původní cíl.\n\nFunkce čeká, když „Nabít a držet“ už běží, když režim baterie není na „Automaticky“, když je výpadek proudu, když zasahuje pomoc s kalibrací nebo když stejně brzy přijde na řadu plné nabití.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Winter care“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_ws}.",
+        "description": "Pro zimu, kdy FV vyrábí málo a některý modul je slabý: Je-li baterie téměř prázdná a nejnižší článek je mnoho hodin pod prahem, funkce baterii nabije ze sítě do cíle a nějakou dobu ji tam drží. Potom se vrátí původní cíl.\n\nFunkce čeká, když „Nabít a držet“ už běží, když režim baterie není na „Automaticky“, když je výpadek proudu, když zasahuje pomoc s kalibrací nebo když stejně brzy přijde na řadu plné nabití.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, stránka „Aktivita“ ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Winter care“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_ws}.",
         "data": {
           "winter_stufe": "Stupeň"
         },
@@ -731,7 +731,7 @@
       },
       "kalibrierhilfe": {
         "title": "Pomoc s kalibrací",
-        "description": "Pomáhá BMS zpřesnit stav nabití. K tomu musí nejnižší článek pomalu projít určitými napětími. V noci a při nízkém stavu nabití proto pomoc s kalibrací omezí vybíjení na malý proud. Zbytek spotřeby po tu dobu pokrývá síť.\n\nPrůchod je hotov, když trval nejméně 2 hodiny a článek je dostatečně vybitý. Potom si funkce dá na několik dní pauzu. Omezení se uvolní i na konci časového okna, při nabíjení, během „Nabít a držet“ a když režim baterie není na „Automaticky“.\n\n**Nejdřív nastavte:** „Řízení baterie“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Calibration aid“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_kh}.",
+        "description": "Pomáhá BMS zpřesnit stav nabití. K tomu musí nejnižší článek pomalu projít určitými napětími. V noci a při nízkém stavu nabití proto pomoc s kalibrací omezí vybíjení na malý proud. Zbytek spotřeby po tu dobu pokrývá síť.\n\nPrůchod je hotov, když trval nejméně 2 hodiny a článek je dostatečně vybitý. Potom si funkce dá na několik dní pauzu. Omezení se uvolní i na konci časového okna, při nabíjení, během „Nabít a držet“ a když režim baterie není na „Automaticky“.\n\n**Nejdřív nastavte:** „Řízení baterie“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, stránka „Aktivita“ ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Calibration aid“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_kh}.",
         "data": {
           "kalib_stufe": "Stupeň"
         },
@@ -786,7 +786,7 @@
       },
       "ausgleich": {
         "title": "Držení pro vyrovnání",
-        "description": "Dává BMS čas vyrovnat články. Průchod trvá jednu noc: nabít ze sítě na horní cíl, pak vybít do okna, ve kterém BMS vyrovnává, a tam držet až do koncového času. Je-li rozpětí dost malé, skončí dřív.\n\nPrůchod se přeruší, když je některý článek příliš vysoko nebo příliš nízko, když je stav nabití příliš vysoký, při výpadku proudu, při blokování vybíjení, při jiném režimu baterie nebo když se nedosáhne horního cíle. Když něco změníte ručně, funkce už do toho nezasahuje. Po průchodu platí zase původní cíl a karta je na „Sledovat“. Pro další průchod tam znovu zvolte „Aktivní“.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Balancing hold“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_ag}.",
+        "description": "Dává BMS čas vyrovnat články. Průchod trvá jednu noc: nabít ze sítě na horní cíl, pak vybít do okna, ve kterém BMS vyrovnává, a tam držet až do koncového času. Je-li rozpětí dost malé, skončí dřív.\n\nPrůchod se přeruší, když je některý článek příliš vysoko nebo příliš nízko, když je stav nabití příliš vysoký, při výpadku proudu, při blokování vybíjení, při jiném režimu baterie nebo když se nedosáhne horního cíle. Když něco změníte ručně, funkce už do toho nezasahuje. Po průchodu platí zase původní cíl a karta je na „Sledovat“. Pro další průchod tam znovu zvolte „Aktivní“.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, stránka „Aktivita“ ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Balancing hold“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_ag}.",
         "data": {
           "ausgleich_stufe": "Stupeň"
         },
@@ -854,7 +854,7 @@
           },
           "suche": {
             "name": "Automaticky hledat cíl (experimentální)",
-            "description": "**Z výroby vypnuto.** Místo snížení na pevný cíl porovnává integrace při vybíjení každou minutu moduly. Je-li některý zřetelně pod ostatními ve své věži, integrace se tam zastaví.\n\nO kolik víc to přinese, je jen spočítáno a meze pocházejí z jediné instalace. Zaostává-li jen jeden článek, a ne celý modul, nenajde nic. Kartu nejdřív nastavte na „Sledovat“: deník pak ukáže, kde by se zastavila.",
+            "description": "**Z výroby vypnuto.** Místo snížení na pevný cíl porovnává integrace při vybíjení každou minutu moduly. Je-li některý zřetelně pod ostatními ve své věži, integrace se tam zastaví.\n\nO kolik víc to přinese, je jen spočítáno a meze pocházejí z jediné instalace. Zaostává-li jen jeden článek, a ne celý modul, nenajde nic. Kartu nejdřív nastavte na „Sledovat“: stránka „Aktivita“ pak ukáže, kde by se zastavila.",
             "data": {
               "ag_suche": "Automaticky hledat cíl (experimentální)",
               "ag_such_mv": "Rozdíl alespoň",
@@ -876,7 +876,7 @@
       },
       "knoepfe": {
         "title": "Tlačítka v oznámeních",
-        "description": "Pro oznámení do aplikace Home Assistant: předběžné oznámení o plném nabití dostane tlačítko „Dnes ne“, oznámení funkce „Nabít a držet“ dostanou „Ukončit nyní“ (platí 12 hodin). Ze zamykací obrazovky lze jen ukončit nebo vynechat, nikdy nic spustit.\n\n**Nejdřív nastavte:** „Řízení baterie“ (s telefonem v položce „Kam posílat oznámení“) a „Plné nabití“. Níže vyberte, kdo smí tlačítka používat.\n\n**Sledovat** nic nemění. Deník ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Battery – buttons in notifications“ vypnutá. Ještě zapnuté: {alte_kn}.",
+        "description": "Pro oznámení do aplikace Home Assistant: předběžné oznámení o plném nabití dostane tlačítko „Dnes ne“, oznámení funkce „Nabít a držet“ dostanou „Ukončit nyní“ (platí 12 hodin). Ze zamykací obrazovky lze jen ukončit nebo vynechat, nikdy nic spustit.\n\n**Nejdřív nastavte:** „Řízení baterie“ (s telefonem v položce „Kam posílat oznámení“) a „Plné nabití“. Níže vyberte, kdo smí tlačítka používat.\n\n**Sledovat** nic nemění. Stránka „Aktivita“ ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Battery – buttons in notifications“ vypnutá. Ještě zapnuté: {alte_kn}.",
         "data": {
           "knoepfe_stufe": "Stupeň",
           "kn_personen": "Kdo smí používat tlačítka",
@@ -889,7 +889,7 @@
       },
       "wochenbericht": {
         "title": "Týdenní zpráva",
-        "description": "Jednou týdně přijde oznámení o tom, co baterie zažila: v kolika dnech která funkce zasáhla, kolikrát se BMS zkalibroval a kolik se nabilo ze sítě; pokud je zadaná cena elektřiny, i náklady. Pokud se nic nestalo, žádné oznámení nepřijde.\n\n**Nejdřív nastavte:** „Řízení baterie“. Odkaz v oznámení se přebírá z dialogu „Tlačítka v oznámeních“, aktuálně: {link}.\n\n**Sledovat** nic neposílá. Deník ukazuje „would notify: …“ (anglicky).\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Battery – weekly report“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_wb}.",
+        "description": "Jednou týdně přijde oznámení o tom, co baterie zažila: v kolika dnech která funkce zasáhla, kolikrát se BMS zkalibroval a kolik se nabilo ze sítě; pokud je zadaná cena elektřiny, i náklady. Pokud se nic nestalo, žádné oznámení nepřijde.\n\n**Nejdřív nastavte:** „Řízení baterie“. Odkaz v oznámení se přebírá z dialogu „Tlačítka v oznámeních“, aktuálně: {link}.\n\n**Sledovat** nic neposílá. Stránka „Aktivita“ ukazuje „would notify: …“ (anglicky).\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Battery – weekly report“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_wb}.",
         "data": {
           "woche_stufe": "Stupeň"
         },
@@ -933,7 +933,7 @@
       },
       "wechselrichter": {
         "title": "Střídač",
-        "description": "Pro **Fronius** zůstává vše jako dosud.\n\n**SMA, Kostal nebo Sungrow (test):** 2.0 čte přes Modbus TCP stav nabití a výkony a jednou provede zkušební čtení. **Sama od sebe do střídače nic nezapisuje** a řídicí funkce 2.0 se tím nemění (jediná výjimka: test zařízení a řízení pro SMA a Kostal, vždy ve vlastním dialogu a jen když to tam povolíte). Střídač Sungrow umí 2.0 jen číst. Pro SMA a Kostal 2.0 navíc vytvoří řídicí entity. Když je vyberete v dialogu „Řízení baterie“ se stupněm „Sledovat“, deník ukáže, které registry by 2.0 zapsala. Po změně výrobce nebo adresy musíte řízení znovu povolit. Modbus TCP musí být na střídači zapnutý (SMA: přístup pro instalačního technika; Kostal: ve webovém portálu „Modbus / SunSpec (TCP)“; Sungrow: nejlépe přes LAN port střídače). Pokud se už střídače přes Modbus dotazuje jiný program, může to vadit.\n\nPo uložení se 2.0 znovu načte. Výsledek je v senzoru **„Zkušební čtení …“** daného výrobce (atributy). Zopakovat ho můžete tlačítkem **„Spustit zkušební čtení …“**.",
+        "description": "Pro **Fronius** zůstává vše jako dosud.\n\n**SMA, Kostal nebo Sungrow (test):** 2.0 čte přes Modbus TCP stav nabití a výkony a jednou provede zkušební čtení. **Sama od sebe do střídače nic nezapisuje** a řídicí funkce 2.0 se tím nemění (jediná výjimka: test zařízení a řízení pro SMA a Kostal, vždy ve vlastním dialogu a jen když to tam povolíte). Střídač Sungrow umí 2.0 jen číst. Pro SMA a Kostal 2.0 navíc vytvoří řídicí entity. Když je vyberete v dialogu „Řízení baterie“ se stupněm „Sledovat“, stránka „Aktivita“ ukáže, které registry by 2.0 zapsala. Po změně výrobce nebo adresy musíte řízení znovu povolit. Modbus TCP musí být na střídači zapnutý (SMA: přístup pro instalačního technika; Kostal: ve webovém portálu „Modbus / SunSpec (TCP)“; Sungrow: nejlépe přes LAN port střídače). Pokud se už střídače přes Modbus dotazuje jiný program, může to vadit.\n\nPo uložení se 2.0 znovu načte. Výsledek je v senzoru **„Zkušební čtení …“** daného výrobce (atributy). Zopakovat ho můžete tlačítkem **„Spustit zkušební čtení …“**.",
         "data": {
           "wr_typ": "Střídač",
           "wr_host": "Adresa (IP nebo název)",
@@ -964,7 +964,7 @@
       },
       "kostal_geraetetest": {
         "title": "Test zařízení Kostal (fáze 4)",
-        "description": "**Test, jen když jste na místě.** Po stisku tlačítka 2.0 poprvé krátce zapíše do střídače Kostal: v každém kroku nejvýše **500 W** (část 2 nabíjí i výkonem 1500 a 3000 W, ale jen když zaškrtnete políčko, které to povoluje), jen registry 1034 (požadovaný výkon baterie), 1038 a 1040 (limit nabíjení a vybíjení) – nikdy minimální stav nabití (1042) ani nastavení. Kroky: blokovat nabíjení, blokovat vybíjení, limity 500 W, nabíjení ze sítě 500 W, vybíjení 500 W, zpět na automatiku. 2.0 přitom měří výkon baterie (582) a zapisuje protokol. Řízení baterie přitom musí být na „Sledovat“ nebo „Vypnuto“.\n\n**Před testem:** Na střídači Kostal musí být řízení baterie nastaveno na „External via protocol (Modbus TCP)“ (přístup pro instalačního technika ve webovém portálu). Zadejte **časový limit** externího řízení, který je tam nastavený („Timeout of ext. battery control [s]“ přímo pod tím, např. 180 s): po jeho uplynutí převezme řízení zase sám Kostal. Nic jiného nesmí současně řídit baterii (evcc, jiný program Modbus, změny přes integraci Kostal).\n\n**Spuštění:** nejdřív **„Spustit zkušební čtení Kostal“**, pak do 10 minut **„Spustit test zařízení Kostal“** (jen administrátoři). Test se spustí jen při stavu nabití 30–80 % a jen když zkušební čtení potvrdilo pořadí slov. **„Přerušit test zařízení Kostal“** zapisování okamžitě zastaví. Výsledek je v senzoru **„Test zařízení Kostal“** (atributy) a v deníku. V deníku je uvedeno, odkdy se Kostal smí vrátit na interní řízení a zda jsou jeho limity (1038, 1040) zase uvolněné. Pokud nejsou, stiskněte **„Obnovit limity Kostal“**. Teprve potom zaškrtnutí „Povolit test zařízení“ zase zrušte.\n\n**Část 2** je samostatný běh s tlačítkem **„Spustit test zařízení Kostal, část 2“**. Ověřuje, co se stane při přechodu z jednoho příkazu na další, například když po nabíjení ze sítě hned následuje blokování vybíjení. Se 120 s na krok a časovým limitem 180 s trvá nejvýše asi 40 minut. I tato část se spustí jen při stavu nabití 30–80 % a musí to být alespoň {soc_min}. Vyžaduje zaškrtnuté „U mě je povoleno nabíjení ze sítě“ a baterii, která se už předtím vybíjí výkonem alespoň 800 W: spusťte ji večer bez slunce a zapněte spotřebič s příkonem alespoň 1 kW.{soc_hinweis}\n\n2.0 si výsledky pamatuje jen pro tento konkrétní střídač. Později smí řídit jen to, co se zde prokázalo (dialog „Řídit střídač Kostal“). Pokud se změní firmware, verze UI nebo adresa, výsledky smaže a test je potřeba udělat znovu.",
+        "description": "**Test, jen když jste na místě.** Po stisku tlačítka 2.0 poprvé krátce zapíše do střídače Kostal: v každém kroku nejvýše **500 W** (část 2 nabíjí i výkonem 1500 a 3000 W, ale jen když zaškrtnete políčko, které to povoluje), jen registry 1034 (požadovaný výkon baterie), 1038 a 1040 (limit nabíjení a vybíjení) – nikdy minimální stav nabití (1042) ani nastavení. Kroky: blokovat nabíjení, blokovat vybíjení, limity 500 W, nabíjení ze sítě 500 W, vybíjení 500 W, zpět na automatiku. 2.0 přitom měří výkon baterie (582) a zapisuje protokol. Řízení baterie přitom musí být na „Sledovat“ nebo „Vypnuto“.\n\n**Před testem:** Na střídači Kostal musí být řízení baterie nastaveno na „External via protocol (Modbus TCP)“ (přístup pro instalačního technika ve webovém portálu). Zadejte **časový limit** externího řízení, který je tam nastavený („Timeout of ext. battery control [s]“ přímo pod tím, např. 180 s): po jeho uplynutí převezme řízení zase sám Kostal. Nic jiného nesmí současně řídit baterii (evcc, jiný program Modbus, změny přes integraci Kostal).\n\n**Spuštění:** nejdřív **„Spustit zkušební čtení Kostal“**, pak do 10 minut **„Spustit test zařízení Kostal“** (jen administrátoři). Test se spustí jen při stavu nabití 30–80 % a jen když zkušební čtení potvrdilo pořadí slov. **„Přerušit test zařízení Kostal“** zapisování okamžitě zastaví. Výsledek je v senzoru **„Test zařízení Kostal“** (atributy) a na stránce „Aktivita“. Na stránce „Aktivita“ je uvedeno, odkdy se Kostal smí vrátit na interní řízení a zda jsou jeho limity (1038, 1040) zase uvolněné. Pokud nejsou, stiskněte **„Obnovit limity Kostal“**. Teprve potom zaškrtnutí „Povolit test zařízení“ zase zrušte.\n\n**Část 2** je samostatný běh s tlačítkem **„Spustit test zařízení Kostal, část 2“**. Ověřuje, co se stane při přechodu z jednoho příkazu na další, například když po nabíjení ze sítě hned následuje blokování vybíjení. Se 120 s na krok a časovým limitem 180 s trvá nejvýše asi 40 minut. I tato část se spustí jen při stavu nabití 30–80 % a musí to být alespoň {soc_min}. Vyžaduje zaškrtnuté „U mě je povoleno nabíjení ze sítě“ a baterii, která se už předtím vybíjí výkonem alespoň 800 W: spusťte ji večer bez slunce a zapněte spotřebič s příkonem alespoň 1 kW.{soc_hinweis}\n\n2.0 si výsledky pamatuje jen pro tento konkrétní střídač. Později smí řídit jen to, co se zde prokázalo (dialog „Řídit střídač Kostal“). Pokud se změní firmware, verze UI nebo adresa, výsledky smaže a test je potřeba udělat znovu.",
         "data": {
           "kt_erlaubt": "Povolit test zařízení",
           "kt_bestaetigt": "Jsem při testu na místě a nic jiného baterii neřídí",
@@ -984,7 +984,7 @@
       },
       "sma_geraetetest": {
         "title": "Test zařízení SMA (fáze 4)",
-        "description": "**Test, jen když jste na místě.** Po stisku tlačítka 2.0 poprvé krátce zapíše do střídače SMA a vynutí přitom nejvýše **500 W** (část 2 nabíjí i výkonem 1500 a 3000 W, ale jen když zaškrtnete políčko, které to povoluje). Zapisuje jen provozní režim (41259) a limity nabíjení a vybíjení (40793–40801), nikdy požadovanou hodnotu (40149/40151), rezervu ani jiná nastavení. Kroky: automatika s uvolněnými limity, blokovat vybíjení, blokovat nabíjení, limity 500 W, nabíjení ze sítě 500 W, vybíjení 500 W, zpět na automatiku, samočinný návrat bez zápisu. 2.0 přitom měří výkon baterie (31393/31395) a zapisuje protokol. Řízení baterie přitom musí být na „Sledovat“ nebo „Vypnuto“.\n\n**Před testem:** Vypněte vše, co samo zapisuje do střídače: vlastní automatizace, jiný program Modbus a nabíjení podle předpovědi v Sunny Home Manageru. Výsledek je nejjasnější, když se baterie vybíjí výkonem asi 1 kW, např. večer s teplovzdušným ventilátorem.\n\n**Spuštění:** nejdřív **„Spustit zkušební čtení SMA“**, pak do 10 minut **„Spustit test zařízení SMA“** (jen administrátoři). Test se spustí jen při stavu nabití 30–80 % a s výchozími hodnotami trvá nejvýše asi 22 minut. **„Přerušit test zařízení SMA“** ho okamžitě zastaví. Výsledek je v senzoru **„Test zařízení SMA“** (atributy) a v deníku. Po testu zaškrtnutí „Povolit test zařízení“ zase zrušte a své automatizace znovu zapněte.\n\n**Část 2** je samostatný běh s tlačítkem **„Spustit test zařízení SMA, část 2“**. Ověřuje, zda střídač začne zase sám regulovat i uprostřed nabíjení ze sítě a vybíjení, když už 2.0 nic nezapisuje. S výchozími hodnotami trvá nejvýše asi 27 minut. Vyžaduje zaškrtnuté „U mě je povoleno nabíjení ze sítě“ a baterii, která se už předtím vybíjí výkonem alespoň 800 W: spusťte ji večer bez slunce a zapněte spotřebič s příkonem alespoň 1 kW.\n\n2.0 si výsledky pamatuje jen pro tento konkrétní střídač. Později smí řídit jen to, co se zde prokázalo (dialog „Řídit střídač SMA“). Pokud se změní firmware nebo adresa, výsledky smaže a test je potřeba udělat znovu.",
+        "description": "**Test, jen když jste na místě.** Po stisku tlačítka 2.0 poprvé krátce zapíše do střídače SMA a vynutí přitom nejvýše **500 W** (část 2 nabíjí i výkonem 1500 a 3000 W, ale jen když zaškrtnete políčko, které to povoluje). Zapisuje jen provozní režim (41259) a limity nabíjení a vybíjení (40793–40801), nikdy požadovanou hodnotu (40149/40151), rezervu ani jiná nastavení. Kroky: automatika s uvolněnými limity, blokovat vybíjení, blokovat nabíjení, limity 500 W, nabíjení ze sítě 500 W, vybíjení 500 W, zpět na automatiku, samočinný návrat bez zápisu. 2.0 přitom měří výkon baterie (31393/31395) a zapisuje protokol. Řízení baterie přitom musí být na „Sledovat“ nebo „Vypnuto“.\n\n**Před testem:** Vypněte vše, co samo zapisuje do střídače: vlastní automatizace, jiný program Modbus a nabíjení podle předpovědi v Sunny Home Manageru. Výsledek je nejjasnější, když se baterie vybíjí výkonem asi 1 kW, např. večer s teplovzdušným ventilátorem.\n\n**Spuštění:** nejdřív **„Spustit zkušební čtení SMA“**, pak do 10 minut **„Spustit test zařízení SMA“** (jen administrátoři). Test se spustí jen při stavu nabití 30–80 % a s výchozími hodnotami trvá nejvýše asi 22 minut. **„Přerušit test zařízení SMA“** ho okamžitě zastaví. Výsledek je v senzoru **„Test zařízení SMA“** (atributy) a na stránce „Aktivita“. Po testu zaškrtnutí „Povolit test zařízení“ zase zrušte a své automatizace znovu zapněte.\n\n**Část 2** je samostatný běh s tlačítkem **„Spustit test zařízení SMA, část 2“**. Ověřuje, zda střídač začne zase sám regulovat i uprostřed nabíjení ze sítě a vybíjení, když už 2.0 nic nezapisuje. S výchozími hodnotami trvá nejvýše asi 27 minut. Vyžaduje zaškrtnuté „U mě je povoleno nabíjení ze sítě“ a baterii, která se už předtím vybíjí výkonem alespoň 800 W: spusťte ji večer bez slunce a zapněte spotřebič s příkonem alespoň 1 kW.\n\n2.0 si výsledky pamatuje jen pro tento konkrétní střídač. Později smí řídit jen to, co se zde prokázalo (dialog „Řídit střídač SMA“). Pokud se změní firmware nebo adresa, výsledky smaže a test je potřeba udělat znovu.",
         "data": {
           "smt_erlaubt": "Povolit test zařízení",
           "smt_bestaetigt": "Jsem při testu na místě a nic jiného do střídače nezapisuje",
@@ -1021,7 +1021,7 @@
       "entlade_bremse_unvollstaendig": "Brzda vybíjení: chybí entita – jsou potřeba záložní rezerva (zde nebo v dialogu „Nabít a držet“) a pomocníci brzdy.",
       "vollladen_unvollstaendig": "Plné nabití: chybí entita – jsou potřeba pomocníci plného nabití a nejvyšší napětí článku.",
       "sanft_unvollstaendig": "Šetrné nabíjení ze sítě: chybí entita – jsou potřeba pomocníci, nejvyšší napětí článku a v dialogu „Řízení baterie“ režim baterie, nabíjecí výkon, režim řízení úložiště a nabíjecí výkon ze sítě.",
-      "zeitplan_unvollstaendig": "Časový plán: chybí entita – jsou potřeba pomocníci, v dialogu „Řízení baterie“ režim baterie, cíl, stav nabití a přepínač „Nabít a držet“ a v dialogu „Nabít a držet“ položka „Držet do“, zapamatovaná rezerva a záložní rezerva.",
+      "zeitplan_unvollstaendig": "Časový plán: chybí entita – jsou potřeba pomocníci, v dialogu „Řízení baterie“ režim baterie, cíl, stav nabití a přepínač „Nabít a držet“ a v dialogu „Nabít a držet“ položka „Držet do“, zapamatovaná záložní rezerva a záložní rezerva.",
       "netzziel_unvollstaendig": "Cíl pro síť: chybí entita – jsou potřeba optimalizace vlastní spotřeby, cílová dodávka do sítě a pomocníci, k tomu v dialogu „Řízení baterie“ režim řízení úložiště, stav nabití, režim baterie a přepínač „Nabít a držet“.",
       "lastspitzen_unvollstaendig": "Odběrové špičky: chybí entita – jsou potřeba měřič odběru ze sítě, výkon sítě a pomocníci, k tomu v dialogu „Řízení baterie“ režim řízení úložiště a nabíjecí výkon ze sítě.",
       "reserve_unvollstaendig": "Posuvná rezerva: chybí entita – jsou potřeba záložní rezerva, stav nabití a pomocníci, k tomu v dialogu „Řízení baterie“ režim baterie a v dialogu „Nabít a držet“ zapamatovaná záložní rezerva.",
@@ -1087,11 +1087,11 @@
     },
     "steuer_doppelt": {
       "title": "Stará automatizace „Battery control“ stále běží",
-      "description": "Řízení baterie v integraci BYD HVS/HVM Manager je nastaveno na „Aktivní“, ale tyto automatizace z blueprintu „Battery control“ z 1.x jsou stále zapnuté: {steuer_links}. Aby se střídač nikdy nepřepínal ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Řízení baterie v integraci BYD HVS/HVM Manager je nastaveno na „Aktivní“, ale tyto automatizace z blueprintu „Battery control“ z 1.x jsou stále zapnuté: {steuer_links}. Aby se střídač nikdy nepřepínal ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "halten_doppelt": {
       "title": "Stará automatizace „Charge & hold“ stále běží",
-      "description": "Funkce „Nabít a držet“ v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace z blueprintu „Charge & hold“ z 1.x jsou stále zapnuté: {halten_links}. Aby se záložní rezerva nikdy nezapisovala ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Funkce „Nabít a držet“ v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace z blueprintu „Charge & hold“ z 1.x jsou stále zapnuté: {halten_links}. Aby se záložní rezerva nikdy nezapisovala ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "halten_ohne_steuerung": {
       "title": "Nabít a držet: ze sítě nikdo nenabíjí",
@@ -1099,11 +1099,11 @@
     },
     "ladesperre_doppelt": {
       "title": "Stará automatizace „Charge block while holding“ stále běží",
-      "description": "Blokace nabíjení v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace z blueprintu „Charge block while holding“ z 1.x jsou stále zapnuté: {ladesperre_links}. Aby se režim řízení úložiště nikdy nepřepínal ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Blokace nabíjení v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace z blueprintu „Charge block while holding“ z 1.x jsou stále zapnuté: {ladesperre_links}. Aby se režim řízení úložiště nikdy nepřepínal ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "lade_bremse_doppelt": {
       "title": "Stará automatizace „Charge brake“ stále běží",
-      "description": "Brzda nabíjení v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále přepínají stejné pomocníky nebo omezení nabíjení z FV: {lade_bremse_links}. Aby se střídač nikdy neomezoval ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Brzda nabíjení v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále přepínají stejné pomocníky nebo omezení nabíjení z FV: {lade_bremse_links}. Aby se střídač nikdy neomezoval ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "lade_bremse_haengt": {
       "title": "Brzda nabíjení: brzdu nikdo neuvolní",
@@ -1111,7 +1111,7 @@
     },
     "entlade_bremse_doppelt": {
       "title": "Stará automatizace „Discharge brake“ stále běží",
-      "description": "Brzda vybíjení v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále přepínají stejné pomocníky: {entlade_bremse_links}. Aby se záložní rezerva nikdy neměnila ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Brzda vybíjení v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále přepínají stejné pomocníky: {entlade_bremse_links}. Aby se záložní rezerva nikdy neměnila ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "entlade_bremse_haengt": {
       "title": "Brzda vybíjení: rezervu nikdo nevrátí zpět",
@@ -1119,7 +1119,7 @@
     },
     "vollladen_doppelt": {
       "title": "Stará automatizace „Full charge“ stále běží",
-      "description": "Plné nabití v integraci BYD HVS/HVM Manager je nastaveno na „Aktivní“, ale tyto automatizace stále přepínají stejné pomocníky: {vollladen_links}. Aby se nabíjení ze sítě nikdy nespouštělo ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Plné nabití v integraci BYD HVS/HVM Manager je nastaveno na „Aktivní“, ale tyto automatizace stále přepínají stejné pomocníky: {vollladen_links}. Aby se nabíjení ze sítě nikdy nespouštělo ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "vollladen_haengt": {
       "title": "Plné nabití: nikdo ho neukončí",
@@ -1127,15 +1127,15 @@
     },
     "sanft_doppelt": {
       "title": "Stará automatizace „Gentle grid charging“ stále běží",
-      "description": "Šetrné nabíjení ze sítě v integraci BYD HVS/HVM Manager je nastaveno na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {sanft_links}. Aby se nabíjecí výkon ze sítě nikdy nesnižoval ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Šetrné nabíjení ze sítě v integraci BYD HVS/HVM Manager je nastaveno na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {sanft_links}. Aby se nabíjecí výkon ze sítě nikdy nesnižoval ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "zeitplan_doppelt": {
       "title": "Stará automatizace „Schedule“ stále běží",
-      "description": "Časový plán v integraci BYD HVS/HVM Manager je nastaven na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {zeitplan_links}. Aby se „Nabít a držet“ nikdy nespouštělo ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Časový plán v integraci BYD HVS/HVM Manager je nastaven na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {zeitplan_links}. Aby se „Nabít a držet“ nikdy nespouštělo ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "netzziel_doppelt": {
       "title": "Stará automatizace „Cap peaks and feed in“ stále běží",
-      "description": "Cíl pro síť v integraci BYD HVS/HVM Manager je nastaven na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {netzziel_links}. Aby se střídač nikdy nenastavoval ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později) – předtím ale v kartě přepněte „Odběrové špičky“ a „Dodávka do sítě“ na „Vypnuto“ a minutu počkejte, jinak si střídač svou hodnotu ponechá. Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Cíl pro síť v integraci BYD HVS/HVM Manager je nastaven na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {netzziel_links}. Aby se střídač nikdy nenastavoval ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později) – předtím ale v kartě přepněte „Odběrové špičky“ a „Dodávka do sítě“ na „Vypnuto“ a minutu počkejte, jinak si střídač svou hodnotu ponechá. Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "netzziel_haengt": {
       "title": "Cíl pro síť: nikdo nepřepne střídač zpět",
@@ -1143,7 +1143,7 @@
     },
     "lastspitzen_doppelt": {
       "title": "Stará automatizace „Peak loads“ stále běží",
-      "description": "Funkce „Odběrové špičky“ v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {lastspitzen_links}. Aby se nic nepočítalo ani neomezovalo dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Funkce „Odběrové špičky“ v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {lastspitzen_links}. Aby se nic nepočítalo ani neomezovalo dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "lastspitzen_haengt": {
       "title": "Odběrové špičky: nabíjecí výkon ze sítě zůstává omezený",
@@ -1155,7 +1155,7 @@
     },
     "reserve_doppelt": {
       "title": "Stará automatizace „Follow-down reserve“ stále běží",
-      "description": "Posuvná rezerva v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {reserve_links}. Aby se rezerva nenastavovala dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Posuvná rezerva v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {reserve_links}. Aby se rezerva nenastavovala dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "reserve_haengt": {
       "title": "Posuvná rezerva: rezerva zůstává změněná",
@@ -1163,7 +1163,7 @@
     },
     "winter_doppelt": {
       "title": "Stará automatizace „Winter care“ stále běží",
-      "description": "Zimní ochrana v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {winter_links}. Aby se „Nabít a držet“ nespouštělo dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Zimní ochrana v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {winter_links}. Aby se „Nabít a držet“ nespouštělo dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "winter_haengt": {
       "title": "Zimní ochrana: cílový SOC zůstává zvýšený",
@@ -1171,7 +1171,7 @@
     },
     "kalib_doppelt": {
       "title": "Stará automatizace „Calibration aid“ stále běží",
-      "description": "Pomoc s kalibrací v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {kalib_links}. Aby se omezení vybíjení nezapisovalo dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Pomoc s kalibrací v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {kalib_links}. Aby se omezení vybíjení nezapisovalo dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "kalib_haengt": {
       "title": "Pomoc s kalibrací: vybíjení zůstává omezené",
@@ -1179,7 +1179,7 @@
     },
     "ausgleich_doppelt": {
       "title": "Stará automatizace „Balancing hold“ stále běží",
-      "description": "Držení pro vyrovnání v integraci BYD HVS/HVM Manager je nastaveno na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {ausgleich_links}. Aby se „Nabít a držet“ nespouštělo dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Držení pro vyrovnání v integraci BYD HVS/HVM Manager je nastaveno na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {ausgleich_links}. Aby se „Nabít a držet“ nespouštělo dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "ausgleich_haengt": {
       "title": "Držení pro vyrovnání: cílový SOC zůstává změněný",
@@ -1195,15 +1195,15 @@
     },
     "knoepfe_doppelt": {
       "title": "Stará automatizace „Battery – buttons in notifications“ stále běží",
-      "description": "Tlačítka v oznámeních v integraci BYD HVS/HVM Manager jsou nastavena na „Aktivní“, ale tyto automatizace povely tlačítek stále provádějí: {knoepfe_links}. Aby tlačítko nezapůsobilo dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Tlačítka v oznámeních v integraci BYD HVS/HVM Manager jsou nastavena na „Aktivní“, ale tyto automatizace povely tlačítek stále provádějí: {knoepfe_links}. Aby tlačítko nezapůsobilo dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "woche_doppelt": {
       "title": "Stará automatizace „Battery – weekly report“ stále běží",
-      "description": "Týdenní zpráva v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále počítají a posílají oznámení: {woche_links}. Aby zpráva nepřišla dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Týdenní zpráva v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále počítají a posílají oznámení: {woche_links}. Aby zpráva nepřišla dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "lade_grenze_doppelt": {
       "title": "Stará automatizace „Charge limit“ stále běží",
-      "description": "Limit nabíjení v integraci BYD HVS/HVM Manager je nastaven na „Aktivní“, ale tyto automatizace stále přepínají stejné pomocníky: {lade_grenze_links}. Aby se střídač nikdy neomezoval ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Starou automatizaci vypněte v Nastavení → Automatizace a scény (smazat ji můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+      "description": "Limit nabíjení v integraci BYD HVS/HVM Manager je nastaven na „Aktivní“, ale tyto automatizace stále přepínají stejné pomocníky: {lade_grenze_links}. Aby se střídač nikdy neomezoval ze dvou míst, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
     },
     "lade_grenze_haengt": {
       "title": "Limit nabíjení: omezení nikdo neuvolní",
@@ -1767,7 +1767,7 @@
       "message": "Stará verze „Fronius Battery Manager“ je znovu zapnutá. Obě by řídily baterii, proto BYD HVS/HVM Manager zůstává zastavený. Starou verzi vypněte (Zařízení a služby) a pak BYD HVS/HVM Manager znovu načtěte."
     },
     "zuruecksetzen_laeuft": {
-      "message": "„Vše resetovat“ už běží. Počkejte prosím, až to skončí (viz atributy tlačítka nebo deník)."
+      "message": "„Vše resetovat“ už běží. Počkejte prosím, až to skončí (viz atributy tlačítka nebo stránka „Aktivita“)."
     },
     "zuruecksetzen_notstrom": {
       "message": "Během záložního napájení to není možné. Nic nebylo změněno."
