@@ -154,11 +154,13 @@ check("„false“: kein Reiter", !!l && !l.includes("energiefluss") && l.length
   const quelle = (tabs) => dash("test-quelle", { title: "Quelle", views: [{ title: "Leer", cards: [] }, { title: "Solar", path: "solar", cards: [{ type: "vertical-stack", cards: [{ type: "custom:reiter-neo-card", default: "heatmap", tabs }] }] }] });
   const reiter = `(() => { const r = __alle("reiter-neo-card").find((x) => x.isConnected); return r && r._config && r._config.tabs[r._sel] ? { ids: r._config.tabs.map((t) => t.id), offen: r._config.tabs[r._sel].id, karte: (r._config.tabs.find((t) => t.id === "akku") || {}).card } : null; })()`;
   const A = { card: { type: "custom:akku-neo-card", soc_decimals: 2 } }, H = { card: { type: "custom:mppt-heatmap-neo-card" } };
-  await quelle([H, A]); await dash("test-akku", { strategy: { type: "custom:byd-akku", same_as: "/test-quelle/solar" } }); await auf("test-akku"); let q = await bis(reiter); await sleep(1500); q = await ev(reiter);
+  // der zuletzt angetippte Reiter (oben: Heatmap) gilt sonst weiter
+  const vergessen = () => ev(`(() => { localStorage.removeItem("reiter-card:byd-akku:test-akku"); return true; })()`);
+  await vergessen(); await quelle([H, A]); await dash("test-akku", { strategy: { type: "custom:byd-akku", same_as: "/test-quelle/solar" } }); await auf("test-akku"); let q = await bis(reiter); await sleep(1500); q = await ev(reiter);
   check("same_as: genau die Reiter der anderen Seite samt Einstellungen, geöffnet mit Akku", !!q && J(q.ids) === J(["heatmap", "akku"]) && q.offen === "akku" && q.karte.soc_decimals === 2, q); await bild("05b-uebernommen");
   await quelle([A, H, { id: "verlauf", name: "Verlauf", card: { type: "custom:pv-statistik-neo-card" } }]); await auf("test-akku"); await bis(reiter); await sleep(1500); q = await ev(reiter);
   check("same_as: Änderung dort gilt beim nächsten Öffnen", !!q && J(q.ids) === J(["akku", "heatmap", "verlauf"]), q);
-  await dash("test-akku", { strategy: { type: "custom:byd-akku", same_as: "/test-quelle/gibtsnicht" } }); await auf("test-akku"); await bis(reiter); await sleep(1500); q = await ev(reiter);
+  await vergessen(); await dash("test-akku", { strategy: { type: "custom:byd-akku", same_as: "/test-quelle/gibtsnicht" } }); await auf("test-akku"); await bis(reiter); await sleep(1500); q = await ev(reiter);
   check("same_as: Seite nicht gefunden – das eigene Dashboard mit Energiefluss", !!q && q.ids[0] === "energiefluss" && q.ids.includes("akku") && q.offen === "akku", q);
 }
 // ---- 5) Energie-Dashboard geht vor (neue HA: Leistungen, alte: nur Zähler) ----
@@ -244,10 +246,16 @@ c.commit()`], { input: J(fuenf) });
   check("Neo3: kein Fehler in der Konsole", !fehler().length, fehler().slice(0, 3).join(" | ")); await bild("11-neo3");
   // „autark“ (Neo2) wie die PV-Statistik daneben: Netzstrom für den Akku zählt nicht als eigener Strom (Z-131)
   await dash("test-fluss", { views: [{ title: "Test", cards: [{ type: "custom:pv-energiefluss-card" }, { type: "custom:pv-statistik-neo-card" }] }] }); await auf("test-fluss/0");
-  const au = await bis(`(() => { const k = __karte(), t = k && k._today && k._today.use, e = k && k._energy, p = __alle("pv-statistik-neo-card").find((x) => x.isConnected), h = p && p.shadowRoot && p.shadowRoot.querySelector(".nhead"); if (!t || !e || !/\\d/.test(t.kpi.textContent) || !h || !/\\d+\\s?%/.test(h.textContent)) return null;
+  const autark = () => bis(`(() => { const k = __karte(), t = k && k._today && k._today.use, e = k && k._energy, p = __alle("pv-statistik-neo-card").find((x) => x.isConnected), h = p && p.shadowRoot && p.shadowRoot.querySelector(".nhead"); if (!t || !e || !/\\d/.test(t.kpi.textContent) || !h || !/\\d+\\s?%/.test(h.textContent)) return null;
     return { fluss: parseInt(t.kpi.textContent), wort: t.kl.textContent, hinweis: t.kl.parentElement.title, auswertung: +/(\\d+)\\s?%/.exec(h.textContent)[1], kopf: h.textContent, bin: e.bin, imp: e.imp, home: e.home }; })()`, 30000);
+  const au = await autark();
   check("„autark“ im Energiefluss = PV-Auswertung (Tag mit Netzladen)", !!au && au.wort === "autark" && Math.abs(au.fluss - au.auswertung) <= 1, au);
   check("Hinweis nennt den Netzstrom im Akku", !!au && (jh < 1.5 || /kWh gingen aus dem Netz in den Akku/.test(au.hinweis)), au); await bild("11b-autark");
+  // Oben steht je nach Uhrzeit 0 = 0. Mit 10 kWh mehr Sonne liegt der Wert dazwischen: Erst da unterscheiden sich die Rechnungen
+  const mehrSonne = (kwh) => { const h0 = new Date(); h0.setHours(0, 0, 0, 0); return ha.callWS({ type: "recorder/adjust_sum_statistics", statistic_id: Z[0], start_time: h0.toISOString(), adjustment: kwh, adjustment_unit_of_measurement: "kWh" }); };
+  await mehrSonne(10); await sleep(3000); await auf("test-fluss/0"); const a2 = await autark();
+  check("„autark“ = PV-Auswertung, auch zwischen 0 und 100 %", !!a2 && a2.fluss > 0 && a2.fluss < 100 && Math.abs(a2.fluss - a2.auswertung) <= 1 && Math.abs(a2.fluss - 100 * (1 - a2.imp / a2.home)) <= 1, a2);
+  await mehrSonne(-10); await sleep(2000);
   await neo3();
   // Rückblick: Wischen spult, höchstens 24 Stunden; die Herkunft stimmt auch gestern (jeden Tag dieselbe Rechnung)
   const maus = (type, x, y) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 }), F = await ev(`(() => { const b = __karte()._svg.getBoundingClientRect(); return [b.x, b.width, b.y + b.height * 0.06]; })()`);
