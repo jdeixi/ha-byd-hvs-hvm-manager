@@ -2,9 +2,13 @@
 //   sh dev/wegwerf_ha.sh <Ordner> start mit-alt ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_hinweise_neu_ha.mjs <Ordner>
 // Der Ausfall läuft in echter Zeit (30 Minuten), die beiden anderen Hinweise prüft der Test in der Zwischenzeit. Dauert etwa
 // 35 Minuten. Nur Testdaten; der Akku ist der Nachbau von byd_hvs ({weg: true} = nicht erreichbar).
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
 const NEU = "byd_hvs_manager";
+const BP_COMMIT = process.env.BP_COMMIT || "a8a933c"; // Paket 1.79.1
 const dir = process.argv[2];
 if (!dir) { console.error("Ordner des Wegwerf-HA fehlt"); process.exit(2); }
 let ok = 0, fail = 0;
@@ -94,6 +98,21 @@ await karte("Aktiv");
 check("1: gespeichert (stößt die Prüfung an)", (await vollladen("aktiv")).type !== "abort");
 await steuerung("aus");
 check("1: Stufe in der Karte „Aktiv“ – Hinweis", (await bis(() => hinweis("vollladen_ohne_steuerung"), DA)) !== null);
+// Eine alte Automation „Akku-Steuerung“ lädt, 2.0 beobachtet nur (so läuft es nach dem Umzug von 1.x): kein falscher Hinweis
+const BP = path.join(dir, "blueprints", "automation", "test"), ALT = "automation.test_alte_akku_steuerung";
+fs.mkdirSync(BP, { recursive: true });
+fs.writeFileSync(path.join(BP, "fronius_akku_steuerung.yaml"), execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/fronius_akku_steuerung.yaml`]));
+await svc("automation", "reload");
+await ha.fetchWithAuth("/api/config/automation/config/test_alte_steuerung", { method: "POST", headers: { "Content-Type": "application/json" }, body: J({ alias: "Test alte Akku-Steuerung",
+  use_blueprint: { path: "test/fronius_akku_steuerung.yaml", input: { storage_mode_entity: SM, grid_charge_entity: NL, grid_discharge_entity: NE, soc_entity: SOC } } }) });
+const altAn = async (an) => bis(async () => { const x = await zustand(ALT); if (!x || x.attributes?.id !== "test_alte_steuerung" || x.state === "unavailable") return null;
+  if ((x.state === "on") !== an) { await svc("automation", an ? "turn_on" : "turn_off", { entity_id: ALT }); return null; } return x; }, 30000);
+check("1: alte Automation an, 2.0 beobachtet", (await altAn(true)) !== null && (await steuerung("beobachten")).type === "create_entry");
+check("1: Hinweis weg, die alte lädt ja", (await bis(async () => !(await hinweis("vollladen_ohne_steuerung")), DA)) === true);
+await sleep(140000);
+check("1: bleibt weg, auch „Helfer fehlen“ kommt nicht", !(await hinweis("vollladen_ohne_steuerung")) && !(await hinweis("helfer_fehlen")), J((await hinweis("helfer_fehlen"))?.translation_placeholders?.helfer_liste || ""));
+check("1: alte Automation aus – Hinweis wieder da", (await altAn(false)) !== null && (await bis(() => hinweis("vollladen_ohne_steuerung"), DA)) !== null);
+await ha.fetchWithAuth("/api/config/automation/config/test_alte_steuerung", { method: "DELETE" });
 check("1: Akku-Steuerung aktiv", (await steuerung("aktiv")).type === "create_entry");
 check("1: Hinweis weg", (await bis(async () => !(await hinweis("vollladen_ohne_steuerung")), 60000)) === true);
 
