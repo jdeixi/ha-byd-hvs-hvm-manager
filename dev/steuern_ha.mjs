@@ -470,7 +470,7 @@ export async function steuern(H) {
     // Der Dialog des Gerätetests lud 2.0 neu. Vor der nächsten Lese-Probe fehlt nur sie: Mehr weiß 2.0 bis dahin nicht
     check("Lese-Probe nach dem Neuladen bestanden", !!(await frischeProbe()), J((await zustand(E.probe))?.state));
     let r = await dialog("wr_steuern");
-    const felder = Object.keys(H.haken(true)).sort();
+    const felder = [...Object.keys(H.haken(true)), "wr_steuern_voll"].sort();
     check("Dialog „steuern“: die Häkchen, alle aus", J((r.data_schema || []).map((x) => x.name).sort()) === J(felder) &&
       r.data_schema.every((x) => x.default === false), J(r.data_schema));
     check("… er sagt, was fehlt", CODE.test_fehlt.test(r.description_placeholders?.fehlt || ""),
