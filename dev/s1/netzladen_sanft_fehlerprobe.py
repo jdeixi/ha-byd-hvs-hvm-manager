@@ -55,9 +55,9 @@ M = [
  ('c = zellen if zellen > 0 else 32', 'c = 32'),
  ('zelle = f"M{(nr - 1) // c + 1}.{(nr - 1) % c + 1}" if nr > 0 else "?"', 'zelle = f"M{(nr - 1) // c + 1}.{nr % c}" if nr > 0 else "?"'),
  ('rest_min = runden((e_ts - jetzt) / 60) if e_ts > 0 else None', 'rest_min = ganz((e_ts - jetzt) / 60) if e_ts > 0 else None'),
- ('if not netz and w.zustand(r.merker) not in ("", "unknown", "unavailable"):', 'if not netz:'),
- ('if netz and stufe != AKTIV and m_s > 0 and a.id in ("einstellung", "start"):', 'if netz and stufe != AKTIV and m_s > 0 and a.id in ("einstellung",):'),
- ('if netz and stufe != AKTIV and m_s > 0 and a.id in ("einstellung", "start"):', 'if netz and stufe != AKTIV and m_s > 0:'),
+ ('if not netz and not unklar and w.zustand(r.merker) not in ("", "unknown", "unavailable"):', 'if not netz and not unklar:'),
+ ('if netz and stufe != AKTIV and m_s > 0 and a.id in ("einstellung", "start") and not nur_zurueck:', 'if netz and stufe != AKTIV and m_s > 0 and a.id in ("einstellung",) and not nur_zurueck:'),
+ ('if netz and stufe != AKTIV and m_s > 0 and a.id in ("einstellung", "start") and not nur_zurueck:', 'if netz and stufe != AKTIV and m_s > 0 and not nur_zurueck:'),
  ('and abs(ist - m_p) <= TOL', ''),
  ('                    and p_st > ist + TOL):', '                    ):'),
  ('{"value": round(min(p_st, m) if m > 0 else p_st, 0)},\n                             weiter=True)',
@@ -122,6 +122,20 @@ M = [
  ('weg = bool(je_turm) and not', 'weg = not'),
  ('tuerme_kurz=weg and kurz_weg(w, self.r.tuerme)', 'tuerme_kurz=kurz_weg(w, self.r.tuerme)'),
  ('tuerme_kurz=weg and kurz_weg(w, self.r.tuerme)', 'tuerme_kurz=weg'),
+ # 1.x 1.79.6 (B-265): Steuermodus während der Ladung nicht lesbar
+ ('unklar = w.zustand(r.modus) == LADEN and w.zustand(r.steuermodus) in ("unavailable", "unknown")', 'unklar = False'),
+ ('unklar = w.zustand(r.modus) == LADEN and w.zustand(r.steuermodus) in ("unavailable", "unknown")', 'unklar = w.zustand(r.steuermodus) in ("unavailable", "unknown")'),
+ ('unklar = w.zustand(r.modus) == LADEN and w.zustand(r.steuermodus) in ("unavailable", "unknown")', 'unklar = w.zustand(r.modus) == LADEN and w.zustand(r.steuermodus) == "unavailable"'),
+ ('unklar = w.zustand(r.modus) == LADEN and w.zustand(r.steuermodus) in ("unavailable", "unknown")', 'unklar = w.zustand(r.modus) == LADEN'),
+ ('a.id in ("einstellung", "start") and not nur_zurueck:', 'a.id in ("einstellung", "start"):'),
+ ('if stufe != BEOBACHTEN or a.entity_id != self.r.steuermodus', 'if a.entity_id != self.r.steuermodus'),
+ ('if stufe != BEOBACHTEN or a.entity_id != self.r.steuermodus or', 'if stufe != BEOBACHTEN or'),
+ ('a.alt not in (None, "unavailable", "unknown")', 'a.alt not in (None, "unavailable")'),
+ ('or a.alt not in (None, "unavailable", "unknown"):', 'or False:'),
+ ('(s - a.alt_seit).total_seconds() > 10)', '(s - a.alt_seit).total_seconds() >= 10)'),
+ ('(s - a.alt_seit).total_seconds() > 10)', '(s - a.alt_seit).total_seconds() > 11)'),
+ ('            yield Warte(lambda: ist_zahl(w.zustand(r.netz_leistung)), 60)\n', ''),
+ ('yield Warte(lambda: ist_zahl(w.zustand(r.netz_leistung)), 60)', 'yield Warte(lambda: ist_zahl(w.zustand(r.netz_leistung)), 15)'),
 ]
 
 # Ohne Netzladung endet der Lauf, bevor die Stufe gebraucht wird

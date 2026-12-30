@@ -33,7 +33,7 @@ class Lauscher(T.Treiber):
 
     def __init__(self, hass, verbund, wirksam="beobachten", alte=("automation.alte",)):
         super().__init__(hass, types.SimpleNamespace(options={}, runtime_data=None), verbund)
-        self.kern, self.beobachtet, self.gesehen, self.neu = object(), {MODUS}, [], 0
+        self.kern, self.beobachtet, self.gesehen, self.neu, self.seit = object(), {MODUS}, [], 0, []
         self.wirksam, self._alte = lambda: wirksam, list(alte)
 
     def alte(self):
@@ -41,6 +41,7 @@ class Lauscher(T.Treiber):
 
     def verarbeiten(self, eid, alt, neu, name, user_id, eltern, nur_attribute):
         self.gesehen.append((alt, neu, nur_attribute))
+        self.seit.append(self.alt_seit)
 
     def neu_pruefen(self):
         self.neu += 1
@@ -65,6 +66,32 @@ class Meldungen(unittest.TestCase):
         """Der neue Zustand steht da; gibt das Ereignis dazu zurück (noch nicht zugestellt)."""
         alt, self.st[MODUS] = self.st[MODUS], stand(wert, **attrs)
         return types.SimpleNamespace(data={"entity_id": MODUS, "old_state": alt, "new_state": self.st[MODUS]})
+
+    def test_seit_wann_der_alte_zustand_galt(self):
+        """``alt_seit`` ist ``from_state.last_changed`` (1.x B-265: daran erkennt das sanfte Netzladen, dass nur der Wechselrichter
+        zurückkommt). Sieht ein Treiber noch den gedachten Stand, zählt der seit dem Schreiben."""
+        vor5 = JETZT - timedelta(minutes=5)
+        self.st[MODUS].last_changed = vor5
+        self.b.welt.zustand(MODUS)
+        self.v._zustand(self.stellen("Laden"))  # noqa: SLF001
+        self.assertEqual((self.b.seit, self.a.seit), ([vor5], [vor5]))
+        self.v.schatten_zustand(self.b, MODUS, "Entladen")  # gedacht um 12:00, nur der beobachtende sieht es
+        self.assertEqual((self.b.gesehen[-1], self.b.seit[1:], self.a.seit[1:]), (("Laden", "Entladen", False), [JETZT], []))
+        self.uhr = JETZT + timedelta(minutes=30)
+        e = self.stellen("unavailable")
+        e.data["old_state"].last_changed = vor5
+        self.v._zustand(e)  # noqa: SLF001
+        self.assertEqual((self.b.gesehen[-1][0], self.b.seit[-1]), ("Entladen", JETZT))
+        self.assertEqual((self.a.gesehen[-1][0], self.a.seit[-1]), ("Laden", vor5))
+
+    def test_neue_entitaet_hat_kein_seit(self):
+        e = self.stellen("Laden")
+        e.data["old_state"] = None
+        self.st.pop(MODUS)
+        self.b.gesehen.clear(), self.b.seit.clear()
+        with mock.patch.object(self.v, "sichtbar", lambda *_: None):
+            self.v._zustand(e)  # noqa: SLF001
+        self.assertEqual((self.b.gesehen[-1][0], self.b.seit), (None, [None]))
 
     def test_ereignis_noch_unterwegs(self):
         e = self.stellen("Laden", x=1)

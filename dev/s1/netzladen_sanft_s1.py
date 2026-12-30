@@ -489,6 +489,54 @@ def szenarien():  # noqa: C901
     for nr, de, en in (("69", "Aus", "Off"), ("70", "Nur beobachten", "Observe"), ("71", "unavailable", "unavailable")):
         add(f"{nr} Aktiv → {de} während der Ladung: englisch “{en}”", 4, c_stufe(de, en),
             ereignisse=[(20, ZMAX, "3.400", None), (120, STUFE, de, U)])
+
+    # ---- 1.x 1.79.6 (B-265): Steuermodus während der Ladung kurz nicht lesbar – das ist nicht ihr Ende ----
+    EIN, SACKT = (20, ZMAX, "3.400", None), (60, ZMAX, "3.390", None)  # die Zelle sackt: Eine vergessene Stufe käme nicht wieder
+
+    def weg(s, wie="unavailable"):
+        return [(s, STM, wie, FR), (s, NETZ, wie, FR)]
+
+    def da(s, w="1200.0"):
+        return [(s, NETZ, w, FR), (s, STM, CFG, FR)]
+
+    def c72(soll, s_=1, zeilen=None):
+        def c(s):
+            m = merker(s)
+            return (netz(s) == soll and (m["s"] if isinstance(m, dict) else 0) == s_ and (zeilen is None or len(logs(s)) == zeilen)), \
+                f"Netz {netz(s)}, Merker {m}, Logbuch {logs(s)}"
+        return c
+    for nr, wie in (("72", "unavailable"), ("72b", "unknown")):
+        add(f"{nr} Steuermodus 1 min „{wie}“: die Stufe bleibt gemerkt", 11, c72([1200.0], zeilen=1), ereignisse=[EIN, SACKT, *weg(120, wie), *da(180)])
+        add(f"{nr}x … danach „Aus“: Leistung kommt zurück", 11, c72([1200.0, 2000.0], 0), ereignisse=[EIN, SACKT, *weg(120, wie), *da(180), (400, STUFE, "Aus", U)])
+    add("72c … danach „Nur beobachten“: Leistung kommt zurück", 11, c72([1200.0, 2000.0]),
+        ereignisse=[EIN, SACKT, *weg(120), *da(180), (400, STUFE, "Nur beobachten", U)])
+    add("72d … über zwei Takte weg, danach „Aus“", 21, c72([1200.0, 2000.0], 0), ereignisse=[EIN, SACKT, *weg(120), *da(840), (1000, STUFE, "Aus", U)])
+    for nr, ziel, s_ in (("73", "Aus", 0), ("74", "Nur beobachten", 1)):
+        add(f"{nr} „{ziel}“, während der Steuermodus fehlt: kommt zurück, sobald er da ist", 6, c72([1200.0, 2000.0], s_),
+            ereignisse=[EIN, SACKT, *weg(120), (150, STUFE, ziel, U), *da(180)])
+        add(f"{nr}b … die Leistung kommt erst 20 s nach dem Steuermodus", 6, c72([1200.0, 2000.0], s_),
+            ereignisse=[EIN, SACKT, *weg(120), (150, STUFE, ziel, U), (180, STM, CFG, FR), (200, NETZ, "1200.0", FR)])
+        add(f"{nr}c … oder gar nicht: nach einer Minute ohne zu schreiben", 6, c72([1200.0], s_),
+            ereignisse=[EIN, SACKT, *weg(120), (150, STUFE, ziel, U), (180, STM, CFG, FR)])
+    add("74d „Nur beobachten“ genau 10 s nach dem Ausfall: gilt noch als Neustart, nichts", 6, c72([1200.0]),
+        ereignisse=[EIN, SACKT, *weg(120), (130, STUFE, "Nur beobachten", U), *da(180)])
+    add("74e … 11 s danach: kommt zurück", 6, c72([1200.0, 2000.0]),
+        ereignisse=[EIN, SACKT, *weg(120), (131, STUFE, "Nur beobachten", U), *da(180)])
+    add("75 Ladung endet im Ausfall: Merker leer, nächste Ladung ohne Stufe", 11, c72([1200.0], 0),
+        ereignisse=[EIN, SACKT, *weg(120), (150, MODUS, "Automatik", U), (400, MODUS, LADEN, U)])
+    add("76 Steuermodus geht auf „auto“: Merker leer wie bisher", 6, c72([1200.0], 0), ereignisse=[EIN, SACKT, (120, STM, "auto", FR)])
+    add("77 Nur beobachten, von Hand 1200 W, Ausfall: schreibt nichts", 11, c72([], zeilen=1), stufe="Nur beobachten",
+        ereignisse=[EIN, SACKT, (90, NETZ, "1200.0", U), *weg(120), *da(180)])
+    add("77b … nach dem Merker von vorher, der Steuermodus war „unknown“", 6, c72([], zeilen=0), stufe="Nur beobachten", merker=mk(1, 1200), netz=1200,
+        zelle="3.390", ereignisse=[(1, STM, "unknown", FR), (60, STM, CFG, FR)])
+    add("77d … Home Assistant startet neu, der Wechselrichter kommt eine Minute später: schreibt nichts", 6, c72([], zeilen=0), stufe="Nur beobachten",
+        merker=mk(1, 1200), netz=1200, zelle="3.390", ereignisse=[(100, STM, "unavailable", FR), (180, STM, CFG, FR)], ha_aus=[[110, 120]])
+    add("77e … dieselbe Stufe „Aus“: kommt zurück", 6, c72([2000.0], 0), stufe="Aus", merker=mk(1, 1200), netz=1200, zelle="3.390",
+        ereignisse=[(100, STM, "unavailable", FR), (180, STM, CFG, FR)], ha_aus=[[110, 120]])
+    add("77f Stufe war 5 s nicht verfügbar und kommt als „Nur beobachten“ wieder: Das ist eine Umstellung", 4, c72([2000.0]), stufe="unavailable",
+        merker=mk(1, 1200), netz=1200, zelle="3.390", ereignisse=[(5, STUFE, "Nur beobachten", None)])
+    add("77c … Steuermodus wechselt von „auto“: jemand hat umgestellt", 6, c72([2000.0]), stufe="Nur beobachten", merker=mk(1, 1200), netz=1200,
+        zelle="3.390", ereignisse=[(1, STM, "unavailable", FR), (2, STM, "auto", FR), (10, MERKER, mk(1, 1200), None), (12, STM, CFG, FR)])
     return R
 
 

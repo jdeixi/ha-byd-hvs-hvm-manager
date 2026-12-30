@@ -128,6 +128,11 @@ def dienste(s, a=None):
     return [(x[2], x[4]) for x in s.spur if x[1] == "dienst" and (x[2] != B.SICHERN if a is None else x[2] == a)]
 
 
+def sichert_monate(s):
+    """So oft hat sich der Helfer der Monatsspitzen geändert (1.x B-265: danach wird einmal gesichert)"""
+    return len({(x[0], x[4]["value"]) for x in s.spur if x[1] == "dienst" and x[2] == "input_text.set_value" and x[3] == MONATE})
+
+
 def nl_werte(s):
     return [d["value"] for _, d in dienste(s, "number.set_value")]
 
@@ -299,7 +304,7 @@ def szenarien():  # noqa: C901, PLR0915
         d = [(x[0], x[2], x[4].get("value")) for x in s.spur if x[1] == "dienst"]
         i = next(j for j, x in enumerate(d) if x[1] == "number.set_value")
         return (d[i - 1][1] == B.SICHERN and d[i - 2][1] == "input_text.set_value" and json.loads(d[i - 2][2])["g"] == d[i][2]
-                and len([x for x in d if x[1] == B.SICHERN]) == 1), f"{d[:i + 3]}"
+                and len([x for x in d if x[1] == B.SICHERN]) == 1 + sichert_monate(s)), f"{d[:i + 3]}"
     add("62 Beginn: erst merken, dann sichern, dann schreiben – und nur beim Beginn sichern", 12, c62, stufe="Aktiv", werte=js(l=2000), **L)
     add("64 Beginn: der Zählerstand im Merker mit einer Nachkommastelle", 2, lambda s: (
         bool(nl_werte(s)) and all(len(d["value"].split('"e":')[1].split(",")[0].split(".")[-1]) == 1 for _, d in dienste(s, "input_text.set_value")
@@ -308,6 +313,28 @@ def szenarien():  # noqa: C901, PLR0915
     add("63 Beginn, Merker nicht verfügbar: schreibt trotzdem, ohne zu sichern", 4, lambda s: (
         bool(nl_werte(s)) and not dienste(s, B.SICHERN) and not dienste(s, "input_text.set_value"), f"{s.spur[:4]}"), stufe="Aktiv", werte=js(l=2000),
         merker="unavailable", **L)
+
+    # ---- 1.x 1.79.6 (B-265): Eine neue Monatsspitze gleich sichern, am Ende des Laufs ----
+    Q0 = int(B.T0.timestamp()) // 900 * 900
+
+    def c65(mal):
+        def c(s):
+            d = [(x[0], x[2], x[3]) for x in s.spur if x[1] == "dienst"]
+            sich = [i for i, x in enumerate(d) if x[1] == B.SICHERN]
+            return (len(sich) == mal and all(d[i - 1][1:] == ("input_text.set_value", MERKER) and d[i - 2][1:] == ("input_text.set_value", MONATE)
+                                             and d[i - 2][0] == d[i][0] for i in sich)), f"{d}"
+        return c
+    M = dict(merker=js(t=Q0, e=Z0 * 1000 - 100, g=0))
+    add("65 Neue Monatsspitze: erst Monate, dann Merker, dann sichern", 17, c65(1), **M)
+    add("65b … kleiner als die bisherige: nichts zu sichern", 17, lambda s: (not dienste(s, B.SICHERN) and s.st[MONATE] == "2612:9.0:011200", s.st[MONATE]),
+        monate="2612:9.0:011200", **M)
+    add("65c … jede größere wieder", 47, lambda s: (len(dienste(s, B.SICHERN)) == sichert_monate(s) == 2, f"{s.spur}"), haus=[(900, 1500), (1800, 300)], **M)
+    add("65d … Helfer nicht verfügbar: nichts", 17, lambda s: (not dienste(s, B.SICHERN), f"{s.spur}"), monate="unavailable", **M)
+    add("65e … fällt mit dem Beginn der Begrenzung zusammen: nur einmal gesichert", 17, lambda s: (
+        any(len([x for x in s.spur if x[0] == z and x[1] == "dienst" and x[2] == B.SICHERN]) == 1 and
+            any(x[0] == z and x[2] == "input_text.set_value" and x[3] == MONATE for x in s.spur if x[1] == "dienst")
+            for z in {x[0] for x in s.spur}), f"{[x for x in s.spur if x[1] == 'dienst'][:8]}"), stufe="Aktiv", werte=js(l=3000), haus0=200,
+        haus=[(880, 1500)], **M, **L)
     return R
 
 

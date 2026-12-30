@@ -112,6 +112,7 @@ class Welt:
             self.attrs[e] = dict(attrs)
         self.reported[e] = self.now
         if init or old != str(v):
+            self.davor = self.changed.get(e)  # from_state.last_changed für die Auslöser
             self.changed[e] = self.now
             self.ctx[e] = (user, parent)
         if not init and old != str(v) and self.aus is not None:
@@ -325,9 +326,9 @@ class KernAusfuehrer:
         for i, t in enumerate(self.specs):
             if isinstance(t, A.AufZustand) and e in t.entitaeten and getattr(t, "dauer", 0):
                 self.wartend.aenderung(i, e, new, A.passt_zustand(t, old, new, False), t.dauer, self.welt.now,
-                                       A.Ausloeser(t.id, e, old, new, e, user, parent))
+                                       A.Ausloeser(t.id, e, old, new, e, user, parent, alt_seit=self.welt.davor))
             elif isinstance(t, A.AufZustand) and e in t.entitaeten and A.passt_zustand(t, old, new, False):
-                out += self._fire(A.Ausloeser(t.id, e, old, new, e, user, parent))
+                out += self._fire(A.Ausloeser(t.id, e, old, new, e, user, parent, alt_seit=self.welt.davor))
         return out
 
     def ha_aus(self):
@@ -674,7 +675,7 @@ class BlueprintAusfuehrer:
             # ``to: ~``/``from: ~`` = jede Änderung (hier ändert sich der Zustand immer; nur Attribute kommen nicht vor)
             passt = not ((t.get("from") is not None and old != t["from"]) or (t.get("to") is not None and new != t["to"])
                          or new in (t.get("not_to") or []) or old in (t.get("not_from") or []))
-            trig = {"id": t["id"], "entity_id": e, "from_state": St(state=old), "to_state": to}
+            trig = {"id": t["id"], "entity_id": e, "from_state": St(state=old, last_changed=self.welt.davor) if old is not None else None, "to_state": to}
             if t.get("for"):
                 self.wartend.aenderung(i, e, new, passt, self._sekunden(t["for"], {}), self.welt.now, trig)
             elif passt:

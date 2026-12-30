@@ -34,6 +34,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -79,6 +86,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -210,6 +224,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -255,6 +276,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -307,6 +335,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -352,6 +387,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -483,6 +525,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -528,6 +577,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -580,6 +636,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -625,6 +688,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -770,6 +840,13 @@
       {
        "value": "{\"t\":1796830260,\"e\":12345691.0,\"g\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -806,6 +883,13 @@
       {
        "value": "{\"t\":1796830260,\"e\":12345691.0,\"g\":0}"
       }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -1041,6 +1125,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -1086,6 +1177,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -3689,6 +3787,13 @@
       }
      ],
      [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
       1800,
       "dienst",
       "input_text.set_value",
@@ -3764,6 +3869,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12346168.0,\"g\":1100}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ],
      [
       1800,
@@ -4755,6 +4867,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345678.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -4800,6 +4919,13 @@
       {
        "value": "{\"t\":1796831100,\"e\":12345678.0,\"g\":0}"
       }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6148,6 +6274,13 @@
       {
        "value": "{\"t\":1798761600,\"e\":12345811.0,\"g\":0}"
       }
+     ],
+     [
+      1931400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -6184,6 +6317,13 @@
       {
        "value": "{\"t\":1798761600,\"e\":12345811.0,\"g\":0}"
       }
+     ],
+     [
+      1931400,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
      ]
     ],
     "zustaende": {
@@ -7282,6 +7422,529 @@
      "select.steuermodus": "charge_from_grid",
      "sensor.netz_bezug": "12345.82",
      "sensor.netzleistung": "1900.0"
+    }
+   }
+  },
+  {
+   "name": "65 Neue Monatsspitze: erst Monate, dann Merker, dann sichern",
+   "minuten": 17,
+   "welt": {
+    "merker": "{\"t\":1796830200,\"e\":12345578.0,\"g\":0}"
+   },
+   "de": {
+    "spur": [
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_monate",
+      {
+       "value": "2612:1.2:091530"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "2612:1.2:091530",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2000.0",
+     "select.steuermodus": "auto",
+     "sensor.netz_bezug": "12345.905",
+     "sensor.netzleistung": "800.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_monate",
+      {
+       "value": "2612:1.2:091530"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "2612:1.2:091530",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2000.0",
+     "select.steuermodus": "auto",
+     "sensor.netz_bezug": "12345.905",
+     "sensor.netzleistung": "800.0"
+    }
+   }
+  },
+  {
+   "name": "65b … kleiner als die bisherige: nichts zu sichern",
+   "minuten": 17,
+   "welt": {
+    "monate": "2612:9.0:011200",
+    "merker": "{\"t\":1796830200,\"e\":12345578.0,\"g\":0}"
+   },
+   "de": {
+    "spur": [
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "2612:9.0:011200",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2000.0",
+     "select.steuermodus": "auto",
+     "sensor.netz_bezug": "12345.905",
+     "sensor.netzleistung": "800.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "2612:9.0:011200",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2000.0",
+     "select.steuermodus": "auto",
+     "sensor.netz_bezug": "12345.905",
+     "sensor.netzleistung": "800.0"
+    }
+   }
+  },
+  {
+   "name": "65c … jede größere wieder",
+   "minuten": 47,
+   "welt": {
+    "haus": [
+     [
+      900,
+      1500
+     ],
+     [
+      1800,
+      300
+     ]
+    ],
+    "merker": "{\"t\":1796830200,\"e\":12345578.0,\"g\":0}"
+   },
+   "de": {
+    "spur": [
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_monate",
+      {
+       "value": "2612:1.2:091530"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1800,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_monate",
+      {
+       "value": "2612:1.5:091545"
+      }
+     ],
+     [
+      1800,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796832000,\"e\":12346253.0,\"g\":0}"
+      }
+     ],
+     [
+      1800,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2700,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796832900,\"e\":12346328.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796832900,\"e\":12346328.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "2612:1.5:091545",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2000.0",
+     "select.steuermodus": "auto",
+     "sensor.netz_bezug": "12346.338",
+     "sensor.netzleistung": "300.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_monate",
+      {
+       "value": "2612:1.2:091530"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1800,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_monate",
+      {
+       "value": "2612:1.5:091545"
+      }
+     ],
+     [
+      1800,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796832000,\"e\":12346253.0,\"g\":0}"
+      }
+     ],
+     [
+      1800,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      2700,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796832900,\"e\":12346328.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796832900,\"e\":12346328.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "2612:1.5:091545",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2000.0",
+     "select.steuermodus": "auto",
+     "sensor.netz_bezug": "12346.338",
+     "sensor.netzleistung": "300.0"
+    }
+   }
+  },
+  {
+   "name": "65d … Helfer nicht verfügbar: nichts",
+   "minuten": 17,
+   "welt": {
+    "monate": "unavailable",
+    "merker": "{\"t\":1796830200,\"e\":12345578.0,\"g\":0}"
+   },
+   "de": {
+    "spur": [
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "unavailable",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2000.0",
+     "select.steuermodus": "auto",
+     "sensor.netz_bezug": "12345.905",
+     "sensor.netzleistung": "800.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}"
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aus",
+     "input_select.akku_modus": "Automatik",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796831100,\"e\":12345878.0,\"g\":0}",
+     "input_text.akku_lastspitzen_monate": "unavailable",
+     "input_text.akku_lastspitzen_werte": "",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "2000.0",
+     "select.steuermodus": "auto",
+     "sensor.netz_bezug": "12345.905",
+     "sensor.netzleistung": "800.0"
+    }
+   }
+  },
+  {
+   "name": "65e … fällt mit dem Beginn der Begrenzung zusammen: nur einmal gesichert",
+   "minuten": 17,
+   "welt": {
+    "stufe": "Aktiv",
+    "werte": "{\"l\":3000}",
+    "haus0": 200,
+    "haus": [
+     [
+      880,
+      1500
+     ]
+    ],
+    "merker": "{\"t\":1796830200,\"e\":12345578.0,\"g\":0}",
+    "laden": true
+   },
+   "de": {
+    "spur": [
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_monate",
+      {
+       "value": "2612:2.63:091530"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796831100,\"e\":12346236.0,\"g\":1350}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      900,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1350
+      }
+     ],
+     [
+      900,
+      "logbuch",
+      "Akku Lastspitzen",
+      "begrenzt das Laden aus dem Netz: 2000 → 1350 W · Netzbezug 3500 W, Obergrenze 3000 W",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796831100,\"e\":12346236.0,\"g\":1350}",
+     "input_text.akku_lastspitzen_monate": "2612:2.63:091530",
+     "input_text.akku_lastspitzen_werte": "{\"l\":3000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "1350.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12346.331",
+     "sensor.netzleistung": "2850.0"
+    }
+   },
+   "en": {
+    "spur": [
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_monate",
+      {
+       "value": "2612:2.63:091530"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "input_text.set_value",
+      "input_text.akku_lastspitzen_merker",
+      {
+       "value": "{\"t\":1796831100,\"e\":12346236.0,\"g\":1350}"
+      }
+     ],
+     [
+      900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      900,
+      "dienst",
+      "number.set_value",
+      "number.netz_ladeleistung",
+      {
+       "value": 1350
+      }
+     ],
+     [
+      900,
+      "logbuch",
+      "Battery peak loads",
+      "limits charging from the grid: 2000 → 1350 W · grid import 3500 W, limit 3000 W",
+      "input_select.akku_lastspitzen"
+     ]
+    ],
+    "zustaende": {
+     "input_number.akku_ladeleistung": "2000.0",
+     "input_select.akku_lastspitzen": "Aktiv",
+     "input_select.akku_modus": "Laden aus Netz",
+     "input_select.akku_netzladen_sanft": "Aus",
+     "input_text.akku_lastspitzen_merker": "{\"t\":1796831100,\"e\":12346236.0,\"g\":1350}",
+     "input_text.akku_lastspitzen_monate": "2612:2.63:091530",
+     "input_text.akku_lastspitzen_werte": "{\"l\":3000}",
+     "input_text.akku_netzladen_sanft_merker": "",
+     "number.netz_ladeleistung": "1350.0",
+     "select.steuermodus": "charge_from_grid",
+     "sensor.netz_bezug": "12346.331",
+     "sensor.netzleistung": "2850.0"
     }
    }
   }

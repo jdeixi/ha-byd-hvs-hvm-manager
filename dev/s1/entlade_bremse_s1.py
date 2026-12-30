@@ -376,8 +376,8 @@ def szenarien():
     add("49 Zelle tief, Stufe Aus: nichts", 12, nichts, stufe="Aus", ereignisse=TIEF)
 
     def c50(s):
-        return reserven(s) == [12] and s.st[RES] == "5.0" and s.st[EINGRIFF] == "on", f"Reserven {reserven(s)}, Logbuch {s.logbuch}"
-    add("50 jemand senkt die Reserve während des Eingriffs: die Bremse hebt sie nicht noch einmal an", 12, c50,
+        return reserven(s) == [12, 12] and s.st[RES] == "12.0" and s.st[EINGRIFF] == "on", f"Reserven {reserven(s)}, Logbuch {s.logbuch}"
+    add("50 jemand senkt die Reserve während des Eingriffs: Der Takt hebt sie neu an (seit 1.x 1.79.6, B-263)", 12, c50,
         ereignisse=TIEF + [(200, RES, "5.0", U)])
 
     def c51(s):
@@ -557,8 +557,47 @@ def szenarien():
     add("64 Merker mit Abständen und Zahl als Text: lesbar", 11, lambda s: (reserven(s) == [5] and bool(logs(s, "aufgeräumt", "cleaned up")), f"{s.spur}"),
         merker='  { "v" : 5 , "g" : 12, "t" : "%d" } ' % (int(B.T0.timestamp()) - 3600), reserve="12.0", soc=40)
 
+    # ---- 1.x 1.79.6 (B-263): Reserve im Eingriff umgestellt – die Bremse darf neu eingreifen, der neue Wert gilt als „vorher“ ----
+    ANDERS = ("die Reserve wurde im Eingriff umgestellt", "the reserve was changed while the brake was holding")
+
+    def c65(soll, zeilen=1, vor=None):
+        def c(s):
+            return (reserven(s) == soll and len(logs(s, *ANDERS)) == zeilen and (vor is None or f'"v": {vor},' in merker(s))), \
+                f"Reserven {reserven(s)}, Merker {merker(s)!r}, Logbuch {s.logbuch}"
+        return c
+    AUF8, HELL = (300, RES, "8.0", U), [(700, SOC, "15", None), (700, ZMIN, "3.10", None)]
+    add("65 Reserve im Eingriff auf 8 gestellt: bremst wieder, löst auf 8", 17, c65([12, 12, 8]), ereignisse=TIEF + [AUF8] + HELL, last_ab=[(700, -500)])
+    add("65b … der Merker nennt 8 als Reserve von vorher", 11, c65([12, 12], vor=8), ereignisse=TIEF + [AUF8])
+    add("65c … zweimal umgestellt: jedes Mal", 22, c65([12, 12, 12], 2, vor=6), ereignisse=TIEF + [AUF8, (800, RES, "6.0", U)])
+    add("65d … 59 s vor dem Takt: noch nicht", 11, c65([12], 0, vor=5), ereignisse=TIEF + [(541, RES, "8.0", U)])
+    add("65e … 60 s vor dem Takt: schon", 11, c65([12, 12], vor=8), ereignisse=TIEF + [(540, RES, "8.0", U)])
+    add("65f … Zelle nicht mehr tief: bleibt so", 21, c65([12], 0), ereignisse=TIEF + [(290, ZMIN, "3.10", None), AUF8])
+    add("65g … auf 20 gestellt: nichts zu tun, bleibt 20", 21, c65([12], 0), ereignisse=TIEF + [(300, RES, "20.0", U)], leckt=True)
+    add("65h … gleich danach Stufe „Aus“: bleibt 8", 21, c65([12], 0), ereignisse=TIEF + [AUF8, (330, STUFE, "Aus", U)])
+    add("65i Reserve nicht lesbar und wieder da: kein zweites Mal", 21, c65([12], 0, vor=5),
+        ereignisse=TIEF + [(300, RES, "unavailable", None), (700, RES, "12.0", None)])
+    add("65j … beim Takt noch nicht lesbar: kein zweites Mal", 11, c65([12], 0, vor=5), ereignisse=TIEF + [(300, RES, "unavailable", None)])
+    add("65k Zwei Läufe hintereinander, der zweite wartet: bremst nur einmal neu", 11, c65([12, 12], vor=8), traege=10,
+        ereignisse=TIEF + [AUF8, (400, ZMIN, "3.10", None), (535, ZMIN, "2.98", None)])
+    add("65r … andersherum, erst der Takt, dann die Zelle: keine Zeile „nichts zu tun“", 11, lambda s: (
+        reserven(s) == [12, 12] and not logs(s, "nichts zu tun", "nothing to do"), f"{s.logbuch}"), traege=10,
+        ereignisse=TIEF + [AUF8, (400, ZMIN, "3.10", None), (545, ZMIN, "2.98", None)])
+    add("65l Der erste Lauf löst, der zweite hat gewartet: bremst nicht noch einmal", 11, c65([12], 0),
+        ereignisse=TIEF + [AUF8, (480, SOC, "15", None)])
+    add("65m Neustart nach dem Umstellen: erst der nächste Takt nach einer Minute", 21, c65([12, 12], vor=8), ereignisse=TIEF + [AUF8], ha_aus=[[580, 590]])
+    add("65n Neu bremsen misslingt: Zeile nennt beides, der Takt holt nach", 22, lambda s: (
+        len(logs(s, *ANDERS)) == 2 and bool(logs(s, "ließ sich nicht auf 12 % setzen (steht auf 8.0) · die Reserve", "could not be set to 12 % (it is 8.0) · the reserve"))
+        and s.st[RES] == "12.0" and s.st[EINGRIFF] == "on", f"{s.logbuch}"), ereignisse=TIEF + [AUF8], modbus_verloren=[(590, 700)])
+    add("65o Merker nennt die Reserve als Text: gilt nicht als umgestellt oder wie im Blueprint", 11, lambda s: (True, f"{reserven(s)} {merker(s)}"),
+        merker='{"v": 5, "g": "12", "t": 1}', reserve="8.0", eingriff="on", zelle=2.95, seit={RES: 600})
+    add("65p Merker ohne g: nicht umgestellt", 11, lambda s: (not logs(s, *ANDERS), f"{reserven(s)} {merker(s)}"),
+        merker='{"v": 5, "t": 1}', reserve="8.0", eingriff="on", zelle=2.95, seit={RES: 600})
+    add("65q schon beim Beginn umgestellt, Stufe wechselt: bremst sofort", 9, c65([12], vor=8), merker=mk(vor=600), reserve="8.0", eingriff="on",
+        zelle=2.95, seit={RES: 600}, stufe="Aus", ereignisse=[(30, STUFE, "Aktiv", U)])
+
     # ---- Zufallsfolgen (fest vorgegeben): Zelle, Ladestand, Laden & Halten, Umstellungen und träge Schreibwege durcheinander ----
-    for i in range(70):
+    # ab 70: im Eingriff stellt öfter jemand die Reserve um (B-263)
+    for i in range(110):
         z = random.Random(500 + i)
         ereig, zeit_, halten = [], 0, False
         while zeit_ < 95 * 60:
@@ -586,6 +625,8 @@ def szenarien():
                 ereig.append([zeit_, BACKUP, z.choice(["on", "off"]), None])
             else:
                 ereig.append([zeit_, KALIB, z.choice(["on", "off"]), None])
+        if i >= 70:
+            ereig += [[60 * z.randint(3, 90) + z.randint(0, 59), RES, z.choice(["5.0", "6.0", "8.0", "10.0", "20.0"]), U] for _ in range(5)]
         kw = dict(zelle=z.choice([2.95, 3.05]), soc=z.choice([11.4, 12, 15]), last=z.choice([300, 800, 2500]), traege=z.choice([1, 1, 20, 90, 130]),
                   ereignisse=sorted(ereig, key=lambda x: x[0]), leckt=z.random() < 0.2)
         if z.random() < 0.3:

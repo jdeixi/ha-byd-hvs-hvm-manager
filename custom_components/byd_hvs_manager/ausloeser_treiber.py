@@ -141,13 +141,14 @@ class AusloeserTreiber(Treiber):
     def _ausloeser(self, eid: str, alt: str | None, neu: str | None, name: str | None, user_id: str | None,
                    eltern: str | None, nur_attribute: bool) -> None:
         """In der Reihenfolge des Blueprints (so hängt HA die Zuhörer an)."""
+        seit = self.alt_seit  # gleich merken: Was ein Lauf im Probelauf schreibt, meldet sich noch in der Schleife als neue Änderung
         for i, t in enumerate(self.specs):
             if isinstance(t, AufZustand) and t.dauer:
                 if eid in t.entitaeten:
-                    self._zustand_dauer(i, t, Ausloeser(t.id, eid, alt, neu, name, user_id, eltern), nur_attribute)
+                    self._zustand_dauer(i, t, Ausloeser(t.id, eid, alt, neu, name, user_id, eltern, alt_seit=seit), nur_attribute)
             elif isinstance(t, AufZustand):
                 if eid in t.entitaeten and passt_zustand(t, alt, neu, nur_attribute):
-                    self.feuern(Ausloeser(t.id, eid, alt, neu, name, user_id, eltern))
+                    self.feuern(Ausloeser(t.id, eid, alt, neu, name, user_id, eltern, alt_seit=seit))
             elif isinstance(t, AufVorlage):
                 self._vorlage(i, t)
             elif isinstance(t, AufUhrzeit) and eid == t.entity_id:

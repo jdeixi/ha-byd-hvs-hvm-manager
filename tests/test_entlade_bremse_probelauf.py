@@ -50,6 +50,17 @@ class Probelauf(unittest.TestCase):
                 b, _, _ = lauf(False, sprache, "1 ")
                 self.assertEqual(a.logbuch, b.logbuch)
 
+    def test_umgestellte_reserve(self):
+        # 1.x B-263: „Aktiv“ bremst neu. Im Probelauf fällt die nur gedachte Reserve bei jedem Aussetzer auf die echte zurück:
+        # Das ist keine Umstellung, sonst stünde nach jedem Aussetzer wieder „würde bremsen“ da
+        for sprache in ("de", "en"):
+            with self.subTest(sprache=sprache):
+                _, _, res = lauf(True, sprache, "50 ")
+                self.assertEqual(res, [12, 12])
+                s, _, res = lauf(False, sprache, "50 ")
+                self.assertEqual(res, [12])
+                self.assertEqual(S.logs(s, "im Eingriff umgestellt", "was changed while"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

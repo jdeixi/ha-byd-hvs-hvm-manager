@@ -162,6 +162,10 @@ M = [
  ('                yield SICHERN\n', ''),
  ('"e": round(float(neu_e), 1), "g": soll})})', '"e": round(float(neu_e), 1), "g": m_g})})'),
  ('"e": round(float(neu_e), 1), "g": soll})})', '"e": round(float(neu_e), 2), "g": soll})})'),
+ # 1.x 1.79.6 (B-265): neue Monatsspitze gleich sichern
+ ('if w.zustand(r.monate) != monate_vor and tat != "los":', 'if False:'),
+ ('if w.zustand(r.monate) != monate_vor and tat != "los":', 'if tat != "los":'),
+ ('if w.zustand(r.monate) != monate_vor and tat != "los":', 'if w.zustand(r.monate) != monate_vor:'),
 ]
 
 # Änderungen ohne sichtbaren Unterschied (Begründung je Zeile)

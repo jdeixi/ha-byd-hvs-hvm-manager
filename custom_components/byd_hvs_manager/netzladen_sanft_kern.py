@@ -1,7 +1,7 @@
 """Sanftes Netzladen ohne Home Assistant – Baustein 3 (Z-034 im Backlog 2.0).
 
 Übertragen aus dem Blueprint ``fronius_akku_netzladen_sanft(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand
-``0633b8d`` (Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
+``3975c9e`` (Paket 1.79.6). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint
 und Ablauf durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Senkt beim Laden aus dem Netz (Akku-Modus „Laden aus Netz“, Steuermodus ``charge_from_grid``) die Netz-Ladeleistung
@@ -218,6 +218,14 @@ class NetzladenSanft:
 
     # ---- Ablauf -------------------------------------------------------------------------------------------------------
 
+    def _nur_zurueck(self, w: Welt, a: Ausloeser, stufe: str) -> bool:
+        """In „Nur beobachten“ bleibt der Merker stehen. Kommt nur der Steuermodus zurück, hat niemand die Stufe umgestellt: nichts
+        schreiben. Umgestellt heißt: mindestens 10 s nach dem Ausfall (nach einem Neustart beginnen beide Zeiten fast gleichzeitig)."""
+        if stufe != BEOBACHTEN or a.entity_id != self.r.steuermodus or a.alt not in (None, "unavailable", "unknown"):
+            return False
+        s = w.geaendert(self.r.stufe)
+        return not (a.alt_seit is not None and s is not None and (s - a.alt_seit).total_seconds() > 10)
+
     def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint
         r, t = self.r, self.tl
         s = a.daten if isinstance(a.daten, Schnappschuss) else self.schnappschuss(w, a).daten
@@ -225,6 +233,10 @@ class NetzladenSanft:
         umax = _f(w.zustand(r.zelle_max))
         umax_ok = umax is not None and 2.5 < umax < 4.0
         netz = w.zustand(r.modus) == LADEN and w.zustand(r.steuermodus) == self.e.opt_laden
+        # Steuermodus während der Ladung nicht lesbar (Home Assistant startet gerade, Wechselrichter kurz weg): Das ist nicht ihr Ende.
+        # Ginge der Merker jetzt verloren, bliebe die Leistung gesenkt, und „Aus“ gäbe sie nicht mehr zurück (1.x B-265)
+        unklar = w.zustand(r.modus) == LADEN and w.zustand(r.steuermodus) in ("unavailable", "unknown")
+        nur_zurueck = self._nur_zurueck(w, a, stufe)
         ist = _f(w.zustand(r.netz_leistung))
         p_st = _f(w.zustand(r.leistung))
         roh = w.zustand(r.merker)
@@ -249,12 +261,15 @@ class NetzladenSanft:
         rest_min = runden((e_ts - jetzt) / 60) if e_ts > 0 else None
 
         # ---------- keine Netzladung (mehr): Merker leeren – zurückzustellen ist nichts ----------
-        if not netz and w.zustand(r.merker) not in ("", "unknown", "unavailable"):
+        if not netz and not unklar and w.zustand(r.merker) not in ("", "unknown", "unavailable"):
             yield Aufruf("input_text.set_value", r.merker, {"value": ""})
             return
 
         # ---------- Stufe während der Ladung auf „Aus“ oder „Nur beobachten“: Leistung der Akku-Steuerung zurück ----------
-        if netz and stufe != AKTIV and m_s > 0 and a.id in ("einstellung", "start"):
+        if netz and stufe != AKTIV and m_s > 0 and a.id in ("einstellung", "start") and not nur_zurueck:
+            # Kommt der Wechselrichter gerade zurück, ist die Leistung manchmal einen Moment später lesbar als der Steuermodus
+            yield Warte(lambda: ist_zahl(w.zustand(r.netz_leistung)), 60)
+            ist = _f(w.zustand(r.netz_leistung))
             if (ist is not None and m_p is not None and p_st is not None and abs(ist - m_p) <= TOL
                     and p_st > ist + TOL):
                 # 1.x B-151 (1.68.0): höchstens der Höchstwert der Zahl, nur wenn der über 0 liegt

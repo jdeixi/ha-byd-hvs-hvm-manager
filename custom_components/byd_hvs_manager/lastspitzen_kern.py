@@ -1,7 +1,7 @@
 """Lastspitzen (Monatsspitze zählen, Netzladen begrenzen) ohne Home Assistant – Baustein 4 (Z-035 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_lastspitzen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``0633b8d``
-(Paket 1.75.1). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+Übertragen aus dem Blueprint ``fronius_akku_lastspitzen(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``3975c9e``
+(Paket 1.79.6). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
 Zwei Aufgaben:
@@ -177,6 +177,7 @@ class Lastspitzen:
         neu_t = m_t if m_t >= q else jetzt if _zahl_wie(zaehler) and jetzt - q < 180 else 0
         neu_e = _nativ(m_e if m_t >= q else zaehler if neu_t > 0 else 0)
 
+        monate_vor = w.zustand(r.monate)
         if fertig and kw < 100 and w.zustand(r.monate) != "unavailable":
             monat = _nativ(zeit_text(w, q - 900, "%y%m"))
             liste = [x for x in w.zustand(r.monate).split() if _MONAT.match(x)]
@@ -245,3 +246,7 @@ class Lastspitzen:
         neu_g = soll if tat in ("los", "weiter") else -1 if tat == "beob" else 0 if tat in ("ende", "zurueck") else m_g
         if tat != "los" and (neu_t != m_t or neu_g != m_g) and w.zustand(r.merker) != "unavailable":
             yield Aufruf("input_text.set_value", r.merker, {"value": _json({"t": neu_t, "e": round(float(neu_e), 1), "g": neu_g})})
+        # Neue Monatsspitze gleich sichern (1.x B-265): Home Assistant merkt sich Helfer sonst nur alle 15 min, ein Absturz davor kostete
+        # sie. Erst hier am Ende, dann steht auch der Beginn der laufenden Viertelstunde drin. „los“ hat oben schon gesichert
+        if w.zustand(r.monate) != monate_vor and tat != "los":
+            yield SICHERN

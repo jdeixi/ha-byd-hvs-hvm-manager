@@ -116,6 +116,7 @@ class Ausloeser:
     daten: Any = None  # Schnappschuss beim Auslösen (oberste Variablen des Blueprints), je Ablauf eigene Form
     ereignis: dict | None = None  # Ereignis-Auslöser (ab Baustein 5): trigger.event.data; Benutzer in user_id
     gedacht: bool = False  # beim Auslösen galt „Nur beobachten“ – darf später nicht als echter Wechsel gelten
+    alt_seit: datetime | None = None  # from_state.last_changed: seit wann der alte Zustand galt
 
 
 Lauf = Generator[Any, Any, None]

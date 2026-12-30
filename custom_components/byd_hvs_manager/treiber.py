@@ -163,7 +163,7 @@ class Verbund:
                     and not {alt.state, neu.state} & {STATE_UNAVAILABLE, STATE_UNKNOWN}):
                 del self.schatten[eid]
             return
-        sichten = {id(t): (s.zustand if (s := self.sichtbar(t, eid)) is not None else None) for t in self.treiber}
+        sichten = {id(t): ((s.zustand, s.seit) if (s := self.sichtbar(t, eid)) is not None else (None, None)) for t in self.treiber}
         s = self.schatten.pop(eid, None)
         eben_gedacht = (s is not None and (dt_util.utcnow() - s.gedacht).total_seconds() < FRIST_ALTE_S
                         and (neu is None or neu.context.user_id is None))
@@ -171,12 +171,13 @@ class Verbund:
         for t in list(self.treiber):
             if eid not in t.beobachtet or t.kern is None:
                 continue
-            alt_t = sichten.get(id(t))
+            alt_t, seit = sichten.get(id(t), (None, None))
             if eben_gedacht and alt_t == neu_zustand and (alt is None or alt.state != neu_zustand) and t.neben_alter():
                 t.neu_pruefen()  # sonst liefe alles doppelt
                 continue
-            if alt_t is None:
-                alt_t = alt.state if alt is not None else None
+            if alt_t is None and alt is not None:
+                alt_t, seit = alt.state, alt.last_changed
+            t.alt_seit = seit
             t.verarbeiten(eid, alt_t, neu_zustand, neu.name if neu is not None else None,
                           neu.context.user_id if neu is not None else None, neu.context.parent_id if neu is not None else None,
                           alt_t is not None and neu_zustand is not None and alt_t == neu_zustand)
@@ -232,6 +233,7 @@ class Verbund:
         name = st.name if st is not None else eid
         for b in list(self.treiber):
             if (b is t or eid in b.beobachtet) and b.kern is not None and b.sieht_schatten():
+                b.alt_seit = seit if alt is not None else None
                 b.verarbeiten(eid, alt, neu, name, None, self.kennung, alt == neu)
 
     @callback
@@ -315,6 +317,7 @@ class Treiber:
         self.verbund = verbund
         self.welt = HAWelt(verbund, self)
         self.kern: Any = None
+        self.alt_seit: datetime | None = None  # während ``_ausloeser``: seit wann der alte Zustand galt (from_state.last_changed)
         self.vorgriff: datetime | None = None  # der alten Automation zuvorgekommen: bis dahin gilt diese Zeit (HAWelt.jetzt)
         self.beobachtet: set[str] = set()
         self._ab: list[CALLBACK_TYPE] = []
@@ -354,7 +357,7 @@ class Treiber:
 
     def _ausloeser(self, eid: str, alt: str | None, neu: str | None, name: str | None, user_id: str | None,
                    eltern: str | None, nur_attribute: bool) -> None:
-        """Zustands- und Vorlagen-Auslöser zu einer Änderung."""
+        """Zustands- und Vorlagen-Auslöser zu einer Änderung. Seit wann der alte Zustand galt, steht in ``self.alt_seit``."""
 
     def _vorlagen(self) -> None:
         """Nur die Vorlagen-Auslöser neu prüfen."""

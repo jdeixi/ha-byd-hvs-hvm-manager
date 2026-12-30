@@ -1,7 +1,7 @@
 """Entlade-Bremse (Schutz der schwächsten Zelle) ohne Home Assistant – Baustein 2 (Z-033 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_entlade_bremse(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``2a1ee97``
-(Paket 1.79.4). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
+Übertragen aus dem Blueprint ``fronius_akku_entlade_bremse(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``3975c9e``
+(Paket 1.79.6). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf
 durch dieselben Szenarien und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Sinkt die tiefste Zelle beim Entladen unter die Schwelle (eine Minute lang), hebt die Bremse die Notstromreserve auf den
@@ -81,6 +81,7 @@ TEXTE = {
         "nichts": "nichts zu tun: Notstromreserve steht schon auf {r} % · tiefste Zelle {zelle} {umin} V · Ladestand {soc} %",
         "bremst": "bremst: Notstromreserve {r} → {neu} %",
         "nicht": "Notstromreserve ließ sich nicht auf {neu} % setzen (steht auf {ist})",
+        "umgestellt": " · die Reserve wurde im Eingriff umgestellt",
         "rest": " · tiefste Zelle {zelle} {umin} V · Entladen {kw} kW · Ladestand {soc} %",
         "kein_merker": "Achtung: bremst nicht, weil sich der alte Wert der Notstromreserve nicht merken lässt. Die Helfer {merker} "
                        "(mindestens 60 Zeichen) und {eingriff} müssen vorhanden sein · tiefste Zelle {zelle} {umin} V · Ladestand {soc} %",
@@ -110,6 +111,7 @@ TEXTE = {
         "nichts": "nothing to do: backup reserve is already at {r} % · lowest cell {zelle} {umin} V · state of charge {soc} %",
         "bremst": "brakes: backup reserve {r} → {neu} %",
         "nicht": "Backup reserve could not be set to {neu} % (it is {ist})",
+        "umgestellt": " · the reserve was changed while the brake was holding",
         "rest": " · lowest cell {zelle} {umin} V · discharging {kw} kW · state of charge {soc} %",
         "kein_merker": "Warning: not braking, because the previous backup reserve cannot be stored. The helpers {merker} (at least 60 "
                        "characters) and {eingriff} must exist · lowest cell {zelle} {umin} V · state of charge {soc} %",
@@ -179,6 +181,7 @@ class Schnappschuss:
     zelle: str
     leer_tage: int | None
     ausnahme: bool
+    umgestellt: bool = False  # jemand hat die Reserve im Eingriff umgestellt, sie hält also nicht mehr
 
 
 class _Fehler(Exception):
@@ -319,17 +322,23 @@ class EntladeBremse:
             except ValueError as err:
                 raise _Fehler from err
         ausnahme = ganz(tage, 0) > 0 and _nummer(leer_tage) and leer_tage >= ganz(tage, 0)
+        eingriff = w.zustand(r.eingriff) == "on"
+        # 1.x B-263: Dann darf die Bremse neu eingreifen, nicht erst nach dem nächsten Laden. Erst nach einer Minute: Nach dem Schreiben liest
+        # der Web-Zugang manchmal noch kurz den alten Wert. Nur 2.0: nicht im Probelauf, dort fällt die nur gedachte Reserve bei jedem Aussetzer weg
+        seit = w.geaendert(r.reserve)
+        umgestellt = (eingriff and _nummer(reserve) and _nummer(m_gesetzt) and ganz(reserve) != ganz(m_gesetzt) and seit is not None
+                      and (w.jetzt() - seit).total_seconds() >= 60 and self.haelt_echt())
         return Schnappschuss(
             schwelle=schwelle, max_soc=max_soc, stufe=w.zustand(r.stufe), umin=umin,
             umin_ok=umin is not None and 2.5 < umin < 3.6, leistung=watt(w, r.leistung), soc=soc,
-            reserve=reserve, eingriff=w.zustand(r.eingriff) == "on", automatik=w.zustand(r.modus) == AUTOMATIK,
+            reserve=reserve, eingriff=eingriff, automatik=w.zustand(r.modus) == AUTOMATIK,
             halten=halten, kalib=w.zustand(r.kalib) == "on", notstrom=self._notstrom(w),
             merker=merker, m_vorher=m_vorher, m_gesetzt=m_gesetzt,
             eigene=_nummer(reserve) and ganz(reserve) in (ganz(m_gesetzt, -1), ganz(m_davor, -1)),
             # So lange nicht aufräumen und nicht bremsen: Die Bremse merkte sich sonst die Reserve von Laden & Halten (B-239)
             rest=not halten and vorher >= 5 and halten_s is not None and halten_s < 1800,
             gemerkt=ganz(vorher) if halten_s is not None and (halten or halten_s < 7200) else 0, zelle=zelle,
-            leer_tage=leer_tage, ausnahme=bool(ausnahme))
+            leer_tage=leer_tage, ausnahme=bool(ausnahme), umgestellt=umgestellt)
 
     # ---- Ablauf -------------------------------------------------------------------------------------------------------
 
@@ -410,11 +419,14 @@ class EntladeBremse:
             if self._reserve_ist(w) == vorher:
                 yield self._log(t["aufgeraeumt"].format(v=vorher))
             return
-        # ---------- bremsen ----------
-        if (not s.eingriff and s.stufe in (AKTIV, BEOBACHTEN) and s.automatik and not s.halten and not s.notstrom
+        # ---------- bremsen (oder neu bremsen, wenn jemand die Reserve im Eingriff umgestellt hat) ----------
+        # Auch „umgestellt“ frisch prüfen: Ein Lauf, der hinter einem anderen gewartet hat, bremste sonst nach dem Lösen noch einmal
+        if ((not s.eingriff and not self._an(w, r.eingriff)
+             or s.umgestellt and self._an(w, r.eingriff) and self._reserve_ist(w) == ganz(s.reserve))
+                and s.stufe in (AKTIV, BEOBACHTEN) and s.automatik and not s.halten and not s.notstrom
                 and not s.kalib and a.id in ("tief", "takt", "einstellung") and s.umin_ok
                 and s.umin < zahl(s.schwelle, 3.0) and s.leistung > 100 and soc_num and s.soc < zahl(s.max_soc, 25)
-                and not self._an(w, r.eingriff) and not self._an(w, r.halten)):
+                and not self._an(w, r.halten)):
             neu = max([5, int(math.ceil(s.soc))])
             # Reserve und Merker frisch lesen: Hat dieser Lauf hinter einem anderen gewartet, sind die vom Auslösen veraltet
             reserve = zahl(w.zustand(r.reserve))
@@ -457,4 +469,4 @@ class EntladeBremse:
                     yield Aufruf("input_boolean.turn_on", r.eingriff)
                 # misslungen: Der Merker bleibt. Kommt die Reserve noch später an, räumt der Takt sie weg
                 kopf = t["bremst"].format(r=ganz(reserve), neu=neu) if ok else t["nicht"].format(neu=neu, ist=w.zustand(r.reserve))
-                yield self._log(kopf + t["rest"].format(zelle=s.zelle, umin=umin, kw=_kw(s.leistung), soc=runden(s.soc)))
+                yield self._log(kopf + (t["umgestellt"] if s.umgestellt else "") + t["rest"].format(zelle=s.zelle, umin=umin, kw=_kw(s.leistung), soc=runden(s.soc)))
