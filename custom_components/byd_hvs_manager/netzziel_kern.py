@@ -1,7 +1,9 @@
 """Netzziel (Spitzen kappen und Einspeisen) ohne Home Assistant – Baustein 3 (Z-034 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_netzziel(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand v1.44.7 (B-082:
-ein Wert gilt nur als gesetzt, wenn er passt oder sich beim Schreiben bewegt hat und kein harmloser Wert ist).
+Übertragen aus dem Blueprint ``fronius_akku_netzziel(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``4b3cdf6`` (Paket
+1.79.5). Mit 1.44.7: Ein Wert gilt nur als gesetzt, wenn er passt oder sich beim Schreiben bewegt hat und kein harmloser Wert ist
+(B-082). Mit 1.79.5: Eine Pause „von Hand“ übersteht einen Ausfall der Vorhersage (B-248), und steht im Eigenverbrauch schon ein
+Zielwert, den dieser Ablauf nicht gesetzt hat, meldet er nach 10 Minuten einmal, worauf er wartet (B-265).
 Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien und vergleicht alles, was geschrieben und ins Logbuch geschrieben wird (S-1).
 
@@ -60,6 +62,10 @@ TEXTE = {
         "titel": "Akku-Steuerung – Achtung",
         "meldung": "Die Eigenverbrauchs-Optimierung lässt sich nicht auf „Automatisch“ stellen (Zielwert {w} W). Bitte am "
                    "Wechselrichter prüfen.",
+        "fremd_f": "Das Einspeisen",
+        "fremd_k": "Das Spitzenkappen",
+        "fremd": "{wer} wartet: Im Eigenverbrauch steht ein eigener Zielwert{wert}, den diese Automation nicht gesetzt hat. So lange "
+                 "tut sie nichts. Soll sie arbeiten, in der Karte unter „Eigenverbrauch“ auf „Automatisch“ stellen.",
     },
     "en": {
         "log": "Battery grid target",
@@ -73,6 +79,10 @@ TEXTE = {
         "titel": "Battery control – warning",
         "meldung": "The self-consumption optimisation cannot be set to “Automatic” (target value {w} W). Please check the "
                    "inverter.",
+        "fremd_f": "Feed-in",
+        "fremd_k": "Capping peaks",
+        "fremd": "{wer} is waiting: self-consumption is set to an own target{wert} that this automation did not set. Meanwhile it "
+                 "does nothing. If it should work, set “Self-consumption” to “Automatic” in the card.",
     },
 }
 
@@ -291,12 +301,24 @@ class Netzziel:
             tat = "setzen"
         else:
             tat = ""
+        # Der Eigenverbrauch steht auf „Eigener Zielwert“, und dieser Ablauf hat ihn nicht gesetzt (von Hand vergessen, Merker verloren):
+        # Dann beginnt er nichts, für immer (1.x B-265). Wollte er 10 Minuten lang arbeiten, meldet er das einmal; wieder erst, wenn der
+        # Eigenverbrauch inzwischen auf „Automatisch“ stand oder keine Stufe mehr „Aktiv“ war. Ein kurz fehlender Ladestand hält die Zeit
+        # nicht an.
+        fremd = m_w == 0 and neu_p == 0 and sco == "manual" and AKTIV in (s_f, s_k)
+        melden = fremd and soll != 0 and m_r > 1 and jetzt - m_r >= 600
+        if not fremd:
+            r_fremd = 0
+        elif melden or m_r == 1:
+            r_fremd = 1
+        else:
+            r_fremd = (m_r if m_r > 0 else jetzt) if soll != 0 or (kurz and m_r > 0) else 0
         log_f = s_f == BEOBACHTEN and f_w > 0 and not sperre and not kurz and m_b != fenster[0]
         log_k = s_k == BEOBACHTEN and k_neu > m_k and not sperre
         neu = {"w": 0 if hand else soll if tat == "setzen" else m_w,
                "s": "" if hand else "neu" if tat == "setzen" else "weg" if tat == "weg" else m_s,
                "p": neu_p, "k": k_neu, "f": neu_f, "b": fenster[0] if log_f else m_b,
-               "r": (m_r if m_r > 0 else jetzt) if tat == "weg" or (anders and not hand) else 0}
+               "r": (m_r if m_r > 0 else jetzt) if tat == "weg" or (anders and not hand) else r_fremd}
 
         # erst merken, dann schreiben (nach einem Ausfall geht es hier weiter)
         if neu != merker:
@@ -309,6 +331,11 @@ class Netzziel:
             yield Logbuch(t["log_f"], t["beob"].format(txt=f_txt), r.stufe_f)
         if log_k:
             yield Logbuch(t["log_k"], t["beob"].format(txt=k_txt), r.stufe_k)
+        if melden:
+            text, log_text = (x["fremd"].format(wer=x["fremd_" + wer], wert=f" ({ganz(runden(wert))} W)" if wert is not None else "")
+                              for x in (self.t, t))
+            yield Logbuch(t["log_" + wer], log_text, r.stufe_f if wer == "f" else r.stufe_k)
+            yield Meldung("", self.t["titel"], text, log=(t["titel"], log_text))
         name_m, ent_m = (t["log_f"], r.stufe_f) if m_w > 0 else (t["log_k"], r.stufe_k)
         if tat == "hand":
             yield Logbuch(name_m, t["hand"], ent_m)

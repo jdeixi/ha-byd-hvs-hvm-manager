@@ -748,6 +748,71 @@ def szenarien():  # noqa: C901, PLR0915
             f"Werte {werte(s)}, Ziel {s.st[ZIEL]}, Merker {merker(s)}"
     add("102 Einspeisen 10 W, Wechselrichter zeigt 0 W: nah am Soll, aber 0 → nicht gesetzt, versucht weiter", 6, c102,
         f_stufe="Aktiv", f_werte=fw(p=10), abweichung=-10)
+
+    # ---- Fremder Zielwert (1.x B-265, 1.79.5): Im Eigenverbrauch steht schon ein eigener, den dieser Ablauf nicht gesetzt hat ----
+    WARTET = ("wartet: Im Eigenverbrauch steht", "is waiting: self-consumption")
+
+    def nach(s):
+        return [round((x[0] - B.T0).total_seconds() / 60) for x in s.notes]
+
+    def wartet(*minuten, r=1, teile=()):
+        """Gemeldet in diesen Minuten nach 15:30, mit demselben Text im Logbuch; an den Wechselrichter geht nichts."""
+        def c(s):
+            m, texte = merker(s), [" ".join(x[2].split()) for x in s.notes]
+            return (nach(s) == list(minuten) and all(any(w in t for w in WARTET) for t in texte)
+                    and [" ".join(x.split()) for x in logs(s, *WARTET)] == texte and not optionen(s) and not werte(s)
+                    and [m["w"], m["r"]] == [0, r] and all(any(w in texte[0] for w in t) for t in teile)), \
+                f"Meldungen {s.notes}, Logbuch {logs(s)}, Merker {m}"
+        return c
+
+    KAPPT = dict(k_stufe="Aktiv", k_werte=js(ka=1), soc="20.0", sco="manual")
+    EIN = dict(f_stufe="Aktiv", f_werte=fw(), sco="manual")
+    SPITZE, FEED = ("Das Spitzenkappen", "Capping peaks"), ("Das Einspeisen", "Feed-in")
+    add("103 Kappen, fremder Zielwert -300 W: nach 10 min einmal gemeldet", 60, wartet(11, teile=(SPITZE, ("(-300 W)",))), wert=-300.0, **KAPPT)
+    add("104 Einspeisen, fremder Zielwert 20 W: einmal gemeldet", 40, wartet(11, teile=(FEED, ("(20 W)",))), **EIN)
+    add("105 Fremder Zielwert nicht lesbar: gemeldet ohne Wert", 14, wartet(11, teile=(("Zielwert, den", "target that"),)), ziel="unavailable", **EIN)
+
+    def c106(s):
+        return (len(s.notes) == 1 and optionen(s) == ["manual"] and werte(s) == [-500] and [merker(s)[k] for k in "wsr"] == [-500, "ok", 0]), \
+            f"Meldungen {s.notes}, Merker {merker(s)}, Werte {werte(s)}"
+    add("106 Fremder Zielwert gemeldet, danach auf automatisch: kappt", 24, c106, ereignisse=[(1230, SCO, "auto", U)], **KAPPT)
+
+    def c107(s):
+        return nach(s) == [11, 51] and not optionen(s), f"Meldungen {s.notes}, Optionen {optionen(s)}"
+    add("107 Zweimal, dazwischen automatisch und Stufe aus: zweimal gemeldet", 54, c107, **KAPPT, ereignisse=[
+        (1230, SCO, "auto", U), (1230, K_STUFE, "Aus", U), (2430, SCO, "manual", U), (2430, K_STUFE, "Aktiv", U)])
+
+    def c108(s):
+        return not s.notes and werte(s) == [-500] and merker(s)["r"] == 0, f"Meldungen {s.notes}, Werte {werte(s)}"
+    add("108 Nach 8 min auf automatisch: nichts gemeldet", 14, c108, ereignisse=[(510, SCO, "auto", U)], **KAPPT)
+    add("109 Fremder Zielwert, Akku voll genug: nichts gemeldet", 25, wartet(r=0), **{**KAPPT, "soc": "70.0"})
+    add("110 Fremder Zielwert, nur beobachten: nichts gemeldet", 25, wartet(r=0), **{**KAPPT, "k_stufe": "Nur beobachten"})
+    add("111 Fremder Zielwert, Laden & Halten läuft: nichts gemeldet", 25, wartet(r=0), halten="on", **KAPPT)
+    add("112 Fremder Zielwert, Ladestand fällt kurz aus: Die Zeit läuft weiter", 25, wartet(11), **KAPPT,
+        ereignisse=[(280, SOC, "unavailable", None), (380, SOC, "20.0", None)])
+    add("113 Ladestand fehlt am Anfang kurz: Die Zeit beginnt erst danach", 25, wartet(13), **{**KAPPT, "soc": "unavailable"},
+        ereignisse=[(130, SOC, "20.0", None)])
+    add("114 Gemeldet, dann Stufe „Aus“: Der Merker wird leer", 25, wartet(11, r=0), ereignisse=[(930, K_STUFE, "Aus", U)], **KAPPT)
+    add("115 Gemeldet, Akku kurz voll genug: nicht noch einmal", 60, wartet(11), **KAPPT,
+        ereignisse=[(1200, SOC, "60.0", None), (2400, SOC, "20.0", None)])
+    add("116 Akku nach 5 min voll genug, später wieder leer: Die Zeit zählt neu", 60, wartet(31), **KAPPT,
+        ereignisse=[(330, SOC, "60.0", None), (1230, SOC, "20.0", None)])
+    add("117 Merker eines eigenen Einspeisens verloren, 1500 W bleiben stehen: gemeldet", 14, wartet(11, teile=(FEED, ("(1500 W)",))), wert=1500.0, **EIN)
+
+    def c118(s):
+        return not s.notes and merker(s)["p"] == 1 and merker(s)["r"] == 0, f"Meldungen {s.notes}, Merker {merker(s)}"
+    add("118 Pause „von Hand“, auf eigenem Zielwert: keine Meldung", 25, c118, merker=js(w=0, s="", p=1, k=0, f=0, b=0, r=0), **EIN)
+    add("119 Beides Aktiv, Kappen wäre dran, Einspeisen nicht: nennt das Spitzenkappen", 14, wartet(11, teile=(SPITZE,)),
+        **{**KAPPT, "f_stufe": "Aktiv", "f_werte": fw()})
+    add("120 Ladestand fehlt gerade, wenn die 10 min um sind: gemeldet, sobald er wieder da ist", 25, wartet(13), **KAPPT,
+        ereignisse=[(630, SOC, "unavailable", None), (750, SOC, "20.0", None)])
+
+    def c121(s):
+        return (len(s.notes) == 1 and not logs(s, *WARTET) and any(x in s.notes[0][2] for x in ("lässt sich nicht auf", "cannot be set to"))), \
+            f"Meldungen {s.notes}, Merker {merker(s)}"
+    add("121 Der eigene Zielwert lässt sich 10 min nicht zurückstellen, die Stufe ist wieder an: nur diese Meldung", 16, c121,
+        f_stufe="Aktiv", f_werte=fw(), sco="manual", wert=1500.0, merker=js(w=1500, s="ok", p=0, k=0, f=0, b=0, r=0), tot=[(100, 9999)],
+        ereignisse=[(150, F_STUFE, "Aus", U), (330, F_STUFE, "Aktiv", U)])
     return R
 
 
