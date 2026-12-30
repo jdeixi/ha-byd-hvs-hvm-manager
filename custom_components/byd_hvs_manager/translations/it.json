@@ -59,10 +59,12 @@
           "preisladen": "Ricarica da rete in base al prezzo (di notte, nelle ore più economiche)",
           "netzziel": "Obiettivo rete (taglia i picchi, immissione)",
           "lastspitzen": "Picchi di carico (picco mensile, limita la carica dalla rete)",
+          "spitzen_modbus": "Taglia i picchi senza accesso web (solo Modbus, sperimentale)",
           "reserve": "Riserva che segue (la riserva di emergenza segue l’autoscarica)",
           "winter": "Protezione invernale (non lasciare a lungo quasi vuota una cella debole)",
           "kalibrierhilfe": "Aiuto calibrazione (rende più preciso lo stato di carica del BMS)",
           "ausgleich": "Mantenimento per bilanciamento (bilancia le celle durante la notte)",
+          "meldungen": "Notifiche (un destinatario per ogni funzione)",
           "knoepfe": "Pulsanti nelle notifiche (termina o sospendi dal telefono)",
           "wochenbericht": "Rapporto settimanale (una volta a settimana: interventi, calibrazioni, carica da rete)",
           "wechselrichter": "Inverter (Fronius; altri produttori – test)",
@@ -104,7 +106,7 @@
       },
       "warnungen": {
         "title": "Avviso celle e avviso precoce",
-        "description": "**Avviso celle:** segnala se una cella scende troppo, se le tensioni delle celle sono troppo distanti tra loro o se il BMS ha un errore.\n\n**Avviso precoce:** verifica una volta al giorno se un modulo si indebolisce o se la batteria perde capacità.\n\n**Osserva** non invia nulla. I sensori mostrano che cosa sarebbe stato notificato. Solo **Attivo** invia notifiche. Poi prova il pulsante «Notifica push di prova» nella pagina del dispositivo.\n\n**Solo per la migrazione da 1.x:** disattiva prima le vecchie automazioni «BYD battery – cell warning» e «– early warning». Altrimenti ogni notifica arriva due volte.",
+        "description": "**Avviso celle:** segnala se una cella scende troppo, se le tensioni delle celle sono troppo distanti tra loro, se il BMS ha un errore o se per 30 minuti non arrivano valori dalla batteria.\n\n**Avviso precoce:** verifica una volta al giorno se un modulo si indebolisce o se la batteria perde capacità.\n\n**Osserva** non invia nulla. I sensori mostrano che cosa sarebbe stato notificato. Solo **Attivo** invia notifiche. Poi prova il pulsante «Notifica push di prova» nella pagina del dispositivo.\n\n**Solo per la migrazione da 1.x:** disattiva prima le vecchie automazioni «BYD battery – cell warning» e «– early warning». Altrimenti ogni notifica arriva due volte.",
         "data": {
           "zellwarnung_stufe": "Avviso celle",
           "fruehwarnung_stufe": "Avviso precoce",
@@ -161,7 +163,7 @@
           "steuerung_ziel": "Notifica a"
         },
         "data_description": {
-          "steuerung_ziel": "Notifica la fine (obiettivo o durata massima), le correzioni, gli errori e le modifiche annullate di altri utenti. Se il telefono manca, la notifica compare in Home Assistant."
+          "steuerung_ziel": "Notifica la fine (obiettivo o durata massima), le correzioni, gli errori e le modifiche annullate di altri utenti. Se il telefono manca, la notifica compare in Home Assistant. Anche tutte le altre funzioni inviano lì le notifiche, a meno che tu non scelga altro nel menu «Notifiche»."
         },
         "sections": {
           "wechselrichter": {
@@ -195,7 +197,7 @@
               "st_modus": "Qui non serve cambiare nulla. Vuoto = l’helper creato dalla scheda.",
               "st_halten": "Se «Carica e mantieni» mantiene tramite il blocco della scarica, alla fine di «Carica da rete» il controllo passa direttamente a «Blocca la scarica».",
               "st_handbetrieb": "Fino all’orario impostato nell’helper il controllo non ripristina la modalità di controllo dell’accumulo né la potenza di carica da rete e di scarica in rete, così puoi fare prove a mano. Modalità batteria, obiettivo, durata massima e le altre funzioni continuano normalmente. Senza l’helper non c’è la modalità manuale.",
-              "st_spitzen": "Solo se questa automazione di 1.x è ancora attiva: finché blocca la scarica, il controllo non segnala un blocco dimenticato. Se l’helper manca, non cambia nulla."
+              "st_spitzen": "L’helper di «Taglia i picchi senza accesso web»: finché questa funzione blocca la scarica, il controllo non segnala un blocco dimenticato. Se l’helper manca, non cambia nulla."
             }
           },
           "erweitert": {
@@ -616,6 +618,58 @@
           }
         }
       },
+      "spitzen_modbus": {
+        "title": "Taglia i picchi senza accesso web",
+        "description": "**Sperimentale e non ancora testata su nessun inverter.** La funzione tiene da parte un resto di carica nella batteria per i picchi di consumo, solo tramite Modbus e senza la password del cliente dell’inverter. Conviene solo con tariffe che hanno una quota basata sulla potenza, e anche in quel caso poco: secondo i calcoli, da zero a pochi euro all’anno.\n\n**Come funziona:** se lo stato di carica scende sotto la quota riservata ai picchi, la funzione blocca la scarica e la casa preleva dalla rete. Se la casa richiede più del tuo limite per oltre 40 secondi circa, la funzione consente alla batteria di fornire quanto supera il limite. Quando lo stato di carica è 3 punti sopra la quota riservata, la funzione rimuove il blocco.\n\n**Attenzione:** l’inverter mantiene il blocco anche se Home Assistant si ferma. Se hai l’alimentazione di emergenza, non impostare la funzione su «Attivo»: non è chiarito se in caso di blackout la batteria fornisca corrente nonostante il blocco.\n\n**Da configurare prima:** «Controllo batteria» e «Picchi di carico». La funzione ha bisogno dell’helper {merker}. La scheda non lo crea.\n\n**Per accenderla:** metti la spunta e scegli qui il livello. Vale inoltre il livello di «Picchi di carico» nella scheda, per entrambe le funzioni insieme: se lì è su «Attivo», lavora anche questa. Anche il limite e i mesi vengono da lì. Se usi «Taglia i picchi» tramite accesso web, questa funzione è esclusa.\n\n**Per spegnerla:** prima togli la spunta e aspetta quattro minuti, poi imposta il livello su «Spento». Così la funzione fa ancora in tempo a rimuovere il suo blocco.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Cap peaks without web access» è disattivata. Ancora attive: {alte_sm}.",
+        "data": {
+          "spitzen_modbus_stufe": "Livello",
+          "sm_ein": "Funzione accesa",
+          "sm_vorrat": "Riservato ai picchi"
+        },
+        "data_description": {
+          "sm_ein": "Senza la spunta la funzione non parte. Se la togli, la funzione rimuove l’eventuale blocco che sta mantenendo in quel momento.",
+          "sm_vorrat": "Sotto questo stato di carica la funzione conserva la carica della batteria per i picchi. In quel caso l’aiuto calibrazione non parte."
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Rete, batteria e inverter",
+            "data": {
+              "sm_netzleistung": "Potenza di rete ora (W o kW)",
+              "sm_leistung": "Potenza della batteria (W o kW)",
+              "sm_entladegrenze": "Limite di scarica (inverter)"
+            },
+            "data_description": {
+              "sm_netzleistung": "Prelievo dalla rete positivo, immissione negativa. Vuoto = quella di «Picchi di carico».",
+              "sm_leistung": "Positivo = scarica. Vuoto = sensor.byd_power.",
+              "sm_entladegrenze": "Entità numerica di fronius_modbus che limita la scarica (W). Vuoto = quella dell’aiuto calibrazione."
+            }
+          },
+          "notstrom": {
+            "name": "Emergenza",
+            "data": {
+              "sm_backup": "Alimentazione di emergenza attiva (sensori binari)",
+              "sm_netzstatus": "Stato della rete (sensori)"
+            },
+            "data_description": {
+              "sm_backup": "Se uno è su «Acceso», la funzione rimuove subito il blocco, purché Home Assistant sia in funzione. Vuoto = quelli di «Carica e mantieni».",
+              "sm_netzstatus": "Se uno è su off_grid o off_grid_operating, la funzione rimuove subito il blocco. Vuoto = quelli di «Carica e mantieni»."
+            }
+          },
+          "einstellungen": {
+            "name": "Impostazioni",
+            "data": {
+              "sm_freigabe": "Valore al rilascio",
+              "sm_opt_grenze": "Opzione «Discharge Limit» nella modalità di controllo dell’accumulo",
+              "sm_skript": "Script dopo il rilascio (facoltativo)"
+            },
+            "data_description": {
+              "sm_freigabe": "Al rilascio la funzione riporta il limite di scarica a questo valore, ma mai oltre il valore massimo dell’entità numerica.",
+              "sm_opt_grenze": "Valore della modalità di controllo dell’accumulo con cui fronius_modbus limita la scarica.",
+              "sm_skript": "Viene eseguito dopo ogni rilascio. Proposta: quello del controllo batteria."
+            }
+          }
+        }
+      },
       "reserve": {
         "title": "Riserva che segue",
         "description": "Per l’inverno con poca energia solare: sotto il valore iniziale la batteria tiene una riserva per l’alimentazione di emergenza. Il BMS stesso consuma un po’ di energia, perciò lo stato di carica scende lentamente. La funzione abbassa di pari passo la riserva, sempre di 1 punto, così l’inverter non ricarica la batteria dalla rete. La riserva non scende mai sotto il limite inferiore. Se il fotovoltaico riporta la batteria sopra il valore iniziale, sale anche la riserva.\n\nLa funzione va in pausa se intervengono «Carica e mantieni», il freno di scarica o l’aiuto calibrazione, oppure se la modalità batteria non è su «Automatico».\n\n**Da configurare prima:** «Controllo batteria» e «Carica e mantieni».\n\n**Due interruttori:** qui consenti all’integrazione di usare la funzione, meglio subito con «Attivo». Per l’uso quotidiano c’è l’interruttore nella scheda (Spento / Osserva / Attivo). La funzione interviene solo se entrambi sono su «Attivo». Se uno è su «Osserva», la pagina «Attività» mostra che cosa avrebbe fatto la funzione. Se nella scheda la metti su «Spento», torna la riserva di prima.\n\n**Altri inverter:** sviluppata e osservata su un Fronius GEN24, mai testata su altri. Con Sungrow, SMA e GoodWe qui «Attivo» non c’è: un Sungrow ricarica dalla rete non appena lo stato di carica è sotto la riserva – questa funzione, però, tiene volutamente la riserva di poco sopra lo stato di carica. SMA e GoodWe salvano la riserva in modo permanente nel dispositivo e non sono pensati per scritture continue. «Osserva» non scrive nulla nell’inverter.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Follow-down reserve» (o una scritta da te con gli stessi helper) è disattivata. Ancora attive: {alte_rn}.",
@@ -874,6 +928,21 @@
           }
         }
       },
+      "meldungen": {
+        "title": "Notifiche",
+        "description": "Se qui non scegli altro, ogni funzione invia le notifiche allo stesso destinatario del controllo batteria. Qui puoi inviarne alcune altrove, ad esempio il rapporto settimanale solo in Home Assistant e la carica completa sul telefono.\n\nLe funzioni che non trovi qui non inviano notifiche. L’avviso celle e l’avviso precoce hanno il destinatario nella propria finestra di dialogo.\n\n**Solo per la migrazione da 1.x:** se le vecchie automazioni inviano le notifiche altrove, qui il destinatario è già inserito. Vale solo dopo che hai salvato.",
+        "data": {
+          "meldeziel_halten": "Carica e mantieni",
+          "meldeziel_ladesperre": "Blocco di carica",
+          "meldeziel_vollladen": "Carica completa",
+          "meldeziel_reserve": "Riserva che segue",
+          "meldeziel_kalib": "Aiuto calibrazione",
+          "meldeziel_lade_grenze": "Limite di carica",
+          "meldeziel_netzziel": "Obiettivo rete",
+          "meldeziel_spitzen_modbus": "Taglia i picchi senza accesso web",
+          "meldeziel_woche": "Rapporto settimanale"
+        }
+      },
       "knoepfe": {
         "title": "Pulsanti nelle notifiche",
         "description": "Per le notifiche all’app di Home Assistant: il preavviso della carica completa riceve il pulsante «Oggi no», le notifiche di «Carica e mantieni» ricevono «Termina ora» (valido per 12 ore). Dalla schermata di blocco si può solo terminare o sospendere, mai avviare qualcosa.\n\n**Da configurare prima:** «Controllo batteria» con un telefono in «Notifica a», e «Carica completa». Scegli qui sotto chi può usare i pulsanti.\n\n**Osserva** non modifica nulla. Nella pagina «Attività» si legge che cosa avrebbe fatto la funzione.\n\n**Solo per la migrazione da 1.x:** «Attivo» ha effetto solo quando la vecchia automazione «Battery – buttons in notifications» è disattivata. Ancora attive: {alte_kn}.",
@@ -948,7 +1017,7 @@
       },
       "wr_steuern": {
         "title": "Comanda {wr}",
-        "description": "**Questa funzione di comando è nuova e ancora poco provata.** Con le caselle spuntate la 2.0 può scrivere da sola sull’inverter {wr}, ma solo i comandi che il test del dispositivo ha confermato proprio su questo apparecchio.\n\n**Con tutte le caselle spuntate, alla 2.0 è consentito:** {belegt}\n\n**Potenza massima:** {hoechstens}\n\n**Che cosa manca ancora:**\n\n{fehlt}\n\nLe modalità «Limite di carica FV», «Limite di scarica» e «Limite di carica e di scarica» qui non sono ancora disponibili.\n\n**Dopo:** a mano comandi la batteria con la selezione «Modalità di controllo dell’accumulo {wr}». Per farlo imposta il controllo batteria su «Osserva». Su «Attivo», infatti, esegue una verifica ogni 5 minuti e mette fine a una carica o a una scarica avviata a mano. Se invece deve essere il controllo batteria a scrivere sull’inverter {wr}, imposta il livello su «Attivo» nella finestra di dialogo «Controllo batteria». Non appena spunti le prime due caselle o togli la spunta, il controllo batteria torna da «Attivo» a «Osserva». «Carica e mantieni», il programma orario e le altre funzioni per ora non scrivono nulla sull’inverter {wr}.\n\n**Carica completa:** a mano la carica dalla rete finisce al 95 % con Kostal e al 90 % con SMA. Con l’ultima casella la 2.0 può caricare di notte fino al 100 % ogni qualche settimana. La prima volta la avvii tu con il pulsante «Avvia ora la carica completa (resta presente)» e resti presente. Ultima carica arrivata fino in fondo: {voll}.\n\n**Fermare subito:** pulsante «Termina subito controllo {wr}». Che cosa sta facendo la 2.0 lo mostra il sensore «Controllo {wr}».",
+        "description": "**Questa funzione di comando è nuova e ancora poco provata.** Prima di spuntare le prime due caselle, scrivi per favore nel Photovoltaikforum (in tedesco) o su GitHub. Con le caselle spuntate la 2.0 può scrivere da sola sull’inverter {wr}, ma solo i comandi che il test del dispositivo ha confermato proprio su questo apparecchio.\n\n**Con tutte le caselle spuntate, alla 2.0 è consentito:** {belegt}\n\n**Potenza massima:** {hoechstens}\n\n**Che cosa manca ancora:**\n\n{fehlt}\n\nLe modalità «Limite di carica FV», «Limite di scarica» e «Limite di carica e di scarica» qui non sono ancora disponibili.\n\n**Dopo:** a mano comandi la batteria con la selezione «Modalità di controllo dell’accumulo {wr}». Per farlo imposta il controllo batteria su «Osserva». Su «Attivo», infatti, esegue una verifica ogni 5 minuti e mette fine a una carica o a una scarica avviata a mano. Se invece deve essere il controllo batteria a scrivere sull’inverter {wr}, imposta il livello su «Attivo» nella finestra di dialogo «Controllo batteria». Non appena spunti le prime due caselle o togli la spunta, il controllo batteria torna da «Attivo» a «Osserva». «Carica e mantieni», il programma orario e le altre funzioni per ora non scrivono nulla sull’inverter {wr}.\n\n**Carica completa:** a mano la carica dalla rete finisce al 95 % con Kostal e al 90 % con SMA. Con l’ultima casella la 2.0 può caricare di notte fino al 100 % ogni qualche settimana. La prima volta la avvii tu con il pulsante «Avvia ora la carica completa (resta presente)» e resti presente. Ultima carica arrivata fino in fondo: {voll}.\n\n**Fermare subito:** pulsante «Termina subito controllo {wr}». Che cosa sta facendo la 2.0 lo mostra il sensore «Controllo {wr}».",
         "data": {
           "wr_steuern_erlaubt": "La 2.0 può comandare questa batteria",
           "wr_steuern_allein": "Nient’altro comanda la batteria",
@@ -1024,6 +1093,8 @@
       "zeitplan_unvollstaendig": "Programma orario: manca un’entità. Servono gli helper, nella finestra di dialogo «Controllo batteria» modalità batteria, SOC obiettivo, stato di carica e l’interruttore «Carica e mantieni», e in «Carica e mantieni» i campi «Mantieni fino a», riserva di emergenza memorizzata e riserva di emergenza.",
       "netzziel_unvollstaendig": "Obiettivo rete: manca un’entità. Servono ottimizzazione dell’autoconsumo, immissione obiettivo e gli helper, inoltre nella finestra di dialogo «Controllo batteria» modalità di controllo dell’accumulo, stato di carica, modalità batteria e l’interruttore «Carica e mantieni».",
       "lastspitzen_unvollstaendig": "Picchi di carico: manca un’entità. Servono contatore prelievo rete, potenza di rete e gli helper, inoltre nella finestra di dialogo «Controllo batteria» modalità di controllo dell’accumulo e potenza di carica da rete.",
+      "spitzen_modbus_unvollstaendig": "Taglia i picchi senza accesso web: manca un’entità. Servono potenza di rete, potenza della batteria e limite di scarica, inoltre nella finestra di dialogo «Controllo batteria» stato di carica e modalità di controllo dell’accumulo.",
+      "spitzen_modbus_helfer": "Manca l’helper {merker}: senza di esso la funzione non parte. Per crearlo: Impostazioni → Dispositivi e servizi → Aiutanti → Crea aiutante → Testo, nome «Akku Spitzen Modbus Merker». Poi torna qui e invia di nuovo.",
       "reserve_unvollstaendig": "Riserva che segue: manca un’entità. Servono riserva di emergenza, stato di carica e gli helper, inoltre nella finestra di dialogo «Controllo batteria» la modalità batteria e in «Carica e mantieni» la riserva di emergenza memorizzata.",
       "winter_unvollstaendig": "Protezione invernale: manca un’entità. Servono cella più bassa, stato di carica, riserva di emergenza e gli helper, inoltre nella finestra di dialogo «Controllo batteria» modalità batteria, SOC obiettivo e «Carica e mantieni», in «Carica e mantieni» il campo «Mantieni fino a» e la riserva di emergenza memorizzata, e in «Freni» il marcatore dell’aiuto calibrazione.",
       "kalib_unvollstaendig": "Aiuto calibrazione: manca un’entità. Servono potenza della batteria, cella più bassa, tensione della batteria, numero di torri, limite di scarica, «Interruttore nella scheda (helper)» e «Ultimo passaggio completo (helper)», inoltre nella finestra di dialogo «Controllo batteria» stato di carica e modalità di controllo dell’accumulo, e in «Freni» il marcatore dell’aiuto calibrazione.",
@@ -1149,6 +1220,14 @@
       "title": "Picchi di carico: la potenza di carica da rete resta limitata",
       "description": "La funzione Picchi di carico ha limitato la potenza di carica da rete, ma ora non è impostata su «Attivo». La carica prosegue quindi fino alla fine con meno potenza.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Picchi di carico** su «Attivo». La funzione torna così ad adattare di continuo la potenza.\n\nQuesto avviso scompare da solo."
     },
+    "spitzen_modbus_doppelt": {
+      "title": "La vecchia automazione «Cap peaks without web access» è ancora attiva",
+      "description": "La funzione «Taglia i picchi senza accesso web» di BYD HVS/HVM Manager è impostata su «Attivo», ma queste automazioni usano ancora gli stessi helper: {spitzen_modbus_links}. Finché restano attive, BYD HVS/HVM Manager si limita a osservare: così l’inverter non viene comandato due volte. Disattivale in Impostazioni → Automazioni e scenari (potrai eliminarle più tardi). Non viene modificato nulla al posto tuo; questo avviso scompare da solo."
+    },
+    "spitzen_modbus_haengt": {
+      "title": "Taglia i picchi senza accesso web: la scarica resta bloccata",
+      "description": "La funzione «Taglia i picchi senza accesso web» ha bloccato o limitato la scarica, ma ora non è impostata su «Attivo». Perciò la batteria continua a non fornire nulla o fornisce solo poco.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → **Taglia i picchi senza accesso web**: togli la spunta da «Funzione accesa» e imposta il livello su «Attivo». La funzione rimuove allora il blocco. Dopo quattro minuti puoi impostare il livello su «Spento». Oppure ripristina a mano la modalità di controllo dell’accumulo.\n\nQuesto avviso scompare da solo."
+    },
     "lastspitzen_zaehlt_nicht": {
       "title": "Picchi di carico: nessuno rileva il picco mensile",
       "description": "La scheda mostra i tuoi picchi mensili, ma «Picchi di carico» non è impostato su «Attivo». Perciò il quarto d’ora con il prelievo più alto non viene più rilevato.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Picchi di carico** su «Attivo».\n\nSe il picco mensile non ti serve più, puoi ignorare questo avviso."
@@ -1242,6 +1321,18 @@
           "name_belegt": "Questi vecchi nomi ora appartengono ad altro. Gli altri sono stati ripristinati.\n\n{liste}"
         }
       }
+    },
+    "vollladen_ohne_steuerung": {
+      "title": "Carica completa: nessuno carica dalla rete",
+      "description": "La carica completa è impostata su «Attivo», ma il controllo batteria no. In questo caso la carica completa imposta sì la modalità batteria su «Carica da rete» e segnala che sta caricando, ma nessuno commuta l’inverter.\n\n**Come fare:** Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura → imposta **Controllo batteria** su «Attivo». Oppure, nella scheda, imposta la carica completa su «Ricorda». Questo avviso scompare poi da solo."
+    },
+    "helfer_fehlen": {
+      "title": "Mancano degli helper",
+      "description": "Una funzione accesa ha bisogno di questi helper, che però in Home Assistant non esistono:\n\n{helfer_liste}\n\nSenza di essi la funzione non lavora correttamente. Se manca, ad esempio, la fine del controllo batteria, la durata massima risulta subito scaduta.\n\n**Come fare:** dashboard «Batteria BYD» → linguetta **Controllo** → **Mostra** → **Crea**. Se hai helper tuoi, selezionali nella rispettiva funzione: Impostazioni → Dispositivi e servizi → BYD HVS/HVM Manager → Configura.\n\nQuesto avviso scompare da solo non appena gli helper sono presenti."
+    },
+    "akku_weg": {
+      "title": "Batteria non raggiungibile",
+      "description": "Da più di {minuten} minuti byd_hvs non fornisce valori della batteria. Nel frattempo non c’è alcun avviso celle, nell’archivio giornaliero resta un vuoto e alcune funzioni del controllo sono in attesa.\n\n**Come fare:** controlla il cavo di rete e verifica che la batteria sia accesa. Chiudi Be Connect e gli altri programmi che interrogano la batteria. Se la batteria ha un nuovo indirizzo, inseriscilo in [byd_hvs]({l_byd}).\n\nQuesto avviso scompare da solo non appena arrivano di nuovo valori."
     }
   },
   "entity": {
@@ -1710,6 +1801,12 @@
     },
     "warn_ziel": {
       "options": {
+        "seitenleiste": "Notifica in Home Assistant"
+      }
+    },
+    "meldeziel": {
+      "options": {
+        "wie_steuerung": "Come per il controllo batteria",
         "seitenleiste": "Notifica in Home Assistant"
       }
     },

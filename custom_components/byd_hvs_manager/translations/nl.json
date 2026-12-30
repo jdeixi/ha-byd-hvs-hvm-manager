@@ -59,10 +59,12 @@
           "preisladen": "Netladen op prijs (’s nachts in de goedkoopste uren)",
           "netzziel": "Netdoel (pieken afvlakken en terugleveren)",
           "lastspitzen": "Piekbelasting (maandpiek, netladen begrenzen)",
+          "spitzen_modbus": "Pieken afvlakken zonder webtoegang (alleen Modbus, experimenteel)",
           "reserve": "Meelopende reserve (noodstroomreserve volgt de zelfontlading)",
           "winter": "Winterbescherming (zwakke cel niet lang bijna leeg laten)",
           "kalibrierhilfe": "Kalibratiehulp (laadtoestand van het BMS nauwkeuriger maken)",
           "ausgleich": "Vasthouden voor balanceren (cellen ’s nachts gelijktrekken)",
+          "meldungen": "Meldingen (eigen ontvanger per functie)",
           "knoepfe": "Knoppen in meldingen (op je telefoon stoppen of overslaan)",
           "wochenbericht": "Weekrapport (één keer per week: ingrepen, kalibraties, netladen)",
           "wechselrichter": "Omvormer (Fronius; andere fabrikanten – test)",
@@ -104,7 +106,7 @@
       },
       "warnungen": {
         "title": "Celwaarschuwing en vroegtijdige waarschuwing",
-        "description": "**Celwaarschuwing:** meldt het als een cel te laag zakt, de cellen te ver uit elkaar liggen of het BMS een fout heeft.\n\n**Vroegtijdige waarschuwing:** controleert één keer per dag of een module zwakker wordt of de batterij capaciteit verliest.\n\n**Observeren** stuurt niets. De sensoren tonen wat er gemeld zou zijn. Pas **Actief** stuurt meldingen. Probeer daarna op de apparaatpagina de knop “Testmelding”.\n\n**Alleen bij de overstap van 1.x:** Schakel eerst de oude automatiseringen “BYD battery – cell warning” en “– early warning” uit. Anders komt elke melding dubbel.",
+        "description": "**Celwaarschuwing:** meldt het als een cel te laag zakt, de cellen te ver uit elkaar liggen, het BMS een fout heeft of er 30 minuten lang geen waarden van de batterij komen.\n\n**Vroegtijdige waarschuwing:** controleert één keer per dag of een module zwakker wordt of de batterij capaciteit verliest.\n\n**Observeren** stuurt niets. De sensoren tonen wat er gemeld zou zijn. Pas **Actief** stuurt meldingen. Probeer daarna op de apparaatpagina de knop “Testmelding”.\n\n**Alleen bij de overstap van 1.x:** Schakel eerst de oude automatiseringen “BYD battery – cell warning” en “– early warning” uit. Anders komt elke melding dubbel.",
         "data": {
           "zellwarnung_stufe": "Celwaarschuwing",
           "fruehwarnung_stufe": "Vroegtijdige waarschuwing",
@@ -161,7 +163,7 @@
           "steuerung_ziel": "Melding sturen naar"
         },
         "data_description": {
-          "steuerung_ziel": "Meldt het einde (doel of maximale duur), correcties, fouten en teruggedraaide wijzigingen van andere gebruikers. Ontbreekt de telefoon, dan komt de melding in Home Assistant."
+          "steuerung_ziel": "Meldt het einde (doel of maximale duur), correcties, fouten en teruggedraaide wijzigingen van andere gebruikers. Ontbreekt de telefoon, dan komt de melding in Home Assistant. Alle andere functies melden ook daar, tenzij je in het menu “Meldingen” iets anders kiest."
         },
         "sections": {
           "wechselrichter": {
@@ -195,7 +197,7 @@
               "st_modus": "Hier hoef je niets te wijzigen. Leeg = de helper die de kaart aanmaakt.",
               "st_halten": "Houdt “Laden & vasthouden” vast via de ontlaadblokkade, dan schakelt de besturing aan het einde van “Laden uit net” direct naar “Ontladen blokkeren”.",
               "st_handbetrieb": "Tot dit tijdstip zet de besturing de opslagregelmodus en het netlaad- en netontlaadvermogen niet terug, zodat je met de hand dingen kunt uitproberen. Batterijmodus, doel, maximale duur en de andere functies werken gewoon door. Zonder deze helper is er geen handbediening.",
-              "st_spitzen": "Alleen als deze automatisering uit 1.x nog draait: zolang die het ontladen blokkeert, meldt de besturing geen vergeten blokkade. Ontbreekt de helper, dan verandert er niets."
+              "st_spitzen": "De helper van “Pieken afvlakken zonder webtoegang”: zolang deze functie het ontladen blokkeert, meldt de besturing geen vergeten blokkade. Ontbreekt de helper, dan verandert er niets."
             }
           },
           "erweitert": {
@@ -616,6 +618,58 @@
           }
         }
       },
+      "spitzen_modbus": {
+        "title": "Pieken afvlakken zonder webtoegang",
+        "description": "**Experimenteel en nog op geen enkele omvormer getest.** Houdt in de batterij een voorraad achter de hand voor verbruikspieken, alleen via Modbus en zonder het klantwachtwoord van de omvormer. Loont alleen bij tarieven waarbij je voor je piekvermogen betaalt, en ook dan maar weinig: volgens de berekening nul tot enkele euro’s per jaar.\n\n**Zo werkt het:** Zakt de laadtoestand onder de voorraad, dan blokkeert de functie het ontladen en draait het huis op het net. Heeft het huis langer dan ongeveer 40 seconden meer nodig dan je grens, dan mag de batterij precies het deel boven die grens leveren. Ligt de laadtoestand 3 punten boven de voorraad, dan heft de functie de blokkade op.\n\n**Let op:** De omvormer behoudt de blokkade, ook als Home Assistant uitvalt. Heb je noodstroom, zet de functie dan niet op “Actief”: het is niet bekend of de batterij bij een stroomstoring ondanks de blokkade stroom levert.\n\n**Eerst instellen:** “Batterijbesturing” en “Piekbelasting”. De functie heeft de helper {merker} nodig. De kaart maakt die niet aan.\n\n**Inschakelen:** Zet het vinkje en kies hier de stand. Daarnaast geldt de stand van “Piekbelasting” in de kaart, voor beide functies tegelijk: staat die op “Actief”, dan werkt ook deze functie. De grens en de maanden komen ook daarvandaan. Staat “Pieken afvlakken” via de webtoegang aan, dan werkt deze functie niet.\n\n**Uitschakelen:** Haal eerst het vinkje weg en wacht vier minuten, zet daarna de stand op “Uit”. Zo kan de functie haar blokkade nog opheffen.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Cap peaks without web access” uit staat. Nog aan: {alte_sm}.",
+        "data": {
+          "spitzen_modbus_stufe": "Stand",
+          "sm_ein": "Ingeschakeld",
+          "sm_vorrat": "Voorraad voor pieken"
+        },
+        "data_description": {
+          "sm_ein": "Zonder vinkje begint de functie niet. Haal je het weg, dan heft de functie haar eigen blokkade op als die op dat moment actief is.",
+          "sm_vorrat": "Onder deze laadtoestand spaart de functie de batterij voor pieken. De kalibratiehulp start dan niet."
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Net, batterij en omvormer",
+            "data": {
+              "sm_netzleistung": "Netvermogen nu (W of kW)",
+              "sm_leistung": "Batterijvermogen (W of kW)",
+              "sm_entladegrenze": "Ontlaadbegrenzing (omvormer)"
+            },
+            "data_description": {
+              "sm_netzleistung": "Netafname positief, teruglevering negatief. Leeg = die van “Piekbelasting”.",
+              "sm_leistung": "Positief = ontladen. Leeg = sensor.byd_power.",
+              "sm_entladegrenze": "Getalentiteit van fronius_modbus die het ontladen begrenst (W). Leeg = die van de kalibratiehulp."
+            }
+          },
+          "notstrom": {
+            "name": "Noodstroom",
+            "data": {
+              "sm_backup": "Noodstroom actief (binaire sensoren)",
+              "sm_netzstatus": "Netstatus (sensoren)"
+            },
+            "data_description": {
+              "sm_backup": "Staat er één op “Aan”, dan heft de functie de blokkade meteen op, zolang Home Assistant draait. Leeg = die van Laden & vasthouden.",
+              "sm_netzstatus": "Staat er één op off_grid of off_grid_operating, dan heft de functie de blokkade meteen op. Leeg = die van Laden & vasthouden."
+            }
+          },
+          "einstellungen": {
+            "name": "Instellingen",
+            "data": {
+              "sm_freigabe": "Waarde bij het vrijgeven",
+              "sm_opt_grenze": "Optie “Discharge Limit” van de opslagregelmodus",
+              "sm_skript": "Script na het vrijgeven (optioneel)"
+            },
+            "data_description": {
+              "sm_freigabe": "Op deze waarde zet de functie de ontlaadbegrenzing bij het vrijgeven terug, hoogstens op het maximum van de getalentiteit.",
+              "sm_opt_grenze": "Waarde van de opslagregelmodus waarmee fronius_modbus het ontladen begrenst.",
+              "sm_skript": "Wordt na elke vrijgave uitgevoerd. Voorstel: het script van de batterijbesturing."
+            }
+          }
+        }
+      },
       "reserve": {
         "title": "Meelopende reserve",
         "description": "Voor de winter met weinig PV: onder de startwaarde houdt de batterij een reserve voor noodstroom vast. Het BMS verbruikt zelf wat stroom, daarom daalt de laadtoestand langzaam. De functie laat de reserve meezakken, steeds met 1 punt, zodat de omvormer niet uit het net bijlaadt. Lager dan de ondergrens gaat ze nooit. Laadt PV de batterij weer tot boven de startwaarde, dan stijgt ook de reserve.\n\nDe functie pauzeert als Laden & vasthouden, de ontlaadrem of de kalibratiehulp ingrijpt of als de batterijmodus niet op “Automatisch” staat.\n\n**Eerst instellen:** “Batterijbesturing” en “Laden & vasthouden”.\n\n**Twee schakelaars:** Hier sta je de integratie toe de functie uit te voeren; zet dit bij voorkeur meteen op “Actief”. In het dagelijks gebruik schakel je in de kaart (Uit / Observeren / Actief). Er wordt alleen geschakeld als beide op “Actief” staan. Staat er één op “Observeren”, dan toont de pagina “Activiteit” wat de functie zou hebben gedaan. Zet je de functie in de kaart op “Uit”, dan komt de vorige reserve terug.\n\n**Andere omvormers:** Ontwikkeld en geobserveerd op een Fronius GEN24, op andere nooit getest. Bij Sungrow, SMA en GoodWe is er hier geen “Actief”: een Sungrow laadt uit het net bij zodra de laadtoestand onder de reserve ligt – deze functie houdt de reserve echter bewust net boven de laadtoestand. SMA en GoodWe slaan de reserve permanent op in het apparaat en zijn niet gemaakt voor voortdurend schrijven. “Observeren” schrijft niets naar de omvormer.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Follow-down reserve” (of een zelfgeschreven automatisering met dezelfde helpers) uit staat. Nog aan: {alte_rn}.",
@@ -874,6 +928,21 @@
           }
         }
       },
+      "meldungen": {
+        "title": "Meldingen",
+        "description": "Kies je hier niets, dan stuurt elke functie haar meldingen naar dezelfde ontvanger als de batterijbesturing. Hier kun je voor afzonderlijke functies een andere ontvanger kiezen, bijvoorbeeld het weekrapport alleen naar Home Assistant en de meldingen over volledig laden naar je telefoon.\n\nFuncties die hier ontbreken, sturen geen meldingen. De celwaarschuwing en de vroegtijdige waarschuwing hebben hun ontvanger in hun eigen dialoogvenster.\n\n**Alleen bij de overstap van 1.x:** Sturen de oude automatiseringen hun meldingen ergens anders heen, dan is dat hier al ingevuld. Het geldt pas als je opslaat.",
+        "data": {
+          "meldeziel_halten": "Laden & vasthouden",
+          "meldeziel_ladesperre": "Laadblokkade",
+          "meldeziel_vollladen": "Volledig laden",
+          "meldeziel_reserve": "Meelopende reserve",
+          "meldeziel_kalib": "Kalibratiehulp",
+          "meldeziel_lade_grenze": "Laadgrens",
+          "meldeziel_netzziel": "Netdoel",
+          "meldeziel_spitzen_modbus": "Pieken afvlakken zonder webtoegang",
+          "meldeziel_woche": "Weekrapport"
+        }
+      },
       "knoepfe": {
         "title": "Knoppen in meldingen",
         "description": "Voor meldingen aan de app van Home Assistant: de aankondiging van het volledig laden krijgt de knop “Vandaag niet”, meldingen van Laden & vasthouden krijgen “Nu stoppen” (12 uur geldig). Vanaf het vergrendelscherm kun je alleen iets stoppen of overslaan, nooit iets starten.\n\n**Eerst instellen:** “Batterijbesturing” met een telefoon bij “Melding sturen naar”, en “Volledig laden”. Kies hieronder wie de knoppen mag gebruiken.\n\n**Observeren** verandert niets. Op de pagina “Activiteit” staat wat de functie zou hebben gedaan.\n\n**Alleen bij de overstap van 1.x:** “Actief” werkt pas als de oude automatisering “Battery – buttons in notifications” uit staat. Nog aan: {alte_kn}.",
@@ -948,7 +1017,7 @@
       },
       "wr_steuern": {
         "title": "{wr} aansturen",
-        "description": "**Het aansturen is nieuw en nog weinig beproefd.** Met de vinkjes mag 2.0 zelf naar de {wr} schrijven, maar alleen opdrachten waarvan de apparaattest op precies dit apparaat heeft laten zien dat ze werken.\n\n**Met alle vinkjes mag 2.0:** {belegt}\n\n**Maximaal vermogen:** {hoechstens}\n\n**Dit ontbreekt nog:**\n\n{fehlt}\n\nDe modi “PV-laadgrens”, “Ontlaadgrens” en “Laad- en ontlaadgrens” zijn hier nog niet beschikbaar.\n\n**Daarna:** met de hand stuur je aan via de keuzelijst “{wr} opslagregelmodus”. Zet de batterijbesturing daarvoor op “Observeren”. Op “Actief” controleert de batterijbesturing elke 5 minuten en beëindigt ze het laden of ontladen dat je zo hebt gestart. Moet de batterijbesturing zelf naar de {wr} schrijven, zet dan in het dialoogvenster “Batterijbesturing” de stand op “Actief”. Zodra je de eerste twee vinkjes zet of weghaalt, gaat de batterijbesturing van “Actief” terug naar “Observeren”. Laden & vasthouden, het tijdschema en de andere functies schrijven voorlopig niets naar de {wr}.\n\n**Volledig laden:** Met de hand eindigt het laden uit het net bij de Kostal op 95 %, bij de SMA op 90 %. Met het laatste vinkje mag 2.0 om de paar weken ’s nachts tot 100 % laden. De eerste keer start je zelf met de knop “Volledig laden nu starten (blijf erbij)” en je blijft erbij. Laatste keer die tot het einde ging: {voll}.\n\n**Meteen stoppen:** knop “{wr}-besturing onmiddellijk beëindigen”. Wat 2.0 op dit moment doet, toont de sensor “{wr}-besturing”.",
+        "description": "**Het aansturen is nieuw en nog weinig beproefd.** Laat het eerst weten op het Photovoltaikforum (in het Duits) of op GitHub voordat je de eerste twee vinkjes zet. Met de vinkjes mag 2.0 zelf naar de {wr} schrijven, maar alleen opdrachten waarvan de apparaattest op precies dit apparaat heeft laten zien dat ze werken.\n\n**Met alle vinkjes mag 2.0:** {belegt}\n\n**Maximaal vermogen:** {hoechstens}\n\n**Dit ontbreekt nog:**\n\n{fehlt}\n\nDe modi “PV-laadgrens”, “Ontlaadgrens” en “Laad- en ontlaadgrens” zijn hier nog niet beschikbaar.\n\n**Daarna:** met de hand stuur je aan via de keuzelijst “{wr} opslagregelmodus”. Zet de batterijbesturing daarvoor op “Observeren”. Op “Actief” controleert de batterijbesturing elke 5 minuten en beëindigt ze het laden of ontladen dat je zo hebt gestart. Moet de batterijbesturing zelf naar de {wr} schrijven, zet dan in het dialoogvenster “Batterijbesturing” de stand op “Actief”. Zodra je de eerste twee vinkjes zet of weghaalt, gaat de batterijbesturing van “Actief” terug naar “Observeren”. Laden & vasthouden, het tijdschema en de andere functies schrijven voorlopig niets naar de {wr}.\n\n**Volledig laden:** Met de hand eindigt het laden uit het net bij de Kostal op 95 %, bij de SMA op 90 %. Met het laatste vinkje mag 2.0 om de paar weken ’s nachts tot 100 % laden. De eerste keer start je zelf met de knop “Volledig laden nu starten (blijf erbij)” en je blijft erbij. Laatste keer die tot het einde ging: {voll}.\n\n**Meteen stoppen:** knop “{wr}-besturing onmiddellijk beëindigen”. Wat 2.0 op dit moment doet, toont de sensor “{wr}-besturing”.",
         "data": {
           "wr_steuern_erlaubt": "2.0 mag deze batterij aansturen",
           "wr_steuern_allein": "Niets anders stuurt de batterij aan",
@@ -1024,6 +1093,8 @@
       "zeitplan_unvollstaendig": "Tijdschema: er ontbreekt een entiteit – nodig zijn de helpers, in het dialoogvenster “Batterijbesturing” de batterijmodus, het doel, de laadtoestand en de schakelaar “Laden & vasthouden” en in “Laden & vasthouden” het veld “Vasthouden tot”, de onthouden waarde van de noodstroomreserve en de noodstroomreserve.",
       "netzziel_unvollstaendig": "Netdoel: er ontbreekt een entiteit – nodig zijn de optimalisatie van het eigen verbruik, de doelwaarde voor teruglevering en de helpers, en in het dialoogvenster “Batterijbesturing” de opslagregelmodus, de laadtoestand, de batterijmodus en de schakelaar “Laden & vasthouden”.",
       "lastspitzen_unvollstaendig": "Piekbelasting: er ontbreekt een entiteit – nodig zijn de meter voor netafname, het netvermogen en de helpers, en in het dialoogvenster “Batterijbesturing” de opslagregelmodus en het netlaadvermogen.",
+      "spitzen_modbus_unvollstaendig": "Pieken afvlakken zonder webtoegang: er ontbreekt een entiteit – nodig zijn het netvermogen, het batterijvermogen en de ontlaadbegrenzing, en in het dialoogvenster “Batterijbesturing” de laadtoestand en de opslagregelmodus.",
+      "spitzen_modbus_helfer": "De helper {merker} ontbreekt; zonder deze helper begint de functie niet. Zo maak je hem aan: Instellingen → Apparaten en diensten → Helpers → Maak helper aan → Tekst, naam “Akku Spitzen Modbus Merker”. Bevestig dit dialoogvenster daarna nog een keer.",
       "reserve_unvollstaendig": "Meelopende reserve: er ontbreekt een entiteit – nodig zijn de noodstroomreserve, de laadtoestand en de helpers, in het dialoogvenster “Batterijbesturing” de batterijmodus en in “Laden & vasthouden” de onthouden waarde van de noodstroomreserve.",
       "winter_unvollstaendig": "Winterbescherming: er ontbreekt een entiteit – nodig zijn de laagste cel, de laadtoestand, de noodstroomreserve en de helpers, in het dialoogvenster “Batterijbesturing” de batterijmodus, het doel en “Laden & vasthouden”, in “Laden & vasthouden” het veld “Vasthouden tot” en de onthouden waarde van de noodstroomreserve, en in “Remmen” de markering van de kalibratiehulp.",
       "kalib_unvollstaendig": "Kalibratiehulp: er ontbreekt een entiteit – nodig zijn het batterijvermogen, de laagste cel, de batterijspanning, het aantal torens, de ontlaadbegrenzing, “Schakelaar in de kaart (helper)” en “Laatste volledige doorgang (helper)”, in het dialoogvenster “Batterijbesturing” de laadtoestand en de opslagregelmodus en in “Remmen” de markering van de kalibratiehulp.",
@@ -1149,6 +1220,14 @@
       "title": "Piekbelasting: netlaadvermogen blijft begrensd",
       "description": "Piekbelasting heeft het laadvermogen uit het net begrensd, maar staat nu niet op “Actief”. Het laden gaat daarom tot het einde met minder vermogen door.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Piekbelasting** op “Actief” zetten. Dan past de functie het vermogen weer doorlopend aan.\n\nDeze melding verdwijnt vanzelf."
     },
+    "spitzen_modbus_doppelt": {
+      "title": "Oude automatisering “Cap peaks without web access” staat nog aan",
+      "description": "“Pieken afvlakken zonder webtoegang” van BYD HVS/HVM Manager staat op “Actief”, maar deze automatiseringen gebruiken nog dezelfde helpers: {spitzen_modbus_links}. Zolang dat zo is, observeert BYD HVS/HVM Manager alleen maar. Zo wordt de omvormer niet dubbel ingesteld. Schakel ze uit onder Instellingen → Automatiseringen en scènes (verwijderen kan later). Er wordt niets voor je gewijzigd; deze melding verdwijnt vanzelf."
+    },
+    "spitzen_modbus_haengt": {
+      "title": "Pieken afvlakken zonder webtoegang: ontladen blijft geblokkeerd",
+      "description": "“Pieken afvlakken zonder webtoegang” heeft het ontladen geblokkeerd of begrensd, maar staat nu niet op “Actief”. De batterij levert daarom nog steeds niets of maar weinig.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Pieken afvlakken zonder webtoegang**: haal het vinkje bij “Ingeschakeld” weg en zet de stand op “Actief”. Dan heft de functie de blokkade op. Na vier minuten kun je de stand op “Uit” zetten. Of zet de opslagregelmodus zelf terug.\n\nDeze melding verdwijnt vanzelf."
+    },
     "lastspitzen_zaehlt_nicht": {
       "title": "Piekbelasting: de maandpiek wordt niet geteld",
       "description": "De kaart toont je maandpieken, maar “Piekbelasting” staat niet op “Actief”. Het hoogste kwartier wordt daarom niet meer geteld.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Piekbelasting** op “Actief” zetten.\n\nHeb je de maandpiek niet meer nodig, dan kun je deze melding negeren."
@@ -1242,6 +1321,18 @@
           "name_belegt": "Deze oude namen zijn inmiddels van iets anders. De overige zijn teruggehaald.\n\n{liste}"
         }
       }
+    },
+    "vollladen_ohne_steuerung": {
+      "title": "Volledig laden: er wordt niet uit het net geladen",
+      "description": "Volledig laden staat op “Actief”, maar de batterijbesturing niet. Volledig laden zet de batterijmodus dan wel op “Laden uit net” en meldt dat de batterij wordt geladen, maar de omvormer wordt niet omgeschakeld.\n\n**Zo los je het op:** Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer → **Batterijbesturing** op “Actief” zetten. Of zet volledig laden in de kaart op “Herinneren”. Deze melding verdwijnt dan vanzelf."
+    },
+    "helfer_fehlen": {
+      "title": "Helpers ontbreken",
+      "description": "Een ingeschakelde functie heeft deze helpers nodig, maar ze bestaan niet in Home Assistant:\n\n{helfer_liste}\n\nZonder deze helpers werkt de functie niet goed. Ontbreekt bijvoorbeeld de helper voor het einde van de batterijbesturing, dan geldt de maximale duur meteen als verstreken.\n\n**Zo los je het op:** dashboard “BYD-batterij” → tabblad **Besturing** → **Bekijken** → **Aanmaken**. Heb je eigen helpers, kies die dan bij de functie: Instellingen → Apparaten en diensten → BYD HVS/HVM Manager → Configureer.\n\nDeze melding verdwijnt vanzelf zodra de helpers er zijn."
+    },
+    "akku_weg": {
+      "title": "Batterij niet bereikbaar",
+      "description": "Al meer dan {minuten} minuten levert byd_hvs geen waarden van de batterij. Zolang dat zo is, werkt de celwaarschuwing niet, ontstaat er een gat in het dagarchief en wachten sommige functies van de besturing.\n\n**Zo los je het op:** Controleer de netwerkkabel en of de batterij is ingeschakeld. Sluit Be Connect en andere programma’s die de batterij uitlezen. Heeft de batterij een nieuw adres, vul dat dan in bij [byd_hvs]({l_byd}).\n\nDeze melding verdwijnt vanzelf zodra er weer waarden binnenkomen."
     }
   },
   "entity": {
@@ -1710,6 +1801,12 @@
     },
     "warn_ziel": {
       "options": {
+        "seitenleiste": "Melding in Home Assistant"
+      }
+    },
+    "meldeziel": {
+      "options": {
+        "wie_steuerung": "Zoals bij de batterijbesturing",
         "seitenleiste": "Melding in Home Assistant"
       }
     },

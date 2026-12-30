@@ -85,6 +85,11 @@ class HelferFehlen(unittest.TestCase):
     def test_alles_da(self) -> None:
         self.assertEqual(self._fehlt(FH.FUNKTIONEN), [])
 
+    def test_merker_ohne_web(self) -> None:
+        """Den Merker von „Spitzen kappen ohne Web-Zugang“ bietet die Karte nicht an: Hier zählt er nicht, das sagt die Funktion selbst (Z-117)."""
+        self.assertEqual(self._fehlt(["spitzen_modbus"], ["input_text.akku_spitzen_modbus_merker"]), [])
+        self.assertEqual(self._fehlt(["spitzen_modbus"], ["input_select.akku_modus"]), ["input_select.akku_modus"])
+
     def test_jeder_treiber_hat_seine_zeile(self) -> None:
         """Eine neue Funktion darf hier nicht vergessen werden: Schlüssel = Attribute der Treiber in runtime_data."""
         text = (KOMPONENTE / "__init__.py").read_text(encoding="utf-8")

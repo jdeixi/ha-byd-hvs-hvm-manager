@@ -59,10 +59,12 @@
           "preisladen": "Nabíjení ze sítě podle ceny (v noci v nejlevnějších hodinách)",
           "netzziel": "Cíl pro síť (ořezávání špiček a dodávka do sítě)",
           "lastspitzen": "Odběrové špičky (měsíční špička, omezení nabíjení ze sítě)",
+          "spitzen_modbus": "Ořezávat špičky bez webového přístupu (jen Modbus, experimentální)",
           "reserve": "Posuvná rezerva (záložní rezerva se přizpůsobuje samovybíjení)",
           "winter": "Zimní ochrana (nenechá slabý článek dlouho téměř prázdný)",
           "kalibrierhilfe": "Pomoc s kalibrací (zpřesní stav nabití v BMS)",
           "ausgleich": "Držení pro vyrovnání (přes noc vyrovná články)",
+          "meldungen": "Oznámení (vlastní příjemce pro každou funkci)",
           "knoepfe": "Tlačítka v oznámeních (ukončit nebo vynechat z telefonu)",
           "wochenbericht": "Týdenní zpráva (jednou týdně: zásahy, kalibrace, nabíjení ze sítě)",
           "wechselrichter": "Střídač (Fronius; jiní výrobci – test)",
@@ -104,7 +106,7 @@
       },
       "warnungen": {
         "title": "Varování článků a včasné varování",
-        "description": "**Varování článků:** ohlásí, když napětí některého článku příliš klesne, když se napětí článků příliš liší nebo když má BMS chybu.\n\n**Včasné varování:** jednou denně zkontroluje, zda některý modul neslábne nebo zda baterie neztrácí kapacitu.\n\n**Sledovat** nic neposílá. Senzory ukazují, co by bylo oznámeno. Teprve **Aktivní** posílá oznámení. Potom na stránce zařízení vyzkoušejte tlačítko „Testovací push oznámení“.\n\n**Jen při přechodu z 1.x:** Nejdřív vypněte staré automatizace „BYD battery – cell warning“ a „– early warning“. Jinak přijde každé oznámení dvakrát.",
+        "description": "**Varování článků:** ohlásí, když napětí některého článku příliš klesne, když se napětí článků příliš liší, když má BMS chybu nebo když z baterie 30 minut nepřicházejí žádné hodnoty.\n\n**Včasné varování:** jednou denně zkontroluje, zda některý modul neslábne nebo zda baterie neztrácí kapacitu.\n\n**Sledovat** nic neposílá. Senzory ukazují, co by bylo oznámeno. Teprve **Aktivní** posílá oznámení. Potom na stránce zařízení vyzkoušejte tlačítko „Testovací push oznámení“.\n\n**Jen při přechodu z 1.x:** Nejdřív vypněte staré automatizace „BYD battery – cell warning“ a „– early warning“. Jinak přijde každé oznámení dvakrát.",
         "data": {
           "zellwarnung_stufe": "Varování článků",
           "fruehwarnung_stufe": "Včasné varování",
@@ -161,7 +163,7 @@
           "steuerung_ziel": "Kam posílat oznámení"
         },
         "data_description": {
-          "steuerung_ziel": "Oznamuje konec (cíl nebo maximální doba), opravy, chyby a změny jiných uživatelů vrácené zpět. Chybí-li telefon, zobrazí se oznámení v Home Assistantu."
+          "steuerung_ziel": "Oznamuje konec (cíl nebo maximální doba), opravy, chyby a změny jiných uživatelů vrácené zpět. Chybí-li telefon, zobrazí se oznámení v Home Assistantu. Tam posílají oznámení i všechny ostatní funkce, pokud v nabídce „Oznámení“ nezvolíte něco jiného."
         },
         "sections": {
           "wechselrichter": {
@@ -195,7 +197,7 @@
               "st_modus": "Zde nemusíte nic měnit. Prázdné = pomocník, kterého vytvoří karta.",
               "st_halten": "Drží-li „Nabít a držet“ blokováním vybíjení, přepne řízení na konci režimu „Nabíjet ze sítě“ rovnou na „Blokovat vybíjení“.",
               "st_handbetrieb": "Do této doby řízení nevrací zpět režim řízení úložiště, nabíjecí výkon ze sítě ani vybíjecí výkon do sítě, abyste mohli zkoušet ručně. Režim baterie, cíl, maximální doba a ostatní funkce běží dál. Bez tohoto pomocníka ruční režim není k dispozici.",
-              "st_spitzen": "Jen pokud tato automatizace z verze 1.x ještě běží: Dokud blokuje vybíjení, řízení nehlásí zapomenuté blokování. Chybí-li pomocník, nic se nemění."
+              "st_spitzen": "Pomocník funkce „Ořezávat špičky bez webového přístupu“: Dokud tato funkce blokuje vybíjení, řízení nehlásí zapomenuté blokování. Chybí-li pomocník, nic se nemění."
             }
           },
           "erweitert": {
@@ -616,6 +618,58 @@
           }
         }
       },
+      "spitzen_modbus": {
+        "title": "Ořezávat špičky bez webového přístupu",
+        "description": "**Experimentální a zatím nevyzkoušené na žádném střídači.** Funkce nechává v baterii zbytek pro špičky spotřeby, jen přes Modbus a bez zákaznického hesla střídače. Vyplatí se jen u tarifů s platbou za výkon, a i tam málo: podle výpočtu nula až pár eur ročně.\n\n**Jak funguje:** Když stav nabití klesne pod zásobu, funkce zablokuje vybíjení a dům bere elektřinu ze sítě. Pokud dům déle než asi 40 sekund potřebuje víc, než je vaše hranice, funkce dovolí baterii dodávat právě tolik, kolik je nad touto hranicí. Jakmile je stav nabití 3 body nad zásobou, funkce zruší blokování.\n\n**Pozor:** Střídač si blokování ponechá, i když Home Assistant vypadne. Máte-li záložní napájení, nenastavujte funkci na „Aktivní“: není jasné, zda baterie při výpadku proudu i přes blokování dodává elektřinu.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Odběrové špičky“. Funkce potřebuje pomocníka {merker}. Karta ho nevytvoří.\n\n**Zapnutí:** Zaškrtněte políčko a zvolte zde stupeň. Kromě toho platí stupeň, který mají v kartě „Odběrové špičky“, a to pro obě funkce najednou: je-li tam „Aktivní“, pracuje i tato funkce. Odtud se berou i hranice a měsíce. Zapnuté „Ořezávat špičky“ přes webový přístup tuto funkci vylučuje.\n\n**Vypnutí:** Nejdřív zrušte zaškrtnutí políčka a počkejte čtyři minuty, teprve potom přepněte stupeň na „Vypnuto“. Funkce tak své blokování ještě stihne zrušit.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Cap peaks without web access“ vypnutá. Ještě zapnuté: {alte_sm}.",
+        "data": {
+          "spitzen_modbus_stufe": "Stupeň",
+          "sm_ein": "Zapnuto",
+          "sm_vorrat": "Zásoba pro špičky"
+        },
+        "data_description": {
+          "sm_ein": "Bez zaškrtnutí se funkce nespustí. Když zaškrtnutí zrušíte, funkce zruší i blokování, které právě sama drží.",
+          "sm_vorrat": "Pod tímto stavem nabití funkce šetří baterii pro špičky. Pomoc s kalibrací se pak nespustí."
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Síť, baterie a střídač",
+            "data": {
+              "sm_netzleistung": "Výkon sítě teď (W nebo kW)",
+              "sm_leistung": "Výkon baterie (W nebo kW)",
+              "sm_entladegrenze": "Omezení vybíjení (střídač)"
+            },
+            "data_description": {
+              "sm_netzleistung": "Odběr ze sítě kladný, dodávka do sítě záporná. Prázdné = entita, kterou používá funkce „Odběrové špičky“.",
+              "sm_leistung": "Kladný = vybíjení. Prázdné = sensor.byd_power.",
+              "sm_entladegrenze": "Číselná entita z fronius_modbus, která omezuje vybíjení (W). Prázdné = entita, kterou používá pomoc s kalibrací."
+            }
+          },
+          "notstrom": {
+            "name": "Záložní napájení",
+            "data": {
+              "sm_backup": "Záložní napájení aktivní (binární senzory)",
+              "sm_netzstatus": "Stav sítě (senzory)"
+            },
+            "data_description": {
+              "sm_backup": "Je-li některý senzor na „Zapnuto“, funkce hned zruší blokování, pokud Home Assistant běží. Prázdné = senzory, které používá „Nabít a držet“.",
+              "sm_netzstatus": "Je-li některý senzor na off_grid nebo off_grid_operating, funkce hned zruší blokování. Prázdné = senzory, které používá „Nabít a držet“."
+            }
+          },
+          "einstellungen": {
+            "name": "Nastavení",
+            "data": {
+              "sm_freigabe": "Hodnota po uvolnění",
+              "sm_opt_grenze": "Volba „Discharge Limit“ pro režim řízení úložiště",
+              "sm_skript": "Skript po uvolnění (volitelné)"
+            },
+            "data_description": {
+              "sm_freigabe": "Na tuto hodnotu funkce při uvolnění vrátí omezení vybíjení, nejvýše však na maximum číselné entity.",
+              "sm_opt_grenze": "Hodnota režimu řízení úložiště, při které fronius_modbus omezuje vybíjení.",
+              "sm_skript": "Spustí se po každém uvolnění. Návrh: skript z řízení baterie."
+            }
+          }
+        }
+      },
       "reserve": {
         "title": "Posuvná rezerva",
         "description": "Pro zimu, kdy FV vyrábí málo: Pod počáteční hodnotou baterie drží rezervu pro záložní napájení. Trochu elektřiny spotřebuje sám BMS, proto stav nabití pomalu klesá. Funkce spolu s ním snižuje i rezervu, vždy o 1 bod, aby střídač nedobíjel ze sítě. Pod dolní mez ji nikdy nesníží. Když FV baterii znovu nabije nad počáteční hodnotu, zvýší se i rezerva.\n\nFunkce se pozastaví, když zasahuje „Nabít a držet“, brzda vybíjení nebo pomoc s kalibrací nebo když režim baterie není na „Automaticky“.\n\n**Nejdřív nastavte:** „Řízení baterie“ a „Nabít a držet“.\n\n**Dva přepínače:** Zde integraci povolíte, aby funkci vykonávala, nejlépe rovnou stupněm „Aktivní“. V běžném provozu přepínáte v kartě (Vypnuto / Sledovat / Aktivní). Funkce zasahuje, jen když jsou oba přepínače na „Aktivní“. Je-li jeden z nich na „Sledovat“, stránka „Aktivita“ ukazuje, co by funkce udělala. Přepnete-li funkci v kartě na „Vypnuto“, vrátí se předchozí rezerva.\n\n**Jiné střídače:** Vyvinuto a sledováno na Fronius GEN24, na jiných nikdy netestováno. Pro Sungrow, SMA a GoodWe zde stupeň „Aktivní“ není k dispozici: Sungrow dobíjí ze sítě, jakmile je stav nabití pod rezervou – tato funkce ale rezervu záměrně drží těsně nad stavem nabití. SMA a GoodWe ukládají rezervu trvale v zařízení a nejsou určené k průběžnému zapisování. „Sledovat“ do střídače nic nezapisuje.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Follow-down reserve“ (nebo vámi napsaná se stejnými pomocníky) vypnutá. Ještě zapnuté: {alte_rn}.",
@@ -874,6 +928,21 @@
           }
         }
       },
+      "meldungen": {
+        "title": "Oznámení",
+        "description": "Pokud nic nevyberete, posílá každá funkce oznámení tam, kam je posílá i řízení baterie. Zde můžete oznámení jednotlivých funkcí směrovat jinam, například týdenní zprávu jen do Home Assistantu a oznámení o plném nabití do telefonu.\n\nCo zde chybí, žádná oznámení neposílá. Varování článků a včasné varování mají příjemce nastaveného ve vlastním dialogu.\n\n**Jen při přechodu z 1.x:** Pokud staré automatizace posílají oznámení jinam, je to zde už vyplněné. Platit to začne, až když nastavení uložíte.",
+        "data": {
+          "meldeziel_halten": "Nabít a držet",
+          "meldeziel_ladesperre": "Blokace nabíjení",
+          "meldeziel_vollladen": "Plné nabití",
+          "meldeziel_reserve": "Posuvná rezerva",
+          "meldeziel_kalib": "Pomoc s kalibrací",
+          "meldeziel_lade_grenze": "Limit nabíjení",
+          "meldeziel_netzziel": "Cíl pro síť",
+          "meldeziel_spitzen_modbus": "Ořezávat špičky bez webového přístupu",
+          "meldeziel_woche": "Týdenní zpráva"
+        }
+      },
       "knoepfe": {
         "title": "Tlačítka v oznámeních",
         "description": "Pro oznámení do aplikace Home Assistant: předběžné oznámení o plném nabití dostane tlačítko „Dnes ne“, oznámení funkce „Nabít a držet“ dostanou „Ukončit nyní“ (platí 12 hodin). Ze zamykací obrazovky lze jen ukončit nebo vynechat, nikdy nic spustit.\n\n**Nejdřív nastavte:** „Řízení baterie“ (s telefonem v položce „Kam posílat oznámení“) a „Plné nabití“. Níže vyberte, kdo smí tlačítka používat.\n\n**Sledovat** nic nemění. Stránka „Aktivita“ ukazuje, co by funkce udělala.\n\n**Jen při přechodu z 1.x:** Stupeň „Aktivní“ se projeví, teprve když je stará automatizace „Battery – buttons in notifications“ vypnutá. Ještě zapnuté: {alte_kn}.",
@@ -948,7 +1017,7 @@
       },
       "wr_steuern": {
         "title": "Řídit střídač {wr}",
-        "description": "**Řízení je nové a zatím málo vyzkoušené.** Se zaškrtnutými políčky smí 2.0 sama zapisovat do střídače {wr}, ale jen příkazy, které test zařízení prokázal přesně na tomto zařízení.\n\n**Se všemi zaškrtnutými políčky smí 2.0:** {belegt}\n\n**Nejvyšší výkon:** {hoechstens}\n\n**Ještě chybí:**\n\n{fehlt}\n\nRežimy „Limit nabíjení z FV“, „Limit vybíjení“ a „Limit nabíjení a vybíjení“ zde zatím nejsou k dispozici.\n\n**Potom:** Ručně řídíte pomocí výběru „{wr}: režim řízení úložiště“. Řízení baterie k tomu přepněte na „Sledovat“. Na stupni „Aktivní“ provádí řízení baterie každých 5 minut kontrolu a takové nabíjení nebo vybíjení zase ukončí. Pokud má do střídače {wr} zapisovat samo řízení baterie, nastavte v dialogu „Řízení baterie“ stupeň na „Aktivní“. Jakmile první dvě políčka zaškrtnete nebo jejich zaškrtnutí zrušíte, řízení baterie se vrátí z „Aktivní“ na „Sledovat“. „Nabít a držet“, časový plán a ostatní funkce zatím do střídače {wr} nic nezapisují.\n\n**Plné nabití:** Ruční nabíjení ze sítě končí u střídače Kostal na 95 %, u SMA na 90 %. S posledním políčkem smí 2.0 jednou za několik týdnů v noci nabít na 100 %. První běh spustíte sami tlačítkem „Spustit plné nabití teď (zůstaňte u toho)“ a zůstanete u toho. Poslední běh, který došel až do konce: {voll}.\n\n**Okamžitě přestat:** tlačítko „Ihned ukončit řízení střídače {wr}“. Co 2.0 právě dělá, ukazuje senzor „Řízení střídače {wr}“.",
+        "description": "**Řízení je nové a zatím málo vyzkoušené.** Než zaškrtnete první dvě políčka, ozvěte se prosím na Photovoltaikforum (německy) nebo na GitHubu. Se zaškrtnutými políčky smí 2.0 sama zapisovat do střídače {wr}, ale jen příkazy, které test zařízení prokázal přesně na tomto zařízení.\n\n**Se všemi zaškrtnutými políčky smí 2.0:** {belegt}\n\n**Nejvyšší výkon:** {hoechstens}\n\n**Ještě chybí:**\n\n{fehlt}\n\nRežimy „Limit nabíjení z FV“, „Limit vybíjení“ a „Limit nabíjení a vybíjení“ zde zatím nejsou k dispozici.\n\n**Potom:** Ručně řídíte pomocí výběru „{wr}: režim řízení úložiště“. Řízení baterie k tomu přepněte na „Sledovat“. Na stupni „Aktivní“ provádí řízení baterie každých 5 minut kontrolu a takové nabíjení nebo vybíjení zase ukončí. Pokud má do střídače {wr} zapisovat samo řízení baterie, nastavte v dialogu „Řízení baterie“ stupeň na „Aktivní“. Jakmile první dvě políčka zaškrtnete nebo jejich zaškrtnutí zrušíte, řízení baterie se vrátí z „Aktivní“ na „Sledovat“. „Nabít a držet“, časový plán a ostatní funkce zatím do střídače {wr} nic nezapisují.\n\n**Plné nabití:** Ruční nabíjení ze sítě končí u střídače Kostal na 95 %, u SMA na 90 %. S posledním políčkem smí 2.0 jednou za několik týdnů v noci nabít na 100 %. První běh spustíte sami tlačítkem „Spustit plné nabití teď (zůstaňte u toho)“ a zůstanete u toho. Poslední běh, který došel až do konce: {voll}.\n\n**Okamžitě přestat:** tlačítko „Ihned ukončit řízení střídače {wr}“. Co 2.0 právě dělá, ukazuje senzor „Řízení střídače {wr}“.",
         "data": {
           "wr_steuern_erlaubt": "2.0 smí řídit tuto baterii",
           "wr_steuern_allein": "Nic jiného baterii neřídí",
@@ -1024,6 +1093,8 @@
       "zeitplan_unvollstaendig": "Časový plán: chybí entita – jsou potřeba pomocníci, v dialogu „Řízení baterie“ režim baterie, cíl, stav nabití a přepínač „Nabít a držet“ a v dialogu „Nabít a držet“ položka „Držet do“, zapamatovaná záložní rezerva a záložní rezerva.",
       "netzziel_unvollstaendig": "Cíl pro síť: chybí entita – jsou potřeba optimalizace vlastní spotřeby, cílová dodávka do sítě a pomocníci, k tomu v dialogu „Řízení baterie“ režim řízení úložiště, stav nabití, režim baterie a přepínač „Nabít a držet“.",
       "lastspitzen_unvollstaendig": "Odběrové špičky: chybí entita – jsou potřeba měřič odběru ze sítě, výkon sítě a pomocníci, k tomu v dialogu „Řízení baterie“ režim řízení úložiště a nabíjecí výkon ze sítě.",
+      "spitzen_modbus_unvollstaendig": "Ořezávat špičky bez webového přístupu: chybí entita – jsou potřeba výkon sítě, výkon baterie a omezení vybíjení, k tomu v dialogu „Řízení baterie“ stav nabití a režim řízení úložiště.",
+      "spitzen_modbus_helfer": "Chybí pomocník {merker}, bez něj se funkce nespustí. Vytvoříte ho takto: Nastavení → Zařízení a služby → Pomocníci → Vytvořit pomocníka → Text, název „Akku Spitzen Modbus Merker“. Potom zde formulář odešlete znovu.",
       "reserve_unvollstaendig": "Posuvná rezerva: chybí entita – jsou potřeba záložní rezerva, stav nabití a pomocníci, k tomu v dialogu „Řízení baterie“ režim baterie a v dialogu „Nabít a držet“ zapamatovaná záložní rezerva.",
       "winter_unvollstaendig": "Zimní ochrana: chybí entita – jsou potřeba nejnižší článek, stav nabití, záložní rezerva a pomocníci, k tomu v dialogu „Řízení baterie“ režim baterie, cíl a přepínač „Nabít a držet“, v dialogu „Nabít a držet“ položka „Držet do“ a zapamatovaná záložní rezerva a v dialogu „Brzdy“ příznak pomoci s kalibrací.",
       "kalib_unvollstaendig": "Pomoc s kalibrací: chybí entita – jsou potřeba výkon baterie, nejnižší článek, napětí baterie, počet věží, omezení vybíjení, „Přepínač v kartě (pomocník)“ a „Poslední úplný průchod (pomocník)“, k tomu v dialogu „Řízení baterie“ stav nabití a režim řízení úložiště a v dialogu „Brzdy“ příznak pomoci s kalibrací.",
@@ -1149,6 +1220,14 @@
       "title": "Odběrové špičky: nabíjecí výkon ze sítě zůstává omezený",
       "description": "Funkce „Odběrové špičky“ omezila nabíjecí výkon ze sítě, ale teď není nastavena na „Aktivní“. Nabíjení proto až do konce poběží s nižším výkonem.\n\n**Jak na to:** Otevřete Nastavení → Zařízení a služby → BYD HVS/HVM Manager → Nastavit → **Odběrové špičky** a přepněte na „Aktivní“. Funkce pak bude výkon zase průběžně upravovat.\n\nToto upozornění zmizí samo."
     },
+    "spitzen_modbus_doppelt": {
+      "title": "Stará automatizace „Cap peaks without web access“ stále běží",
+      "description": "Funkce „Ořezávat špičky bez webového přístupu“ v integraci BYD HVS/HVM Manager je nastavena na „Aktivní“, ale tyto automatizace stále používají stejné pomocníky: {spitzen_modbus_links}. Aby se střídač nenastavoval dvakrát, BYD HVS/HVM Manager do té doby jen sleduje. Vypněte je v Nastavení → Automatizace a scény (smazat je můžete později). Integrace za vás nic nezmění; toto upozornění zmizí samo."
+    },
+    "spitzen_modbus_haengt": {
+      "title": "Ořezávat špičky bez webového přístupu: vybíjení zůstává zablokované",
+      "description": "Funkce „Ořezávat špičky bez webového přístupu“ zablokovala nebo omezila vybíjení, ale teď není nastavena na „Aktivní“. Baterie proto dál nedodává nic, nebo jen málo.\n\n**Jak na to:** Otevřete Nastavení → Zařízení a služby → BYD HVS/HVM Manager → Nastavit → **Ořezávat špičky bez webového přístupu**, zrušte zaškrtnutí políčka „Zapnuto“ a stupeň přepněte na „Aktivní“. Funkce pak zruší blokování. Po čtyřech minutách můžete stupeň přepnout na „Vypnuto“. Nebo režim řízení úložiště vraťte zpět sami.\n\nToto upozornění zmizí samo."
+    },
     "lastspitzen_zaehlt_nicht": {
       "title": "Odběrové špičky: měsíční špičku nikdo nezaznamenává",
       "description": "Karta ukazuje vaše měsíční špičky, ale funkce „Odběrové špičky“ není nastavena na „Aktivní“. Nejvyšší čtvrthodina se proto už nezaznamenává.\n\n**Jak na to:** Otevřete Nastavení → Zařízení a služby → BYD HVS/HVM Manager → Nastavit → **Odběrové špičky** a přepněte na „Aktivní“.\n\nPokud už měsíční špičku nepotřebujete, můžete toto upozornění ignorovat."
@@ -1242,6 +1321,18 @@
           "name_belegt": "Tyto staré názvy mezitím používá něco jiného. Ostatní jsou vrácené.\n\n{liste}"
         }
       }
+    },
+    "vollladen_ohne_steuerung": {
+      "title": "Plné nabití: ze sítě nikdo nenabíjí",
+      "description": "Plné nabití je nastaveno na „Aktivní“, ale řízení baterie ne. Plné nabití pak sice přepne režim baterie na „Nabíjet ze sítě“ a oznámí, že nabíjí, ale střídač nikdo nepřepne.\n\n**Jak na to:** Otevřete Nastavení → Zařízení a služby → BYD HVS/HVM Manager → Nastavit → **Řízení baterie** a přepněte na „Aktivní“. Nebo v kartě přepněte plné nabití na „Připomenout“. Toto upozornění pak zmizí samo."
+    },
+    "helfer_fehlen": {
+      "title": "Chybí pomocníci",
+      "description": "Některá zapnutá funkce potřebuje tyto pomocníky, v Home Assistantu ale neexistují:\n\n{helfer_liste}\n\nBez nich funkce nepracuje správně. Chybí-li například pomocník pro konec řízení baterie, považuje se maximální doba hned za uplynulou.\n\n**Jak na to:** Ovládací panel „Baterie BYD“ → záložka **Řízení** → **Zobrazit** → **Vytvořit**. Pokud máte vlastní pomocníky, vyberte je u příslušné funkce: Nastavení → Zařízení a služby → BYD HVS/HVM Manager → Nastavit.\n\nToto upozornění zmizí samo, jakmile budou pomocníci k dispozici."
+    },
+    "akku_weg": {
+      "title": "Baterie není dostupná",
+      "description": "Už více než {minuten} minut nedodává byd_hvs žádné hodnoty z baterie. Dokud hodnoty chybějí, nefunguje varování článků, v denním archivu vzniká mezera a některé funkce řízení čekají.\n\n**Jak na to:** Zkontrolujte síťový kabel a zda je baterie zapnutá. Zavřete Be Connect a další programy, které čtou data z baterie. Má-li baterie novou adresu, zadejte ji u [byd_hvs]({l_byd}).\n\nToto upozornění zmizí samo, jakmile začnou hodnoty zase přicházet."
     }
   },
   "entity": {
@@ -1710,6 +1801,12 @@
     },
     "warn_ziel": {
       "options": {
+        "seitenleiste": "Oznámení v Home Assistantu"
+      }
+    },
+    "meldeziel": {
+      "options": {
+        "wie_steuerung": "Stejně jako řízení baterie",
         "seitenleiste": "Oznámení v Home Assistantu"
       }
     },

@@ -59,10 +59,12 @@
           "preisladen": "Punjenje iz mreže prema cijeni (noću u najjeftinijim satima)",
           "netzziel": "Cilj za mrežu (rezanje vršnih opterećenja i predaja u mrežu)",
           "lastspitzen": "Vršna opterećenja (mjesečni vrh, ograničavanje punjenja iz mreže)",
+          "spitzen_modbus": "Reži vršna opterećenja bez web pristupa (samo Modbus, eksperimentalno)",
           "reserve": "Prateća rezerva (rezerva za nestanak struje prati samopražnjenje)",
           "winter": "Zimska zaštita (da slaba ćelija ne ostane dugo gotovo prazna)",
           "kalibrierhilfe": "Pomoć pri kalibraciji (točnije stanje napunjenosti u BMS-u)",
           "ausgleich": "Zadržavanje za izjednačavanje (izjednačavanje ćelija preko noći)",
+          "meldungen": "Obavijesti (zaseban primatelj za svaku funkciju)",
           "knoepfe": "Gumbi u obavijestima (završi ili preskoči na mobitelu)",
           "wochenbericht": "Tjedno izvješće (jednom tjedno: intervencije, kalibracije, punjenje iz mreže)",
           "wechselrichter": "Izmjenjivač (Fronius; drugi proizvođači – test)",
@@ -104,7 +106,7 @@
       },
       "warnungen": {
         "title": "Upozorenje za ćelije i rano upozorenje",
-        "description": "**Upozorenje za ćelije:** javlja kad napon neke ćelije padne prenisko, kad je raspon među ćelijama prevelik ili kad BMS ima grešku.\n\n**Rano upozorenje:** jednom dnevno provjerava slabi li neki modul i gubi li baterija kapacitet.\n\n**Promatraj** ništa ne šalje. Senzori pokazuju što bi bilo javljeno. Tek **Aktivno** šalje obavijesti. Nakon toga na stranici uređaja isprobajte gumb „Testna push obavijest”.\n\n**Samo pri prelasku s 1.x:** Prije toga isključite stare automatizacije „BYD battery – cell warning” i „– early warning”. Inače svaka obavijest stiže dvaput.",
+        "description": "**Upozorenje za ćelije:** javlja kad napon neke ćelije padne prenisko, kad je raspon među ćelijama prevelik, kad BMS ima grešku ili kad 30 minuta iz baterije ne stiže nijedna vrijednost.\n\n**Rano upozorenje:** jednom dnevno provjerava slabi li neki modul i gubi li baterija kapacitet.\n\n**Promatraj** ništa ne šalje. Senzori pokazuju što bi bilo javljeno. Tek **Aktivno** šalje obavijesti. Nakon toga na stranici uređaja isprobajte gumb „Testna push obavijest”.\n\n**Samo pri prelasku s 1.x:** Prije toga isključite stare automatizacije „BYD battery – cell warning” i „– early warning”. Inače svaka obavijest stiže dvaput.",
         "data": {
           "zellwarnung_stufe": "Upozorenje za ćelije",
           "fruehwarnung_stufe": "Rano upozorenje",
@@ -161,7 +163,7 @@
           "steuerung_ziel": "Pošalji obavijest na"
         },
         "data_description": {
-          "steuerung_ziel": "Javlja kraj (cilj ili maksimalno trajanje), ispravke, greške i poništene promjene drugih korisnika. Ako mobitel nije pronađen, obavijest se prikazuje u Home Assistantu."
+          "steuerung_ziel": "Javlja kraj (cilj ili maksimalno trajanje), ispravke, greške i poništene promjene drugih korisnika. Ako mobitel nije pronađen, obavijest se prikazuje u Home Assistantu. Tamo šalju obavijesti i sve druge funkcije, osim ako u izborniku „Obavijesti” odaberete nešto drugo."
         },
         "sections": {
           "wechselrichter": {
@@ -195,7 +197,7 @@
               "st_modus": "Ovdje ne morate ništa mijenjati. Prazno = pomoćnik kojeg izrađuje kartica.",
               "st_halten": "Ako „Napuni i zadrži” zadržava blokadom pražnjenja, upravljanje na kraju načina „Puni iz mreže” prebacuje izravno na „Blokiraj pražnjenje”.",
               "st_handbetrieb": "Do tog vremena upravljanje ne vraća način upravljanja spremnikom, snagu punjenja iz mreže ni snagu pražnjenja u mrežu, kako biste mogli isprobavati ručno. Način baterije, cilj, maksimalno trajanje i ostale funkcije rade i dalje. Bez ovog pomoćnika nema ručnog načina.",
-              "st_spitzen": "Samo ako ova automatizacija iz 1.x još radi: dok ona blokira pražnjenje, upravljanje ne javlja zaboravljenu blokadu. Ako pomoćnik nedostaje, ništa se ne mijenja."
+              "st_spitzen": "Pomoćnik funkcije „Reži vršna opterećenja bez web pristupa”: dok ova funkcija blokira pražnjenje, upravljanje ne javlja zaboravljenu blokadu. Ako pomoćnik nedostaje, ništa se ne mijenja."
             }
           },
           "erweitert": {
@@ -616,6 +618,58 @@
           }
         }
       },
+      "spitzen_modbus": {
+        "title": "Reži vršna opterećenja bez web pristupa",
+        "description": "**Ovo je eksperimentalno i još nije isprobano ni na jednom izmjenjivaču.** Funkcija u bateriji čuva dio energije za vršna opterećenja, i to samo putem Modbusa te bez korisničke lozinke izmjenjivača. Isplati se samo kod tarifa s naplatom vršne snage, a i tada donosi malo: prema izračunu od nula do nekoliko eura godišnje.\n\n**Ovako radi:** Kad stanje napunjenosti padne ispod zalihe za vršna opterećenja, funkcija blokira pražnjenje i kuća se napaja iz mreže. Ako kuća dulje od otprilike 40 sekundi treba više nego što dopušta vaša gornja granica, funkcija dopušta pražnjenje onom snagom za koju potrošnja prelazi granicu. Kad je stanje napunjenosti 3 postotna boda iznad zalihe, funkcija uklanja blokadu.\n\n**Pažnja:** Izmjenjivač zadržava blokadu i ako Home Assistant prestane raditi. Ako imate rezervno napajanje, ne postavljajte funkciju na „Aktivno”: nije poznato napaja li baterija kuću pri nestanku struje unatoč blokadi.\n\n**Najprije postavite:** „Upravljanje baterijom” i „Vršna opterećenja”. Funkciji treba pomoćnik {merker}. Kartica ga ne izrađuje.\n\n**Uključivanje:** Stavite kvačicu i ovdje odaberite razinu. Uz to vrijedi razina koja je u kartici odabrana za „Vršna opterećenja”, i to za obje funkcije istodobno: ako je ondje „Aktivno”, radi i ova funkcija. Odande dolaze i gornja granica i mjeseci. Ako koristite „Reži vršna opterećenja” putem web pristupa, ova funkcija ne radi.\n\n**Isključivanje:** Najprije uklonite kvačicu i pričekajte četiri minute, a zatim razinu postavite na „Isključeno”. Tako funkcija još stigne ukloniti svoju blokadu.\n\n**Samo pri prelasku s 1.x:** „Aktivno” djeluje tek kad je stara automatizacija „Cap peaks without web access” isključena. Još uključeno: {alte_sm}.",
+        "data": {
+          "spitzen_modbus_stufe": "Razina",
+          "sm_ein": "Uključeno",
+          "sm_vorrat": "Zaliha za vršna opterećenja"
+        },
+        "data_description": {
+          "sm_ein": "Bez kvačice funkcija ne počinje raditi. Kad uklonite kvačicu, funkcija uklanja i svoju blokadu ako je još postavljena.",
+          "sm_vorrat": "Ispod ovog stanja napunjenosti funkcija čuva energiju u bateriji za vršna opterećenja. Pomoć pri kalibraciji tada se ne pokreće."
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Mreža, baterija i izmjenjivač",
+            "data": {
+              "sm_netzleistung": "Snaga mreže sada (W ili kW)",
+              "sm_leistung": "Snaga baterije (W ili kW)",
+              "sm_entladegrenze": "Ograničenje pražnjenja (izmjenjivač)"
+            },
+            "data_description": {
+              "sm_netzleistung": "Preuzimanje iz mreže pozitivno, predaja u mrežu negativno. Prazno = senzor iz funkcije „Vršna opterećenja”.",
+              "sm_leistung": "Pozitivno = pražnjenje. Prazno = sensor.byd_power.",
+              "sm_entladegrenze": "Brojčani entitet iz fronius_modbus koji ograničava pražnjenje (W). Prazno = entitet iz pomoći pri kalibraciji."
+            }
+          },
+          "notstrom": {
+            "name": "Rezervno napajanje",
+            "data": {
+              "sm_backup": "Rezervno napajanje aktivno (binarni senzori)",
+              "sm_netzstatus": "Status mreže (senzori)"
+            },
+            "data_description": {
+              "sm_backup": "Ako je neki od njih na „On”, funkcija odmah uklanja blokadu, ali samo dok Home Assistant radi. Prazno = senzori iz „Napuni i zadrži”.",
+              "sm_netzstatus": "Ako neki od njih javlja off_grid ili off_grid_operating, funkcija odmah uklanja blokadu. Prazno = senzori iz „Napuni i zadrži”."
+            }
+          },
+          "einstellungen": {
+            "name": "Postavke",
+            "data": {
+              "sm_freigabe": "Vrijednost nakon otpuštanja",
+              "sm_opt_grenze": "Opcija „Discharge Limit” načina upravljanja spremnikom",
+              "sm_skript": "Skripta nakon otpuštanja (neobavezno)"
+            },
+            "data_description": {
+              "sm_freigabe": "Na ovu vrijednost funkcija pri otpuštanju vraća ograničenje pražnjenja, ali nikad iznad najviše dopuštene vrijednosti tog brojčanog entiteta.",
+              "sm_opt_grenze": "Vrijednost načina upravljanja spremnikom kojom fronius_modbus ograničava pražnjenje.",
+              "sm_skript": "Pokreće se nakon svakog otpuštanja. Prijedlog: skripta iz upravljanja baterijom."
+            }
+          }
+        }
+      },
       "reserve": {
         "title": "Prateća rezerva",
         "description": "Za zimu kad FN daje malo struje: ispod početne vrijednosti baterija čuva rezervu za nestanak struje. BMS i sam treba malo struje, zato stanje napunjenosti polako pada. Funkcija zajedno s njim spušta rezervu, uvijek za 1 bod, kako izmjenjivač ne bi dopunjavao iz mreže. Nikad ne ide niže od donje granice. Kad FN ponovno napuni bateriju iznad početne vrijednosti, raste i rezerva.\n\nPauzira kad interveniraju „Napuni i zadrži”, kočnica pražnjenja ili pomoć pri kalibraciji ili kad način baterije nije „Automatski”.\n\n**Najprije postavite:** „Upravljanje baterijom” i „Napuni i zadrži”.\n\n**Dva prekidača:** Ovdje integraciji dopuštate funkciju, najbolje odmah „Aktivno”. U svakodnevici je uključujete i isključujete u kartici (Isključeno / Promatraj / Aktivno). Funkcija djeluje samo ako je na oba mjesta odabrano „Aktivno”. Ako je na jednom mjestu odabrano „Promatraj”, stranica „Activity” pokazuje što bi funkcija učinila. Ako funkciju u kartici postavite na „Isključeno”, vraća se prijašnja rezerva.\n\n**Drugi izmjenjivači:** Razvijeno i promatrano na izmjenjivaču Fronius GEN24, na drugima nikad testirano. Za Sungrow, SMA i GoodWe ovdje nema „Aktivno”: Sungrow dopunjava iz mreže čim je stanje napunjenosti ispod rezerve – a ova funkcija namjerno drži rezervu malo iznad stanja napunjenosti. SMA i GoodWe trajno spremaju rezervu u uređaj i nisu predviđeni za stalno zapisivanje. „Promatraj” ništa ne zapisuje u izmjenjivač.\n\n**Samo pri prelasku s 1.x:** „Aktivno” djeluje tek kad je stara automatizacija „Follow-down reserve” (ili ona koju ste sami napisali s istim pomoćnicima) isključena. Još uključeno: {alte_rn}.",
@@ -874,6 +928,21 @@
           }
         }
       },
+      "meldungen": {
+        "title": "Obavijesti",
+        "description": "Ako ništa ne odaberete, svaka funkcija šalje obavijesti onamo kamo ih šalje i upravljanje baterijom. Ovdje obavijesti pojedinih funkcija možete usmjeriti drugamo, na primjer tjedno izvješće samo u Home Assistant, a obavijesti o punom punjenju na mobitel.\n\nFunkcije kojih ovdje nema ne šalju obavijesti. Upozorenje za ćelije i rano upozorenje imaju primatelja u svojem dijalogu.\n\n**Samo pri prelasku s 1.x:** Ako stare automatizacije šalju obavijesti drugamo, to je ovdje već odabrano. Vrijedi tek kad spremite.",
+        "data": {
+          "meldeziel_halten": "Napuni i zadrži",
+          "meldeziel_ladesperre": "Blokada punjenja",
+          "meldeziel_vollladen": "Puno punjenje",
+          "meldeziel_reserve": "Prateća rezerva",
+          "meldeziel_kalib": "Pomoć pri kalibraciji",
+          "meldeziel_lade_grenze": "Granica punjenja",
+          "meldeziel_netzziel": "Cilj za mrežu",
+          "meldeziel_spitzen_modbus": "Reži vršna opterećenja bez web pristupa",
+          "meldeziel_woche": "Tjedno izvješće"
+        }
+      },
       "knoepfe": {
         "title": "Gumbi u obavijestima",
         "description": "Za obavijesti u aplikaciji Home Assistant: najava punog punjenja dobiva gumb „Danas ne”, a obavijesti funkcije „Napuni i zadrži” dobivaju gumb „Završi sada” (vrijedi 12 sati). Sa zaključanog zaslona može se samo završiti ili preskočiti, nikad ništa pokrenuti.\n\n**Najprije postavite:** „Upravljanje baterijom” (s mobitelom u polju „Pošalji obavijest na”) i „Puno punjenje”. U nastavku odaberite tko smije koristiti gumbe.\n\n**Promatraj** ništa ne mijenja. Na stranici „Activity” piše što bi funkcija učinila.\n\n**Samo pri prelasku s 1.x:** „Aktivno” djeluje tek kad je stara automatizacija „Battery – buttons in notifications” isključena. Još uključeno: {alte_kn}.",
@@ -948,7 +1017,7 @@
       },
       "wr_steuern": {
         "title": "Upravljaj izmjenjivačem {wr}",
-        "description": "**Upravljanje je novo i još nedovoljno isprobano.** Kvačicama dopuštate da 2.0 sama zapisuje u izmjenjivač {wr}, ali samo naredbe za koje je test uređaja pokazao da rade upravo na ovom uređaju.\n\n**Uz sve označene kvačice 2.0 smije:** {belegt}\n\n**Najveća snaga:** {hoechstens}\n\n**Još nedostaje:**\n\n{fehlt}\n\nNačini „Granica punjenja iz FN”, „Granica pražnjenja” i „Granica punjenja i pražnjenja” ovdje još ne postoje.\n\n**Nakon toga:** Ručno upravljate pomoću odabira „{wr}: način upravljanja spremnikom”. Za to postavite upravljanje baterijom na „Promatraj”. Na „Aktivno” ono provjerava svakih 5 minuta i takvo punjenje ili pražnjenje opet završava. Ako želite da u izmjenjivač {wr} zapisuje upravljanje baterijom, u dijalogu „Upravljanje baterijom” postavite razinu na „Aktivno”. Čim označite ili uklonite prve dvije kvačice, razina se s „Aktivno” vraća na „Promatraj”. „Napuni i zadrži”, raspored i ostale funkcije zasad ništa ne zapisuju u izmjenjivač {wr}.\n\n**Puno punjenje:** Ručno pokrenuto punjenje iz mreže završava kod izmjenjivača Kostal na 95 %, a kod SMA na 90 %. Uz posljednju kvačicu 2.0 smije svakih nekoliko tjedana noću puniti do 100 %. Prvi put ga pokrećete sami gumbom „Pokreni puno punjenje sada (ostanite uz uređaj)” i ostajete uz uređaj. Zadnje punjenje koje je došlo do kraja: {voll}.\n\n**Želite odmah prekinuti?** Pritisnite gumb „Odmah završi upravljanje izmjenjivačem {wr}”. Što 2.0 upravo radi, pokazuje senzor „Upravljanje izmjenjivačem {wr}”.",
+        "description": "**Upravljanje je novo i još nedovoljno isprobano.** Prije nego što označite prve dvije kvačice, javite se na Photovoltaikforumu (na njemačkom) ili na GitHubu. Kvačicama dopuštate da 2.0 sama zapisuje u izmjenjivač {wr}, ali samo naredbe za koje je test uređaja pokazao da rade upravo na ovom uređaju.\n\n**Uz sve označene kvačice 2.0 smije:** {belegt}\n\n**Najveća snaga:** {hoechstens}\n\n**Još nedostaje:**\n\n{fehlt}\n\nNačini „Granica punjenja iz FN”, „Granica pražnjenja” i „Granica punjenja i pražnjenja” ovdje još ne postoje.\n\n**Nakon toga:** Ručno upravljate pomoću odabira „{wr}: način upravljanja spremnikom”. Za to postavite upravljanje baterijom na „Promatraj”. Na „Aktivno” ono provjerava svakih 5 minuta i takvo punjenje ili pražnjenje opet završava. Ako želite da u izmjenjivač {wr} zapisuje upravljanje baterijom, u dijalogu „Upravljanje baterijom” postavite razinu na „Aktivno”. Čim označite ili uklonite prve dvije kvačice, razina se s „Aktivno” vraća na „Promatraj”. „Napuni i zadrži”, raspored i ostale funkcije zasad ništa ne zapisuju u izmjenjivač {wr}.\n\n**Puno punjenje:** Ručno pokrenuto punjenje iz mreže završava kod izmjenjivača Kostal na 95 %, a kod SMA na 90 %. Uz posljednju kvačicu 2.0 smije svakih nekoliko tjedana noću puniti do 100 %. Prvi put ga pokrećete sami gumbom „Pokreni puno punjenje sada (ostanite uz uređaj)” i ostajete uz uređaj. Zadnje punjenje koje je došlo do kraja: {voll}.\n\n**Želite odmah prekinuti?** Pritisnite gumb „Odmah završi upravljanje izmjenjivačem {wr}”. Što 2.0 upravo radi, pokazuje senzor „Upravljanje izmjenjivačem {wr}”.",
         "data": {
           "wr_steuern_erlaubt": "2.0 smije upravljati ovom baterijom",
           "wr_steuern_allein": "Ništa drugo ne upravlja baterijom",
@@ -1024,6 +1093,8 @@
       "zeitplan_unvollstaendig": "Raspored: nedostaje entitet – potrebni su pomoćnici, u dijalogu „Upravljanje baterijom” način baterije, cilj, stanje napunjenosti i prekidač „Napuni i zadrži”, a u dijalogu „Napuni i zadrži” polje „Zadrži do”, zapamćena rezerva za nestanak struje i rezerva za nestanak struje.",
       "netzziel_unvollstaendig": "Cilj za mrežu: nedostaje entitet – potrebni su optimizacija vlastite potrošnje, ciljna predaja u mrežu i pomoćnici, a u dijalogu „Upravljanje baterijom” način upravljanja spremnikom, stanje napunjenosti, način baterije i prekidač „Napuni i zadrži”.",
       "lastspitzen_unvollstaendig": "Vršna opterećenja: nedostaje entitet – potrebni su brojilo preuzimanja iz mreže, snaga mreže i pomoćnici, a u dijalogu „Upravljanje baterijom” način upravljanja spremnikom i snaga punjenja iz mreže.",
+      "spitzen_modbus_unvollstaendig": "Reži vršna opterećenja bez web pristupa: nedostaje entitet – potrebni su snaga mreže, snaga baterije i ograničenje pražnjenja, a u dijalogu „Upravljanje baterijom” stanje napunjenosti i način upravljanja spremnikom.",
+      "spitzen_modbus_helfer": "Nedostaje pomoćnik {merker}, bez njega funkcija ne počinje raditi. Izradite ga ovako: Postavke → Uređaji i usluge → Pomagači → Storite pomagača → Tekst, naziv „Akku Spitzen Modbus Merker”. Zatim ovdje ponovno potvrdite.",
       "reserve_unvollstaendig": "Prateća rezerva: nedostaje entitet – potrebni su rezerva za nestanak struje, stanje napunjenosti i pomoćnici, u dijalogu „Upravljanje baterijom” način baterije, a u dijalogu „Napuni i zadrži” zapamćena rezerva za nestanak struje.",
       "winter_unvollstaendig": "Zimska zaštita: nedostaje entitet – potrebni su najniža ćelija, stanje napunjenosti, rezerva za nestanak struje i pomoćnici, u dijalogu „Upravljanje baterijom” način baterije, cilj i „Napuni i zadrži”, u dijalogu „Napuni i zadrži” polje „Zadrži do” i zapamćena rezerva za nestanak struje, a u dijalogu „Kočnice” oznaka pomoći pri kalibraciji.",
       "kalib_unvollstaendig": "Pomoć pri kalibraciji: nedostaje entitet – potrebni su snaga baterije, najniža ćelija, napon baterije, tornjevi, ograničenje pražnjenja, „Prekidač u kartici (pomoćnik)” i „Zadnji potpuni prolaz (pomoćnik)”, u dijalogu „Upravljanje baterijom” stanje napunjenosti i način upravljanja spremnikom, a u dijalogu „Kočnice” oznaka pomoći pri kalibraciji.",
@@ -1149,6 +1220,14 @@
       "title": "Vršna opterećenja: snaga punjenja iz mreže ostaje ograničena",
       "description": "Funkcija „Vršna opterećenja” ograničila je snagu punjenja iz mreže, ali sada nije na „Aktivno”. Punjenje se zato do kraja odvija s manjom snagom.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → opciju **Vršna opterećenja** postavite na „Aktivno”. Funkcija tada opet stalno prilagođava snagu.\n\nOva napomena nestaje sama od sebe."
     },
+    "spitzen_modbus_doppelt": {
+      "title": "Stara automatizacija „Cap peaks without web access” još je uključena",
+      "description": "U integraciji BYD HVS/HVM Manager funkcija „Reži vršna opterećenja bez web pristupa” postavljena je na „Aktivno”, ali ove automatizacije još koriste iste pomoćnike: {spitzen_modbus_links}. Kako se izmjenjivač ne bi postavljao dvaput, BYD HVS/HVM Manager dotad samo promatra. Isključite ih pod Postavke → Automatizacije i scene (izbrisati ih možete kasnije). Integracija ništa ne mijenja umjesto vas; ova napomena nestaje sama od sebe."
+    },
+    "spitzen_modbus_haengt": {
+      "title": "Reži vršna opterećenja bez web pristupa: pražnjenje ostaje blokirano",
+      "description": "Funkcija „Reži vršna opterećenja bez web pristupa” blokirala je ili ograničila pražnjenje, ali sada nije na „Aktivno”. Baterija zato i dalje ne daje ništa ili daje samo malo.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → **Reži vršna opterećenja bez web pristupa**: uklonite kvačicu „Uključeno” i razinu postavite na „Aktivno”. Funkcija tada uklanja blokadu. Nakon četiri minute razinu možete postaviti na „Isključeno”. Ili sami vratite način upravljanja spremnikom na prijašnju postavku.\n\nOva napomena nestaje sama od sebe."
+    },
     "lastspitzen_zaehlt_nicht": {
       "title": "Vršna opterećenja: nitko ne bilježi mjesečni vrh",
       "description": "Kartica prikazuje vaše mjesečne vrhove, ali funkcija „Vršna opterećenja” nije na „Aktivno”. Najviša četvrtsatna vrijednost zato se više ne bilježi.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → opciju **Vršna opterećenja** postavite na „Aktivno”.\n\nAko vam mjesečni vrh više ne treba, možete zanemariti ovu napomenu."
@@ -1242,6 +1321,18 @@
           "name_belegt": "Te stare nazive u međuvremenu ima nešto drugo. Ostali su vraćeni.\n\n{liste}"
         }
       }
+    },
+    "vollladen_ohne_steuerung": {
+      "title": "Puno punjenje: nitko ne puni iz mreže",
+      "description": "Puno punjenje postavljeno je na „Aktivno”, ali upravljanje baterijom nije. Puno punjenje tada doduše postavlja način baterije na „Puni iz mreže” i javlja da se baterija puni, ali nitko ne prebacuje izmjenjivač.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → opciju **Upravljanje baterijom** postavite na „Aktivno”. Ili puno punjenje u kartici postavite na „Podsjeti”. Ova napomena zatim nestaje sama od sebe."
+    },
+    "helfer_fehlen": {
+      "title": "Nedostaju pomoćnici",
+      "description": "Jednoj uključenoj funkciji trebaju ovi pomoćnici, ali u Home Assistantu ih nema:\n\n{helfer_liste}\n\nBez njih funkcija ne radi ispravno. Ako na primjer nedostaje pomoćnik za kraj upravljanja baterijom, maks. trajanje odmah se smatra isteklim.\n\n**Što učiniti:** nadzorna ploča „Baterija BYD” → jezičac **Upravljanje** → **Prikaži** → **Izradi**. Ako imate vlastite pomoćnike, odaberite ih kod te funkcije: Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj.\n\nOva napomena nestaje sama od sebe čim pomoćnici budu dostupni."
+    },
+    "akku_weg": {
+      "title": "Baterija nije dostupna",
+      "description": "byd_hvs već više od {minuten} minuta ne daje vrijednosti iz baterije. Za to vrijeme upozorenje za ćelije ne radi, u dnevnom arhivu nastaje praznina, a neke funkcije upravljanja čekaju.\n\n**Što učiniti:** provjerite mrežni kabel i je li baterija uključena. Zatvorite Be Connect i druge programe koji očitavaju bateriju. Ako baterija ima novu adresu, upišite je u [byd_hvs]({l_byd}).\n\nOva napomena nestaje sama od sebe čim vrijednosti ponovno počnu stizati."
     }
   },
   "entity": {
@@ -1710,6 +1801,12 @@
     },
     "warn_ziel": {
       "options": {
+        "seitenleiste": "Obavijest u Home Assistantu"
+      }
+    },
+    "meldeziel": {
+      "options": {
+        "wie_steuerung": "Isto kao upravljanje baterijom",
         "seitenleiste": "Obavijest u Home Assistantu"
       }
     },

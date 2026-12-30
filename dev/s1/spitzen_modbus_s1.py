@@ -676,6 +676,9 @@ def nur_20():
     yield sagt("„Spitzen kappen“ über den Web-Zugang an: beginnt nicht", not w.befehle and not w.log, w)
     w = lauf(werte=ohne, ereignisse=[(60, st(WERTE, ohne.replace('"ka":0', '"ka":1')))], **RUHE)
     yield sagt("„Spitzen kappen“ über den Web-Zugang eingeschaltet: löst", w.b() == [A1] and w.frei() and w.befehle[0][0] == 60, w)
+    w = lauf(dauer=700, werte=ohne, fehlt=[MERKER], stufe="Aus", ereignisse=[(30, st(STUFE, "Aktiv"))])
+    yield sagt("Merker-Helfer fehlt: beginnt nicht, die Meldung verweist auf den Dialog, nicht auf die Karte",
+               not w.befehle and len(w.notiz) == 1 and MERKER in w.notiz[0][2] and "im Dialog" in w.notiz[0][2] and "Helfer anlegen" not in w.notiz[0][2], w)
     w = lauf(werte=ohne[:-3])
     yield sagt("Helfer abgeschnitten: beginnt nicht", not w.befehle, w)
     w = lauf(werte=ohne, dauer=1500, ereignisse=[(70, st(WERTE, "unavailable"))], **RUHE)

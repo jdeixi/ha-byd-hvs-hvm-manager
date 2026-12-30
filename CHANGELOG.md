@@ -25,8 +25,7 @@ Geändert:
   eigener Strom.
 - **Kostal und SMA:** Vor den Häkchen fürs Steuern bittet der Dialog dich, dich vorher im Photovoltaikforum oder auf GitHub zu melden.
 - **„Aktivität“ statt „Logbuch“:** Texte und Anleitungen nennen die Seite so, wie sie im neuen Home Assistant heißt.
-- **Anleitung:** Dort steht jetzt, wo du den Balancing-Sensor von byd_hvs findest, wenn er in der Liste fehlt. Das Bild vom Umzugs-Dialog
-  ist neu.
+- **Anleitung:** Dort steht jetzt, wo du den Balancing-Sensor von byd_hvs findest, wenn er in der Liste fehlt.
 
 Behoben:
 

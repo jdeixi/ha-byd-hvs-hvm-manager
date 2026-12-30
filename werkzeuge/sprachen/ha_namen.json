@@ -330,6 +330,51 @@
    "hr": "Dnevnik",
    "sk": "Denník",
    "nl": "Logboek"
+  },
+  "Helfer": {
+   "quelle": "ui.panel.config.helpers.caption",
+   "de": "Helfer",
+   "en": "Helpers",
+   "it": "Aiutanti",
+   "fr": "Entrées",
+   "es": "Ayudantes",
+   "pt": "Auxiliares",
+   "cs": "Pomocníci",
+   "pl": "Pomocnicy",
+   "sl": "Pripomočki",
+   "hr": "Pomagači",
+   "sk": "Pomocníci",
+   "nl": "Helpers"
+  },
+  "Helfer erstellen": {
+   "quelle": "ui.panel.config.helpers.picker.create_helper",
+   "de": "Helfer erstellen",
+   "en": "Create helper",
+   "it": "Crea aiutante",
+   "fr": "Créer une entrée",
+   "es": "Crear ayudante",
+   "pt": "Criar auxiliar",
+   "cs": "Vytvořit pomocníka",
+   "pl": "Utwórz pomocnika",
+   "sl": "Ustvari pripomoček",
+   "hr": "Storite pomagača",
+   "sk": "Vytvoriť pomocníka",
+   "nl": "Maak helper aan"
+  },
+  "Text-Eingabe": {
+   "quelle": "ui.panel.config.helpers.types.input_text",
+   "de": "Text-Eingabe",
+   "en": "Text",
+   "it": "Testo",
+   "fr": "Texte",
+   "es": "Texto",
+   "pt": "Texto",
+   "cs": "Text",
+   "pl": "Tekst",
+   "sl": "Besedilo",
+   "hr": "Tekst",
+   "sk": "Text",
+   "nl": "Tekst"
   }
  }
 }

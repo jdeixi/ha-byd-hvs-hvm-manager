@@ -31,7 +31,9 @@ FUNKTIONEN: dict[str, tuple[dict[str, tuple], tuple[str, ...], tuple[str, ...]]]
     "netzziel": (C.NETZZIEL_ROLLEN, C.NETZZIEL_PFLICHT_GEMEINSAM, ("nz_stufe_k", "nz_stufe_f")),
     # ohne die Helfer von „Sanftes Netzladen“ (ns_…): Fehlen sie, gilt es dort als aus
     "lastspitzen": (C.LASTSPITZEN_ROLLEN, tuple(o for o in C.LASTSPITZEN_PFLICHT_GEMEINSAM if not o.startswith("ns_")), ("nz_stufe_k",)),
-    "spitzen_modbus": (C.SPITZEN_MODBUS_ROLLEN, C.SPITZEN_MODBUS_PFLICHT_GEMEINSAM, ("nz_stufe_k",)),
+    # ohne ihren Text-Merker: Den bietet die Karte unter 2.0 nicht an, der Rat „Anlegen“ ginge ins Leere. Er fehlt nur, wenn ihn jemand
+    # gelöscht hat (der Dialog verlangt ihn), und dann sagt es die Funktion selbst
+    "spitzen_modbus": (C.SPITZEN_MODBUS_ROLLEN, tuple(o for o in C.SPITZEN_MODBUS_PFLICHT_GEMEINSAM if o != "st_spitzen"), ("nz_stufe_k",)),
     "reserve": (C.RESERVE_ROLLEN, (), ("rn_stufe",)),
     "winter": (C.WINTER_ROLLEN, C.WINTER_PFLICHT_GEMEINSAM, ("ws_stufe",)),
     "kalib": (C.KALIB_ROLLEN, C.KALIB_PFLICHT_GEMEINSAM, ("kh_stufe",)),

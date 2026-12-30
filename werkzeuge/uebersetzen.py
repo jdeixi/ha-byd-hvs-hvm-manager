@@ -1077,6 +1077,9 @@ def _schrift_pruefen(t: Text, sp: str, neu: str) -> list[tuple[str, str]]:
 def _sprache_pruefen(t: Text, sp: str, neu: str, b: Beschriftungen) -> list[tuple[str, str]]:
     daten, en = b.daten, ganz(t.en)
     ohne = CODE.sub(" ", LINK.sub(" ", KLAMMER.sub(" ", neu)))
+    for _z, quelle in b.finden(t)[0]:  # ein fester Name („Akku Spitzen Modbus Merker“) ist in jeder Sprache derselbe
+        if isinstance(quelle, dict) and "fest" in quelle:
+            ohne = ohne.replace(quelle["fest"], " ")
     if treffer := DEUTSCHE_WOERTER.findall(ohne):
         if not set(treffer) <= set(daten.ausnahmen.get("deutsch_erlaubt", {}).get(sp, ())):
             return [("deutsch", " ".join(sorted(set(treffer))))]

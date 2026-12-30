@@ -59,10 +59,12 @@
           "preisladen": "Ładowanie z sieci według ceny (nocą w najtańszych godzinach)",
           "netzziel": "Docelowa moc sieci (ścinanie szczytów i oddawanie do sieci)",
           "lastspitzen": "Szczyty poboru (szczyt miesięczny, ograniczanie ładowania z sieci)",
+          "spitzen_modbus": "Ścinaj szczyty bez dostępu web (tylko Modbus, eksperymentalne)",
           "reserve": "Rezerwa nadążna (rezerwa awaryjna podąża za samorozładowaniem)",
           "winter": "Ochrona zimowa (słabe ogniwo nie zostaje długo prawie puste)",
           "kalibrierhilfe": "Pomoc w kalibracji (dokładniejszy stan naładowania z BMS)",
           "ausgleich": "Utrzymanie do wyrównania (wyrównuje ogniwa przez noc)",
+          "meldungen": "Powiadomienia (osobny odbiorca dla każdej funkcji)",
           "knoepfe": "Przyciski w powiadomieniach (zakończ lub pomiń na telefonie)",
           "wochenbericht": "Raport tygodniowy (raz w tygodniu: ingerencje, kalibracje, ładowanie z sieci)",
           "wechselrichter": "Falownik (Fronius; inni producenci – test)",
@@ -104,7 +106,7 @@
       },
       "warnungen": {
         "title": "Ostrzeżenie o ogniwach i wczesne ostrzeżenie",
-        "description": "**Ostrzeżenie o ogniwach:** powiadamia, gdy napięcie ogniwa za bardzo spadnie, ogniwa za bardzo się od siebie różnią albo BMS zgłasza błąd.\n\n**Wczesne ostrzeżenie:** raz dziennie sprawdza, czy któryś moduł słabnie albo bateria traci pojemność.\n\n**Obserwuj** nic nie wysyła. Czujniki pokazują, jakie powiadomienia zostałyby wysłane. Dopiero **Aktywny** wysyła powiadomienia. Wypróbuj potem na stronie urządzenia przycisk „Testowe powiadomienie push”.\n\n**Tylko przy migracji z 1.x:** Najpierw wyłącz stare automatyzacje „BYD battery – cell warning” i „– early warning”. Inaczej każde powiadomienie przyjdzie podwójnie.",
+        "description": "**Ostrzeżenie o ogniwach:** powiadamia, gdy napięcie ogniwa za bardzo spadnie, ogniwa za bardzo się od siebie różnią, BMS zgłasza błąd albo przez 30 minut z baterii nie przychodzą żadne wartości.\n\n**Wczesne ostrzeżenie:** raz dziennie sprawdza, czy któryś moduł słabnie albo bateria traci pojemność.\n\n**Obserwuj** nic nie wysyła. Czujniki pokazują, jakie powiadomienia zostałyby wysłane. Dopiero **Aktywny** wysyła powiadomienia. Wypróbuj potem na stronie urządzenia przycisk „Testowe powiadomienie push”.\n\n**Tylko przy migracji z 1.x:** Najpierw wyłącz stare automatyzacje „BYD battery – cell warning” i „– early warning”. Inaczej każde powiadomienie przyjdzie podwójnie.",
         "data": {
           "zellwarnung_stufe": "Ostrzeżenie o ogniwach",
           "fruehwarnung_stufe": "Wczesne ostrzeżenie",
@@ -161,7 +163,7 @@
           "steuerung_ziel": "Wyślij powiadomienie do"
         },
         "data_description": {
-          "steuerung_ziel": "Powiadamia o zakończeniu (cel lub maksymalny czas), korektach, błędach i cofniętych zmianach innych użytkowników. Jeśli telefonu brakuje, powiadomienie pojawi się w Home Assistant."
+          "steuerung_ziel": "Powiadamia o zakończeniu (cel lub maksymalny czas), korektach, błędach i cofniętych zmianach innych użytkowników. Jeśli telefonu brakuje, powiadomienie pojawi się w Home Assistant. Tam trafiają też powiadomienia wszystkich innych funkcji, chyba że w menu „Powiadomienia” wybierzesz coś innego."
         },
         "sections": {
           "wechselrichter": {
@@ -195,7 +197,7 @@
               "st_modus": "Tutaj nie musisz nic zmieniać. Puste = pomocnik, którego tworzy karta.",
               "st_halten": "Jeśli „Naładuj i utrzymaj” utrzymuje przez blokadę rozładowania, sterowanie na koniec trybu „Ładuj z sieci” przełącza od razu na „Zablokuj rozładowanie”.",
               "st_handbetrieb": "Do tego momentu sterowanie nie cofa zmian trybu sterowania magazynem ani mocy ładowania z sieci i rozładowania do sieci, dzięki czemu możesz wypróbować je ręcznie. Tryb baterii, cel, maksymalny czas i pozostałe funkcje działają dalej. Bez tego pomocnika nie ma trybu ręcznego.",
-              "st_spitzen": "Tylko jeśli ta automatyzacja z wersji 1.x nadal działa: dopóki blokuje rozładowanie, sterowanie nie zgłasza zapomnianej blokady. Jeśli pomocnika brakuje, nic się nie zmienia."
+              "st_spitzen": "Pomocnik funkcji „Ścinaj szczyty bez dostępu web”: dopóki ta funkcja blokuje rozładowanie, sterowanie nie zgłasza zapomnianej blokady. Jeśli pomocnika brakuje, nic się nie zmienia."
             }
           },
           "erweitert": {
@@ -616,6 +618,58 @@
           }
         }
       },
+      "spitzen_modbus": {
+        "title": "Ścinaj szczyty bez dostępu web",
+        "description": "**Funkcja eksperymentalna, jeszcze nietestowana na żadnym falowniku.** Zachowuje w baterii zapas na szczyty zużycia, tylko przez Modbus i bez hasła klienta falownika. Opłaca się tylko przy taryfach z opłatą za moc, a i wtedy zysk jest niewielki: według obliczeń od zera do kilku euro rocznie.\n\n**Jak działa:** Gdy stan naładowania spadnie poniżej zapasu, funkcja blokuje rozładowanie, a dom jest zasilany z sieci. Jeśli dom potrzebuje więcej, niż wynosi twój limit, i trwa to dłużej niż około 40 sekund, funkcja pozwala baterii pokryć nadwyżkę ponad ten limit. Gdy stan naładowania jest 3 punkty powyżej zapasu, funkcja zdejmuje blokadę.\n\n**Uwaga:** Falownik zachowuje blokadę, nawet gdy Home Assistant przestanie działać. Jeśli masz zasilanie awaryjne, nie ustawiaj tej funkcji na „Aktywny”: nie wiadomo, czy przy awarii zasilania bateria mimo blokady oddaje prąd.\n\n**Najpierw skonfiguruj:** „Sterowanie baterią” i „Szczyty poboru”. Funkcja potrzebuje pomocnika {merker}. Karta go nie tworzy.\n\n**Włączanie:** Zaznacz pole i wybierz tutaj poziom. Oprócz tego obowiązuje poziom ustawiony w karcie dla „Szczyty poboru”, wspólny dla obu funkcji: jeśli jest tam „Aktywny”, działa także ta funkcja. Limit i miesiące też pochodzą stamtąd. Gdy włączone jest „Ścinaj szczyty” z dostępem przez WWW, ta funkcja nie działa.\n\n**Wyłączanie:** Najpierw odznacz pole i odczekaj cztery minuty, a potem ustaw poziom „Wyłączony”. Dzięki temu funkcja zdąży jeszcze zdjąć swoją blokadę.\n\n**Tylko przy migracji z 1.x:** „Aktywny” działa dopiero wtedy, gdy stara automatyzacja „Cap peaks without web access” jest wyłączona. Nadal włączone: {alte_sm}.",
+        "data": {
+          "spitzen_modbus_stufe": "Poziom",
+          "sm_ein": "Włączone",
+          "sm_vorrat": "Zapas na szczyty"
+        },
+        "data_description": {
+          "sm_ein": "Bez zaznaczenia tego pola funkcja nie zaczyna działać. Gdy je odznaczysz, funkcja zdejmie swoją blokadę, jeśli ta jest właśnie aktywna.",
+          "sm_vorrat": "Poniżej tego stanu naładowania funkcja oszczędza baterię na szczyty. Pomoc w kalibracji wtedy się nie uruchamia."
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Sieć, bateria i falownik",
+            "data": {
+              "sm_netzleistung": "Moc sieci teraz (W lub kW)",
+              "sm_leistung": "Moc baterii (W lub kW)",
+              "sm_entladegrenze": "Limit rozładowania (falownik)"
+            },
+            "data_description": {
+              "sm_netzleistung": "Pobór z sieci dodatni, oddawanie do sieci ujemne. Puste = encja z funkcji „Szczyty poboru”.",
+              "sm_leistung": "Wartość dodatnia = rozładowanie. Puste = sensor.byd_power.",
+              "sm_entladegrenze": "Encja liczbowa z fronius_modbus, która ogranicza rozładowanie (W). Puste = encja z pomocy w kalibracji."
+            }
+          },
+          "notstrom": {
+            "name": "Zasilanie awaryjne",
+            "data": {
+              "sm_backup": "Zasilanie awaryjne aktywne (czujniki binarne)",
+              "sm_netzstatus": "Stan sieci (czujniki)"
+            },
+            "data_description": {
+              "sm_backup": "Gdy jeden z nich ma stan „włączono”, funkcja od razu zdejmuje blokadę, o ile Home Assistant działa. Puste = czujniki z „Naładuj i utrzymaj”.",
+              "sm_netzstatus": "Gdy jeden z nich ma stan off_grid lub off_grid_operating, funkcja od razu zdejmuje blokadę. Puste = czujniki z „Naładuj i utrzymaj”."
+            }
+          },
+          "einstellungen": {
+            "name": "Ustawienia",
+            "data": {
+              "sm_freigabe": "Wartość po zwolnieniu",
+              "sm_opt_grenze": "Opcja „Discharge Limit” trybu sterowania magazynem",
+              "sm_skript": "Skrypt po zwolnieniu (opcjonalnie)"
+            },
+            "data_description": {
+              "sm_freigabe": "Na tę wartość funkcja ustawia z powrotem limit rozładowania przy zwolnieniu, ale nie wyżej niż maksimum tej encji.",
+              "sm_opt_grenze": "Wartość trybu sterowania magazynem, za pomocą której fronius_modbus ogranicza rozładowanie.",
+              "sm_skript": "Uruchamia się po każdym zwolnieniu. Propozycja: skrypt ze sterowania baterią."
+            }
+          }
+        }
+      },
       "reserve": {
         "title": "Rezerwa nadążna",
         "description": "Na zimę z małym uzyskiem PV: Poniżej wartości startowej bateria trzyma rezerwę na zasilanie awaryjne. BMS sam zużywa trochę prądu, dlatego stan naładowania powoli spada. Funkcja obniża razem z nim rezerwę, zawsze o 1 punkt, aby falownik nie doładowywał baterii z sieci. Nigdy nie schodzi poniżej dolnej granicy. Gdy PV znów naładuje baterię powyżej wartości startowej, rezerwa także rośnie.\n\nFunkcja jest wstrzymana, gdy ingeruje „Naładuj i utrzymaj”, hamulec rozładowania lub pomoc w kalibracji albo gdy tryb baterii nie jest ustawiony na „Automatyczny”.\n\n**Najpierw skonfiguruj:** „Sterowanie baterią” i „Naładuj i utrzymaj”.\n\n**Dwa przełączniki:** Tutaj zezwalasz integracji na tę funkcję, najlepiej od razu „Aktywny”. Na co dzień przełączasz w karcie (Wyłączony / Obserwuj / Aktywny). Funkcja ingeruje tylko wtedy, gdy oba są ustawione na „Aktywny”. Jeśli jeden jest ustawiony na „Obserwuj”, strona „Aktywność” pokazuje, co funkcja by zrobiła. Jeśli w karcie ustawisz ją na „Wyłączony”, wraca poprzednia rezerwa.\n\n**Inne falowniki:** Funkcję opracowano i obserwowano na Fronius GEN24, na innych nigdy jej nie testowano. Przy Sungrow, SMA i GoodWe nie ma tu poziomu „Aktywny”: Sungrow doładowuje z sieci, gdy tylko stan naładowania jest poniżej rezerwy – a ta funkcja celowo trzyma rezerwę tuż powyżej stanu naładowania. SMA i GoodWe zapisują rezerwę w urządzeniu na stałe i nie są przeznaczone do ciągłego zapisywania. „Obserwuj” nic nie zapisuje w falowniku.\n\n**Tylko przy migracji z 1.x:** „Aktywny” działa dopiero wtedy, gdy stara automatyzacja „Follow-down reserve” (albo własna z tymi samymi pomocnikami) jest wyłączona. Nadal włączone: {alte_rn}.",
@@ -874,6 +928,21 @@
           }
         }
       },
+      "meldungen": {
+        "title": "Powiadomienia",
+        "description": "Jeśli nic tu nie wybierzesz, każda funkcja wysyła powiadomienia do tego samego odbiorcy co sterowanie baterią. Tutaj możesz dla wybranych funkcji ustawić innego odbiorcę, na przykład wysyłać raport tygodniowy tylko do Home Assistant, a powiadomienia o pełnym ładowaniu na telefon.\n\nFunkcje, których tu nie ma, nie wysyłają powiadomień. Ostrzeżenie o ogniwach i wczesne ostrzeżenie mają odbiorcę we własnym oknie dialogowym.\n\n**Tylko przy migracji z 1.x:** Jeśli stare automatyzacje wysyłają powiadomienia gdzie indziej, jest to tu już wpisane. Zacznie obowiązywać dopiero po zapisaniu.",
+        "data": {
+          "meldeziel_halten": "Naładuj i utrzymaj",
+          "meldeziel_ladesperre": "Blokada ładowania",
+          "meldeziel_vollladen": "Pełne ładowanie",
+          "meldeziel_reserve": "Rezerwa nadążna",
+          "meldeziel_kalib": "Pomoc w kalibracji",
+          "meldeziel_lade_grenze": "Limit ładowania",
+          "meldeziel_netzziel": "Docelowa moc sieci",
+          "meldeziel_spitzen_modbus": "Ścinaj szczyty bez dostępu web",
+          "meldeziel_woche": "Raport tygodniowy"
+        }
+      },
       "knoepfe": {
         "title": "Przyciski w powiadomieniach",
         "description": "Dotyczy powiadomień wysyłanych do aplikacji Home Assistant: zapowiedź pełnego ładowania dostaje przycisk „Dziś nie”, a powiadomienia z „Naładuj i utrzymaj” dostają „Zakończ teraz” (ważny przez 12 godzin). Z ekranu blokady można tylko zakończyć lub pominąć, nigdy niczego uruchomić.\n\n**Najpierw skonfiguruj:** „Sterowanie baterią” z telefonem w polu „Wyślij powiadomienie do” oraz „Pełne ładowanie”. Poniżej wybierz, kto może używać przycisków.\n\n**Obserwuj** niczego nie zmienia. Na stronie „Aktywność” widać, co funkcja by zrobiła.\n\n**Tylko przy migracji z 1.x:** „Aktywny” działa dopiero wtedy, gdy stara automatyzacja „Battery – buttons in notifications” jest wyłączona. Nadal włączone: {alte_kn}.",
@@ -948,7 +1017,7 @@
       },
       "wr_steuern": {
         "title": "Steruj falownikiem {wr}",
-        "description": "**Sterowanie jest nowe i jeszcze mało sprawdzone.** Po zaznaczeniu pól wersja 2.0 może sama zapisywać do falownika {wr}, ale tylko polecenia, których działanie test urządzenia wykazał właśnie na tym urządzeniu.\n\n**Polecenia dozwolone dla 2.0 po zaznaczeniu wszystkich pól:** {belegt}\n\n**Najwyższa moc:** {hoechstens}\n\n**Tego jeszcze brakuje:**\n\n{fehlt}\n\nTryby „Limit ładowania z PV”, „Limit rozładowania” oraz „Limit ładowania i rozładowania” nie są tu jeszcze dostępne.\n\n**Potem:** Ręcznie sterujesz listą wyboru „{wr}: tryb sterowania magazynem”. W tym celu ustaw sterowanie baterią na „Obserwuj”. Przy poziomie „Aktywny” sterowanie baterią sprawdza stan co 5 minut i kończy takie ręczne ładowanie lub rozładowanie. Jeśli sterowanie baterią ma samo zapisywać do falownika {wr}, ustaw w oknie dialogowym „Sterowanie baterią” poziom „Aktywny”. Gdy tylko zaznaczysz lub odznaczysz dwa pierwsze pola, poziom wraca z „Aktywny” na „Obserwuj”. „Naładuj i utrzymaj”, harmonogram i pozostałe funkcje na razie nic nie zapisują do falownika {wr}.\n\n**Pełne ładowanie:** Uruchomione ręcznie ładowanie z sieci kończy się przy falowniku Kostal na 95 %, a przy SMA na 90 %. Po zaznaczeniu ostatniego pola wersja 2.0 może co kilka tygodni ładować w nocy do 100 %. Za pierwszym razem uruchamiasz je samodzielnie przyciskiem „Uruchom pełne ładowanie teraz (zostań na miejscu)” i zostajesz na miejscu. Ostatnie ładowanie, które doszło do końca: {voll}.\n\n**Natychmiastowe zakończenie:** przycisk „Zakończ natychmiast sterowanie falownikiem {wr}”. Co wersja 2.0 właśnie robi, pokazuje czujnik „Sterowanie falownikiem {wr}”.",
+        "description": "**Sterowanie jest nowe i jeszcze mało sprawdzone.** Zanim zaznaczysz dwa pierwsze pola, odezwij się na Photovoltaikforum (po niemiecku) albo na GitHubie. Po zaznaczeniu pól wersja 2.0 może sama zapisywać do falownika {wr}, ale tylko polecenia, których działanie test urządzenia wykazał właśnie na tym urządzeniu.\n\n**Polecenia dozwolone dla 2.0 po zaznaczeniu wszystkich pól:** {belegt}\n\n**Najwyższa moc:** {hoechstens}\n\n**Tego jeszcze brakuje:**\n\n{fehlt}\n\nTryby „Limit ładowania z PV”, „Limit rozładowania” oraz „Limit ładowania i rozładowania” nie są tu jeszcze dostępne.\n\n**Potem:** Ręcznie sterujesz listą wyboru „{wr}: tryb sterowania magazynem”. W tym celu ustaw sterowanie baterią na „Obserwuj”. Przy poziomie „Aktywny” sterowanie baterią sprawdza stan co 5 minut i kończy takie ręczne ładowanie lub rozładowanie. Jeśli sterowanie baterią ma samo zapisywać do falownika {wr}, ustaw w oknie dialogowym „Sterowanie baterią” poziom „Aktywny”. Gdy tylko zaznaczysz lub odznaczysz dwa pierwsze pola, poziom wraca z „Aktywny” na „Obserwuj”. „Naładuj i utrzymaj”, harmonogram i pozostałe funkcje na razie nic nie zapisują do falownika {wr}.\n\n**Pełne ładowanie:** Uruchomione ręcznie ładowanie z sieci kończy się przy falowniku Kostal na 95 %, a przy SMA na 90 %. Po zaznaczeniu ostatniego pola wersja 2.0 może co kilka tygodni ładować w nocy do 100 %. Za pierwszym razem uruchamiasz je samodzielnie przyciskiem „Uruchom pełne ładowanie teraz (zostań na miejscu)” i zostajesz na miejscu. Ostatnie ładowanie, które doszło do końca: {voll}.\n\n**Natychmiastowe zakończenie:** przycisk „Zakończ natychmiast sterowanie falownikiem {wr}”. Co wersja 2.0 właśnie robi, pokazuje czujnik „Sterowanie falownikiem {wr}”.",
         "data": {
           "wr_steuern_erlaubt": "2.0 może sterować tą baterią",
           "wr_steuern_allein": "Nic innego nie steruje baterią",
@@ -1024,6 +1093,8 @@
       "zeitplan_unvollstaendig": "Harmonogram: brakuje encji – potrzebni są pomocnicy, w oknie dialogowym „Sterowanie baterią” tryb baterii, docelowy SOC, stan naładowania i przełącznik „Naładuj i utrzymaj”, a w „Naładuj i utrzymaj” pole „Utrzymuj do”, zapamiętana rezerwa awaryjna i rezerwa awaryjna.",
       "netzziel_unvollstaendig": "Docelowa moc sieci: brakuje encji – potrzebne są optymalizacja autokonsumpcji, docelowe oddawanie do sieci i pomocnicy, a do tego w oknie dialogowym „Sterowanie baterią” tryb sterowania magazynem, stan naładowania, tryb baterii i przełącznik „Naładuj i utrzymaj”.",
       "lastspitzen_unvollstaendig": "Szczyty poboru: brakuje encji – potrzebne są licznik poboru z sieci, moc sieci i pomocnicy, a do tego w oknie dialogowym „Sterowanie baterią” tryb sterowania magazynem i moc ładowania z sieci.",
+      "spitzen_modbus_unvollstaendig": "Ścinaj szczyty bez dostępu web: brakuje encji – potrzebne są moc sieci, moc baterii i limit rozładowania, a do tego w oknie dialogowym „Sterowanie baterią” stan naładowania i tryb sterowania magazynem.",
+      "spitzen_modbus_helfer": "Brakuje pomocnika {merker}. Bez niego funkcja nie zacznie działać. Aby go utworzyć: Ustawienia → Urządzenia oraz usługi → Pomocnicy → Utwórz pomocnika → Tekst, nazwa „Akku Spitzen Modbus Merker”. Potem potwierdź to okno dialogowe jeszcze raz.",
       "reserve_unvollstaendig": "Rezerwa nadążna: brakuje encji – potrzebne są rezerwa awaryjna, stan naładowania i pomocnicy, a do tego w oknie dialogowym „Sterowanie baterią” tryb baterii i w „Naładuj i utrzymaj” zapamiętana rezerwa awaryjna.",
       "winter_unvollstaendig": "Ochrona zimowa: brakuje encji – potrzebne są najniższe ogniwo, stan naładowania, rezerwa awaryjna i pomocnicy, a do tego w oknie dialogowym „Sterowanie baterią” tryb baterii, docelowy SOC i „Naładuj i utrzymaj”, w „Naładuj i utrzymaj” pole „Utrzymuj do” i zapamiętana rezerwa awaryjna, a w „Hamulce” znacznik pomocy w kalibracji.",
       "kalib_unvollstaendig": "Pomoc w kalibracji: brakuje encji – potrzebne są moc baterii, najniższe ogniwo, napięcie baterii, liczba wież, limit rozładowania, „Przełącznik w karcie (pomocnik)” i „Ostatni pełny przebieg (pomocnik)”, a do tego w oknie dialogowym „Sterowanie baterią” stan naładowania i tryb sterowania magazynem, a w „Hamulce” znacznik pomocy w kalibracji.",
@@ -1149,6 +1220,14 @@
       "title": "Szczyty poboru: moc ładowania z sieci pozostaje ograniczona",
       "description": "Funkcja „Szczyty poboru” ograniczyła moc ładowania z sieci, ale nie jest teraz ustawiona na „Aktywny”. Dlatego ładowanie do samego końca przebiega z mniejszą mocą.\n\n**Jak to naprawić:** Ustawienia → Urządzenia oraz usługi → BYD HVS/HVM Manager → Konfiguruj → **Szczyty poboru**: ustaw poziom „Aktywny”. Wtedy funkcja znów będzie na bieżąco dostosowywać moc.\n\nTen komunikat zniknie sam."
     },
+    "spitzen_modbus_doppelt": {
+      "title": "Stara automatyzacja „Cap peaks without web access” nadal działa",
+      "description": "Funkcja „Ścinaj szczyty bez dostępu web” w BYD HVS/HVM Manager jest ustawiona na „Aktywny”, ale te automatyzacje nadal używają tych samych pomocników: {spitzen_modbus_links}. Aby falownik nie był ustawiany podwójnie, BYD HVS/HVM Manager tylko obserwuje, dopóki te automatyzacje są włączone. Wyłącz je w Ustawienia → Automatyzacje oraz sceny (usunąć możesz je później). Nic nie zostanie zmienione automatycznie; ten komunikat zniknie sam."
+    },
+    "spitzen_modbus_haengt": {
+      "title": "Ścinaj szczyty bez dostępu web: rozładowanie pozostaje zablokowane",
+      "description": "Funkcja „Ścinaj szczyty bez dostępu web” zablokowała lub ograniczyła rozładowanie, ale nie jest teraz ustawiona na „Aktywny”. Dlatego bateria nadal nie oddaje prądu albo oddaje go niewiele.\n\n**Jak to naprawić:** Ustawienia → Urządzenia oraz usługi → BYD HVS/HVM Manager → Konfiguruj → **Ścinaj szczyty bez dostępu web**: odznacz pole „Włączone” i ustaw poziom „Aktywny”. Wtedy funkcja zdejmie blokadę. Po czterech minutach możesz ustawić poziom „Wyłączony”. Albo ręcznie przywróć tryb sterowania magazynem.\n\nTen komunikat zniknie sam."
+    },
     "lastspitzen_zaehlt_nicht": {
       "title": "Szczyty poboru: nic nie liczy szczytu miesięcznego",
       "description": "Karta pokazuje szczyty miesięczne, ale funkcja „Szczyty poboru” nie jest ustawiona na „Aktywny”. Dlatego najwyższy kwadrans nie jest już liczony.\n\n**Jak to naprawić:** Ustawienia → Urządzenia oraz usługi → BYD HVS/HVM Manager → Konfiguruj → **Szczyty poboru**: ustaw poziom „Aktywny”.\n\nJeśli nie potrzebujesz już szczytu miesięcznego, możesz zignorować ten komunikat."
@@ -1242,6 +1321,18 @@
           "name_belegt": "Te stare nazwy należą teraz do czegoś innego. Pozostałe zostały przywrócone.\n\n{liste}"
         }
       }
+    },
+    "vollladen_ohne_steuerung": {
+      "title": "Pełne ładowanie: nic nie włącza ładowania z sieci",
+      "description": "Pełne ładowanie jest ustawione na „Aktywny”, ale sterowanie baterią nie. Pełne ładowanie ustawia wtedy wprawdzie tryb baterii na „Ładuj z sieci” i wysyła powiadomienie, że bateria się ładuje, ale nic nie przełącza falownika.\n\n**Jak to naprawić:** Ustawienia → Urządzenia oraz usługi → BYD HVS/HVM Manager → Konfiguruj → **Sterowanie baterią**: ustaw poziom „Aktywny”. Albo ustaw pełne ładowanie w karcie na „Przypominaj”. Ten komunikat zniknie wtedy sam."
+    },
+    "helfer_fehlen": {
+      "title": "Brakuje pomocników",
+      "description": "Włączona funkcja potrzebuje tych pomocników, ale nie ma ich w Home Assistant:\n\n{helfer_liste}\n\nBez nich funkcja nie działa prawidłowo. Jeśli na przykład brakuje pomocnika dla końca sterowania baterią, maksymalny czas od razu jest uznawany za przekroczony.\n\n**Jak to naprawić:** panel „Bateria BYD” → zakładka **Sterowanie** → **Pokaż** → **Utwórz**. Jeśli masz własnych pomocników, wybierz ich przy danej funkcji: Ustawienia → Urządzenia oraz usługi → BYD HVS/HVM Manager → Konfiguruj.\n\nTen komunikat zniknie sam, gdy tylko pojawią się pomocnicy."
+    },
+    "akku_weg": {
+      "title": "Bateria nieosiągalna",
+      "description": "Od ponad {minuten} minut byd_hvs nie dostarcza wartości z baterii. Dopóki tak jest, ostrzeżenie o ogniwach nie działa, w archiwum dziennym powstaje luka, a niektóre funkcje sterowania czekają.\n\n**Jak to naprawić:** Sprawdź kabel sieciowy i to, czy bateria jest włączona. Zamknij Be Connect i inne programy, które odpytują baterię. Jeśli bateria ma nowy adres, wpisz go w [byd_hvs]({l_byd}).\n\nTen komunikat zniknie sam, gdy tylko znów pojawią się wartości."
     }
   },
   "entity": {
@@ -1710,6 +1801,12 @@
     },
     "warn_ziel": {
       "options": {
+        "seitenleiste": "Powiadomienie w Home Assistant"
+      }
+    },
+    "meldeziel": {
+      "options": {
+        "wie_steuerung": "Jak w sterowaniu baterią",
         "seitenleiste": "Powiadomienie w Home Assistant"
       }
     },

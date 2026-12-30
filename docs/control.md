@@ -644,8 +644,8 @@ without it, via Modbus only:
 4. In the card, switch on the stage of **Peak loads**. It applies to both functions at once: if it is on "Active" and the
    menu is too, the function intervenes.
 
-All other functions have priority. "Cap peaks" via web access rules it out. Below the level kept for peaks the
-calibration aid does not start, so the BMS corrects its state of charge less often.
+All other functions have priority. It does not work while "Cap peaks" via web access is on. Below the level kept for
+peaks the calibration aid does not start, so the BMS corrects its state of charge less often.
 
 > **Caution:** the inverter keeps the block even if Home Assistant fails. In winter the battery may then supply nothing for
 > days. If you have backup power, do not set the function to "Active": it is not known whether the battery supplies power

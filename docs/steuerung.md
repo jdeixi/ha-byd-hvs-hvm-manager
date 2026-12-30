@@ -652,8 +652,8 @@ und kommt ohne aus, nur über Modbus:
 4. In der Karte die Stufe von **Lastspitzen** einschalten. Sie gilt für beide Funktionen zugleich: Steht sie auf „Aktiv“
    und das Menü auch, greift sie ein.
 
-Alle anderen Funktionen haben Vorrang. „Spitzen kappen“ über den Web-Zugang schließt sie aus. Unter dem Vorrat startet die
-Kalibrierhilfe nicht, das BMS stellt seinen Ladestand dann seltener nach.
+Alle anderen Funktionen haben Vorrang. Ist „Spitzen kappen“ über den Web-Zugang an, arbeitet sie nicht. Unter dem Vorrat
+startet die Kalibrierhilfe nicht, das BMS stellt seinen Ladestand dann seltener nach.
 
 > **Achtung:** Der Wechselrichter behält die Sperre, auch wenn Home Assistant ausfällt. Im Winter kann der Akku dann
 > tagelang nichts liefern. Hast du Notstrom, stelle die Funktion nicht auf „Aktiv“: Ob der Akku bei einem Stromausfall

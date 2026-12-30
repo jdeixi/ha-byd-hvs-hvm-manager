@@ -59,10 +59,12 @@
           "preisladen": "Charge réseau selon le prix (la nuit, aux heures les moins chères)",
           "netzziel": "Cible réseau (écrêter les pics et injecter)",
           "lastspitzen": "Pics de charge (pic mensuel, limiter la charge réseau)",
+          "spitzen_modbus": "Écrêter les pics sans accès web (Modbus uniquement, expérimental)",
           "reserve": "Réserve suiveuse (la réserve de secours suit l’autodécharge)",
           "winter": "Protection hivernale (ne pas laisser longtemps une cellule faible presque vide)",
           "kalibrierhilfe": "Aide à l’étalonnage (rendre l’état de charge du BMS plus précis)",
           "ausgleich": "Maintien d’équilibrage (équilibrer les cellules pendant la nuit)",
+          "meldungen": "Notifications (destinataire propre à chaque fonction)",
           "knoepfe": "Boutons dans les notifications (arrêter ou suspendre depuis le téléphone)",
           "wochenbericht": "Rapport hebdomadaire (une fois par semaine : interventions, étalonnages, charge réseau)",
           "wechselrichter": "Onduleur (Fronius ; autres fabricants – test)",
@@ -104,7 +106,7 @@
       },
       "warnungen": {
         "title": "Alerte cellules et alerte précoce",
-        "description": "**Alerte cellules :** vous prévient quand une cellule descend trop bas, quand les cellules s’écartent trop les unes des autres ou quand le BMS a un défaut.\n\n**Alerte précoce :** vérifie une fois par jour si un module faiblit ou si la batterie perd de la capacité.\n\n**Observation** n’envoie rien. Les capteurs montrent ce qui aurait été signalé. Seul **Actif** envoie des notifications. Essayez ensuite le bouton « Notification de test » sur la page de l’appareil.\n\n**Seulement en cas de migration depuis 1.x :** désactivez d’abord les anciennes automatisations « BYD battery – cell warning » et « – early warning ». Sinon, chaque notification arrive en double.",
+        "description": "**Alerte cellules :** vous prévient quand une cellule descend trop bas, quand les cellules s’écartent trop les unes des autres, quand le BMS a un défaut ou quand aucune valeur n’arrive de la batterie pendant 30 minutes.\n\n**Alerte précoce :** vérifie une fois par jour si un module faiblit ou si la batterie perd de la capacité.\n\n**Observation** n’envoie rien. Les capteurs montrent ce qui aurait été signalé. Seul **Actif** envoie des notifications. Essayez ensuite le bouton « Notification de test » sur la page de l’appareil.\n\n**Seulement en cas de migration depuis 1.x :** désactivez d’abord les anciennes automatisations « BYD battery – cell warning » et « – early warning ». Sinon, chaque notification arrive en double.",
         "data": {
           "zellwarnung_stufe": "Alerte cellules",
           "fruehwarnung_stufe": "Alerte précoce",
@@ -161,7 +163,7 @@
           "steuerung_ziel": "Envoyer les notifications à"
         },
         "data_description": {
-          "steuerung_ziel": "Signale la fin (cible ou durée maximale), les corrections, les erreurs et les modifications annulées d’autres utilisateurs. Si le téléphone est introuvable, la notification s’affiche dans Home Assistant."
+          "steuerung_ziel": "Signale la fin (cible ou durée maximale), les corrections, les erreurs et les modifications annulées d’autres utilisateurs. Si le téléphone est introuvable, la notification s’affiche dans Home Assistant. Toutes les autres fonctions envoient aussi leurs notifications à cet endroit, sauf si vous choisissez autre chose dans le menu « Notifications »."
         },
         "sections": {
           "wechselrichter": {
@@ -195,7 +197,7 @@
               "st_modus": "Vous n’avez rien à modifier ici. Vide = l’entrée créée par la carte.",
               "st_halten": "Si « Charger et maintenir » maintient par blocage de la décharge, le pilotage passe directement sur « Bloquer la décharge » à la fin de « Charge réseau ».",
               "st_handbetrieb": "Jusqu’à ce moment, le pilotage ne rétablit ni le mode de commande du stockage ni la puissance de charge/décharge réseau, pour que vous puissiez faire des essais à la main. Le mode batterie, la cible, la durée maximale et les autres fonctions restent en service. Sans cette entrée, il n’y a pas de mode manuel.",
-              "st_spitzen": "Seulement si cette automatisation de 1.x tourne encore : tant qu’elle bloque la décharge, le pilotage ne signale pas de blocage oublié. Si l’entrée manque, rien ne change."
+              "st_spitzen": "L’entrée de « Écrêter les pics sans accès web » : tant que cette fonction bloque la décharge, le pilotage ne signale pas de blocage oublié. Si l’entrée manque, rien ne change."
             }
           },
           "erweitert": {
@@ -616,6 +618,58 @@
           }
         }
       },
+      "spitzen_modbus": {
+        "title": "Écrêter les pics sans accès web",
+        "description": "**Expérimental et encore jamais testé sur un onduleur.** Garde un reste de charge dans la batterie pour les pics de consommation, uniquement via Modbus et sans le mot de passe client de l’onduleur. Utile seulement avec un tarif qui facture aussi la puissance, et même alors, le gain est faible : d’après les calculs, de zéro à quelques euros par an.\n\n**Fonctionnement :** quand l’état de charge descend sous la valeur gardée pour les pics, la fonction bloque la décharge et la maison est alimentée depuis le réseau. Si la maison demande plus que votre limite pendant plus de 40 secondes environ, la fonction laisse la batterie fournir ce qui dépasse. Quand l’état de charge est 3 points au-dessus de la valeur gardée, la fonction lève le blocage.\n\n**Attention :** l’onduleur garde le blocage, même si Home Assistant tombe en panne. Si vous avez une alimentation de secours, ne mettez pas la fonction sur « Actif » : on ne sait pas si, lors d’une coupure de courant, la batterie alimente la maison malgré le blocage.\n\n**À configurer avant :** « Pilotage batterie » et « Pics de charge ». La fonction a besoin de l’entrée {merker}. La carte ne la crée pas.\n\n**Activation :** cochez la case et choisissez ici le niveau. Le niveau de « Pics de charge » dans la carte compte aussi, pour les deux fonctions à la fois : s’il y est sur « Actif », cette fonction-ci agit également. La limite et les mois viennent aussi de là. Cette fonction ne peut pas être utilisée en même temps que « Écrêter les pics » via l’accès web.\n\n**Désactivation :** décochez d’abord la case et attendez quatre minutes, puis mettez le niveau sur « Désactivé ». La fonction a ainsi le temps de lever son blocage.\n\n**Seulement en cas de migration depuis 1.x :** « Actif » n’a d’effet qu’une fois l’ancienne automatisation « Cap peaks without web access » désactivée. Encore en marche : {alte_sm}.",
+        "data": {
+          "spitzen_modbus_stufe": "Niveau",
+          "sm_ein": "Fonction activée",
+          "sm_vorrat": "Charge gardée pour les pics"
+        },
+        "data_description": {
+          "sm_ein": "Tant que cette case n’est pas cochée, la fonction ne démarre pas. Si vous la décochez, la fonction lève le blocage qu’elle a éventuellement mis en place.",
+          "sm_vorrat": "Sous cet état de charge, la fonction garde la batterie pour les pics. L’aide à l’étalonnage ne démarre alors pas."
+        },
+        "sections": {
+          "entitaeten": {
+            "name": "Réseau, batterie et onduleur",
+            "data": {
+              "sm_netzleistung": "Puissance réseau actuelle (W ou kW)",
+              "sm_leistung": "Puissance de la batterie (W ou kW)",
+              "sm_entladegrenze": "Limite de décharge (onduleur)"
+            },
+            "data_description": {
+              "sm_netzleistung": "Soutirage réseau positif, injection négative. Vide = celle de « Pics de charge ».",
+              "sm_leistung": "Positive = décharge. Vide = sensor.byd_power.",
+              "sm_entladegrenze": "Entité de type nombre de fronius_modbus qui limite la décharge (W). Vide = celle de l’aide à l’étalonnage."
+            }
+          },
+          "notstrom": {
+            "name": "Secours",
+            "data": {
+              "sm_backup": "Alimentation de secours active (capteurs binaires)",
+              "sm_netzstatus": "État du réseau (capteurs)"
+            },
+            "data_description": {
+              "sm_backup": "Si l’un d’eux est sur « Activé », la fonction lève aussitôt le blocage, tant que Home Assistant fonctionne. Vide = ceux de « Charger et maintenir ».",
+              "sm_netzstatus": "Si l’un d’eux est sur off_grid ou off_grid_operating, la fonction lève aussitôt le blocage. Vide = ceux de « Charger et maintenir »."
+            }
+          },
+          "einstellungen": {
+            "name": "Réglages",
+            "data": {
+              "sm_freigabe": "Valeur rétablie à la libération",
+              "sm_opt_grenze": "Option « Discharge Limit » du mode de commande du stockage",
+              "sm_skript": "Script après la libération (facultatif)"
+            },
+            "data_description": {
+              "sm_freigabe": "À la libération, la limite de décharge est remise à cette valeur, sans jamais dépasser le maximum de l’entité.",
+              "sm_opt_grenze": "Valeur du mode de commande du stockage avec laquelle fronius_modbus limite la décharge.",
+              "sm_skript": "S’exécute après chaque libération. Suggestion : celui du pilotage batterie."
+            }
+          }
+        }
+      },
       "reserve": {
         "title": "Réserve suiveuse",
         "description": "Pour l’hiver avec peu de PV : sous la valeur de départ, la batterie garde une réserve pour l’alimentation de secours. Le BMS consomme lui-même un peu de courant, c’est pourquoi l’état de charge baisse lentement. La fonction abaisse la réserve en même temps, toujours de 1 point, pour que l’onduleur ne recharge pas depuis le réseau. Elle ne descend jamais sous la limite basse. Si le PV recharge la batterie au-dessus de la valeur de départ, la réserve remonte aussi.\n\nElle se met en pause quand « Charger et maintenir », le frein de décharge ou l’aide à l’étalonnage interviennent ou quand le mode batterie n’est pas sur « Automatique ».\n\n**À configurer avant :** « Pilotage batterie » et « Charger et maintenir ».\n\n**Deux interrupteurs :** ici, vous autorisez l’intégration à exécuter la fonction ; le mieux est de choisir tout de suite « Actif ». Au quotidien, le réglage se fait dans la carte (Désactivé / Observation / Actif). La fonction n’intervient que si les deux sont sur « Actif ». Si l’un des deux est sur « Observation », la page « Activité » montre ce que la fonction aurait fait. Si vous la mettez sur « Désactivé » dans la carte, la réserve d’avant est rétablie.\n\n**Autres onduleurs :** fonction développée et observée sur un Fronius GEN24, jamais testée sur d’autres. Avec Sungrow, SMA et GoodWe, « Actif » n’existe pas ici : un Sungrow recharge depuis le réseau dès que l’état de charge est sous la réserve – or cette fonction garde volontairement la réserve juste au-dessus de l’état de charge. SMA et GoodWe enregistrent la réserve de façon permanente dans l’appareil et ne sont pas prévus pour des écritures continuelles. « Observation » n’écrit rien dans l’onduleur.\n\n**Seulement en cas de migration depuis 1.x :** « Actif » n’a d’effet qu’une fois l’ancienne automatisation « Follow-down reserve » (ou une automatisation écrite par vous avec les mêmes entrées) désactivée. Encore en marche : {alte_rn}.",
@@ -874,6 +928,21 @@
           }
         }
       },
+      "meldungen": {
+        "title": "Notifications",
+        "description": "Sans choix particulier, chaque fonction envoie ses notifications au même destinataire que le pilotage batterie. Ici, vous pouvez en envoyer certaines ailleurs, par exemple le rapport hebdomadaire seulement dans Home Assistant et la charge complète sur le téléphone.\n\nLes fonctions qui ne figurent pas ici n’envoient pas de notifications. L’alerte cellules et l’alerte précoce ont leur destinataire dans leur propre boîte de dialogue.\n\n**Seulement en cas de migration depuis 1.x :** si les anciennes automatisations envoient leurs notifications ailleurs, c’est déjà indiqué ici. Cela ne s’applique qu’une fois que vous avez enregistré.",
+        "data": {
+          "meldeziel_halten": "Charger et maintenir",
+          "meldeziel_ladesperre": "Blocage de charge",
+          "meldeziel_vollladen": "Charge complète",
+          "meldeziel_reserve": "Réserve suiveuse",
+          "meldeziel_kalib": "Aide à l’étalonnage",
+          "meldeziel_lade_grenze": "Limite de charge",
+          "meldeziel_netzziel": "Cible réseau",
+          "meldeziel_spitzen_modbus": "Écrêter les pics sans accès web",
+          "meldeziel_woche": "Rapport hebdomadaire"
+        }
+      },
       "knoepfe": {
         "title": "Boutons dans les notifications",
         "description": "Pour les notifications envoyées à l’application Home Assistant : le préavis de la charge complète reçoit le bouton « Pas aujourd’hui », les notifications de « Charger et maintenir » reçoivent « Arrêter » (valable 12 heures). Depuis l’écran verrouillé, on peut seulement arrêter ou suspendre, jamais démarrer quoi que ce soit.\n\n**À configurer avant :** « Pilotage batterie » avec un téléphone sous « Envoyer les notifications à », et « Charge complète ». Choisissez ci-dessous qui peut utiliser les boutons.\n\n**Observation** ne change rien. La page « Activité » montre ce que la fonction aurait fait.\n\n**Seulement en cas de migration depuis 1.x :** « Actif » n’a d’effet qu’une fois l’ancienne automatisation « Battery – buttons in notifications » désactivée. Encore en marche : {alte_kn}.",
@@ -948,7 +1017,7 @@
       },
       "wr_steuern": {
         "title": "Piloter {wr}",
-        "description": "**Le pilotage est nouveau et encore peu éprouvé.** Avec les cases cochées, la 2.0 est autorisée à écrire elle-même dans l’onduleur {wr}, mais seulement les commandes que le test de l’appareil a démontrées sur cet appareil précis.\n\n**Commandes autorisées pour la 2.0 si toutes les cases sont cochées :** {belegt}\n\n**Puissance maximale :** {hoechstens}\n\n**Ce qui manque encore :**\n\n{fehlt}\n\nLes modes « Limite de charge PV », « Limite de décharge » et « Limites de charge et de décharge » n’existent pas encore ici.\n\n**Ensuite :** pour piloter à la main, utilisez la sélection « Mode de commande du stockage {wr} ». Réglez pour cela le pilotage batterie sur « Observation ». Sur « Actif », il vérifie toutes les 5 minutes et met fin à une charge ou à une décharge lancée à la main. Si le pilotage batterie doit écrire lui-même dans l’onduleur {wr}, réglez le niveau sur « Actif » dans la boîte de dialogue « Pilotage batterie ». Dès que vous cochez ou décochez les deux premières cases, il repasse de « Actif » à « Observation ». « Charger et maintenir », le programme horaire et les autres fonctions n’écrivent rien pour l’instant dans l’onduleur {wr}.\n\n**Charge complète :** à la main, la charge depuis le réseau s’arrête à 95 % avec Kostal et à 90 % avec SMA. Avec la dernière case, la 2.0 peut charger la nuit jusqu’à 100 %, une fois toutes les quelques semaines. La première fois, vous la lancez vous-même avec le bouton « Lancer la charge complète maintenant (restez sur place) » et vous restez sur place. Dernière charge menée jusqu’au bout : {voll}.\n\n**Arrêter tout de suite :** bouton « Arrêter immédiatement le pilotage {wr} ». Le capteur « Pilotage {wr} » montre ce que la 2.0 est en train de faire.",
+        "description": "**Le pilotage est nouveau et encore peu éprouvé.** Avant de cocher les deux premières cases, manifestez-vous s’il vous plaît sur le Photovoltaikforum (en allemand) ou sur GitHub. Avec les cases cochées, la 2.0 est autorisée à écrire elle-même dans l’onduleur {wr}, mais seulement les commandes que le test de l’appareil a démontrées sur cet appareil précis.\n\n**Commandes autorisées pour la 2.0 si toutes les cases sont cochées :** {belegt}\n\n**Puissance maximale :** {hoechstens}\n\n**Ce qui manque encore :**\n\n{fehlt}\n\nLes modes « Limite de charge PV », « Limite de décharge » et « Limites de charge et de décharge » n’existent pas encore ici.\n\n**Ensuite :** pour piloter à la main, utilisez la sélection « Mode de commande du stockage {wr} ». Réglez pour cela le pilotage batterie sur « Observation ». Sur « Actif », il vérifie toutes les 5 minutes et met fin à une charge ou à une décharge lancée à la main. Si le pilotage batterie doit écrire lui-même dans l’onduleur {wr}, réglez le niveau sur « Actif » dans la boîte de dialogue « Pilotage batterie ». Dès que vous cochez ou décochez les deux premières cases, il repasse de « Actif » à « Observation ». « Charger et maintenir », le programme horaire et les autres fonctions n’écrivent rien pour l’instant dans l’onduleur {wr}.\n\n**Charge complète :** à la main, la charge depuis le réseau s’arrête à 95 % avec Kostal et à 90 % avec SMA. Avec la dernière case, la 2.0 peut charger la nuit jusqu’à 100 %, une fois toutes les quelques semaines. La première fois, vous la lancez vous-même avec le bouton « Lancer la charge complète maintenant (restez sur place) » et vous restez sur place. Dernière charge menée jusqu’au bout : {voll}.\n\n**Arrêter tout de suite :** bouton « Arrêter immédiatement le pilotage {wr} ». Le capteur « Pilotage {wr} » montre ce que la 2.0 est en train de faire.",
         "data": {
           "wr_steuern_erlaubt": "La 2.0 est autorisée à piloter cette batterie",
           "wr_steuern_allein": "Rien d’autre ne pilote la batterie",
@@ -1024,6 +1093,8 @@
       "zeitplan_unvollstaendig": "Programme horaire : il manque une entité – il faut les entrées ; dans la boîte de dialogue « Pilotage batterie », le mode batterie, la cible, l’état de charge et l’interrupteur « Charger et maintenir » ; dans « Charger et maintenir », « Maintenir jusqu’à », la réserve de secours mémorisée et la réserve de secours.",
       "netzziel_unvollstaendig": "Cible réseau : il manque une entité – il faut l’optimisation de l’autoconsommation, l’injection cible et les entrées, ainsi que, dans la boîte de dialogue « Pilotage batterie », le mode de commande du stockage, l’état de charge, le mode batterie et l’interrupteur « Charger et maintenir ».",
       "lastspitzen_unvollstaendig": "Pics de charge : il manque une entité – il faut le compteur de soutirage réseau, la puissance réseau et les entrées, ainsi que, dans la boîte de dialogue « Pilotage batterie », le mode de commande du stockage et la puissance de charge réseau.",
+      "spitzen_modbus_unvollstaendig": "Écrêter les pics sans accès web : il manque une entité – il faut la puissance réseau, la puissance de la batterie et la limite de décharge ; dans la boîte de dialogue « Pilotage batterie », l’état de charge et le mode de commande du stockage.",
+      "spitzen_modbus_helfer": "L’entrée {merker} manque ; sans elle, la fonction ne démarre pas. Pour la créer : Paramètres → Appareils et services → Entrées → Créer une entrée → Texte, nom « Akku Spitzen Modbus Merker ». Validez ensuite de nouveau ici.",
       "reserve_unvollstaendig": "Réserve suiveuse : il manque une entité – il faut la réserve de secours, l’état de charge et les entrées, ainsi que le mode batterie dans la boîte de dialogue « Pilotage batterie » et la réserve de secours mémorisée dans « Charger et maintenir ».",
       "winter_unvollstaendig": "Protection hivernale : il manque une entité – il faut la cellule la plus basse, l’état de charge, la réserve de secours et les entrées ; dans la boîte de dialogue « Pilotage batterie », le mode batterie, la cible et « Charger et maintenir » ; dans « Charger et maintenir », « Maintenir jusqu’à » et la réserve de secours mémorisée ; dans « Freins », le marqueur de l’aide à l’étalonnage.",
       "kalib_unvollstaendig": "Aide à l’étalonnage : il manque une entité – il faut la puissance de la batterie, la cellule la plus basse, la tension de la batterie, le nombre de tours, la limite de décharge, « Interrupteur dans la carte (entrée) » et « Dernier passage complet (entrée) » ; dans la boîte de dialogue « Pilotage batterie », l’état de charge et le mode de commande du stockage ; dans « Freins », le marqueur de l’aide à l’étalonnage.",
@@ -1149,6 +1220,14 @@
       "title": "Pics de charge : la puissance de charge réseau reste limitée",
       "description": "« Pics de charge » a limité la puissance de charge depuis le réseau, mais n’est pas sur « Actif » maintenant. La charge se poursuit donc jusqu’à sa fin avec moins de puissance.\n\n**Marche à suivre :** Paramètres → Appareils et services → BYD HVS/HVM Manager → Configurer → régler **Pics de charge** sur « Actif ». La fonction adapte alors de nouveau la puissance en continu.\n\nCet avis disparaît de lui-même."
     },
+    "spitzen_modbus_doppelt": {
+      "title": "L’ancienne automatisation « Cap peaks without web access » est encore en marche",
+      "description": "« Écrêter les pics sans accès web » de BYD HVS/HVM Manager est sur « Actif », mais ces automatisations utilisent encore les mêmes entrées : {spitzen_modbus_links}. Pour que l’onduleur ne soit pas réglé deux fois, BYD HVS/HVM Manager se contente d’observer en attendant. Désactivez-les dans Paramètres → Automatisations et scènes (vous pourrez les supprimer plus tard). Rien n’est modifié à votre place ; cet avis disparaît de lui-même."
+    },
+    "spitzen_modbus_haengt": {
+      "title": "Écrêter les pics sans accès web : la décharge reste bloquée",
+      "description": "« Écrêter les pics sans accès web » a bloqué ou limité la décharge, mais la fonction n’est pas sur « Actif » maintenant. La batterie continue donc de ne rien fournir, ou seulement très peu.\n\n**Marche à suivre :** Paramètres → Appareils et services → BYD HVS/HVM Manager → Configurer → **Écrêter les pics sans accès web** : décochez la case « Fonction activée » et réglez le niveau sur « Actif ». La fonction lève alors le blocage. Après quatre minutes, vous pouvez mettre le niveau sur « Désactivé ». Ou rétablissez vous-même le mode de commande du stockage.\n\nCet avis disparaît de lui-même."
+    },
     "lastspitzen_zaehlt_nicht": {
       "title": "Pics de charge : rien ne relève le pic mensuel",
       "description": "La carte affiche vos pics mensuels, mais « Pics de charge » n’est pas sur « Actif ». Le quart d’heure le plus élevé n’est donc plus relevé.\n\n**Marche à suivre :** Paramètres → Appareils et services → BYD HVS/HVM Manager → Configurer → régler **Pics de charge** sur « Actif ».\n\nSi vous n’avez plus besoin du pic mensuel, vous pouvez ignorer cet avis."
@@ -1242,6 +1321,18 @@
           "name_belegt": "Ces anciens noms sont désormais utilisés par autre chose. Les autres ont été rétablis.\n\n{liste}"
         }
       }
+    },
+    "vollladen_ohne_steuerung": {
+      "title": "Charge complète : rien ne lance la charge depuis le réseau",
+      "description": "La charge complète est sur « Actif », mais pas le pilotage batterie. La charge complète met alors bien le mode batterie sur « Charge réseau » et annonce que la batterie se charge, mais rien ne fait passer l’onduleur dans ce mode.\n\n**Marche à suivre :** Paramètres → Appareils et services → BYD HVS/HVM Manager → Configurer → régler **Pilotage batterie** sur « Actif ». Ou mettez la charge complète sur « Rappeler » dans la carte. Cet avis disparaît alors de lui-même."
+    },
+    "helfer_fehlen": {
+      "title": "Il manque des entrées",
+      "description": "Une fonction activée a besoin de ces entrées, mais elles n’existent pas dans Home Assistant :\n\n{helfer_liste}\n\nSans elles, la fonction ne marche pas correctement. S’il manque par exemple l’entrée pour la fin du pilotage batterie, la durée maximale est aussitôt considérée comme écoulée.\n\n**Marche à suivre :** tableau de bord « Batterie BYD » → onglet **Pilotage** → **Afficher** → **Créer**. Si vous avez vos propres entrées, sélectionnez-les dans la fonction concernée : Paramètres → Appareils et services → BYD HVS/HVM Manager → Configurer.\n\nCet avis disparaît de lui-même dès que les entrées sont là."
+    },
+    "akku_weg": {
+      "title": "Batterie injoignable",
+      "description": "Depuis plus de {minuten} minutes, byd_hvs ne fournit aucune valeur de la batterie. En attendant, il n’y a pas d’alerte cellules, il manque des données dans l’archive journalière et certaines fonctions du pilotage sont en attente.\n\n**Marche à suivre :** vérifiez le câble réseau et assurez-vous que la batterie est allumée. Fermez Be Connect et les autres programmes qui interrogent la batterie. Si la batterie a une nouvelle adresse, indiquez-la dans [byd_hvs]({l_byd}).\n\nCet avis disparaît de lui-même dès que des valeurs arrivent de nouveau."
     }
   },
   "entity": {
@@ -1710,6 +1801,12 @@
     },
     "warn_ziel": {
       "options": {
+        "seitenleiste": "Notification dans Home Assistant"
+      }
+    },
+    "meldeziel": {
+      "options": {
+        "wie_steuerung": "Comme le pilotage batterie",
         "seitenleiste": "Notification dans Home Assistant"
       }
     },

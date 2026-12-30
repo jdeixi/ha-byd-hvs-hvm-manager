@@ -388,9 +388,21 @@
   "Vollladen jetzt starten (dabeibleiben)": "dialog:entity/button/vollladen_start/name",
   "Eigenverbrauch": "1x:akku-steuerung-card:eig.title",
   "Zurücksetzen": "1x:akku-steuerung-card:btn.reset",
-  "Spitzen kappen ohne Web-Zugang": "frei",
+  "Spitzen kappen ohne Web-Zugang": "dialog:options/step/spitzen_modbus/title",
   "Aktivität": "ha:Aktivität",
-  "Logbuch": "ha:Logbuch (bis 2025)"
+  "Logbuch": "ha:Logbuch (bis 2025)",
+  "Meldungen": "dialog:options/step/meldungen/title",
+  "Experimentell und noch an keinem Wechselrichter getestet.": "frei",
+  "So arbeitet sie:": "frei",
+  "Achtung:": "frei",
+  "Einschalten:": "frei",
+  "Ausschalten:": "frei",
+  "Akku Spitzen Modbus Merker": {
+   "fest": "Akku Spitzen Modbus Merker"
+  },
+  "Eingeschaltet": "dialog:options/step/spitzen_modbus/data/sm_ein",
+  "Helfer": "ha:Helfer",
+  "Helfer erstellen": "ha:Helfer erstellen"
  },
  "an_stelle": {
   "dialog:options/step/steuerung/description": {
@@ -629,6 +641,16 @@
   },
   "dialog:issues/adresse_fehlt/description": {
    "aus": "dialog:selector/bmslog_h/options/0"
+  },
+  "dialog:options/step/spitzen_modbus/description": {
+   "Spitzen kappen ohne Web-Zugang": {
+    "fest": "Cap peaks without web access"
+   }
+  },
+  "dialog:issues/spitzen_modbus_doppelt/title": {
+   "Spitzen kappen ohne Web-Zugang": {
+    "fest": "Cap peaks without web access"
+   }
   }
  },
  "vorgaben": {
@@ -639,7 +661,14 @@
    "bis": " – "
   },
   "python:zuruecksetzen_kern:Follow-down reserve": "dialog:options/step/reserve/title",
-  "python:zuruecksetzen_kern:Cap peaks": "1x:akku-steuerung-card:peaks.ka"
+  "python:zuruecksetzen_kern:Cap peaks": "1x:akku-steuerung-card:peaks.ka",
+  "dialog:options/step/spitzen_modbus/title": {
+   "quelle": "1x:akku-steuerung-card:peaks.kd",
+   "bis": " ("
+  },
+  "python:aufraeumen:Cap peaks without web access": "dialog:options/step/spitzen_modbus/title",
+  "dialog:options/step/meldungen/data/meldeziel_spitzen_modbus": "dialog:options/step/spitzen_modbus/title",
+  "dialog:options/step/meldungen/data/meldeziel_reserve": "dialog:options/step/reserve/title"
  },
  "pfad_frei": [
   "leer",
