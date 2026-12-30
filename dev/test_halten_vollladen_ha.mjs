@@ -231,7 +231,7 @@ async function sperreEntladen(w, zuvor, mitte = async () => {}) {
   else {  // ab 1.x 1.79.5 (B-244) kommt das alte Ziel sofort zurück; „Entladen“ dann wie in der Karte: erst das Ziel, dann der Modus
     await schalte(E.halten, false); await sleep(4000);
     const s = await lage();
-    check(`${w}: das Ziel steht gleich beim Ende wieder auf 80`, +s.ziel === 80 && +s.zv === 0 && s.lsm === "off", await zeig());
+    check(`${w}: Ziel gleich beim Ende wieder auf 80, Schalter aus (gelöst wird nach 15 s)`, +s.ziel === 80 && +s.zv === 0 && s.flag === "off", await zeig());
     await zahl(E.ziel, 30); await waehle(E.modus, "Entladen");
   }
   const zv = zuvor ? 80 : 0;
