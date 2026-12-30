@@ -184,11 +184,15 @@ class Welt:
     def sichern(self):  # Home Assistant schreibt den Stand aller Helfer auf die Platte
         self.platte = {e: (v, dict(self.attrs.get(e, {}))) for e, v in self.st.items() if e.startswith("input_")}
 
-    def nach_absturz(self):  # der gesicherte Stand; „seit wann“ beginnt neu
+    def nach_absturz(self):  # der gesicherte Stand
         for e, (v, attrs) in self.platte.items():
-            self.st[e], self.changed[e], self.ctx[e] = v, self.now, St(id=self.neue_id(), user_id=None, parent_id=None)
+            self.st[e] = v
             if attrs:
                 self.attrs[e] = attrs
+
+    def seit_neu(self):  # nach jedem Neustart: „seit wann“ und Auslöser beginnen bei allen Entitäten neu, der Wert bleibt (1.x B-267)
+        for e in self.changed:
+            self.changed[e], self.ctx[e] = self.now, St(id=self.neue_id(), user_id=None, parent_id=None)
 
     # ---- Dienste und Ausgaben (gemeinsam für beide Ausführer) ----
     def zeit(self):
@@ -366,6 +370,8 @@ class Welt:
             self.aus.ha_aus()
             if any(self.now == b - timedelta(seconds=1) for _, b in self.absturz):
                 self.nach_absturz()
+            if any(self.now == b - timedelta(seconds=1) for _, b in self.ha_aus):
+                self.seit_neu()
             return
         if any(a <= self.now < b for a, b in self.auto_aus):
             self.queue, self.cur = [], None

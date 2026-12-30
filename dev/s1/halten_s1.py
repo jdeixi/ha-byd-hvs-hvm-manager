@@ -360,9 +360,9 @@ def szenarien(P):
     def m7a(s):
         return (not s.errors and NIE_RESERVE(s) and haelt(s) and len(schrieb(s)) == 1 and len(s.notes) == 1), f"Schreibbefehle {len(schrieb(s))}, Meldungen {len(s.notes)}"
 
-    def m7b(s):
+    def m7b(s):  # „seit wann“ des Akku-Modus beginnt mit dem Neustart neu, darum erst der nächste 5-Minuten-Takt (1.x B-267)
         b = schrieb(s, BLOCK)
-        return (not s.errors and NIE_RESERVE(s) and haelt(s) and len(b) == 2 and at(20) <= b[1] <= at(20, 2)), \
+        return (not s.errors and NIE_RESERVE(s) and haelt(s) and len(b) == 2 and at(20) <= b[1] <= at(25, 2)), \
             f"neu gesperrt um {b[1]:%H:%M:%S}" if len(b) > 1 else "nicht neu gesperrt"
 
     def m7c(s):
@@ -757,11 +757,11 @@ def szenarien(P):
         modbus_tot=[(at(0, 30), at(45))],
         user_events=[(at(0, 20), STM, BLOCK, None), (at(6), BREMSE, "on", None), (at(29), BREMSE, "off", None)])
 
-    def n41c(s):  # Neustart um :30 (statt Abgleich und „nachholen“), dann nur der Lauf der Lade-Bremse, fertig in Minute 34
+    def n41c(s):  # die Funktion startet um :30 neu (statt Abgleich und „nachholen“), dann nur der Lauf der Lade-Bremse, fertig in Minute 34
         f = [t for t, a, m in s.notes if a == "fehler"]
         return (not s.errors and len(f) == 2 and f[0] < at(31) and at(34) <= f[1] < at(35)), f"Warnungen {[f'{t:%H:%M:%S}' for t in f]}"
-    add("n41 Sperre … Bremse löst sich nach einem Neustart zur halben Stunde – ihr Lauf meldet bis Minute 34", 40, n41c, soc=60, merker="on",
-        eingaben=MB, modbus_tot=[(at(0, 30), at(45))], ha_aus=[(at(29, 50), at(30, 5))],
+    add("n41 Sperre … Bremse löst sich, nachdem die Funktion zur halben Stunde neu startete – ihr Lauf meldet bis Minute 34", 40, n41c, soc=60, merker="on",
+        eingaben=MB, modbus_tot=[(at(0, 30), at(45))], auto_aus=[(at(29, 50), at(30, 5))], neustart=[at(30, 5)],
         user_events=[(at(0, 20), STM, BLOCK, None), (at(6), BREMSE, "on", None), (at(29, 55), STM, "unavailable", None),
                      (at(30, 45), STM, BLOCK, None), (at(31, 30), BREMSE, "off", None)])
 

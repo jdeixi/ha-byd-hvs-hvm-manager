@@ -1,7 +1,7 @@
 {
  "blueprint_de": "fronius_akku_laden_halten.yaml",
  "blueprint_en": "fronius_akku_laden_halten_en.yaml",
- "stand": "89f2f2ddc4c5f659",
+ "stand": "50cc33a639754537",
  "proben": {
   "TZ": {
    "t": 799
@@ -9062,7 +9062,7 @@
       ""
      ],
      [
-      1200,
+      1500,
       "dienst",
       "select.select_option",
       "select.steuermodus",
@@ -9071,26 +9071,11 @@
       }
      ],
      [
-      1201,
+      1501,
       "logbuch",
       "Akku Laden & Halten",
       "Entladesperre neu gesetzt (Steuermodus stand auf „auto“)",
       "input_boolean.halten"
-     ],
-     [
-      1201,
-      "meldung",
-      "halten",
-      null,
-      "Akku – Laden & Halten",
-      "Die Entladesperre war nicht mehr gesetzt (Steuermodus „auto“) und wurde neu gesetzt. Hält weiter bis 02.12. 19:30.",
-      [
-       {
-        "action": "AKKU_HALTEN_BEENDEN_1796226600",
-        "title": "Jetzt beenden"
-       }
-      ],
-      ""
      ]
     ],
     "zustaende": {
@@ -9107,9 +9092,9 @@
      "number.reserve": "5",
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "0",
-     "sensor.soc": "59.7"
+     "sensor.soc": "59.4"
     },
-    "soc": 59.687,
+    "soc": 59.426,
     "spitze": 60,
     "sperre": true,
     "raten": 0
@@ -9155,7 +9140,7 @@
       ""
      ],
      [
-      1200,
+      1500,
       "dienst",
       "select.select_option",
       "select.steuermodus",
@@ -9164,26 +9149,11 @@
       }
      ],
      [
-      1201,
+      1501,
       "logbuch",
       "Battery charge & hold",
       "discharge block set again (control mode was “auto”)",
       "input_boolean.halten"
-     ],
-     [
-      1201,
-      "meldung",
-      "halten",
-      null,
-      "Battery – charge & hold",
-      "The discharge block was no longer set (control mode “auto”) and was set again. Still holding until 02 Dec 19:30.",
-      [
-       {
-        "action": "AKKU_HALTEN_BEENDEN_1796226600",
-        "title": "Stop now"
-       }
-      ],
-      ""
      ]
     ],
     "zustaende": {
@@ -9200,9 +9170,9 @@
      "number.reserve": "5",
      "select.steuermodus": "block_discharging",
      "sensor.byd_power": "0",
-     "sensor.soc": "59.7"
+     "sensor.soc": "59.4"
     },
-    "soc": 59.687,
+    "soc": 59.426,
     "spitze": 60,
     "sperre": true,
     "raten": 0
@@ -31184,7 +31154,7 @@
    }
   },
   {
-   "name": "n41 Sperre … Bremse löst sich nach einem Neustart zur halben Stunde – ihr Lauf meldet bis Minute 34",
+   "name": "n41 Sperre … Bremse löst sich, nachdem die Funktion zur halben Stunde neu startete – ihr Lauf meldet bis Minute 34",
    "minuten": 40,
    "welt": {
     "soc": 60,
@@ -31205,7 +31175,7 @@
       }
      ]
     ],
-    "ha_aus": [
+    "auto_aus": [
      [
       {
        "t": 1790
@@ -31214,6 +31184,11 @@
        "t": 1805
       }
      ]
+    ],
+    "neustart": [
+     {
+      "t": 1805
+     }
     ],
     "user_events": [
      [
