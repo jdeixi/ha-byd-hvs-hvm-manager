@@ -1061,8 +1061,8 @@ One function at a time, preferably battery control first:
    charge & hold do not have this note.
 2. Switch the old automation off (**Settings → Automations & scenes**). Do not delete it yet. Only do this while the
    battery mode is "Automatic" and nothing is charging, holding or braking. Otherwise nobody ends it. For charging from
-   the grid the card then shows a warning, and **Reset** ends it. With several inverters with a battery the warning needs
-   the register sensors ([Control](control.md)).
+   the grid the card then shows a warning, and **Reset** ends it. With several inverters with a battery, the storage
+   control mode must be entered in the dialog "Battery control" for this ([Control](control.md)).
    For **"Cap peaks without web access"** first set the stage of "Peak loads" in the card to **Off** and **wait four
    minutes**. Otherwise the inverter can stay on "block discharging".
 3. Stage **Active**.

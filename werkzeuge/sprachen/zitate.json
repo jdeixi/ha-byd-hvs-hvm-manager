@@ -397,12 +397,7 @@
   "Achtung:": "frei",
   "Einschalten:": "frei",
   "Ausschalten:": "frei",
-  "Akku Spitzen Modbus Merker": {
-   "fest": "Akku Spitzen Modbus Merker"
-  },
-  "Eingeschaltet": "dialog:options/step/spitzen_modbus/data/sm_ein",
-  "Helfer": "ha:Helfer",
-  "Helfer erstellen": "ha:Helfer erstellen"
+  "Eingeschaltet": "dialog:options/step/spitzen_modbus/data/sm_ein"
  },
  "an_stelle": {
   "dialog:options/step/steuerung/description": {

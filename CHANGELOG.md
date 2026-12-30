@@ -10,7 +10,7 @@ Neu:
   und das Vollladen aufs Handy. Ohne eigene Wahl bleibt es beim Ziel der Akku-Steuerung.
 - **Spitzen kappen ohne Web-Zugang (experimentell):** Hält einen Rest im Akku für Verbrauchsspitzen zurück, nur über Modbus und ohne das
   Kunden-Passwort des Wechselrichters. Bisher gab es das nur in 1.x. Ab Werk ist es aus, und es ist noch an keinem Wechselrichter
-  getestet.
+  getestet. Die Karte „Akku-Steuerung“ zeigt es unter „Lastspitzen“ und legt den nötigen Helfer an. Die Stufe dort gilt auch dafür.
 - **Hinweis „Vollladen: niemand lädt aus dem Netz“:** Steht das Vollladen auf „Aktiv“, die Akku-Steuerung aber nicht, meldete es bisher
   „lädt“, ohne dass etwas geschah. Jetzt steht das unter Reparaturen.
 - **Hinweis „Helfer fehlen“:** Braucht eine eingeschaltete Funktion einen Helfer, den es nicht gibt, nennt 2.0 ihn unter Reparaturen.
@@ -18,17 +18,31 @@ Neu:
   „Aktiv“, kommt dazu einmal eine Meldung. Beides braucht byd_hvs ab 0.9.0.
 - **Dashboard „BYD Akku“, Reiter übernehmen:** Hast du schon eine eigene Seite mit einer Reiter-Karte, zeigt das Dashboard auf Wunsch
   genau deren Reiter mit allen Einstellungen. Das Feld „Reiter übernehmen von“ steht im Formular der Karte.
+- **Akku-Karte mit mehreren Akkus:** Stehen in den Energie-Einstellungen mehrere, zählen „rein / raus“, „Wirkungsgrad“ und „Zyklen“ alle
+  zusammen. Das sagt die Karte jetzt dazu. Unter „Weitere Einstellungen“ wählst du die Energiezähler dieses Akkus, dann gilt es nur für ihn.
 
 Geändert:
 
 - **Energiefluss, „autark“:** Rechnet jetzt wie die PV-Auswertung. Strom, der aus dem Netz in den Akku ging, zählt nicht mehr als
   eigener Strom.
 - **Kostal und SMA:** Vor den Häkchen fürs Steuern bittet der Dialog dich, dich vorher im Photovoltaikforum oder auf GitHub zu melden.
-- **„Aktivität“ statt „Logbuch“:** Texte und Anleitungen nennen die Seite so, wie sie im neuen Home Assistant heißt.
+- **Zurücksetzen mit mehreren Wechselrichtern:** Die Karte nimmt den Speicher-Steuermodus aus dem Dialog „Akku-Steuerung“. Bisher
+  musstest du ihn bei zwei Wechselrichtern von Hand umstellen.
+- **„Aktivität“ statt „Logbuch“:** Texte, Karten und Anleitungen nennen die Seite so, wie sie im neuen Home Assistant heißt.
+- **Kroatisch:** Für „Ausgleich“ steht jetzt überall dasselbe Wort (uravnoteženje).
 - **Anleitung:** Dort steht jetzt, wo du den Balancing-Sensor von byd_hvs findest, wenn er in der Liste fehlt.
 
 Behoben:
 
+- **Entlade-Bremse, Reserve umgestellt:** Hat jemand die Notstromreserve geändert, während die Bremse hielt, bremste sie bis zum nächsten
+  Laden nicht mehr, auch wenn die schwache Zelle wieder zu tief sank. Jetzt gilt der neue Wert als Ausgangswert, und bei tiefer Zelle greift
+  sie nach 1 bis 11 Minuten neu ein. Willst du trotzdem weiter entladen, stelle die Stufe auf „Aus“ oder „Nur beobachten“.
+- **Lastspitzen, Absturz von Home Assistant:** Eine neue Monatsspitze konnte dabei verloren gehen. Jetzt wird jede sofort gesichert.
+- **Sanftes Netzladen, Wechselrichter kurz weg:** War er während der Ladung kurz nicht erreichbar oder startete Home Assistant neu, vergaß
+  2.0 die erreichte Stufe, und „Aus“ gab die Leistung nicht mehr zurück. Jetzt gilt die Stufe weiter bis zum Ende der Ladung.
+- **Kein falscher Alarm bei mehreren Akkus:** Die Akku-Karte konnte „Statistik prüfen“ melden, obwohl alles stimmte.
+- **Reiter-Karte, Sicherheit:** Das Symbol eines Reiters kam ungeprüft aus der Konfiguration in die Seite. Stand dort HTML, etwa aus einem
+  fremden Dashboard, führte der Browser enthaltenen Code aus. Jetzt gilt der Wert nur noch als Symbolname.
 - **Fehlermeldungen bei Kostal und SMA:** Sie nannten „fronius_modbus“, obwohl 2.0 dort selbst schreibt.
 - **Zellwarnung und Frühwarnung:** Zahlen in den Meldungen haben jetzt ein Komma statt eines Punkts, außer auf Englisch.
 

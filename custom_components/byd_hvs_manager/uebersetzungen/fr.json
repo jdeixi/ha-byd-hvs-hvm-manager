@@ -625,7 +625,6 @@
     "control mode “{wr}”": "mode de commande du stockage « {wr} »",
     "inverter is back on “{opt}”": "l’onduleur est de nouveau sur « {opt} »",
     "The helper “{merker}” is missing. Choose “Create helpers” in the battery control.": "L’entrée « {merker} » manque. Dans le pilotage batterie, choisissez « Créer les entrées ».",
-    "The helper “{merker}” is missing. The dialog “Cap peaks without web access” shows how to create it.": "L’entrée « {merker} » manque. La boîte de dialogue « Écrêter les pics sans accès web » explique comment la créer.",
     "The storage control mode does not know the option “{opt}”.": "Le mode de commande du stockage ne connaît pas l’option « {opt} ».",
     "The storage control mode is “{wr}”, and no automation has recorded this. If you did not set it yourself, set it to “{opt}”.": "Le mode de commande du stockage est sur « {wr} », et aucune automatisation ne l’a noté. Si vous ne l’avez pas réglé ainsi vous-même, mettez-le sur « {opt} ».",
     "Warning: the storage control mode could not be set back to “{opt}” (it is “{ist}”). The battery still does not discharge, or only to a limited extent. The automation retries every minute.": "Attention : impossible de remettre le mode de commande du stockage sur « {opt} » (il est sur « {ist} »). La batterie ne se décharge toujours pas, ou seulement de façon limitée. Nouvel essai toutes les minutes.",

@@ -13,7 +13,7 @@ import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "a8a933c"; // Paket 1.79.1
+const BP_COMMIT = process.env.BP_COMMIT || "4d2dc37"; // Paket 1.79.7
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -271,6 +271,9 @@ const monate = await bis(async () => { const v = await wert(MONATE); return v ? 
 const teile = (monate || "").split(":");
 check("Monatsspitze eingetragen: JJMM:kW:TTHHMM der gemessenen Viertelstunde (Ortszeit)", !!monate && teile.length === 3
   && erwartet.includes(`${teile[0]}:x:${teile[2]}`) && Number(teile[1]) > 0.5 && Number(teile[1]) < 3.5, J({ monate, erwartet }));
+// 1.x B-265: gleich sichern, nicht erst mit den 15 Minuten von Home Assistant
+const platte = () => { try { return JSON.parse(fs.readFileSync(path.join(dir, ".storage", "core.restore_state"), "utf8")).data.find((x) => x.state.entity_id === MONATE)?.state.state; } catch { return undefined; } };
+check("Monatsspitze steht wenige Sekunden später auf der Platte", (await bis(async () => platte() === monate, 8000)) !== null, J({ monate, platte: platte() }));
 check("Monatsspitze: Merker auf die neue Viertelstunde", ((await merker())?.t || 0) >= q4 + 900, J(await merker()));
 
 // ---- 6) Hinweise: „zählt niemand“ und „bleibt begrenzt“ ----

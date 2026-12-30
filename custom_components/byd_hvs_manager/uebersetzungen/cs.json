@@ -627,7 +627,6 @@
     "control mode “{wr}”": "režim řízení úložiště „{wr}“",
     "inverter is back on “{opt}”": "střídač je zase na „{opt}“",
     "The helper “{merker}” is missing. Choose “Create helpers” in the battery control.": "Chybí pomocník „{merker}“. V řízení baterie zvolte „Vytvořit pomocníky“.",
-    "The helper “{merker}” is missing. The dialog “Cap peaks without web access” shows how to create it.": "Chybí pomocník „{merker}“. Jak ho vytvořit, najdete v dialogu „Ořezávat špičky bez webového přístupu“.",
     "The storage control mode does not know the option “{opt}”.": "Režim řízení úložiště nezná volbu „{opt}“.",
     "The storage control mode is “{wr}”, and no automation has recorded this. If you did not set it yourself, set it to “{opt}”.": "Režim řízení úložiště je na „{wr}“ a žádná automatizace to nezaznamenala. Pokud jste to nenastavili sami, přepněte ho na „{opt}“.",
     "Warning: the storage control mode could not be set back to “{opt}” (it is “{ist}”). The battery still does not discharge, or only to a limited extent. The automation retries every minute.": "Pozor: režim řízení úložiště se nepodařilo vrátit na „{opt}“ (je na „{ist}“). Baterie se dál nevybíjí, nebo jen omezeně. Nový pokus každou minutu.",

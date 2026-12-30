@@ -625,7 +625,6 @@
     "control mode “{wr}”": "modalità di controllo «{wr}»",
     "inverter is back on “{opt}”": "l’inverter è di nuovo su «{opt}»",
     "The helper “{merker}” is missing. Choose “Create helpers” in the battery control.": "Manca l’helper «{merker}». Nel controllo batteria scegli «Crea helper».",
-    "The helper “{merker}” is missing. The dialog “Cap peaks without web access” shows how to create it.": "Manca l’helper «{merker}». Come crearlo è spiegato nella finestra di dialogo «Taglia i picchi senza accesso web».",
     "The storage control mode does not know the option “{opt}”.": "La modalità di controllo dell’accumulo non prevede l’opzione «{opt}».",
     "The storage control mode is “{wr}”, and no automation has recorded this. If you did not set it yourself, set it to “{opt}”.": "La modalità di controllo dell’accumulo è su «{wr}» e nessuna automazione lo ha annotato. Se non l’hai impostata tu, mettila su «{opt}».",
     "Warning: the storage control mode could not be set back to “{opt}” (it is “{ist}”). The battery still does not discharge, or only to a limited extent. The automation retries every minute.": "Attenzione: non è stato possibile riportare la modalità di controllo dell’accumulo su «{opt}» (è su «{ist}»). La batteria continua a non scaricarsi o si scarica solo in modo limitato. Nuovo tentativo ogni minuto.",

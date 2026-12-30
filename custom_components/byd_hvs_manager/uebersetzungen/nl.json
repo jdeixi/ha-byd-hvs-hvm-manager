@@ -625,7 +625,6 @@
     "control mode “{wr}”": "regelmodus “{wr}”",
     "inverter is back on “{opt}”": "omvormer staat weer op “{opt}”",
     "The helper “{merker}” is missing. Choose “Create helpers” in the battery control.": "De helper “{merker}” ontbreekt. Kies in de batterijbesturing “Helpers aanmaken”.",
-    "The helper “{merker}” is missing. The dialog “Cap peaks without web access” shows how to create it.": "De helper “{merker}” ontbreekt. In het dialoogvenster “Pieken afvlakken zonder webtoegang” staat hoe je hem aanmaakt.",
     "The storage control mode does not know the option “{opt}”.": "De opslagregelmodus kent de optie “{opt}” niet.",
     "The storage control mode is “{wr}”, and no automation has recorded this. If you did not set it yourself, set it to “{opt}”.": "De opslagregelmodus staat op “{wr}”, maar geen enkele automatisering heeft dat vastgelegd. Heb je dat niet zelf ingesteld, zet hem dan op “{opt}”.",
     "Warning: the storage control mode could not be set back to “{opt}” (it is “{ist}”). The battery still does not discharge, or only to a limited extent. The automation retries every minute.": "Let op: de opslagregelmodus kon niet op “{opt}” worden teruggezet (staat op “{ist}”). De batterij ontlaadt nog steeds niet of maar beperkt. Nieuwe poging elke minuut.",

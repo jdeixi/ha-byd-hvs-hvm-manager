@@ -86,7 +86,7 @@ class HelferFehlen(unittest.TestCase):
         self.assertEqual(self._fehlt(FH.FUNKTIONEN), [])
 
     def test_merker_ohne_web(self) -> None:
-        """Den Merker von „Spitzen kappen ohne Web-Zugang“ bietet die Karte nicht an: Hier zählt er nicht, das sagt die Funktion selbst (Z-117)."""
+        """Den Merker von „Spitzen kappen ohne Web-Zugang“ bietet die Karte bei „Lastspitzen“ an: Hier zählt er nicht, das sagt die Funktion selbst (Z-117)."""
         self.assertEqual(self._fehlt(["spitzen_modbus"], ["input_text.akku_spitzen_modbus_merker"]), [])
         self.assertEqual(self._fehlt(["spitzen_modbus"], ["input_select.akku_modus"]), ["input_select.akku_modus"])
 

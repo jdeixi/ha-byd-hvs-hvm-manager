@@ -63,7 +63,7 @@
           "reserve": "Prateća rezerva (rezerva za nestanak struje prati samopražnjenje)",
           "winter": "Zimska zaštita (da slaba ćelija ne ostane dugo gotovo prazna)",
           "kalibrierhilfe": "Pomoć pri kalibraciji (točnije stanje napunjenosti u BMS-u)",
-          "ausgleich": "Zadržavanje za izjednačavanje (izjednačavanje ćelija preko noći)",
+          "ausgleich": "Zadržavanje za uravnoteženje (uravnoteženje ćelija preko noći)",
           "meldungen": "Obavijesti (zaseban primatelj za svaku funkciju)",
           "knoepfe": "Gumbi u obavijestima (završi ili preskoči na mobitelu)",
           "wochenbericht": "Tjedno izvješće (jednom tjedno: intervencije, kalibracije, punjenje iz mreže)",
@@ -238,7 +238,7 @@
             "data_description": {
               "lh_reserve": "Brojčani entitet „Backup reserve” iz fronius_modbus (web pristup) – ne „Modbus storage reserve” i ne „SoC Minimum (Web API)”.",
               "lh_vorher": "Interna memorija: pamti prijašnju rezervu. Prazno = pomoćnik kojeg izrađuje kartica.",
-              "lh_leistung": "Za „Zadrži blokadom pražnjenja”: prepoznaje kad se baterija prazni unatoč blokadi. Zadržavanje za izjednačavanje pri traženju cilja po njoj prepoznaje puni li se baterija."
+              "lh_leistung": "Za „Zadrži blokadom pražnjenja”: prepoznaje kad se baterija prazni unatoč blokadi. Zadržavanje za uravnoteženje pri traženju cilja po njoj prepoznaje puni li se baterija."
             }
           },
           "notstrom": {
@@ -839,7 +839,7 @@
         }
       },
       "ausgleich": {
-        "title": "Zadržavanje za izjednačavanje",
+        "title": "Zadržavanje za uravnoteženje",
         "description": "Daje BMS-u vremena da izjednači ćelije. Jedan prolaz traje jednu noć: punjenje iz mreže do gornjeg cilja, zatim pražnjenje do prozora u kojem BMS izjednačava i zadržavanje ondje do vremena završetka. Ako je raspon dovoljno malen, prolaz završava ranije.\n\nPrekida se ako je napon neke ćelije previsok ili prenizak, ako je stanje napunjenosti previsoko, pri nestanku struje, pri blokadi pražnjenja, pri drugom načinu baterije ili ako se gornji cilj ne dosegne. Ako nešto promijenite ručno, funkcija se više ne upliće. Nakon prolaza cilj je kao prije, a kartica je na „Promatraj”. Za sljedeći prolaz ondje ponovno odaberite „Aktivno”.\n\n**Najprije postavite:** „Upravljanje baterijom” i „Napuni i zadrži”.\n\n**Dva prekidača:** Ovdje integraciji dopuštate funkciju, najbolje odmah „Aktivno”. U svakodnevici je uključujete i isključujete u kartici (Isključeno / Promatraj / Aktivno). Funkcija djeluje samo ako je na oba mjesta odabrano „Aktivno”. Ako je na jednom mjestu odabrano „Promatraj”, stranica „Activity” pokazuje što bi funkcija učinila.\n\n**Samo pri prelasku s 1.x:** „Aktivno” djeluje tek kad je stara automatizacija „Balancing hold” (ili ona koju ste sami napisali s istim pomoćnicima) isključena. Još uključeno: {alte_ag}.",
         "data": {
           "ausgleich_stufe": "Razina"
@@ -854,7 +854,7 @@
               "ag_soc": "Stanje napunjenosti (%)",
               "ag_reserve": "Rezerva za nestanak struje (izmjenjivač)",
               "ag_stufe": "Prekidač u kartici (pomoćnik)",
-              "ag_merker": "Oznaka „Zadržavanje za izjednačavanje” (interna)",
+              "ag_merker": "Oznaka „Zadržavanje za uravnoteženje” (interna)",
               "ag_werte": "Fine postavke (tekst, neobavezno)"
             },
             "data_description": {
@@ -1094,11 +1094,11 @@
       "netzziel_unvollstaendig": "Cilj za mrežu: nedostaje entitet – potrebni su optimizacija vlastite potrošnje, ciljna predaja u mrežu i pomoćnici, a u dijalogu „Upravljanje baterijom” način upravljanja spremnikom, stanje napunjenosti, način baterije i prekidač „Napuni i zadrži”.",
       "lastspitzen_unvollstaendig": "Vršna opterećenja: nedostaje entitet – potrebni su brojilo preuzimanja iz mreže, snaga mreže i pomoćnici, a u dijalogu „Upravljanje baterijom” način upravljanja spremnikom i snaga punjenja iz mreže.",
       "spitzen_modbus_unvollstaendig": "Reži vršna opterećenja bez web pristupa: nedostaje entitet – potrebni su snaga mreže, snaga baterije i ograničenje pražnjenja, a u dijalogu „Upravljanje baterijom” stanje napunjenosti i način upravljanja spremnikom.",
-      "spitzen_modbus_helfer": "Nedostaje pomoćnik {merker}, bez njega funkcija ne počinje raditi. Izradite ga ovako: Postavke → Uređaji i usluge → Pomagači → Storite pomagača → Tekst, naziv „Akku Spitzen Modbus Merker”. Zatim ovdje ponovno potvrdite.",
+      "spitzen_modbus_helfer": "Nedostaje pomoćnik {merker}, bez njega funkcija ne počinje raditi. Izradite ga ovako: na kartici „Upravljanje baterijom” kod „Vršna opterećenja” pritisnite „Izradi pomoćnike”. Zatim ovdje ponovno potvrdite.",
       "reserve_unvollstaendig": "Prateća rezerva: nedostaje entitet – potrebni su rezerva za nestanak struje, stanje napunjenosti i pomoćnici, u dijalogu „Upravljanje baterijom” način baterije, a u dijalogu „Napuni i zadrži” zapamćena rezerva za nestanak struje.",
       "winter_unvollstaendig": "Zimska zaštita: nedostaje entitet – potrebni su najniža ćelija, stanje napunjenosti, rezerva za nestanak struje i pomoćnici, u dijalogu „Upravljanje baterijom” način baterije, cilj i „Napuni i zadrži”, u dijalogu „Napuni i zadrži” polje „Zadrži do” i zapamćena rezerva za nestanak struje, a u dijalogu „Kočnice” oznaka pomoći pri kalibraciji.",
       "kalib_unvollstaendig": "Pomoć pri kalibraciji: nedostaje entitet – potrebni su snaga baterije, najniža ćelija, napon baterije, tornjevi, ograničenje pražnjenja, „Prekidač u kartici (pomoćnik)” i „Zadnji potpuni prolaz (pomoćnik)”, u dijalogu „Upravljanje baterijom” stanje napunjenosti i način upravljanja spremnikom, a u dijalogu „Kočnice” oznaka pomoći pri kalibraciji.",
-      "ausgleich_unvollstaendig": "Zadržavanje za izjednačavanje: nedostaje entitet – potrebni su ćelije, raspon, stanje napunjenosti, rezerva za nestanak struje i pomoćnici, u dijalogu „Upravljanje baterijom” način baterije, cilj, „Napuni i zadrži” i njegova oznaka za blokadu pražnjenja, u dijalogu „Napuni i zadrži” polje „Zadrži do”, a u dijalogu „Kočnice” oznaka pomoći pri kalibraciji.",
+      "ausgleich_unvollstaendig": "Zadržavanje za uravnoteženje: nedostaje entitet – potrebni su ćelije, raspon, stanje napunjenosti, rezerva za nestanak struje i pomoćnici, u dijalogu „Upravljanje baterijom” način baterije, cilj, „Napuni i zadrži” i njegova oznaka za blokadu pražnjenja, u dijalogu „Napuni i zadrži” polje „Zadrži do”, a u dijalogu „Kočnice” oznaka pomoći pri kalibraciji.",
       "knoepfe_unvollstaendig": "Gumbi u obavijestima: nedostaje entitet – potrebni su prekidač „Napuni i zadrži” u dijalogu „Upravljanje baterijom” i pomoćnik „preskoči do” u dijalogu „Puno punjenje”.",
       "woche_unvollstaendig": "Tjedno izvješće: nedostaje entitet – potrebni su oznaka te u dijalogu „Upravljanje baterijom” način baterije i stanje napunjenosti.",
       "lade_grenze_unvollstaendig": "Granica punjenja: nedostaje entitet – potrebni su ograničenje punjenja iz FN i snaga baterije (odjeljak Kočnica punjenja) te u dijalogu „Upravljanje baterijom” način upravljanja spremnikom.",
@@ -1258,19 +1258,19 @@
     },
     "ausgleich_doppelt": {
       "title": "Stara automatizacija „Balancing hold” još je uključena",
-      "description": "U integraciji BYD HVS/HVM Manager zadržavanje za izjednačavanje postavljeno je na „Aktivno”, ali ove automatizacije još koriste iste pomoćnike: {ausgleich_links}. Kako se funkcija „Napuni i zadrži” ne bi pokrenula dvaput, BYD HVS/HVM Manager dotad samo promatra. Isključite ih pod Postavke → Automatizacije i scene (izbrisati ih možete kasnije). Integracija ništa ne mijenja umjesto vas; ova napomena nestaje sama od sebe."
+      "description": "U integraciji BYD HVS/HVM Manager zadržavanje za uravnoteženje postavljeno je na „Aktivno”, ali ove automatizacije još koriste iste pomoćnike: {ausgleich_links}. Kako se funkcija „Napuni i zadrži” ne bi pokrenula dvaput, BYD HVS/HVM Manager dotad samo promatra. Isključite ih pod Postavke → Automatizacije i scene (izbrisati ih možete kasnije). Integracija ništa ne mijenja umjesto vas; ova napomena nestaje sama od sebe."
     },
     "ausgleich_haengt": {
-      "title": "Zadržavanje za izjednačavanje: ciljni SOC ostaje promijenjen",
-      "description": "Prolaz zadržavanja za izjednačavanje još traje, ali funkcija nije na „Aktivno”. Zato ga nitko ne dovršava niti vraća prijašnji cilj.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → opciju **Zadržavanje za izjednačavanje** postavite na „Aktivno”. Ili sami vratite prijašnji cilj u kartici.\n\nOva napomena nestaje sama od sebe."
+      "title": "Zadržavanje za uravnoteženje: ciljni SOC ostaje promijenjen",
+      "description": "Prolaz zadržavanja za uravnoteženje još traje, ali funkcija nije na „Aktivno”. Zato ga nitko ne dovršava niti vraća prijašnji cilj.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → opciju **Zadržavanje za uravnoteženje** postavite na „Aktivno”. Ili sami vratite prijašnji cilj u kartici.\n\nOva napomena nestaje sama od sebe."
     },
     "ausgleich_sensor": {
-      "title": "Zadržavanje za izjednačavanje: dva različita senzora stanja napunjenosti",
-      "description": "„Automatsko traženje cilja” je uključeno. Zadržavanje za izjednačavanje ipak čita drugo stanje napunjenosti ({ausgleich_soc}) nego upravljanje baterijom ({steuer_soc}). Ako pokazuju različite vrijednosti, pronađeni cilj može biti iznad stanja napunjenosti koje koristi upravljanje baterijom: baterija se tada nakratko puni iz mreže i prolaz se prekida.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → otvorite **Zadržavanje za izjednačavanje** i ispraznite polje „Stanje napunjenosti (%)”. Tada vrijedi senzor iz upravljanja baterijom.\n\nOva napomena nestaje sama od sebe."
+      "title": "Zadržavanje za uravnoteženje: dva različita senzora stanja napunjenosti",
+      "description": "„Automatsko traženje cilja” je uključeno. Zadržavanje za uravnoteženje ipak čita drugo stanje napunjenosti ({ausgleich_soc}) nego upravljanje baterijom ({steuer_soc}). Ako pokazuju različite vrijednosti, pronađeni cilj može biti iznad stanja napunjenosti koje koristi upravljanje baterijom: baterija se tada nakratko puni iz mreže i prolaz se prekida.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → otvorite **Zadržavanje za uravnoteženje** i ispraznite polje „Stanje napunjenosti (%)”. Tada vrijedi senzor iz upravljanja baterijom.\n\nOva napomena nestaje sama od sebe."
     },
     "ausgleich_sensor_fest": {
-      "title": "Zadržavanje za izjednačavanje: dva različita senzora stanja napunjenosti",
-      "description": "Zadržavanje za izjednačavanje čita drugo stanje napunjenosti ({ausgleich_soc}) nego upravljanje baterijom ({steuer_soc}). Ako pokazuju različite vrijednosti, može biti dovoljan već 1 bod razlike: prolaz tada ne doseže prozor ili se prekida.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → otvorite **Zadržavanje za izjednačavanje** i ispraznite polje „Stanje napunjenosti (%)”. Tada vrijedi senzor iz upravljanja baterijom.\n\nOva napomena nestaje sama od sebe."
+      "title": "Zadržavanje za uravnoteženje: dva različita senzora stanja napunjenosti",
+      "description": "Zadržavanje za uravnoteženje čita drugo stanje napunjenosti ({ausgleich_soc}) nego upravljanje baterijom ({steuer_soc}). Ako pokazuju različite vrijednosti, može biti dovoljan već 1 bod razlike: prolaz tada ne doseže prozor ili se prekida.\n\n**Što učiniti:** Postavke → Uređaji i usluge → BYD HVS/HVM Manager → Konfiguriraj → otvorite **Zadržavanje za uravnoteženje** i ispraznite polje „Stanje napunjenosti (%)”. Tada vrijedi senzor iz upravljanja baterijom.\n\nOva napomena nestaje sama od sebe."
     },
     "knoepfe_doppelt": {
       "title": "Stara automatizacija „Battery – buttons in notifications” još je uključena",

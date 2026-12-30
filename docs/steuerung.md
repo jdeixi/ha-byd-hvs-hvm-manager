@@ -249,11 +249,12 @@ und 2.0 beobachtet nur. Dann beendet das Laden niemand, auch nicht am Ziel. **Zu
 Wechselrichter auf Automatik. Beide Anzeigen gibt es genauso beim Entladen: „Würde bis 20 % entladen“ und „Der
 Wechselrichter entlädt den Akku weiter“.
 
-**Mehrere Wechselrichter mit Akku?** Gibt es mehr als einen Speicher-Steuermodus, erkennt die Karte das Weiterladen nur mit
-den drei Register-Sensoren, auch wenn du das Skript `script.reset_charging` hast. Ohne sie steht dort „Würde … laden“, auch
-wenn ein Wechselrichter noch lädt, und „Jetzt beenden“ stellt nur den Akku-Modus um. Sieh dann selbst nach und stell den
-Speicher-Steuermodus am richtigen Wechselrichter auf `auto`. Mit den Sensoren kommt die Warnung. Ohne das Skript bittet dich
-**Zurücksetzen** dann, ihn von Hand umzustellen.
+**Mehrere Wechselrichter mit Akku?** Die Karte nimmt den Speicher-Steuermodus, der im Dialog „Akku-Steuerung“ steht. Ist
+dort auch ein Skript eingetragen, stellt **Zurücksetzen** zuerst auf `auto` und startet es 3 Sekunden später. Fehlt der
+eingetragene Steuermodus in Home Assistant, stellt die Karte keinen anderen um und bittet dich, es von Hand zu tun.
+
+Steht im Dialog noch keiner, erkennt die Karte das Weiterladen nur mit den drei Register-Sensoren. Ohne sie steht dort „Würde
+… laden“, auch wenn ein Wechselrichter noch lädt, und „Jetzt beenden“ stellt nur den Akku-Modus um.
 
 Die Sensoren kommen vom Akku-Gerät in fronius_modbus, und zwar von dem Wechselrichter, den 2.0 steuert. Im Dashboard „BYD
 Akku“ trägst du sie im Code-Editor ein. Nimm die beiden Leistungen in Prozent, nicht „Speicher-Ladeleistung“ und
@@ -417,6 +418,9 @@ mal der Anzahl Türme. Am Ladeende schaltet oft ein Turm vor dem anderen ab; der
 Leistung. Die Anzahl Türme liest 2.0 aus dem Sensor „Towers“ von byd_hvs, auch wenn seine ID die Seriennummer enthält.
 Findet 2.0 ihn nicht, trag ihn im Dialog ein.
 
+Ist der Wechselrichter während der Ladung kurz nicht erreichbar oder startet Home Assistant neu, gilt die erreichte Stufe
+weiter, bis die Ladung zu Ende ist.
+
 Das Laden dauert etwas länger. Ob es den Zellen wirklich hilft, ist nicht belegt.
 
 ## Netzladen nach Strompreis
@@ -475,6 +479,9 @@ Netz.
 - Frei gibt sie, sobald der Ladestand 3 Punkte darüber liegt, und bei Stromausfall.
 - Danach stellt sie die Reserve von vorher zurück und sieht noch nach, ob sie stimmt. So lange, meist 5 bis 15 Minuten,
   macht „Reserve nachführen“ Pause.
+- Änderst du die Reserve, während sie hält, gilt dein Wert als neuer Ausgangswert. Ist die Zelle noch zu tief, greift sie
+  nach 1 bis 11 Minuten neu ein und stellt am Ende auf deinen Wert zurück. Willst du trotzdem weiter entladen, stelle die
+  Stufe auf „Aus“ oder „Nur beobachten“.
 - Die Reserve von vorher merkt sie sich im Helfer „Akku Entlade-Bremse Merker“ (mindestens 60 Zeichen). Fehlt er oder
   ist er zu kurz, greift sie nicht ein und schreibt den Grund auf die Seite „Aktivität“. Geht der Merker während eines
   Eingriffs verloren, gibt sie trotzdem frei, kennt den alten Wert aber nicht: Dann steht auf der Seite „Aktivität“,
@@ -621,7 +628,7 @@ beobachtet ist die Funktion nur an einem Fronius GEN24, an anderen nie getestet.
 Manche Netzbetreiber verrechnen die höchste Viertelstunde im Monat. Drei Teile, zwei Menüs:
 
 - **Monatsspitze** (Menü Lastspitzen): zeigt die höchste Viertelstunde der letzten zwölf Monate. Gezählt wird auch, wenn
-  die Karte auf „Aus“ steht.
+  die Karte auf „Aus“ steht. Jede neue Spitze wird sofort gesichert und übersteht so auch einen Absturz von Home Assistant.
 - **Netzladen begrenzen** (Menü Lastspitzen): Beim Laden aus dem Netz bleiben Haus und Akku zusammen unter der
   Obergrenze.
 - **Spitzen kappen** (Menü Netzziel): Wird der Akku leer, holt er schon vorher gleichmäßig etwas Strom aus dem Netz. So
@@ -646,8 +653,9 @@ und kommt ohne aus, nur über Modbus:
 **Einrichten:**
 
 1. **Akku-Steuerung** und **Lastspitzen** einrichten.
-2. Den Text-Helfer anlegen, den die Funktion braucht: **Einstellungen → Geräte & Dienste → Helfer → Helfer erstellen →
-   Text-Eingabe**, Name „Akku Spitzen Modbus Merker“. Die Karte legt ihn nicht an. Fehlt er, sagt es der Dialog.
+2. Den Text-Helfer anlegen, den die Funktion braucht: in der Karte „Akku-Steuerung“ bei **Lastspitzen** auf **Helfer
+   anlegen** drücken (nur Admins). Von Hand geht es auch: **Einstellungen → Geräte & Dienste → Helfer → Helfer erstellen →
+   Text-Eingabe**, Name „Akku Spitzen Modbus Merker“. Fehlt er, sagt es der Dialog.
 3. Menü **Spitzen kappen ohne Web-Zugang**: Häkchen **Eingeschaltet** setzen, zuerst die Stufe „Nur beobachten“ wählen.
 4. In der Karte die Stufe von **Lastspitzen** einschalten. Sie gilt für beide Funktionen zugleich: Steht sie auf „Aktiv“
    und das Menü auch, greift sie ein.

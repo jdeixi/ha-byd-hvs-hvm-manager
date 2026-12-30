@@ -205,6 +205,11 @@ In der Akku-Info unten. Bis auf „Zyklen“ kommt alles aus dem Archiv und fül
 | **Kapazität** | wie viel Energie wirklich zwischen leer und voll liegt. Blau = geladen, orange = entnommen. |
 | **Zyklen** | jeder Zyklus von Tiefpunkt zu Tiefpunkt, mit rein, raus und Wirkungsgrad. |
 
+**Mehrere Akkus in den Energie-Einstellungen?** Dann zählen „rein / raus“, „Wirkungsgrad“ und „Zyklen“ alle zusammen, und
+die Karte schreibt „2 Akkus zusammen“ dazu. Sollen sie nur für den BYD gelten: **Bearbeiten → Weitere Einstellungen →
+Energiezähler dieses Akkus** und seine zwei Zähler wählen, geladen und entladen. Im Dashboard „BYD Akku“ geht das nur im
+Code-Editor, unter `akku:` mit `battery: { charge: sensor.…, discharge: sensor.… }`.
+
 ![Kapazität](bilder/de/15-verlauf-kapazitaet.png)
 
 **Markierungen** in den Diagrammen: **FW** = neue Firmware, **SN** = andere Seriennummer, **!** = Fehler laut BMS, rote

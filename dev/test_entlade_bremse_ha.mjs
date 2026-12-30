@@ -2,18 +2,18 @@
 //   sh dev/wegwerf_ha.sh <Ordner> start mit-alt ; node dev/test_einrichten.mjs <Ordner> ; node dev/test_entlade_bremse_ha.mjs <Ordner>
 // Prüft: Stufe aus tut nichts, Dialog „Bremsen“ (Notstromreserve ist Pflicht, leer = die von Laden & Halten), Probelauf
 // „Nur beobachten“ (Reserve „würde 12“, dann „würde 5“, alles nur im Schatten), ganzer Ablauf aktiv (Reserve 5 → 12 %,
-// Ladestand steigt, zurück auf 5 %), Stufen-Helfer auf „Aus“ löst, 2.0 beim Bremsen ausgeschaltet (Hinweis „niemand
+// Ladestand steigt, zurück auf 5 %), Reserve im Eingriff umgestellt (1.x B-263: bremst neu), Stufen-Helfer auf „Aus“ löst, 2.0 beim Bremsen ausgeschaltet (Hinweis „niemand
 // stellt die Reserve zurück“, wieder „Aktiv“ löst beim Start), handgeschriebene alte Entlade-Bremse an (nur beobachten,
 // Hinweis). Zum Schluss derselbe Ablauf mit dem Blueprint von 1.x: gleiche Schreibvorgänge und gleiches Logbuch wie 2.0.
 // Steuerung, Laden & Halten und Lade-Bremse von 2.0 bleiben aus. Frischer Ordner nötig (ohne Laden & Halten). Dauert
-// etwa 20 Minuten (Auslöser nach 60 s und 120 s).
+// etwa 40 Minuten (Auslöser nach 60 s und 120 s).
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { haTest } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "23e0764"; // Paket 1.79.4
+const BP_COMMIT = process.env.BP_COMMIT || "4d2dc37"; // Paket 1.79.7
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -208,6 +208,30 @@ check("der nächste 10-min-Takt nach 5 Minuten leert den Merker, Reserve bleibt 
   && J(await reserveWerte()) === J([12, 5]), J({ merker: await wert(MERKER), wr: await reserveWerte() }));
 await ruhe();
 
+// ---- 4b) Jemand stellt die Reserve im Eingriff um (1.x B-263): Der nächste 10-min-Takt bremst neu, am Ende gilt der neue Wert ----
+async function umgestellt() {  // derselbe Ablauf für 2.0 und 1.x; gibt Merker und Schreibvorgänge zurück
+  const s = {};
+  await zelle(2.98);
+  s.gebremst = (await bis(async () => (await istReserve(12)) && (await wert(EINGRIFF)) === "on", 90000)) !== null;
+  await sleep(3000);
+  await svc("number", "set_value", { entity_id: RES, value: 8 });
+  s.acht = (await bis(async () => istReserve(8), 10000)) !== null;
+  s.wieder = (await bis(async () => istReserve(12), 780000)) !== null;
+  await sleep(2000);
+  try { const x = JSON.parse(await wert(MERKER)); s.v = x.v; s.g = x.g; } catch { s.v = await wert(MERKER); }
+  await zelle(3.10);
+  await nachbau({ soc: 15 });
+  s.frei = (await bis(async () => (await istReserve(8)) && (await wert(EINGRIFF)) === "off", 150000)) !== null;
+  await sleep(1500);
+  s.reserven = await reserveWerte();
+  return s;
+}
+const t4b = await haJetzt(), s4b = await umgestellt(), log4b = bremsZeilen(await logbuch(t4b));
+check("Reserve im Eingriff auf 8 %: bremst neu, Merker nennt 8 %, löst auf 8 %", J(s4b) === J({ gebremst: true, acht: true, wieder: true, v: 8, g: 12, frei: true,
+  reserven: [12, 8, 12, 8] }), J(s4b));
+check("Logbuch nennt den Grund", log4b.some((x) => x.startsWith("bremst: Notstromreserve 8 → 12 % · die Reserve wurde im Eingriff umgestellt")), J(log4b));
+await ruhe();
+
 // ---- 5) Stufen-Helfer auf „Aus“ während des Eingriffs: löst sofort ----
 const t5 = await haJetzt();
 await zelle(2.98);
@@ -278,6 +302,10 @@ check("1.x: gelöst, Merker bleibt noch stehen wie in 2.0", (await bis(async () 
 await sleep(1500);
 check("1.x: gleiche Schreibvorgänge wie 2.0", J(await geschrieben()) === J(liste4), J(await geschrieben()));
 check("1.x: gleiches Logbuch wie 2.0", J(bremsZeilen(await logbuch(t8))) === J(log4), J({ bp: bremsZeilen(await logbuch(t8)), neu: log4 }));
+await ruhe();
+const t8b = await haJetzt(), s8b = await umgestellt(), log8b = bremsZeilen(await logbuch(t8b));
+check("1.x: Reserve umgestellt, gleicher Ablauf wie 2.0", J(s8b) === J(s4b), J({ bp: s8b, neu: s4b }));
+check("1.x: Reserve umgestellt, gleiches Logbuch wie 2.0", J(log8b) === J(log4b), J({ bp: log8b, neu: log4b }));
 await svc("automation", "turn_off", { entity_id: ALT });
 await ruhe();
 

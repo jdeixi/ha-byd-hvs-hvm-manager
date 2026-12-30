@@ -82,7 +82,6 @@ TEXTE = {
         "f_wr": "Steuermodus „{wr}“",
         "wieder_auto": "Wechselrichter steht wieder auf „{opt}“",
         "h_helfer": "Der Helfer „{merker}“ fehlt. In der Akku-Steuerung „Helfer anlegen“ wählen.",
-        "h_dialog": "Der Helfer „{merker}“ fehlt. Wie du ihn anlegst, steht im Dialog „Spitzen kappen ohne Web-Zugang“.",
         "h_option": "Der Speicher-Steuermodus kennt die Option „{opt}“ nicht.",
         "h_fremd": "Der Speicher-Steuermodus steht auf „{wr}“, und keine Automation hat das vermerkt. Hast du das nicht selbst "
                    "eingestellt, stelle ihn auf „{opt}“.",
@@ -125,7 +124,6 @@ TEXTE = {
         "f_wr": "control mode “{wr}”",
         "wieder_auto": "inverter is back on “{opt}”",
         "h_helfer": "The helper “{merker}” is missing. Choose “Create helpers” in the battery control.",
-        "h_dialog": "The helper “{merker}” is missing. The dialog “Cap peaks without web access” shows how to create it.",
         "h_option": "The storage control mode does not know the option “{opt}”.",
         "h_fremd": "The storage control mode is “{wr}”, and no automation has recorded this. If you did not set it yourself, set it "
                    "to “{opt}”.",
@@ -489,8 +487,7 @@ class SpitzenModbus:
                     if isinstance(optionen, (list, tuple)) else [])
         hindernis: tuple | None = None
         if not w.gibt_es(r.merker) or st(r.merker) == "unavailable":
-            # in 2.0 (Schalter im Dialog) bietet die Karte diesen Helfer nicht an
-            hindernis = ("h_helfer" if e.ein is None else "h_dialog", {"merker": r.merker})
+            hindernis = ("h_helfer", {"merker": r.merker})
         elif fehlende:
             hindernis = ("h_option", {"opt": fehlende})
         elif m_s == "" and eigen and modus == AUTOMATIK and not (halten or halte_sperre or bremse or kalib):

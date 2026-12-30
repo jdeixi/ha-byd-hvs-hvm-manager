@@ -207,6 +207,11 @@ night.
 | **Capacity** | how much energy there really is between empty and full. Blue = charged, orange = discharged. |
 | **Cycles** | each cycle from low point to low point, with in, out and efficiency. |
 
+**Several batteries in the energy settings?** Then "in / out", "efficiency" and "Cycles" add up all of them, and the card
+says "2 batteries combined". To have them count only the BYD: **Edit → More settings → Energy meters of this battery** and
+choose its two meters, charged and discharged. In the "BYD battery" dashboard this only works in the code editor, under
+`akku:` with `battery: { charge: sensor.…, discharge: sensor.… }`.
+
 ![Capacity](bilder/en/15-history-capacity.png)
 
 **Marks** in the charts: **FW** = new firmware, **SN** = different serial number, **!** = fault reported by the BMS, red

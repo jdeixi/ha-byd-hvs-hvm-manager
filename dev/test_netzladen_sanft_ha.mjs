@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { haTest, karteZaehlt } from "./ha_test.mjs";
 
 // Blueprints von 1.x aus einem festen Commit, nie aus dem Arbeitsbaum (dort arbeitet der Tab „Entwicklung“)
-const BP_COMMIT = process.env.BP_COMMIT || "a8a933c"; // Paket 1.79.1
+const BP_COMMIT = process.env.BP_COMMIT || "4d2dc37"; // Paket 1.79.7
 const bp1x = (n) => execFileSync("git", ["-C", path.join("..", "ha-byd-hvs-hvm-logger"), "show", `${BP_COMMIT}:blueprints/automation/${n}`]);
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200";
@@ -243,6 +243,33 @@ check("Wechselrichter: genau diese Schreibvorgänge", J(s4.schreiben) === J(["st
   "netz_ladeleistung=600", "steuermodus=auto"]), J(s4.schreiben));
 await ruhe();
 
+// ---- 4b) Wechselrichter mitten in der Ladung 15 s weg (1.x B-265): Die Stufe bleibt gemerkt, „Aus“ gibt die Leistung zurück ----
+async function aussetzer() {  // derselbe Ablauf für 2.0 und 1.x
+  const s = {};
+  s.geladen = (await laden()) !== null;
+  await zelle(3.40);
+  s.stufe1 = (await bis(async () => (await nl()) === 1200, 70000)) !== null;
+  await sleep(2000);
+  await nachbau({ weg: true });
+  s.weg = (await bis(async () => (await wert(SM)) === "unavailable" && (await wert(NL)) === "unavailable", 10000)) !== null;
+  await sleep(15000);
+  s.merker_weg = (await merker())?.s;
+  await zelle(3.39);  // unter der Stufe: Eine vergessene käme nicht wieder
+  await nachbau({ weg: false });
+  s.da = (await bis(async () => (await wert(SM)) === "charge_from_grid", 10000)) !== null;
+  await sleep(5000);
+  s.merker_da = (await merker())?.s;
+  await svc("input_select", "select_option", { entity_id: STUFE, option: "Aus" });
+  s.zurueck = (await bis(async () => (await nl()) === 2000 && (await wert(MERKER)) === "", 20000)) !== null;
+  await svc("input_select", "select_option", { entity_id: MODUS, option: "Automatik" });
+  await bis(async () => (await wert(SM)) === "auto", 30000);
+  return s;
+}
+const s4b = await aussetzer();
+check("Wechselrichter kurz weg: Stufe bleibt gemerkt, „Aus“ gibt 2000 W zurück", J(s4b) === J({ geladen: true, stufe1: true, weg: true, merker_weg: 1, da: true,
+  merker_da: 1, zurueck: true }), J({ ...s4b, nl: await wert(NL), m: await wert(MERKER) }));
+await ruhe();
+
 // ---- 5) Handgeschriebene alte Automation an: 2.0 beobachtet, Hinweis unter „Reparaturen“ ----
 check("handgeschriebene angelegt", (await automation("test_hand_sanft", { alias: "Test Hand Sanft",
   triggers: [{ trigger: "state", entity_id: SOC }], conditions: [{ condition: "template", value_template: "{{ false }}" }],
@@ -280,6 +307,9 @@ const s6 = await ablauf();
 check("1.x: gleiche Zwischenstände wie 2.0", J({ ...s6, m1: { ...s6.m1, t: 0 }, m2: { ...s6.m2, t: 0 }, m3: { ...s6.m3, t: 0 } })
   === J({ ...s4, m1: { ...s4.m1, t: 0 }, m2: { ...s4.m2, t: 0 }, m3: { ...s4.m3, t: 0 } }), J({ bp: s6, neu: s4 }));
 check("1.x: gleiches Logbuch wie 2.0", J(nsZeilen(await logbuch(t6))) === J(log4), J({ bp: nsZeilen(await logbuch(t6)), neu: log4 }));
+await ruhe();
+const s6b = await aussetzer();
+check("1.x: Wechselrichter kurz weg, gleich wie 2.0", J(s6b) === J(s4b), J({ bp: s6b, neu: s4b }));
 await svc("automation", "turn_off", { entity_id: ALT });
 await ruhe();
 

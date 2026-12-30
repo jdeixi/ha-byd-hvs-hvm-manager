@@ -241,11 +241,12 @@ and 2.0 is only observing. Then nothing ends the charging, not even at the targe
 inverter to automatic. Both also exist for discharging: "Would discharge to 20 %" and "The inverter keeps discharging the
 battery".
 
-**Several inverters with a battery?** If there is more than one storage control mode, the card only notices that
-charging goes on if you have entered the three register sensors, even if you have the script `script.reset_charging`.
-Without them it says "Would charge …" although an inverter is still charging, and "Stop now" only changes the battery
-mode. Check it yourself then, and set the storage control mode to `auto` on the right inverter. With the sensors the
-warning appears. Without the script, **Reset** then asks you to switch it by hand.
+**Several inverters with a battery?** The card uses the storage control mode entered in the dialog "Battery control". If a
+script is entered there too, **Reset** first sets `auto` and starts the script 3 seconds later. If the control mode entered
+there is missing in Home Assistant, the card does not switch any other one and asks you to do it by hand.
+
+If none is entered in the dialog yet, the card only notices that charging goes on with the three register sensors. Without
+them it says "Would charge …" although an inverter is still charging, and "Stop now" only changes the battery mode.
 
 The sensors belong to the battery device in fronius_modbus, on the inverter that 2.0 controls. In the "BYD battery" dashboard
 you enter them in the code editor. Take the two powers in percent, not "Storage charging power" and "Storage discharging
@@ -410,6 +411,9 @@ number of towers. At the end of charging one tower often switches off before the
 whole power alone. 2.0 reads the number of towers from the “Towers” sensor of byd_hvs, also when its ID contains the
 serial number. If 2.0 does not find it, enter it in the dialog.
 
+If the inverter cannot be reached for a moment while charging, or Home Assistant restarts, the step reached stays in force
+until the charge is over.
+
 Charging takes a little longer. Whether it really helps the cells has not been proven.
 
 ## Grid charging by price
@@ -468,6 +472,9 @@ from the grid.
 - It releases as soon as the state of charge is 3 points higher, and during a power cut.
 - After that it puts the earlier reserve back and checks for a while that it is right. During this time, usually 5 to 15
   minutes, "Follow-down reserve" pauses.
+- If you change the reserve while it holds, your value becomes the new starting point. If the cell is still too low, it
+  acts again after 1 to 11 minutes and puts your value back at the end. If you want to keep discharging anyway, set the
+  stage to "Off" or "Observe only".
 - It stores the earlier reserve in the helper "Battery discharge brake memory" (at least 60 characters). If the helper
   is missing or too short, the brake does not act and writes the reason to the "Activity" page. If the stored value is
   lost while the brake is acting, it still releases, but does not know the old value: the "Activity" page then says that
@@ -613,7 +620,7 @@ developed and observed only on a Fronius GEN24, never tested on other inverters.
 Some grid operators charge for the highest quarter-hour of the month. Three parts, two menus:
 
 - **Monthly peak** (menu Peak loads): shows the highest quarter-hour of the last twelve months. It also counts while the
-  card is on "Off".
+  card is on "Off". Every new peak is saved right away, so it also survives a crash of Home Assistant.
 - **Limit grid charging** (menu Peak loads): when charging from the grid, house and battery together stay below the
   limit.
 - **Cap peaks** (menu Grid target): when the battery runs low, it steadily takes some power from the grid in advance. So
@@ -638,8 +645,9 @@ without it, via Modbus only:
 **Setting it up:**
 
 1. Set up **Battery control** and **Peak loads**.
-2. Create the text helper the function needs: **Settings → Devices & services → Helpers → Create helper → Text**, name
-   "Akku Spitzen Modbus Merker". The card does not create it. If it is missing, the dialog says so.
+2. Create the text helper the function needs: in the "Battery control" card, under **Peak loads**, press **Create
+   helpers** (admins only). You can also do it by hand: **Settings → Devices & services → Helpers → Create helper → Text**,
+   name "Akku Spitzen Modbus Merker". If it is missing, the dialog says so.
 3. Menu **Cap peaks without web access**: tick **Switched on** and choose the stage "Observe only" first.
 4. In the card, switch on the stage of **Peak loads**. It applies to both functions at once: if it is on "Active" and the
    menu is too, the function intervenes.

@@ -1559,7 +1559,7 @@ class FroniusBatteryManagerOptionsFlow(OptionsFlow):
     async def async_step_spitzen_modbus(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Spitzen kappen ohne Web-Zugang (Z-117): Stufe, Schalter und Vorrat (in 1.x im Helfer der Karte), eigene Entitäten,
         Notstrom-Sensoren, Einstellungen. Gemeinsames kommt aus „Akku-Steuerung“, „Bremsen“, „Netzziel“ und „Lastspitzen“. Ohne
-        ihren Text-Helfer beginnt die Funktion nie; die Karte legt ihn mit 2.0 nicht an, darum nennt ihn schon der Dialog."""
+        ihren Text-Helfer beginnt die Funktion nie, darum verlangt ihn schon der Dialog. Anlegen kann ihn die Karte (ab Paket 1.79.7)."""
         from .spitzen_modbus import merker, vorgabe_eigen, vorgabe_gemeinsam  # noqa: PLC0415 – nur hier gebraucht
         o = self._entry.options
         errors: dict[str, str] = {}
