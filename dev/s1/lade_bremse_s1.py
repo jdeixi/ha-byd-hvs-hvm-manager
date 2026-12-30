@@ -386,8 +386,8 @@ def szenarien():
 
     def c46(s):
         g = geloest(s)
-        return (len(g) == 1 and 720 <= g[0] < 730 and ruht(s)), f"gelöst {g}"
-    add("46 Neustart in den 10 Minuten: der Takt löst, weil sich die Leistung so lange nicht ändert", 13, c46, **HEISS,
+        return (len(g) == 1 and 850 <= g[0] < 880 and ruht(s)), f"gelöst {g}"
+    add("46 Neustart in den 10 Minuten: der Takt löst 10 Minuten danach („seit wann“ beginnt neu)", 16, c46, **HEISS,
         ereignisse=[(20, ZMAX, "3.46", None), (100, ZMAX, MITTE, None)], pv_ab=[(100, 0)], ha_aus=[(200, 250)])
 
     def c47(s):

@@ -45588,7 +45588,7 @@
       "input_select.akku_entlade_bremse"
      ],
      [
-      4200,
+      4800,
       "dienst",
       "input_text.set_value",
       "input_text.akku_entlade_bremse_merker",
@@ -45703,7 +45703,7 @@
       "input_select.akku_entlade_bremse"
      ],
      [
-      4200,
+      4800,
       "dienst",
       "input_text.set_value",
       "input_text.akku_entlade_bremse_merker",

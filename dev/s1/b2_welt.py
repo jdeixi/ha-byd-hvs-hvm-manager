@@ -121,6 +121,12 @@ class Welt:
     def nach_zustand(self, e, old, new, user, parent):
         """Für Unterklassen: andere Teilnehmer (z. B. die Akku-Steuerung) reagieren."""
 
+    def seit_neu(self):
+        """Nach einem Neustart von Home Assistant beginnt „seit wann“ bei allen Entitäten neu, der Wert bleibt (1.x B-267)."""
+        for e in self.changed:
+            self.changed[e] = self.updated[e] = self.reported[e] = self.now
+            self.ctx[e] = (None, None)
+
     def zeit(self):
         return int((self.now - T0).total_seconds())
 
@@ -167,6 +173,8 @@ class Welt:
     def step(self):
         prev = self.now
         self.now += timedelta(seconds=1)
+        if any(self.now == b for _, b in self.ha_aus):  # nur nach einem Neustart; ``neustart`` allein heißt: neu eingehängt
+            self.seit_neu()
         self.physik()
         for t, e, v, u in [x for x in self.ereignisse if x[0] == self.now]:
             u, parent = tuple(u) if isinstance(u, (tuple, list)) else (u, None)  # (None, "x"): von einer Automation
@@ -656,7 +664,7 @@ class BlueprintAusfuehrer:
 
     def auf_zustand(self, e, old, new, user, parent):
         out = []
-        to = St(state=new, name=e, context=St(user_id=user, parent_id=parent))
+        to = None if new is None else St(state=new, name=e, last_changed=self.welt.changed.get(e), context=St(user_id=user, parent_id=parent))
         for i, t in enumerate(self.BLUE["triggers"]):
             if t["trigger"] != "state":
                 continue
