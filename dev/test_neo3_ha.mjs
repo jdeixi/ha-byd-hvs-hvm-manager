@@ -17,6 +17,7 @@
 //   beobachten, aktiv   jede Taste in „Neu“ und in „Neo 3“ (dev/neo3_tasten.js), Befehle nur mitgeschrieben, 2.0 in dieser Stufe
 //   gast     Nutzer ohne Adminrechte: dieselben Sperren wie in „Neu“
 //   schalten wirklich schalten: Netzladen und Handbetrieb, Befehle am nachgebauten Wechselrichter
+//   html     jeder Name aus Home Assistant enthält HTML: In allen Karten, Ansichten und Fenstern bleibt er Text
 //   ohne     nur mit OHNE_FM=1 (kein fronius_modbus): fremder Wechselrichter, keine Steuerung
 // Alle Werte sind erfunden. Jeder Teil geht auch allein; der Aufbau läuft je HA nur einmal.
 import crypto from "node:crypto";
@@ -281,6 +282,40 @@ TEILE.reiter = async () => {
   const andere = alle.filter((id) => !NEO[id]); check("„Neo 3“ ersetzt genau Akku, Steuerung und Einstrahlung", alle.every((id) => (NEO[id] ? typen.neo3[id] === NEO[id] && typen.neu[id] === BISHER[id] : typen.neo3[id] === typen.neu[id])), andere.map((id) => typen.neo3[id]));
   await S.ansicht("neo3"); for (const id of [...alle, ...alle]) await S.ev(`__reiter(${J(id)})`); check("schnell durch alle Reiter: der letzte steht da, nur einer sichtbar", !!(await S.bis(`__neo(__karte()) && __karte().localName === "pv-einstrahlung-neo3-card" && [...__R().shadowRoot.querySelectorAll(".body > *")].filter(__da).length === 1`)));
   check("Reiter: Konsole ohne Fehler", !S.fehler().length, S.fehler().slice(0, 4).join(" | "));
+};
+
+/* ================= 6b: Namen mit HTML bleiben Text (häufige Beanstandung bei der Aufnahme in den Marketplace) ================= */
+TEILE.html = async () => {
+  const S = await oeffne(JSON.parse(fs.readFileSync(path.join(dir, "testzugang.json"))).refresh_token);
+  // Was Home Assistant über die Verbindung schickt, bekommt an jeden Namen, Titel und Meldungstext ein Bild, das beim Einsetzen als HTML ein Skript startet
+  await S.send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { window.__x = 0; const HTML = '"' + "'><img src=x onerror=window.__x++>", FELD = new Set(["friendly_name", "name", "name_by_user", "title", "model", "manufacturer", "message"]);
+    const mit = (o) => { if (Array.isArray(o)) o.forEach(mit); else if (o && typeof o === "object") for (const k of Object.keys(o)) { if (typeof o[k] === "string") { if (FELD.has(k) && o[k] && !o[k].includes("<img src=x")) o[k] += HTML; } else mit(o[k]); } return o; };
+    const d = Object.getOwnPropertyDescriptor(MessageEvent.prototype, "data"), fertig = new WeakMap();
+    Object.defineProperty(MessageEvent.prototype, "data", { ...d, get() { const v = d.get.call(this); if (typeof v !== "string" || !(this.target instanceof WebSocket) || v.startsWith('{"type":"auth')) return v; if (!fertig.has(this)) { let n = v; try { n = JSON.stringify(mit(JSON.parse(v))); } catch (e) { /* kein JSON */ } fertig.set(this, n); } return fertig.get(this); } });
+    window.__boese = () => window.__alle('img[src="x"]').map((e) => { const h = e.getRootNode().host, p = e.parentElement; return (h ? h.localName : "Seite") + " " + (p ? p.localName + "." + p.className + ": " + p.textContent.trim().slice(0, 60) : ""); });
+    window.__druck = () => window.__alle("button,summary,[role=button],[data-w],[data-m]", window.__karte().shadowRoot).filter((e) => window.__da(e) && !e.disabled); })();` });
+  await S.auf("byd-akku"); await sleep(1500); const alle = await S.ev("__R()._config.tabs.map((t) => t.id)"), schlecht = [], gesehen = {}; let tasten = 0;
+  // Gegenprobe: Setzt eine Karte einen Namen ungeschützt ein, muss der Test das sehen
+  const probe = await S.ev(`(async () => { const h = document.querySelector("home-assistant").hass, n = h.states["sun.sun"].attributes.friendly_name, d = document.createElement("div"); d.innerHTML = "<b title='" + n + "'>" + n + "</b>"; __karte().shadowRoot.append(d); await new Promise((r) => setTimeout(r, 800)); const o = [window.__x, __boese().length]; d.remove(); window.__x = 0; return [...o, __boese().length]; })()`);
+  check("Gegenprobe: ein ungeschützt eingesetzter Name fällt auf", probe[0] > 0 && probe[1] > 0 && probe[2] === 0, probe);
+  const pruefe = async (wo) => { const f = await S.ev("[window.__x, __boese()]"); if (f[0] || f[1].length) { schlecht.push(`${wo}: ${f[0]}× ausgeführt, ${[...new Set(f[1])].slice(0, 3).join(" · ")}`); await S.auf("byd-akku"); await sleep(1200); return false; } return true; };
+  for (const a of ["neo3", "neu", "klassisch"]) for (const id of alle) {
+    const da = async () => { await S.ansicht(a); const k = await S.reiter(id); await sleep(700); return k; };
+    const k = await da(); if (!k) { schlecht.push(`${a}/${id}: nichts zu sehen`); continue; }
+    if (await S.ev(`/<img src=x/.test(__text(__karte()))`)) gesehen[k] = (gesehen[k] || 0) + 1;
+    if (!(await pruefe(`${a}/${id}`))) await da();
+    const n = Math.min(60, await S.ev("__druck().length"));  // Wegwerf-HA mit Nachbau: hier darf jede Taste gedrückt werden
+    for (let i = 0; i < n; i++) {
+      const was = await S.ev(`(() => { const b = __karte() && __druck()[${i}]; if (!b) return null; const t = (b.className + " " + b.textContent).replace(/\\s+/g, " ").trim().slice(0, 50); b.click(); return t; })()`).catch(() => null);
+      if (was === null) continue; tasten++; await sleep(140);
+      if (!(await S.bis("!!window.__boese && !!__karte()", 8000))) { await S.auf("byd-akku"); await sleep(1200); await da(); continue; }
+      if (await S.ev(`__alle("dialog").some((d) => d.open && /<img src=x/.test(__text(d)))`)) gesehen[`${k} (Fenster)`] = (gesehen[`${k} (Fenster)`] || 0) + 1;
+      if (!(await pruefe(`${a}/${id} nach „${was}“`))) { await da(); continue; }
+      await S.taste("Escape"); await S.ev(`(__alle("dialog").forEach((d) => d.open && d.close()), 1)`);
+    }
+  }
+  check("Namen mit HTML bleiben in allen Karten und Fenstern Text", !schlecht.length, schlecht.length ? schlecht.slice(0, 12) : `${tasten} Tasten gedrückt`);
+  check("… und sie kamen in den Karten auch an", Object.keys(gesehen).length >= 5, Object.keys(gesehen).map((x) => x.replace("-card", "")).join(" "));
 };
 
 /* ================= 7: Formular „Dashboard bearbeiten“ ================= */
