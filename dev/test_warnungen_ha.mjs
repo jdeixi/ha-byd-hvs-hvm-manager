@@ -90,7 +90,7 @@ await svc("byd_hvs", "nachbau_setzen", { zellen: { "1.1": [3300, 3300, 2700, ...
 const pA = await bis(async () => { const p = await pushes(); return p.length ? p : null; });
 check("A: Push kam", !!pA);
 if (pA) {
-  check("A: Titel und Text wie Blueprint", pA[0].title === "Akku: Zelle schwach" && pA[0].message === "Zelle M1.3 bei 2.7 V (Ladestand 50 %).", J(pA[0]));
+  check("A: Titel und Text wie Blueprint, aber 2,7 mit Komma", pA[0].title === "Akku: Zelle schwach" && pA[0].message === "Zelle M1.3 bei 2,7 V (Ladestand 50 %).", J(pA[0]));
   check("A: Link für iPhone und Android", J(pA[0].data) === J({ url: "/lovelace/akku", clickAction: "/lovelace/akku" }), J(pA[0].data));
 }
 await sleep(2000);
@@ -100,7 +100,7 @@ check("A: Sensor „Zellwarnung zuletzt“", zA.state !== "unknown" && zA.attrib
 
 const inHA = async (art) => (await ha.callWS({ type: "persistent_notification/get" })).filter((n) => n.notification_id === `${NEU}_${art}`);
 const hA = await inHA("zellwarnung");
-check("A: steht auch als Meldung in Home Assistant", hA.length === 1 && hA[0].message === "Zelle M1.3 bei 2.7 V (Ladestand 50 %).", J(hA));
+check("A: steht auch als Meldung in Home Assistant", hA.length === 1 && hA[0].message === "Zelle M1.3 bei 2,7 V (Ladestand 50 %).", J(hA));
 
 // B: BMS-Fehler → immer gemeldet, auch in der Sperrzeit
 await svc("byd_hvs", "nachbau_setzen", { werte: { error_number: "5", error_string: "Cells voltage error" } });
