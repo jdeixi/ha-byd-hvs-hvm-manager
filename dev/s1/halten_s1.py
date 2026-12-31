@@ -2030,7 +2030,7 @@ def _v180(add):
 
 ZUFALL = (*range(60), 151)
 ENG = (*range(40), 84, 97, 107, 162, 197, 241, 262, 447, 535,
-       171, 407, 547)  # B-271: beim Warten ausgeschaltet, mit Entladesperre und ohne nötigen Ladestand, Ende in 1–5 min
+       72, 171, 407, 547, 928)  # B-271: beim Warten ausgeschaltet, mit Entladesperre und ohne nötigen Ladestand, Ende in 1–5 min
 # Nicht dabei sind Folgen, in denen der Blueprint sein eigenes Ausschalten für ein fremdes hält, weil schon ein Lauf wartet (z. B. 330, 464, eng 62)
 
 
