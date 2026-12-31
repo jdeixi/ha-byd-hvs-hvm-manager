@@ -219,6 +219,13 @@ Punkte unten = Zwangsnachladung. Über ein Diagramm fahren oder am Handy wischen
 schwächsten Zellen. Im Browser öffnen und als PDF drucken, z. B. für den Installateur oder eine Reklamation. Der Bericht
 enthält die Seriennummer.
 
+**„fast leer“ und „≈“ bei der Kapazität:** Beendet zum Beispiel die Entlade-Bremse das Entladen, wird der Akku nur fast leer.
+Kam die tiefste Zelle bei unter 30 % auf höchstens 3,05 V, zählt das als ungefähre Messung, im Diagramm mit hohlem Punkt. Der Wert
+ist meist etwas zu klein. Der Sensor „Nutzbare Kapazität“ und die Frühwarnung rechnen weiter nur mit genauen Messungen.
+
+**Keine neue Zeile?** Liegt die letzte genaue Messung mehr als 7 Tage zurück, steht unter der Tabelle, wann der Akku zuletzt
+ganz leer und zuletzt voll war und woran es liegt.
+
 ## Kapazität messen
 
 Für eine Messung muss der Akku einmal von voll bis leer und wieder voll. Im Alltag passiert das selten. So geht es
@@ -264,10 +271,14 @@ Knopf **Bilanz** oben rechts. Sie rechnet mit dem Energie-Dashboard und hat drei
 ![Akku-Bilanz](bilder/de/17-akku-bilanz.png)
 
 - **Bilanz:** was der Akku in Euro bringt. Grün ist gesparter Netzbezug, orange die entgangene Einspeisung, rot die
-  Ladung aus dem Netz. Der Punkt ist das Ergebnis. Stundenpreise und mehrere Netz-Zähler rechnet sie je Stunde.
+  Ladung aus dem Netz. Der Punkt ist das Ergebnis. Stundenpreise und mehrere Netz-Zähler rechnet sie je Stunde, auch
+  einen [Einspeisepreis, der sich ändert](#welcher-strompreis-gilt).
   **Preis-Sensoren** nimm am besten in €/kWh. ct/kWh und EUR/MWh rechnen die Karten um. Home Assistant selbst liest ct/kWh als
   €/kWh und zeigt die Bezugskosten im Energie-Dashboard 100-mal zu hoch.
-- **Lebenslauf:** Zyklen, Wirkungsgrad, Kapazität und Zwangsnachladungen je Monat.
+- **Lebenslauf:** Zyklen, Wirkungsgrad, Kapazität und Zwangsnachladungen je Monat. Stehen mehrere Akkus in den
+  Energie-Einstellungen, zählt die Karte sie zusammen und sagt das dazu. Die Vollzyklen kommen dann aus dem BYD selbst, je
+  Monat steht „–“. Für den BYD allein trägst du seine zwei Zähler unter `battery` ein, für alle zusammen ihre Größe unter
+  `capacity_kwh` ([Einstellungen](#karten-einstellen)).
 - **Passt der Akku?** Wie oft er leer und voll war, und was ein größerer oder kleinerer Akku gebracht hätte. Das ist
   vereinfacht gerechnet. Die Unterschiede sagen mehr als die Zahlen selbst.
 
@@ -301,6 +312,16 @@ Hast du mehrere PV-Zähler mit eigener Prognose, hak bei jedem seine an. Ältere
 PV-Erzeugung „Solarproduktion“.
 
 ![Sonnen-Vorschau](bilder/de/25-neue-ansicht-vorschau.png)
+
+### Welcher Strompreis gilt?
+
+Für Bezug und Einspeisung gilt überall dieselbe Reihenfolge: zuerst der Festpreis der Karte, dann der Preis-Sensor der Karte,
+dann die Energie-Einstellungen. In der Statistik ging bis 2.0.0b26 ein Preis-Sensor dem Festpreis der Karte vor. Hast du
+beides eingetragen, stehen dort jetzt andere Euro-Werte.
+
+**Ein Einspeisepreis, der sich ändert** (z. B. Börsenpreis), gilt je Stunde, in Statistik, Heatmap und Akku-Bilanz. Bis 2.0.0b26
+galt der Preis von jetzt für alle Tage. Er kommt aus der Vergütung, die Home Assistant je Einspeise-Zähler aufzeichnet. Fehlt
+sie, gilt der Stundenmittelwert des Preis-Sensors, sonst der Preis von heute. Mit fester Vergütung ändert sich nichts.
 
 ## Verbraucher, Grundlast und Einstrahlung
 
@@ -518,7 +539,8 @@ wenn der Abstand bei fast leerem Akku über die Wochen kleiner wird.
 **Messen:** Zwei [experimentelle Sensoren](anleitung.md#experimentelle-sensoren) helfen dabei. Nach einem
 **zusätzlichen** Modul fängt „Rückstand je Modul“ neu an zu lernen, und „Ausgleich aufgeholt“ zählt nur Tage mit der
 neuen Modulzahl. Trag den Tag trotzdem unter **Modul getauscht am** [ein](anleitung.md#archiv-bms-log-und-zähler), denn
-„Schwächstes Modul“ merkt es nicht. Einen **Tausch** bei gleicher Zahl merkt keiner der drei von selbst: Trag den Tag
+„Schwächstes Modul“ merkt es nicht. Nach einem **Ausbau** lernt „Rückstand je Modul“ etwa einen Tag später von selbst neu.
+Dafür braucht es `sensor.byd_modules` von byd_hvs im Recorder, das ist die Vorgabe. Einen **Tausch** bei gleicher Zahl merkt keiner der drei von selbst: Trag den Tag
 auch dann ein.
 
 **Wird es nach einigen Wochen nicht besser** oder meldet der Akku Fehler: den Installateur oder BYD fragen. Module wieder
@@ -625,8 +647,9 @@ Bei der **Akku-Bilanz**:
 |---|---|---|
 | `reserve` | 5 | Mindest-Ladestand des Wechselrichters in % |
 | `discharge_factor` | 1 | `0.95`, wenn der Akku-Zähler auf der Gleichstromseite misst, z. B. Fronius über SunSpec |
-| `price_import`, `price_export` | Energie-Dashboard | feste Preise je kWh |
-| `capacity_kwh` | aus dem Akkutyp | Nennkapazität |
+| `price_import`, `price_export` | Energie-Dashboard | feste Preise je kWh, gelten vor jedem Preis-Sensor |
+| `capacity_kwh` | aus dem Akkutyp | Nennkapazität; bei mehreren Akkus in den Energie-Einstellungen die Größe aller zusammen |
+| `battery` | Energie-Einstellungen | nur diesen Akku zählen: `{ charge: sensor.…, discharge: sensor.… }` mit seinen zwei Energiezählern |
 
 Bei den **PV-Karten**:
 

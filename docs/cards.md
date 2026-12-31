@@ -221,6 +221,14 @@ dots at the bottom = forced recharge. Move over a chart, or swipe on the phone, 
 Open it in a browser and print it as a PDF, e.g. for your installer or a warranty claim. The report contains the serial
 number.
 
+**"almost empty" and "≈" for the capacity:** if, for example, the discharge brake ends the discharging, the battery only gets
+almost empty. If the lowest cell went down to 3.05 V or less below 30 %, that counts as an approximate measurement, with a hollow dot
+in the chart. The value is usually a little too small. The "Usable capacity" sensor and the early warning still only use exact
+measurements.
+
+**No new row?** If the last exact measurement is more than 7 days old, the line below the table says when the battery was last
+completely empty and last full, and what the reason is.
+
 ## Measure the capacity
 
 For a measurement the battery has to go once from full to empty and back to full. That rarely happens in everyday use.
@@ -266,10 +274,14 @@ adjusts it slowly. You do not see this anywhere else in Home Assistant.
 ![Battery balance](bilder/en/17-battery-balance.png)
 
 - **Balance:** what the battery earns in money. Green is saved grid import, orange the feed-in you missed, red the
-  charging from the grid. The dot is the result. Hourly prices and several grid meters are calculated hour by hour.
+  charging from the grid. The dot is the result. Hourly prices and several grid meters are calculated hour by hour, and
+  so is a [feed-in price that changes](#which-electricity-price-applies).
   **Price sensors** are best in €/kWh. The cards convert ct/kWh and EUR/MWh. Home Assistant itself reads ct/kWh as €/kWh and
   shows the import cost in the energy dashboard 100 times too high.
-- **Lifetime:** cycles, efficiency, capacity and forced recharges per month.
+- **Lifetime:** cycles, efficiency, capacity and forced recharges per month. If there are several batteries in the energy
+  settings, the card adds them up and says so. The full cycles then come from the BYD itself, per month it shows "–". For the
+  BYD alone, enter its two meters under `battery`; for all of them together, enter their size under `capacity_kwh`
+  ([settings](#configure-the-cards)).
 - **Right size?** How often it was empty and full, and what a larger or smaller battery would have brought. This is a
   simplified calculation. The differences say more than the figures themselves.
 
@@ -302,6 +314,17 @@ forecast in the energy dashboard, e.g. from Forecast.Solar. How to add it:
 If you have several PV meters, each with its own forecast, tick the matching one for each meter.
 
 ![Solar forecast](bilder/en/25-new-view-forecast.png)
+
+### Which electricity price applies?
+
+For import and feed-in the order is the same everywhere: first the fixed price of the card, then the price sensor of the card,
+then the energy settings. Up to 2.0.0b26, in the statistics a price sensor came before the fixed price of the card. If you have
+entered both, the amounts there are different now.
+
+**A feed-in price that changes** (e.g. exchange price) applies hour by hour, in statistics, heatmap and battery balance. Up to
+2.0.0b26 the current price was used for all days. It comes from the compensation that Home Assistant records for each feed-in
+meter. If that is missing, the hourly mean of the price sensor applies, otherwise today's price. With a fixed tariff nothing
+changes.
 
 ## Consumers, base load and irradiance
 
@@ -519,7 +542,8 @@ balances. It is working if the gap at an almost empty battery gets smaller over 
 **Measuring:** two [experimental sensors](guide.md#experimental-sensors) help with this. After an **additional** module,
 "Module lag" starts learning again, and "Balancing caught up" only counts days with the new number of modules. Enter the
 day under **Module replaced on** anyway ([how to](guide.md#archive-bms-log-and-meters)), because "Weakest module" does
-not notice it. None of the three notices a **replacement** with the same number by itself: enter the day then too.
+not notice it. After a **removal**, "Module lag" starts learning again by itself about a day later. For this it needs
+`sensor.byd_modules` of byd_hvs in the recorder, which is the default. None of the three notices a **replacement** with the same number by itself: enter the day then too.
 
 **If it does not get better after a few weeks** or the battery reports errors: ask the installer or BYD. Removing modules
 again and equalising them individually is work for a specialist.
@@ -622,8 +646,9 @@ For the **battery balance**:
 |---|---|---|
 | `reserve` | 5 | minimum state of charge of the inverter in % |
 | `discharge_factor` | 1 | `0.95` if the battery counter measures on the DC side, e.g. Fronius via SunSpec |
-| `price_import`, `price_export` | energy dashboard | fixed prices per kWh |
-| `capacity_kwh` | from the battery type | nominal capacity |
+| `price_import`, `price_export` | energy dashboard | fixed prices per kWh, come before any price sensor |
+| `capacity_kwh` | from the battery type | nominal capacity; with several batteries in the energy settings the size of all of them together |
+| `battery` | energy settings | count only this battery: `{ charge: sensor.…, discharge: sensor.… }` with its two energy meters |
 
 For the **PV cards**:
 

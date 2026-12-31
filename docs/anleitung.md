@@ -212,10 +212,12 @@ Felder:
 `/config/byd_hvs_logger/archiv/`. So kannst du auch alte Tage abspielen, und „Verlauf & Bericht“ bekommt seine Werte. Ob
 es läuft, zeigt der Sensor **Tagesarchiv**: Dort steht der neueste Tag, also gestern. Der Knopf **Tagesarchiv jetzt
 schreiben** holt fehlende Tage der letzten 9 Tage nach. Steht der Leistungssensor des Akkus in Home Assistant auf kW oder
-MW, rechnet 2.0 das um.
+MW, rechnet 2.0 das um, ebenso Temperaturen in °F oder K. Nach dem Ausbau oder Einbau eines Moduls zählt für jeden Tag, welche
+Module es da gab.
 
 **BMS-Log.** Der Akku führt ein eigenes Ereignislog: Laden, Ausgleich, Kalibrierung, Fehler. Die Integration liest es
-alle 3 Stunden. Dafür braucht sie die **Adresse des Akkus**. Ansehen: Knopf „BMS-Log“ in der Akku-Karte.
+alle 3 Stunden. Dafür braucht sie die **Adresse des Akkus**. Ansehen: Knopf „BMS-Log“ in der Akku-Karte. Geht die Uhr des
+Akkus falsch, rechnet 2.0 das heraus, auch wenn sie jemand stellt. Schon gespeicherte Einträge ändern sich nicht.
 
 **Energiezähler des Wechselrichters (empfohlen).** Das BMS misst bei kleiner Last zu wenig Strom. Genauer rechnet das
 Archiv mit den Zählern des Wechselrichters. Bei Fronius kommen beide von fronius_modbus:

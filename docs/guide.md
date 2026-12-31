@@ -211,10 +211,12 @@ look:
 every night to `/config/byd_hvs_logger/archiv/`. That lets you play back old days, and it feeds "History & report". To
 see whether it works, look at the sensor **Daily archive**: it shows the newest day, i.e. yesterday. The button **Write
 daily archive now** fills in missing days of the last 9 days. If the power sensor of the battery is set to kW or MW in Home
-Assistant, 2.0 converts it.
+Assistant, 2.0 converts it, and temperatures in °F or K too. After a module was removed or added, each day counts the modules that
+were there on that day.
 
 **BMS log.** The battery keeps its own event log: charging, balancing, calibration, errors. The integration reads it
-every 3 hours. It needs the **Battery address** for that. To view it: button "BMS log" in the battery card.
+every 3 hours. It needs the **Battery address** for that. To view it: button "BMS log" in the battery card. If the clock of
+the battery is wrong, 2.0 corrects for it, even if someone sets it. Entries already stored do not change.
 
 **Energy counters of the inverter (recommended).** At low load the BMS measures too little current. The archive is more
 accurate with the counters of the inverter. On Fronius, both come from fronius_modbus:

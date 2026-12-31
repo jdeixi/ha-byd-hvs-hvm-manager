@@ -4,13 +4,44 @@
 
 Nach dem Update: Home Assistant neu starten und die Seite im Browser neu laden.
 
+Diese Fassung enthält auch alles aus dem Kartenpaket 1.80.0 und 1.80.1.
+
+Neu:
+
+- **Einspeisepreis, der sich ändert (z. B. Börsenpreis):** Statistik, Heatmap und Akku-Bilanz rechnen jede Stunde mit ihrem Preis. Bisher
+  galt der Preis von jetzt für alle Tage. Mit fester Vergütung ändert sich nichts.
+- **Kapazität, auch wenn der Akku nur fast leer wird:** Beendet zum Beispiel die Entlade-Bremse das Entladen, gab es nie eine neue Zeile.
+  Jetzt zählt das als ungefähre Messung, mit „≈“ und hohlem Punkt. Fehlt lange eine genaue Messung, sagt die Karte, woran es liegt. Der
+  Sensor „Nutzbare Kapazität“ und die Frühwarnung bleiben, wie sie sind.
+
 Geändert:
 
-- **Neo 3, Vollladen auf „Erinnern“:** Steht jetzt in einer eigenen Gruppe „Erinnert nur“ und sagt, wann die Meldung kommt. Bisher
-  stand es unter „Beobachtet nur“, und der Text sprach vom Laden aus dem Netz.
+- **Reihenfolge der Preise, bitte beachten:** Überall gilt jetzt zuerst der Festpreis der Karte, dann der Sensor der Karte, dann die
+  Energie-Einstellungen. Hast du in der Statistik einen Festpreis und auch einen Preis-Sensor, stehen dort nach dem Update andere Euro-Werte.
+- **Alles zurücksetzen:** Was du währenddessen wieder einschaltest oder neu startest, bleibt an und wird am Ende genannt. Bisher konnte es
+  nach 5 Minuten beendet werden. Die Karte zeigt das Ergebnis 30 Minuten lang, auch nach dem Neuladen der Seite.
+- **Vollladen, wenn 2.0 nur erinnern kann:** Die Karten sagen jetzt „erinnert nur“ und wann die Meldung kommt. Das gilt auch, wenn die
+  Stufe noch auf „Aus“ steht. Neo 3 hat dafür eine eigene Gruppe „Erinnert nur“.
+- **Kalibrierhilfe mit HVM:** „Durchgang fertig unter“ 3,14 V passt für HVS und HVM. Die Anleitung nannte für die HVM bisher 3,17 V.
 
 Behoben:
 
+- **Laden & Halten ohne Netzladen:** Stand der Akku beim Start fast genau auf der Reserve, hob 2.0 die Reserve später einmal bis zum
+  Ladestand an. Jetzt bleibt sie auf dem Stand vom Beginn. Der Helfer „Reserve vorher“ steht dann zum Beispiel auf 50,4 statt 50.
+- **Laden & Halten, gescheiterter Start:** Ließ sich danach auch die Reserve nicht zurückstellen, ersetzte eine zweite Warnung die erste, und
+  der eigentliche Grund war weg. Außerdem endete ein inzwischen selbst gestartetes „Laden aus Netz“. Beides passiert nicht mehr.
+- **Akku-Steuerung, gleich nach „Entladen“:** Begrenzte in den Sekunden danach eine andere Funktion über den Steuermodus, etwa die Lade-Bremse,
+  hob die Akku-Steuerung das einmal wieder auf. Jetzt bleibt die Begrenzung stehen.
+- **Akku-Bilanz mit mehreren Akkus:** Sie teilte die Energie aller Akkus durch die Größe des BYD und zeigte zu viele Vollzyklen. Jetzt nimmt sie
+  die Zahl aus dem BYD selbst, sonst steht dort „–“. Sind mehrere Akkus zusammengezählt, steht es dabei.
+- **Tagesarchiv nach dem Ausbau eines Moduls:** Ab dem zweiten Tag fehlten alle Tage. Jetzt zählt für jeden Tag, welche Module es da gab.
+- **„Rückstand je Modul“ nach dem Ausbau eines Moduls:** Der Sensor lieferte rund zehn Tage lang nichts. Jetzt lernt er etwa einen Tag später
+  von selbst neu. Fällt nur ein Sensor aus, bleibt das Gelernte.
+- **BMS-Log, Uhr des Akkus gestellt:** Einträge von davor, die erst danach gelesen wurden, bekamen eine falsche Zeit. Jetzt stimmt sie. Schon
+  gespeicherte Einträge ändern sich nicht.
+- **Temperaturen in °F oder K:** Tagesarchiv und Tageslogs speicherten sie, als wären es °C. Jetzt rechnet 2.0 sie um.
+- **Statistik, Sicherheit:** Eigene Namen der Prognosen kamen ungeprüft in die Seite. Stand dort HTML, konnte es fremden Code ausführen. Jetzt
+  sind sie nur noch Text.
 - **Vollladen mit Sungrow:** 2.0 meldete der Karte „geht mit diesem Wechselrichter nicht“, obwohl die Erinnerung funktioniert.
 - **Zell- und Frühwarnung nach „Beobachten“:** Hatte 2.0 beim Beobachten schon etwas bemerkt, blieb die erste Warnung nach dem Umschalten
   auf „Aktiv“ aus, bei der Zellwarnung bis zu 6 Stunden, bei der Frühwarnung bis zu 7 Tage. Jetzt zählt nur, was wirklich verschickt wurde.

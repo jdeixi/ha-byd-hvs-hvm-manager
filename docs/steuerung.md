@@ -326,6 +326,11 @@ Gut zu wissen:
   10 über der Reserve stehen. Endet das Netzladen vorzeitig und lädt danach die Sonne weiter, zieht das Halten so bis
   zum Ziel mit. Kommt ein Anheben nicht an und holt 2.0 es nicht nach, sagt die Warnung, dass du das Ziel noch einmal
   ändern musst.
+- **Ohne Netzladen bleibt die Reserve, wo sie beim Start stand,** auch wenn danach die Sonne lädt. Stand der Akku genau auf
+  der Reserve, zeigt der Helfer „Reserve vorher“ zum Beispiel 50,4 statt 50. Das ist so gewollt.
+- **Klappt der Start nicht** und lässt sich danach auch die Reserve nicht zurückstellen, versucht 2.0 es noch einmal und
+  später alle 15 Minuten. Es bleibt bei der einen Warnung mit dem Grund. „Laden aus Netz“, das du inzwischen selbst
+  gewählt hast, läuft weiter.
 - **„Jetzt beenden“ am Handy** und eine eigene Automation, die den Schalter ausschaltet, beenden auch ein laufendes
   Netzladen. Wählst du danach „Laden aus Netz“ neu, läuft dieses Laden weiter.
 
@@ -498,7 +503,8 @@ Ladestand die Entladeleistung auf wenige hundert Watt. Den Rest nimmt das Haus a
 
 Nach einem vollständigen Durchgang macht sie 3 Tage Pause. Sie **hilft nur**, erzwingen lässt sich die Kalibrierung
 nicht. Zellspannungen außerhalb von 2,5 bis 4,0 V zählen nicht. Ob es geklappt hat, steht im BMS-Log. Die Vorgabe
-„Durchgang fertig unter“ 3,14 V gilt für HVS. Bei **HVM 3,17 V** eintragen.
+„Durchgang fertig unter“ 3,14 V passt für HVS und HVM. Hast du für die HVM früher 3,17 V eingetragen, stell wieder 3,14 V
+ein.
 
 Nimmt der Wechselrichter die Entladeleistung 10 Minuten lang nicht an, meldet sie das einmal. Der Akku entlädt dann ohne
 diese Grenze, und der Durchgang zählt nicht.
@@ -785,7 +791,9 @@ Stand vom Halten davor noch eine höhere Notstromreserve, stellt es sie dabei gl
   Netzladen nach Strompreis), beendet Laden & Halten und stellt den Modus auf **Automatik**. Lade-Bremse, Lade-Grenze
   und Entlade-Bremse bleiben, wie sie sind; „Nur beobachten“ auch. Jede Funktion räumt selbst auf, das dauert bis zu 5
   Minuten. Erst dann steht auf der Seite „Aktivität“ „Zurückgesetzt“. Das läuft in Home Assistant weiter, auch ohne
-  offene Seite. Den Wechselrichter stellt der Knopf nur über Funktionen auf „Aktiv“ zurück; sonst steht „Nicht alles
+  offene Seite. Was du dabei wieder einschaltest oder neu startest, bleibt an, und „Aktivität“ nennt es am Ende. „Laden aus
+  Netz“ und Laden & Halten gelten als neu gestartet, wenn sie davor mindestens 10 Sekunden aus waren. Die Karte zeigt das
+  Ergebnis 30 Minuten lang, auch nach dem Neuladen der Seite. Den Wechselrichter stellt der Knopf nur über Funktionen auf „Aktiv“ zurück; sonst steht „Nicht alles
   zurückgesetzt: Wechselrichter“ auf der Seite „Aktivität“. Während Notstrom geht er nicht. Von Hand geht es so: Modus
   auf **Automatik**, Laden & Halten **Beenden**, die Stufen in der Karte auf „Aus“.
 - Was kann nebeneinander laufen? Das regeln die Funktionen selbst: Laden & Halten startet nie doppelt, die Lade-Bremse

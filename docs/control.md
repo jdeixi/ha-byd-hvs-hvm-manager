@@ -317,6 +317,10 @@ Good to know:
   target or at least 10 above the reserve. If grid charging ends early and the sun then charges on, the hold follows up
   to the target this way. If raising the reserve fails and 2.0 does not catch up on it, the warning says that you have
   to change the target once more.
+- **Without grid charging the reserve stays where it was at the start,** even if the sun charges afterwards. If the battery
+  was exactly at the reserve, the helper for the previous reserve shows 50.4 instead of 50, for example. That is intended.
+- **If the start fails** and the reserve cannot be put back either, 2.0 tries once more and later every 15 minutes. There is
+  only the one warning with the reason. "Charge from grid" that you have picked yourself meanwhile keeps running.
 - **"Stop now" on the phone** and an automation of your own that turns the switch off also end grid charging that is still
   running. If you then pick "Charge from grid" again, that charge keeps running.
 
@@ -491,8 +495,8 @@ the house usually draws too much. So between 02:00 and 10:00 and below 30 % stat
 the discharging power to a few hundred watts. The house takes the rest from the grid.
 
 After a complete pass it pauses for 3 days. It **only helps**; the calibration cannot be forced. Cell voltages outside
-2.5 to 4.0 V do not count. The BMS log shows whether it worked. The default of 3.14 V for "Run complete below" is for
-HVS. For **HVM enter 3.17 V**.
+2.5 to 4.0 V do not count. The BMS log shows whether it worked. The default of 3.14 V for "Run complete below" fits
+HVS and HVM. If you entered 3.17 V for the HVM earlier, set it back to 3.14 V.
 
 If the inverter does not accept the discharging power for 10 minutes, it sends one message. The battery then discharges
 without this limit, and the pass does not count.
@@ -773,7 +777,10 @@ start and tells you so. If a higher backup reserve was still set from holding be
   reset, then how far it has got. Both stop what is running, set every stage "Active" to "Off" (price-based grid
   charging too), end charge & hold and set the mode to **Automatic**. Charge brake, charge limit and discharge brake
   stay as they are; so does "Observe only". Every function cleans up by itself, which takes up to 5 minutes. Only then
-  does the "Activity" page say "Reset done". It keeps running in Home Assistant, even without an open page. The button
+  does the "Activity" page say "Reset done". It keeps running in Home Assistant, even without an open page. Whatever you
+  switch on again or start anew meanwhile stays on, and "Activity" names it at the end. "Charge from grid" and charge & hold
+  count as started anew if they were off for at least 10 seconds before. The card shows the result for 30 minutes, even
+  after reloading the page. The button
   puts the inverter back only through functions set to "Active"; otherwise the "Activity" page says "Not everything
   reset: Inverter". It does not work during backup power. By hand: mode to **Automatic**, **end** charge & hold, set the
   stages in the card to "Off".
