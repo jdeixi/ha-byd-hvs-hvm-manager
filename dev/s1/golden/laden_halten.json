@@ -124334,6 +124334,971 @@
    }
   },
   {
+   "name": "U2 Start gescheitert, Aufräumen misslingt: eigen: … beim Laden, solange der Start noch meldet: das Laden endet mit",
+   "minuten": 44,
+   "welt": {
+    "soc": 30,
+    "ziel": 60,
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 7200
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      {
+       "t": 65
+      },
+      "input_boolean.halten",
+      "off",
+      [
+       null,
+       "@davor"
+      ]
+     ]
+    ],
+    "meldung_dauer": 20
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 5
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Laden aus Netz"
+      }
+     ],
+     [
+      60,
+      "meldung",
+      "start",
+      null,
+      "Akku – Laden & Halten",
+      "Lädt aus dem Netz bis 60 % und hält den Akku dann bis 02.12. 17:30. Bei Stromausfall gibt der Wechselrichter den Akku selbst frei.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      80,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      101,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      101,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      101,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      101,
+      "meldung",
+      "ende",
+      null,
+      "Akku – Laden & Halten beendet",
+      "Notstromreserve nachträglich wieder auf 5 % gestellt."
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 17:30:00",
+     "input_number.vorher": "0",
+     "input_number.ziel": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "27.8"
+    },
+    "soc": 27.834,
+    "spitze": 30.056,
+    "sperre": false,
+    "raten": 100
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 5
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Laden aus Netz"
+      }
+     ],
+     [
+      60,
+      "meldung",
+      "start",
+      null,
+      "Battery – charge & hold",
+      "Charging from the grid to 60 %, then holding the battery until 02 Dec 17:30. In a power outage the inverter releases the battery by itself.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      80,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      80,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      101,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      101,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      101,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      101,
+      "meldung",
+      "ende",
+      null,
+      "Battery – charge & hold ended",
+      "Backup reserve set back to 5 % afterwards."
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 17:30:00",
+     "input_number.vorher": "0",
+     "input_number.ziel": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "27.8"
+    },
+    "soc": 27.834,
+    "spitze": 30.056,
+    "sperre": false,
+    "raten": 100
+   }
+  },
+  {
+   "name": "U2 Start gescheitert, Aufräumen misslingt: eigen: … beim Laden, solange der Start noch meldet, über die Entladesperre",
+   "minuten": 44,
+   "welt": {
+    "soc": 30,
+    "ziel": 60,
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 7200
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      {
+       "t": 65
+      },
+      "input_boolean.halten",
+      "off",
+      [
+       null,
+       "@davor"
+      ]
+     ]
+    ],
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "meldung_dauer": 20
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Laden aus Netz"
+      }
+     ],
+     [
+      60,
+      "meldung",
+      "start",
+      null,
+      "Akku – Laden & Halten",
+      "Lädt aus dem Netz bis 60 % und sperrt dann das Entladen bis 02.12. 17:30 (Speicher-Steuermodus „block_discharging“). Bei Stromausfall löst die Automation die Sperre; ob der Wechselrichter den Akku im Notstrom auch ohne Home Assistant freigibt, ist nicht getestet.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      80,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      303,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      303,
+      "meldung",
+      "ende",
+      null,
+      "Akku – Laden & Halten beendet",
+      "Der Speicher-Steuermodus steht wieder auf „auto“ – der Akku darf wieder entladen."
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 17:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "27.8"
+    },
+    "soc": 27.834,
+    "spitze": 30.056,
+    "sperre": false,
+    "raten": 100
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_boolean.turn_on",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Laden aus Netz"
+      }
+     ],
+     [
+      60,
+      "meldung",
+      "start",
+      null,
+      "Battery – charge & hold",
+      "Charging from the grid to 60 %, then blocks discharging until 02 Dec 17:30 (storage control mode “block_discharging”). In a power outage the automation releases the block; whether the inverter also releases the battery in backup operation without Home Assistant has not been tested.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      80,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      303,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.akku_halten_sperre_eingriff",
+      {}
+     ],
+     [
+      303,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      303,
+      "meldung",
+      "ende",
+      null,
+      "Battery – charge & hold ended",
+      "The storage control mode is back on “auto” – the battery may discharge again."
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 17:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "27.8"
+    },
+    "soc": 27.834,
+    "spitze": 30.056,
+    "sperre": false,
+    "raten": 100
+   }
+  },
+  {
+   "name": "U2 Start gescheitert, Aufräumen misslingt: eigen: … über die Entladesperre, solange der Start auf den Ladestand wartet",
+   "minuten": 44,
+   "welt": {
+    "soc": 62,
+    "ziel": 60,
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 7200
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      {
+       "t": 65
+      },
+      "input_boolean.halten",
+      "off",
+      [
+       null,
+       "@davor"
+      ]
+     ]
+    ],
+    "eingaben": {
+     "hold_block": true,
+     "backup_entities": [
+      "binary_sensor.backup"
+     ]
+    },
+    "soc_weg": [
+     {
+      "t": 30
+     },
+     {
+      "t": 540
+     }
+    ]
+   },
+   "de": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 17:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "59.7"
+    },
+    "soc": 59.708,
+    "spitze": 62,
+    "sperre": false,
+    "raten": 100
+   },
+   "en": {
+    "spur": [],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 17:30:00",
+     "input_number.vorher": "0.0",
+     "input_number.ziel": "60.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "59.7"
+    },
+    "soc": 59.708,
+    "spitze": 62,
+    "sperre": false,
+    "raten": 100
+   }
+  },
+  {
+   "name": "U2 Start gescheitert, Aufräumen misslingt: eigen: „Halten bis“ war beim Einschalten schon vorbei",
+   "minuten": 44,
+   "welt": {
+    "soc": 62,
+    "ziel": 60,
+    "user_events": [
+     [
+      {
+       "t": 58
+      },
+      "input_datetime.bis",
+      {
+       "t": 7200
+      },
+      "nutzer"
+     ],
+     [
+      {
+       "t": 60
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      {
+       "t": 300
+      },
+      "input_number.ziel",
+      "95.0",
+      "nutzer"
+     ],
+     [
+      {
+       "t": 960
+      },
+      "input_boolean.halten",
+      "off",
+      "nutzer"
+     ],
+     [
+      {
+       "t": 970
+      },
+      "input_boolean.halten",
+      "on",
+      "nutzer"
+     ],
+     [
+      {
+       "t": 965
+      },
+      "input_datetime.bis",
+      {
+       "t": 968
+      },
+      "nutzer"
+     ]
+    ],
+    "web_tot": [
+     [
+      {
+       "t": 975
+      },
+      {
+       "t": 1680
+      }
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 5
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 60
+      }
+     ],
+     [
+      60,
+      "meldung",
+      "halten",
+      null,
+      "Akku – Laden & Halten",
+      "Hält 60 % bis 02.12. 17:30 (Notstromreserve). Der Akku entlädt sich bis dahin nicht weiter, das Haus nimmt den Strom aus dem Netz. Bei Stromausfall gibt der Wechselrichter den Akku selbst frei.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Jetzt beenden"
+       }
+      ],
+      ""
+     ],
+     [
+      300,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Laden aus Netz"
+      }
+     ],
+     [
+      960,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      960,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      981,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      981,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      1101,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1101,
+      "meldung",
+      "fehler",
+      null,
+      "Akku – Laden & Halten nicht gestartet",
+      "„Halten bis“ (02.12. 15:46) liegt nicht in der Zukunft. Die Notstromreserve steht noch auf 60 % statt 5 % – der Akku wird weiter gehalten. Neuer Versuch alle 15 Minuten."
+     ],
+     [
+      1800,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      1800,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      1800,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1800,
+      "meldung",
+      "ende",
+      null,
+      "Akku – Laden & Halten beendet",
+      "Notstromreserve nachträglich wieder auf 5 % gestellt."
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 15:46:08",
+     "input_number.vorher": "0",
+     "input_number.ziel": "95.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "63.9"
+    },
+    "soc": 63.862,
+    "spitze": 65.32,
+    "sperre": false,
+    "raten": 100
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 5
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 60
+      }
+     ],
+     [
+      60,
+      "meldung",
+      "halten",
+      null,
+      "Battery – charge & hold",
+      "Holding 60 % until 02 Dec 17:30 (backup reserve). The battery is not discharged any further until then, the house takes its power from the grid. In a power outage the inverter releases the battery by itself.",
+      [
+       {
+        "action": "AKKU_HALTEN_BEENDEN_1796225460",
+        "title": "Stop now"
+       }
+      ],
+      ""
+     ],
+     [
+      300,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Laden aus Netz"
+      }
+     ],
+     [
+      960,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      960,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      981,
+      "dienst",
+      "input_boolean.turn_off",
+      "input_boolean.halten",
+      {}
+     ],
+     [
+      981,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      1101,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1101,
+      "meldung",
+      "fehler",
+      null,
+      "Battery – charge & hold not started",
+      "“Hold until” (02 Dec 15:46) is not in the future. The backup reserve is still 60 % instead of 5 % – the battery is still being held. Retrying every 15 minutes."
+     ],
+     [
+      1800,
+      "dienst",
+      "number.set_value",
+      "number.reserve",
+      {
+       "value": 5
+      }
+     ],
+     [
+      1800,
+      "dienst",
+      "input_number.set_value",
+      "input_number.vorher",
+      {
+       "value": 0
+      }
+     ],
+     [
+      1800,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1800,
+      "meldung",
+      "ende",
+      null,
+      "Battery – charge & hold ended",
+      "Backup reserve set back to 5 % afterwards."
+     ]
+    ],
+    "zustaende": {
+     "binary_sensor.backup": "off",
+     "input_boolean.akku_bremse_eingriff": "off",
+     "input_boolean.akku_halten_ladesperre": "off",
+     "input_boolean.akku_halten_sperre_eingriff": "off",
+     "input_boolean.halten": "off",
+     "input_datetime.bis": "2026-12-02 15:46:08",
+     "input_number.vorher": "0",
+     "input_number.ziel": "95.0",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_laden": "2500",
+     "number.reserve": "5",
+     "select.steuermodus": "auto",
+     "sensor.byd_power": "400",
+     "sensor.soc": "63.9"
+    },
+    "soc": 63.862,
+    "spitze": 65.32,
+    "sperre": false,
+    "raten": 100
+   }
+  },
+  {
    "name": "U2 Start gescheitert, Aufräumen misslingt: eigen: … über die Entladesperre, beim Laden",
    "minuten": 44,
    "welt": {

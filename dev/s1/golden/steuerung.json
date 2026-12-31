@@ -1,7 +1,7 @@
 {
  "blueprint_de": "fronius_akku_steuerung.yaml",
  "blueprint_en": "fronius_akku_steuerung_en.yaml",
- "stand": "7673a88cf5cfd76b",
+ "stand": "d7e7788f90275124",
  "szenarien": [
   {
    "name": "1 normal",
@@ -19936,6 +19936,3621 @@
     },
     "spitze": 60,
     "soc": 59.531
+   }
+  },
+  {
+   "name": "g1 Entladen endet, dann stellt eine andere Funktion den Steuermodus: eine Automation reagiert auf das Ende",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 40,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1876,
+      "select.steuermodus",
+      "pv_charge_limit",
+      [
+       null,
+       "folge"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.934
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.934
+   }
+  },
+  {
+   "name": "g1 Entladen endet, dann stellt eine andere Funktion den Steuermodus: eine Automation reagiert auf das Ende (gleiche Sekunde)",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 0,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1861,
+      "select.steuermodus",
+      "pv_charge_limit",
+      [
+       null,
+       "folge"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.947
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.947
+   }
+  },
+  {
+   "name": "g2 Entladen endet, dann stellt eine andere Funktion den Steuermodus: eine Automation im Takt",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 40,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1876,
+      "select.steuermodus",
+      "discharge_limit",
+      [
+       null,
+       "takt"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.934
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.934
+   }
+  },
+  {
+   "name": "g2 Entladen endet, dann stellt eine andere Funktion den Steuermodus: eine Automation im Takt (gleiche Sekunde)",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 0,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1861,
+      "select.steuermodus",
+      "discharge_limit",
+      [
+       null,
+       "takt"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.947
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "discharge_limit",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.947
+   }
+  },
+  {
+   "name": "g3 Entladen endet, dann stellt eine andere Funktion den Steuermodus: eine Automation im Takt, schon fertig: auto",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 40,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1876,
+      "select.steuermodus",
+      "discharge_limit",
+      [
+       null,
+       "fertig"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1903,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.5
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1903,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.5
+   }
+  },
+  {
+   "name": "g3 Entladen endet, dann stellt eine andere Funktion den Steuermodus: eine Automation im Takt, schon fertig: auto (gleiche Sekunde)",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 0,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1861,
+      "select.steuermodus",
+      "discharge_limit",
+      [
+       null,
+       "fertig"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1866,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.481
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1866,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.481
+   }
+  },
+  {
+   "name": "g4 Entladen endet, dann stellt eine andere Funktion den Steuermodus: jemand von Hand",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 40,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1876,
+      "select.steuermodus",
+      "block_charging",
+      "admin-id"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_charging",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.934
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_charging",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.934
+   }
+  },
+  {
+   "name": "g4 Entladen endet, dann stellt eine andere Funktion den Steuermodus: jemand von Hand (gleiche Sekunde)",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 0,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1861,
+      "select.steuermodus",
+      "block_charging",
+      "admin-id"
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_charging",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.947
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "block_charging",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.947
+   }
+  },
+  {
+   "name": "g5 Entladen endet, dann stellt eine andere Funktion den Steuermodus: Laden & Halten sperrt: auto",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 40,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1876,
+      "select.steuermodus",
+      "block_discharging",
+      [
+       null,
+       "folge"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1903,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.5
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1903,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.5
+   }
+  },
+  {
+   "name": "g5 Entladen endet, dann stellt eine andere Funktion den Steuermodus: Laden & Halten sperrt: auto (gleiche Sekunde)",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 0,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1861,
+      "select.steuermodus",
+      "block_discharging",
+      [
+       null,
+       "folge"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1866,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.481
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1866,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.481
+   }
+  },
+  {
+   "name": "g6 Entladen endet, dann stellt eine andere Funktion den Steuermodus: eine Automation lädt: auto",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 40,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1876,
+      "select.steuermodus",
+      "charge_from_grid",
+      [
+       null,
+       "folge"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1903,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.5
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ],
+     [
+      1900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1903,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.5
+   }
+  },
+  {
+   "name": "g6 Entladen endet, dann stellt eine andere Funktion den Steuermodus: eine Automation lädt: auto (gleiche Sekunde)",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 0,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1861,
+      "select.steuermodus",
+      "charge_from_grid",
+      [
+       null,
+       "folge"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1863,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1866,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.481
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1863,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1863,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1866,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.481
+   }
+  },
+  {
+   "name": "g7 Entladen: „Automatik“ durch ein Mensch, während eine Meldung dauert, dann begrenzt eine Automation",
+   "minuten": 12,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 60,
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ],
+     [
+      320,
+      "input_select.akku_modus",
+      "Automatik",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ],
+     [
+      325,
+      "select.steuermodus",
+      "pv_charge_limit",
+      [
+       null,
+       "folge"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Entladen“ ist – auf „discharge_to_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Entladen“ ist – auf „discharge_to_grid“ gestellt."
+     ],
+     [
+      360,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      363,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.531
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Discharge” – set to “discharge_to_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Discharge” – set to “discharge_to_grid”."
+     ],
+     [
+      360,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      363,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.531
+   }
+  },
+  {
+   "name": "g7 Entladen: „Automatik“ durch eine Automation, während eine Meldung dauert, dann begrenzt eine Automation",
+   "minuten": 12,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 60,
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ],
+     [
+      320,
+      "input_select.akku_modus",
+      "Automatik",
+      null
+     ]
+    ],
+    "extern": [
+     [
+      180,
+      "select.steuermodus",
+      "auto",
+      null
+     ],
+     [
+      325,
+      "select.steuermodus",
+      "pv_charge_limit",
+      [
+       null,
+       "folge"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Akku-Steuerung",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Entladen“ ist – auf „discharge_to_grid“ gestellt.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Akku-Steuerung korrigiert",
+      "Der Speicher-Steuermodus stand auf „auto“, obwohl der Akku-Modus „Entladen“ ist – auf „discharge_to_grid“ gestellt."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "59.8"
+    },
+    "spitze": 60,
+    "soc": 59.844
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      300,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      300,
+      "logbuch",
+      "Battery control",
+      "The storage control mode was “auto” although the battery mode is “Discharge” – set to “discharge_to_grid”.",
+      "input_select.akku_modus"
+     ],
+     [
+      300,
+      "meldung",
+      "korrektur",
+      "Battery control corrected",
+      "The storage control mode was “auto” although the battery mode is “Discharge” – set to “discharge_to_grid”."
+     ],
+     [
+      360,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "59.8"
+    },
+    "spitze": 60,
+    "soc": 59.844
+   }
+  },
+  {
+   "name": "g8 Entladen: schon vor dem Ende begrenzt: auto",
+   "minuten": 40,
+   "welt": {
+    "soc": 60,
+    "meldung_s": 40,
+    "user_events": [
+     [
+      30,
+      "input_number.akku_dauer",
+      "0.5",
+      "admin-id"
+     ],
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      1200,
+      "select.steuermodus",
+      "pv_charge_limit",
+      [
+       null,
+       "takt"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Akku-Steuerung beendet",
+      "Entladen beendet: Höchstdauer abgelaufen. Akku 60 %, zurück auf Automatik."
+     ],
+     [
+      1900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1903,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.514
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796162460
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "input_select.select_option",
+      "input_select.akku_modus",
+      {
+       "option": "Automatik"
+      }
+     ],
+     [
+      1860,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1860,
+      "meldung",
+      "ende",
+      "Battery control ended",
+      "“Discharge” ended: Maximum duration over. Battery 60 %, back to automatic."
+     ],
+     [
+      1900,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "auto"
+      }
+     ],
+     [
+      1900,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      1903,
+      "dienst",
+      "script.reset_charging",
+      null,
+      {}
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-01 22:01:00",
+     "input_number.akku_dauer": "0.5",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Automatik",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "auto",
+     "sensor.soc": "59.5"
+    },
+    "spitze": 60,
+    "soc": 59.514
+   }
+  },
+  {
+   "name": "g9 Entladen läuft, eine Automation begrenzt: die Prüfung lässt es",
+   "minuten": 24,
+   "welt": {
+    "soc": 60,
+    "user_events": [
+     [
+      60,
+      "input_select.akku_modus",
+      "Entladen",
+      "admin-id"
+     ]
+    ],
+    "extern": [
+     [
+      720,
+      "select.steuermodus",
+      "pv_charge_limit",
+      [
+       null,
+       "takt"
+      ]
+     ]
+    ]
+   },
+   "de": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Entladen",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.948
+   },
+   "en": {
+    "spur": [
+     [
+      60,
+      "dienst",
+      "input_datetime.set_datetime",
+      "input_datetime.akku_ende",
+      {
+       "timestamp": 1796182260
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "homeassistant.save_persistent_states",
+      null,
+      {}
+     ],
+     [
+      60,
+      "dienst",
+      "select.select_option",
+      "select.steuermodus",
+      {
+       "option": "discharge_to_grid"
+      }
+     ],
+     [
+      60,
+      "dienst",
+      "number.set_value",
+      "number.netz_entladen",
+      {
+       "value": 2500
+      }
+     ]
+    ],
+    "zustaende": {
+     "input_datetime.akku_ende": "2026-12-02 03:31:00",
+     "input_number.akku_dauer": "6",
+     "input_number.akku_ladeleistung": "2500",
+     "input_number.akku_ziel": "25",
+     "input_select.akku_modus": "Entladen",
+     "number.netz_entladen": "2500",
+     "number.netz_laden": "0",
+     "select.steuermodus": "pv_charge_limit",
+     "sensor.soc": "59.9"
+    },
+    "spitze": 60,
+    "soc": 59.948
    }
   },
   {
