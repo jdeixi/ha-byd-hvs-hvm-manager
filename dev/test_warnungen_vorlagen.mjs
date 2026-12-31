@@ -19,6 +19,8 @@ if (!dir) { console.error("Ordner fehlt"); process.exit(2); }
 let ok = 0, fail = 0;
 const check = (name, cond, info = "") => { cond ? ok++ : fail++; if (!cond || process.env.LAUT) console.log(`${cond ? "✓" : "✗"} ${name}${info ? `\n    ${info}` : ""}`); return cond; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Ab 2.0.0b26 (Z-151) schreibt 2.0 im Deutschen „2,79 V“, der Blueprint „2.79 V“: Nur das wird hier übersetzt, „M2.2“ und „T2.M1.1“ bleiben.
+const deutsch = (s, lang) => lang === "de" ? s.replace(/(?<![\w.])(\d+)\.(\d+)(?![\w.])/g, "$1,$2") : s;
 // JSON mit echten Kommazahlen: { f: "12.0" } → 12.0
 const J = (x) => JSON.stringify(x).replace(/\{"f":"(-?\d+\.\d+)"\}/g, "$1");
 
@@ -95,10 +97,10 @@ for (const [i, f] of FRUEH.entries()) {
     max_age_days: e.max_age_days, repeat_days: e.repeat_days, url: f.url };
   const t = v.befunde.trim();
   if (!t.endsWith("{{ out.l }}")) { check("Vorlage befunde endet mit {{ out.l }}", false); break; }
-  const befunde = JSON.parse(await render(t.slice(0, -"{{ out.l }}".length) + "{{ out.l | tojson }}", va));
+  const roh = JSON.parse(await render(t.slice(0, -"{{ out.l }}".length) + "{{ out.l | tojson }}", va)), befunde = roh.map((x) => deutsch(x, f.lang));
   check(`Frühwarnung ${f.name}: Befunde`, J(befunde) === J(py.frueh[i].befunde), `HA: ${J(befunde)}\n    Py: ${J(py.frueh[i].befunde)}`);
   if (befunde.length) {
-    const msg = await render(v.message, { ...va, befunde });
+    const msg = deutsch(await render(v.message, { ...va, befunde: roh }), f.lang);
     check(`Frühwarnung ${f.name}: Meldung`, msg.trim() === py.frueh[i].text, `HA: ${J(msg)}\n    Py: ${J(py.frueh[i].text)}`);
   }
 }
@@ -113,7 +115,7 @@ for (const [i, f] of ZELL.entries()) {
     soc_entity: "sensor.orakel_w_soc", error_entity: "sensor.orakel_w_fehler", error_text_entity: "sensor.orakel_w_fehler_text", trigger: { id: f.grund } };
   const zelle = (await render(a.zelle, va)).trim();
   const titel = (await render(a.title, { ...va, zelle })).trim();
-  const msg = (await render(a.message, { ...va, zelle })).trim();
+  const msg = deutsch((await render(a.message, { ...va, zelle })).trim(), f.lang);
   check(`Zellwarnung ${f.name}: Zelle`, zelle === py.zell[i].zelle, `HA: ${zelle}  Py: ${py.zell[i].zelle}`);
   check(`Zellwarnung ${f.name}: Titel`, titel === py.zell[i].titel, `HA: ${titel}  Py: ${py.zell[i].titel}`);
   check(`Zellwarnung ${f.name}: Meldung`, msg === py.zell[i].text, `HA: ${J(msg)}\n    Py: ${J(py.zell[i].text)}`);
