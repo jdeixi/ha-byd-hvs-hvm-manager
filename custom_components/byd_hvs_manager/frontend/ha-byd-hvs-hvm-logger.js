@@ -15,7 +15,7 @@ import "./pv-energiefluss-card.js?v=9f85df9f62";
 import "./haus-verbraucher-card.js?v=5aaf3c2097";
 import "./haus-grundlast-card.js?v=c340c9e7f2";
 import "./pv-ertrag-card.js?v=e672f9eac0";
-import "./pv-auswertung-neo3-card.js?v=539b430b2b";
+import "./pv-auswertung-neo3-card.js?v=d062255555";
 import "./dashboard-energiefluss.js?v=435f06bf5f";
 // 2.0 (werkzeuge/karten_holen.py): statt der Meldung der Paketversion von 1.x (globalThis.HA_BYD_LOGGER, B-089).
 // Ein zusätzlich geladener Lader von 1.x (ab v1.49.0) meldet sich dort; seine Meldung bleibt ohne Wirkung (keine Nummer

@@ -27,7 +27,7 @@
     },
     "akku-steuerung-neo-card": {
       "methoden": {
-        "_autoRuns": 1, "_autoState": 3, "_capAll": 0, "_etaTxt": 4, "_flowW": 0, "_fnName": 1, "_fnStage": 1, "_fpPlan": 0, "_fpSimNow": 1, "_fpSoon": 2, "_fpT": 1, "_go": 2, "_hints": 0, "_histLoad": 0, "_now": 0, "_owners": 0, "_readOnly": 0, "_resNow": 0, "_running": 1, "_s": 1, "_soc": 0, "_stopNow": 1, "_t": 2, "_tv": 2, "_v": 1
+        "_autoRuns": 1, "_autoState": 3, "_capAll": 0, "_etaTxt": 4, "_flowW": 0, "_fnName": 1, "_fnStage": 1, "_fpPlan": 0, "_fpSimNow": 1, "_fpSoon": 2, "_fpT": 1, "_fullDue": 0, "_fullNext": 1, "_fullTimeTxt": 0, "_go": 2, "_hints": 0, "_histLoad": 0, "_now": 0, "_owners": 0, "_readOnly": 0, "_resNow": 0, "_running": 1, "_s": 1, "_soc": 0, "_stopNow": 1, "_t": 2, "_tv": 2, "_v": 1
       },
       "felder": "_config _fn _fpMode _hs _nt _ntBusy",
       "werte": {
@@ -38,6 +38,7 @@
         "_fpPlan": { "felder": "run" },
         "_fpSimNow": { "aus": "aksFpSim", "felder": "pts" },
         "_fpSoon": { "felder": "day est k t txt" },
+        "_fullDue": { "felder": "skip t" },
         "_hints": { "felder": "k nt soft t to" },
         "_hs": { "felder": "soc5" },
         "_now": { "felder": "a act ask by go s t warn" },
@@ -95,6 +96,7 @@
     "N3Akku._turm": { "D": "akku-neo-card:_data" },
     "N3Steuerung": { "this._mot": "akku-steuerung-neo-card" },
     "N3Steuerung._wirkt": { "S": "akku-steuerung-neo-card" },
+    "N3Steuerung._alsAktiv": { "S": "akku-steuerung-neo-card" },
     "N3Steuerung._zeit": { "S": "akku-steuerung-neo-card", "X": "akku-steuerung-neo-card:_fpSimNow", "P": "akku-steuerung-neo-card:_fpPlan", "soon": "akku-steuerung-neo-card:_fpSoon" },
     "n3Reiter": { "this": "reiter-neo-card", "super": "reiter-neo-card" },
     "N3Dashboard": { "D": "ll-strategy-dashboard-byd-akku:klasse" },
