@@ -21,6 +21,8 @@ Die Karte von 1.x macht das im Browser, solange die Seite offen ist. In 2.0 läu
   lösen muss, und versucht es immer wieder. Sie gehen erst aus, wenn der Steuermodus lesbar ist und nicht mehr sperrt
   (``sperrt``). Ohne sie bliebe der Akku gesperrt, sobald der Wechselrichter mit der Sperre zurückkommt. Ebenso der Text-Merker von
   „Spitzen kappen ohne Web-Zugang“ (``sm_frei``, wie ``_kdLeer``).
+- **Neu begonnen** (1.x B-257, ``neu_begonnen``): Was erst nach dem Start wieder losging, geht diesen Ablauf nichts mehr an. Er wartet
+  nicht darauf, beendet es nicht und nennt es am Ende.
 - **Kein „auto“** gegen eine Sperre, die Laden & Halten gerade hält, etwa neu gestartet während des Ablaufs (``halten_sperrt``).
 """
 
@@ -44,10 +46,16 @@ STUFEN = {"zp": "zp_stufe", "full": "vl_stufe", "res": "rn_stufe", "gr": "ns_stu
           "peaks": "nz_stufe_k", "feed_in": "nz_stufe_f", "winter": "ws_stufe", "balance": "ag_stufe"}
 # Diese bleiben (Zellschutz) – nur für den Text im Logbuch
 BLEIBEN = {"brk": "lb_stufe", "charge_cap": "lg_stufe", "dis": "eb_stufe"}
+UEBER_MODUS = ("zp", "full", "winter", "balance")  # laden über den Akku-Modus oder Laden & Halten
+# Treiber (``runtime_data``), die zu einer Funktion gehören: Hat sie neu begonnen, hält ihr Lauf den Ablauf nicht auf
+TREIBER = {"zp": ("zeitplan",), "full": ("vollladen",), "res": ("reserve",), "gr": ("sanft",), "cal": ("kalib",),
+           "peaks": ("netzziel", "spitzen_modbus"), "feed_in": ("netzziel",), "winter": ("winter",),
+           "balance": ("ausgleich",), "preis": ("preisladen",), "charge": ("steuerung", "halten"), "hold": ("steuerung", "halten")}
 
 MAX_S = 300  # Endkontrolle höchstens 5 min (wie AKS_RS_MAX)
 KARENZ_S = 60  # nach dem Umstellen: so lange ohne Lauf, bevor nachgeholfen wird
 NACH_HILFE_S = 60  # so lange nach dem Nachhelfen, dann „nicht alles“
+PAUSE_S = 10  # so lange müssen Akku-Modus oder Laden & Halten seit dem Start aus gewesen sein, damit sie als neu begonnen gelten
 NOCHMAL_S = 20  # so lange nach einer abgelehnten Stufe: zweiter Versuch
 TAKT_S = 3
 SM_SICHER_S = 150  # so lange nach seinem letzten Befehl kann von „Spitzen kappen ohne Web-Zugang“ noch einer unterwegs sein
@@ -81,12 +89,14 @@ TEXTE = {
            "fehlgeschlagen": "Nicht alles zurückgesetzt: {liste}. Bitte Wechselrichter und Automationen ansehen.",
            "notstrom": "Abgebrochen: Notstrom", "nichts": "nichts", "h_merker": "Merker {name} aus",
            "h_modus": "Steuermodus auf „auto“", "h_skript": "Skript {name}", "h_eig": "Eigenverbrauch auf Automatik",
+           "bleibt": "{name} greift gerade ein – das bleibt so.",
            "stufe": "{name} {stufe}", "h_stufe": "Stufe von {name} auf „Aus“", "w_stufe": "Stufe von {name} noch „Aktiv“"},
     "en": {"titel": "Reset everything", "start": "Reset started · running: {lief} · stages before: {stufen}",
            "fertig": "Reset done", "nachgeholfen": "Reset done · also set: {liste}",
            "fehlgeschlagen": "Not everything reset: {liste}. Please check the inverter and automations.",
            "notstrom": "Cancelled: backup power", "nichts": "nothing", "h_merker": "marker {name} off",
            "h_modus": "storage control mode to “auto”", "h_skript": "script {name}",
+           "bleibt": "{name} is intervening right now – that stays.",
            "h_eig": "self-consumption to automatic", "stufe": "{name} {stufe}", "h_stufe": "stage of {name} to “Off”",
            "w_stufe": "stage of {name} still “Active”"},
 }
@@ -333,19 +343,62 @@ def schluessel(keys: list[str]) -> list[str]:
     return list(dict.fromkeys(k.removeprefix(STUFE_OFFEN) for k in keys))
 
 
-def offen(z: Zustand, r: Rollen) -> tuple[list[str], list[str]]:
-    """(F, I): F = Funktionen und Helfer, die noch aufräumen; I = Wechselrichter weicht ab."""
+class Pausen:
+    """Waren Akku-Modus („Automatik“) und Laden & Halten (aus) seit dem Start einmal ``PAUSE_S`` am Stück aus? Kürzer kann es der
+    Nachläufer einer gerade beendeten Funktion sein. ``sehen`` bei jeder Änderung und in jedem Takt."""
+
+    def __init__(self) -> None:
+        self.lang: set[str] = set()
+        self._seit: dict[str, float] = {}
+
+    def sehen(self, z: Zustand, r: Rollen, jetzt: float) -> None:
+        for k, eid, aus in (("charge", r.modus, AUTOMATIK), ("hold", r.halten, "off")):
+            if eid and k in self._seit and jetzt - self._seit[k] >= PAUSE_S:
+                self.lang.add(k)
+            if eid and z(eid) == aus:
+                self._seit.setdefault(k, jetzt)
+            else:
+                self._seit.pop(k, None)
+
+
+def neu_begonnen(z: Zustand, r: Rollen, erledigt: Callable[[str], bool], pausen: Pausen, preis: bool = False) -> list[str]:
+    """Was läuft, aber erst nach dem Start neu begonnen hat. Eine Funktion mit Stufe: Sie steht wieder auf „Aktiv“, nachdem sie anders
+    stand (``erledigt(schlüssel)``). „Laden aus Netz“, „Entladen“ und Laden & Halten haben keine: neu, wenn so eine Funktion sie
+    führt oder wenn sie seit dem Start lang genug aus waren. ``preis``: Netzladen nach Strompreis wurde wieder eingeschaltet."""
+    lauf = laeuft(z, r)
+    neu = [k for k in STUFEN if k in lauf and z(r.stufen.get(k) or "") == AKTIV and erledigt(k)]
+    if preis and "preis" in lauf:
+        neu.append("preis")
+    fuehrt = any(k in (*UEBER_MODUS, "preis") for k in neu)
+    return neu + [k for k in ("hold", "charge") if k in lauf and (fuehrt or k in pausen.lang)]
+
+
+def zu_nennen(neu: list[str]) -> list[str]:
+    """Davon nur das, was führt: der Zeitplan, nicht auch noch Laden & Halten und „Laden aus Netz“."""
+    fuehrt = any(k in (*UEBER_MODUS, "preis") for k in neu)
+    return [k for k in neu if not (k == "hold" and fuehrt) and not (k == "charge" and (fuehrt or "hold" in neu))]
+
+
+def stellen_neue(z: Zustand, r: Rollen, neu: list[str]) -> bool:
+    """Stellt etwas neu Begonnenes gerade selbst den Wechselrichter? Laden & Halten prüft ``halten_sperrt``."""
+    return "charge" in neu or "cal" in neu or ("peaks" in neu and sm_steht(z, r))
+
+
+def offen(z: Zustand, r: Rollen, a: Attribut | None = None, neu: list[str] | None = None) -> tuple[list[str], list[str]]:
+    """(F, I): F = Funktionen und Helfer, die noch aufräumen; I = Wechselrichter weicht ab. ``neu``: Was neu begonnen hat, zählt nicht."""
+    neu = neu or []
     f: list[str] = []
     modus = z(r.modus) if r.modus else None
-    if modus and modus not in (AUTOMATIK, "unavailable", "unknown"):
+    if modus and modus not in (AUTOMATIK, "unavailable", "unknown") and "charge" not in neu:
         f.append("charge")
     lauf = laeuft(z, r)
-    f += [k for k in lauf if k != "charge"]
+    f += [k for k in lauf if k != "charge" and k not in neu]
     if "hold" not in lauf and sperre(z, r):
         f.append("lock")
     if "hold" not in lauf and r.vorher and _zahl(z(r.vorher)) >= 5:
         f.append("vorher")
-    return f, (["inv"] if wr_weicht_ab(z, r) else [])
+    seins = "charge" in neu or ("hold" in neu and a is not None and halten_sperrt(z, a, r))
+    return f, (["inv"] if wr_weicht_ab(z, r) and not seins else [])
 
 
 def wert(w: str | None, sprache: str) -> str:
@@ -375,11 +428,12 @@ class Stand:
     gestellt: list[str] = field(default_factory=list)  # umgestellte Stufen (Schlüssel)
     offen: list[str] = field(default_factory=list)
     nachgeholfen: list[str] = field(default_factory=list)
+    neu: list[str] = field(default_factory=list)  # hat nach dem Start neu begonnen und bleibt (Schlüssel, 1.x B-257)
     notstrom_quelle: str | None = None
 
     def als_dict(self) -> dict[str, Any]:
         return {"phase": self.phase, "start": self.start, "ende": self.ende, "lief": list(self.lief),
-                "gestellt": list(self.gestellt), "offen": list(self.offen), "nachgeholfen": list(self.nachgeholfen),
+                "gestellt": list(self.gestellt), "offen": list(self.offen), "nachgeholfen": list(self.nachgeholfen), "neu": list(self.neu),
                 "notstrom_quelle": self.notstrom_quelle}
 
 

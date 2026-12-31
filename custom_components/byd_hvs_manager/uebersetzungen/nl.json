@@ -905,6 +905,7 @@
     "storage control mode to “auto”": "opslagregelmodus op “auto”",
     "script {name}": "script {name}",
     "self-consumption to automatic": "eigen verbruik op automatisch",
+    "{name} is intervening right now – that stays.": "{name} grijpt nu in – dat blijft zo.",
     "stage of {name} to “Off”": "stand van {name} op “Uit”",
     "stage of {name} still “Active”": "stand van {name} nog op “Actief”"
   }

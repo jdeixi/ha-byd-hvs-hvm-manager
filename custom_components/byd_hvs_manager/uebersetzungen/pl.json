@@ -910,6 +910,7 @@
     "storage control mode to “auto”": "tryb sterowania magazynem na „auto”",
     "script {name}": "skrypt {name}",
     "self-consumption to automatic": "autokonsumpcja z powrotem na automatyczną",
+    "{name} is intervening right now – that stays.": "{name} właśnie interweniuje – to zostaje.",
     "stage of {name} to “Off”": "poziom {name} na „Wyłączony”",
     "stage of {name} still “Active”": "poziom {name} nadal „Aktywny”"
   }

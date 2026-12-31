@@ -14,6 +14,8 @@ Der Knopf der Karte lief im Browser und nur, solange die Seite offen war. Hier l
    „Entladesperre nur für den nächsten Start“ (Schlüssel „e“ in den Feineinstellungen von Laden & Halten) kommt heraus
 8. Endkontrolle alle 3 s bis 5 min, 60 s Karenz, einmal nachhelfen, 60 s danach „nicht alles“. Eine abgelehnte Stufe bekommt nach
    20 s einen zweiten Versuch. Die Merker der drei Sperren gehen erst aus, wenn der Wechselrichter nicht mehr sperrt (Z-185)
+9. Was erst nach dem Start neu begonnen hat (wieder eingeschaltet oder neu gestartet), bleibt: Der Ablauf wartet nicht darauf, beendet
+   es nicht und nennt es am Ende (1.x B-257). Vor dem Skript zum Zurücksetzen liest er alles noch einmal
 
 In den Wechselrichter schreibt der Ablauf nur über den Treiber der Funktion (``Treiber.nachhelfen``): Steuermodus und
 Skript über die Akku-Steuerung, Eigenverbrauch über „Spitzen kappen und Einspeisen“, und nur, wenn deren „Aktiv“ wirkt.
@@ -38,6 +40,7 @@ from homeassistant.components.logbook import async_log_entry
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
 from . import zuruecksetzen_kern as ZK
@@ -102,6 +105,8 @@ class Zuruecksetzen:
         self._log_eid: str | None = None  # Logbuch-Zeilen hängen am Knopf
         self._stufen: list[ZK.Stufe] = []  # auf „Aus“ gestellt, aber (noch) auf „Aktiv“
         self._marken: set[str] = set()  # Merker der Sperren, die beim Nachhelfen an waren
+        self._fest: set[str] = set()  # Stufen auf „Aktiv“, die sich nicht umstellen lassen: gelten nie als neu begonnen
+        self._pausen = ZK.Pausen()
 
     # ---- von außen ------------------------------------------------------------------------------------------------
 
@@ -197,6 +202,13 @@ class Zuruecksetzen:
         self._stufen = ZK.offene_stufen(self._z, self._seit, self._stufen)
         return self._stufen
 
+    def _neu(self, r: ZK.Rollen) -> list[str]:
+        """Was nach dem Start neu begonnen hat (``ZK.neu_begonnen``)."""
+        offen = {s.k for s in self._stufen_offen()} | self._fest
+        preis = "preis" in self.stand.gestellt and self.entry.options.get(CONF_PREISLADEN_STUFE) == STUFE_AKTIV
+        self._pausen.sehen(self._z, r, time.monotonic())
+        return ZK.neu_begonnen(self._z, r, lambda k: k not in offen, self._pausen, preis)
+
     async def _stufen_nochmal(self, ctx: Context, warten: float = 0) -> list[str]:
         """Stufen, die noch auf „Aktiv“ stehen, ein zweites Mal auf „Aus“ (nur einmal je Ablauf). Antwort: die umgestellten."""
         ok = []
@@ -213,7 +225,7 @@ class Zuruecksetzen:
         an, n = ZK.marken(self._z, r), 0
         self._marken &= {eid for eid, _, _ in an}  # geht einer aus und wieder an, gehört er zu einer neuen Sperre
         for eid, k, opt in an:
-            if (eid not in self._marken or (k == "hold" and r.halten and self._z(r.halten) == "on")
+            if (eid not in self._marken or k in self._neu(r) or (k == "hold" and r.halten and self._z(r.halten) == "on")
                     or ZK.sperrt(self._z, self._a, r, opt) is not False):
                 continue
             if await self._rufen("input_boolean.turn_off", {"entity_id": eid}, Context()):
@@ -222,7 +234,7 @@ class Zuruecksetzen:
                 if (text := self._t("h_merker", name=ZK.name(k, self._sprache()))) not in erledigt:
                     erledigt.append(text)
         # „Spitzen kappen ohne Web-Zugang“: Ist 2.0 dort „Aktiv“, leert sie ihn selbst
-        if (ZK.sm_frei(self._z, r, time.time()) and not getattr(self._treiber_von("spitzen_modbus"), "beschaeftigt", False)
+        if (ZK.sm_frei(self._z, r, time.time()) and "peaks" not in self._neu(r) and not getattr(self._treiber_von("spitzen_modbus"), "beschaeftigt", False)
                 and await self._rufen("input_text.set_value", {"entity_id": r.sm_merker, "value": ""}, Context())):
             n += 1
             if (text := self._t("h_merker", name=ZK.name("peaks", self._sprache()))) not in erledigt:
@@ -232,10 +244,10 @@ class Zuruecksetzen:
     def _treiber_von(self, name: str) -> Any:
         return getattr(self.entry.runtime_data, name, None)
 
-    def _beschaeftigt(self, r: ZK.Rollen) -> bool:
-        """Ein Treiber von 2.0 mitten im Lauf oder eine alte Automation, die gerade läuft (``current``)."""
-        ohne = self._treiber_von("vollladen") if ZK.nur_meldung(self._z, r) else None
-        for t in [v for v in vars(self.entry.runtime_data).values() if isinstance(v, Treiber) and v is not ohne]:
+    def _beschaeftigt(self, r: ZK.Rollen, neu: list[str]) -> bool:
+        """Ein Treiber von 2.0 mitten im Lauf oder eine alte Automation, die gerade läuft (``current``). Neu Begonnenes hält nicht auf."""
+        ohne = {name for k in neu for name in ZK.TREIBER.get(k, ())} | ({"vollladen"} if ZK.nur_meldung(self._z, r) else set())
+        for t in [v for name, v in vars(self.entry.runtime_data).items() if isinstance(v, Treiber) and name not in ohne]:
             if getattr(t, "beschaeftigt", False):
                 return True
             try:
@@ -260,6 +272,13 @@ class Zuruecksetzen:
     # ---- der Ablauf -----------------------------------------------------------------------------------------------
 
     async def _ablauf(self, r: ZK.Rollen, user_id: str | None) -> None:
+        self._pausen = ZK.Pausen()
+
+        @callback
+        def gesehen(_ereignis: Any) -> None:
+            self._pausen.sehen(self._z, r, time.monotonic())
+
+        ab = async_track_state_change_event(self.hass, [e for e in (r.modus, r.halten) if e], gesehen)
         try:
             await self._ablauf_innen(r, user_id)
         except asyncio.CancelledError:
@@ -267,6 +286,8 @@ class Zuruecksetzen:
         except Exception:  # noqa: BLE001 – der Stand soll nicht auf „läuft“ hängen bleiben
             _LOGGER.exception("Alles zurücksetzen abgebrochen")
             self._ende("fehlgeschlagen", ["fehler"])
+        finally:
+            ab()
 
     async def _ablauf_innen(self, r: ZK.Rollen, user_id: str | None) -> None:  # noqa: C901 – folgt der Karte
         sp = self._sprache()
@@ -289,6 +310,7 @@ class Zuruecksetzen:
         geschrieben = False
         self._marken = set()
         self._stufen = [ZK.Stufe(k, eid, self._seit(eid)) for k, eid in stufen]
+        self._fest = {k for k, eid in r.stufen.items() if eid and self._z(eid) == ZK.AKTIV} - {k for k, _ in stufen}
         # Handbetrieb zuerst (B-118), sonst stellt die Akku-Steuerung nicht zurück
         if r.handbetrieb and ZK._zahl(self._a(r.handbetrieb, "timestamp")) > time.time():
             geschrieben = await self._rufen("input_datetime.set_datetime",
@@ -330,15 +352,17 @@ class Zuruecksetzen:
             if hilfe_t is None and await self._stufen_nochmal(ctx, ZK.NOCHMAL_S):
                 ruhe_seit = None  # ihre Funktion räumt erst jetzt auf: ab hier neu warten
             eben = hilfe_t is not None and await self._marken_aus(r, self.stand.nachgeholfen) > 0
-            f, i = ZK.offen(self._z, r)  # solange Netzladen nach Strompreis noch lädt, steht es als „preis“ darin
+            neu = self._neu(r)
+            f, i = ZK.offen(self._z, r, self._a, neu)  # solange Netzladen nach Strompreis noch lädt, steht es als „preis“ darin
             i += [ZK.STUFE_OFFEN + s.k for s in self._stufen_offen()]
-            besch = jetzt - t0 < ZK.MAX_S and self._beschaeftigt(r)
+            besch = jetzt - t0 < ZK.MAX_S and self._beschaeftigt(r, neu)
             ruhe_seit = None if (f or besch) else (ruhe_seit or jetzt)
             self.stand.offen = ZK.schluessel(f + i)
             schritt = ZK.entscheiden(jetzt, t0, ruhe_seit, karenz, hilfe_t, f, i, besch, eben)
             if schritt == "fertig":
+                self.stand.neu = ZK.zu_nennen(neu)
                 await self._sichern()
-                self._ende("nachgeholfen" if self.stand.nachgeholfen else "fertig", [])
+                self._ende("nachgeholfen" if self.stand.nachgeholfen else "fertig", [], self._z(r.modus) if r.modus else None)
                 return
             if schritt == "fehlgeschlagen":
                 self._ende("fehlgeschlagen", f + i, self._z(r.modus) if r.modus else None)
@@ -359,15 +383,14 @@ class Zuruecksetzen:
             return erledigt
         # zuerst die Stufen, sonst schaltete die Funktion gleich wieder
         erledigt += [self._t("h_stufe", name=ZK.name(k, sp)) for k in await self._stufen_nochmal(ctx)]
-        if (r.vl_eingriff and self._z(r.vl_eingriff) == "on"  # hält nichts am Wechselrichter
+        if (r.vl_eingriff and self._z(r.vl_eingriff) == "on" and "full" not in self._neu(r)  # hält nichts am Wechselrichter
                 and await self._rufen("input_boolean.turn_off", {"entity_id": r.vl_eingriff}, ctx)):
             erledigt.append(self._t("h_merker", name=ZK.name("full", sp)))
         self._marken = {eid for eid, _, _ in ZK.marken(self._z, r)}
         await self._marken_aus(r, erledigt)
         steuerung = self._treiber_von("steuerung")
-        if (r.steuermodus and not ZK.bremse_greift(self._z, r) and not ZK.lade_grenze_begrenzt(self._z, r)
-                and not ZK.halten_sperrt(self._z, self._a, r)
-                and self._z(r.steuermodus) not in (None, r.opt_auto, "unavailable", "unknown")):
+        stand = self._z(r.steuermodus) if r.steuermodus else None
+        if self._wr_frei(r) and stand not in (None, r.opt_auto, "unavailable", "unknown"):
             ok = None if steuerung is None else await steuerung.nachhelfen(
                 Aufruf("select.select_option", r.steuermodus, {"option": r.opt_auto}, weiter=True))
             if ok:  # None: Akku-Steuerung nicht „Aktiv“ – nichts geschrieben, bleibt „offen“
@@ -375,22 +398,32 @@ class Zuruecksetzen:
                 skript = str(self.entry.options.get(CONF_STEUER_SKRIPT) or "").strip()
                 if skript and self.hass.states.get(skript) is not None:
                     await asyncio.sleep(3)
-                    if await steuerung.nachhelfen(Aufruf("script.turn_on", skript, weiter=True)):
+                    # Bis hier kann eine andere Funktion eingegriffen haben: Das Skript hebt alle Grenzen auf, auch ihre (1.x B-257)
+                    fremd = self._z(r.steuermodus) not in (None, r.opt_auto, stand, "unavailable", "unknown")
+                    if self._wr_frei(r) and not fremd and await steuerung.nachhelfen(Aufruf("script.turn_on", skript, weiter=True)):
                         erledigt.append(self._t("h_skript", name=skript))
-        if r.optimierung and self._z(r.optimierung) == "manual":
+        if r.optimierung and self._z(r.optimierung) == "manual" and not {"feed_in", "peaks"} & set(self._neu(r)):
             if await self._eig_auto(r):  # None: Netzziel nicht „Aktiv“ – bleibt „offen“
                 erledigt.append(self._t("h_eig"))
         return erledigt
+
+    def _wr_frei(self, r: ZK.Rollen) -> bool:
+        """Darf das Nachhelfen den Wechselrichter stellen? Nicht gegen eine Bremse, die Lade-Grenze, eine Sperre von Laden & Halten
+        oder etwas, das neu begonnen hat."""
+        return bool(r.steuermodus) and not (
+            ZK.bremse_greift(self._z, r) or ZK.lade_grenze_begrenzt(self._z, r) or ZK.halten_sperrt(self._z, self._a, r)
+            or ZK.stellen_neue(self._z, r, self._neu(r)))
 
     @callback
     def _ende(self, phase: str, offen: list[str], modus: str | None = None) -> None:
         sp = self._sprache()
         self.stand.phase, self.stand.ende = phase, dt_util.now().isoformat(timespec="seconds")
         self.stand.offen = ZK.schluessel(offen)
+        bleibt = "".join(f". {self._t('bleibt', name=ZK.name(k, sp, modus))}" for k in self.stand.neu).replace("..", ".")
         if phase == "fertig":
-            self._log(self._t("fertig"))
+            self._log(self._t("fertig") + bleibt)
         elif phase == "nachgeholfen":
-            self._log(self._t("nachgeholfen", liste=", ".join(self.stand.nachgeholfen)))
+            self._log(self._t("nachgeholfen", liste=", ".join(self.stand.nachgeholfen)) + bleibt)
         elif phase == "notstrom":
             self._log(self._t("notstrom"))
         else:

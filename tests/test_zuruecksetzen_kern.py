@@ -310,6 +310,81 @@ class Takt(unittest.TestCase):
         self.assertEqual(ZK.entscheiden(360, 0, None, 60, 300, ["hold"], [], False, True), "warten")
 
 
+class NeuBegonnen(unittest.TestCase):
+    """1.x B-257: Was erst nach dem Start wieder losging, bleibt und wird am Ende genannt."""
+
+    MODUS, HALTEN, WR = "input_select.akku_modus", "input_boolean.akku_laden_halten", "select.wr_steuermodus"
+
+    def neu(self, w, erledigt=(), lang=(), preis=False):
+        p = ZK.Pausen()
+        p.lang |= set(lang)
+        return ZK.neu_begonnen(w.zustand, rollen(), lambda k: k in erledigt, p, preis)
+
+    def test_pausen(self) -> None:
+        w, r, p = Welt(), rollen(), ZK.Pausen()
+        p.sehen(w.zustand, r, 0)
+        for t, modus, halten, lang in ((5, "Laden aus Netz", "off", set()), (7, "Automatik", "off", set()), (9.9, "Automatik", "off", set()),
+                                       (10, "Automatik", "on", {"hold"}), (16.9, "unavailable", "on", {"hold"}), (18, "Automatik", "on", {"hold"}),
+                                       (27.9, "Automatik", "off", {"hold"}), (28, "Entladen", "off", {"hold", "charge"}), (29, "Automatik", "on", {"hold", "charge"})):
+            w.z.update({self.MODUS: modus, self.HALTEN: halten})
+            p.sehen(w.zustand, r, t)
+            self.assertEqual((t, p.lang), (t, lang))
+        p = ZK.Pausen()
+        for t in (0, 20):  # ohne Helfer nichts
+            p.sehen(w.zustand, rollen(modus=None, halten=None), t)
+        self.assertEqual(p.lang, set())
+
+    def test_modus_und_halten(self) -> None:
+        w = Welt(**{self.MODUS: "Laden aus Netz", self.HALTEN: "on"})
+        for lang, soll in (((), []), (("hold",), ["hold"]), (("charge",), ["charge"]), (("hold", "charge"), ["hold", "charge"])):
+            self.assertEqual(self.neu(w, lang=lang), soll)
+        self.assertEqual(self.neu(Welt(), lang=("hold", "charge")), [])  # läuft gar nicht
+
+    def test_funktion_mit_stufe(self) -> None:
+        w = Welt(**{self.HALTEN: "on", "input_text.akku_zeitplan_merker": '{"s":"an"}', "input_select.s_zp": "Aktiv"})
+        self.assertEqual(self.neu(w), [])  # steht noch von vorher auf „Aktiv“
+        self.assertEqual(self.neu(w, ["zp"]), ["zp", "hold"])  # sie führt Laden & Halten
+        w.z["input_select.s_zp"] = "Aus"
+        self.assertEqual(self.neu(w, ["zp"]), [])  # räumt noch auf
+        w = Welt(**{"input_boolean.akku_kalibrierhilfe_eingriff": "on", "input_select.s_cal": "Aktiv", self.MODUS: "Entladen"})
+        self.assertEqual(self.neu(w, ["cal"]), ["cal"])  # führt den Akku-Modus nicht
+
+    def test_netzladen_nach_strompreis(self) -> None:
+        w = Welt(**{"text.preis_merker": '{"s":"an"}', self.HALTEN: "on", self.MODUS: "Laden aus Netz"})
+        self.assertEqual((self.neu(w), self.neu(w, preis=True)), ([], ["preis", "hold", "charge"]))
+
+    def test_nennen(self) -> None:
+        for neu, soll in (([], []), (["hold", "charge"], ["hold"]), (["charge"], ["charge"]), (["zp", "hold", "charge"], ["zp"]),
+                          (["cal", "charge"], ["cal", "charge"]), (["preis", "hold", "charge"], ["preis"])):
+            self.assertEqual(ZK.zu_nennen(neu), soll)
+
+    def test_zaehlt_nicht_als_offen(self) -> None:
+        w = Welt(**{self.MODUS: "Laden aus Netz", self.HALTEN: "on", self.WR: "charge_from_grid"})
+        r = rollen()
+        self.assertEqual(ZK.offen(w.zustand, r), (["charge", "hold"], ["inv"]))
+        self.assertEqual(ZK.offen(w.zustand, r, w.attribut, ["hold", "charge"]), ([], []))
+        self.assertEqual(ZK.offen(w.zustand, r, w.attribut, ["hold"]), (["charge"], ["inv"]))
+        # Laden & Halten sperrt selbst: Der Wechselrichter weicht nicht ab. Ohne seine Sperre schon
+        w = Welt(**{self.HALTEN: "on", self.WR: "block_discharging", "input_boolean.akku_halten_sperre_eingriff": "on"})
+        self.assertEqual(ZK.offen(w.zustand, r, w.attribut, ["hold"]), ([], []))
+        w.z["input_boolean.akku_halten_sperre_eingriff"] = "off"
+        self.assertEqual(ZK.offen(w.zustand, r, w.attribut, ["hold"]), ([], ["inv"]))
+
+    def test_stellt_selbst(self) -> None:
+        w, r = Welt(**{"input_text.sm": '{"s":"an"}', self.WR: "discharge_limit"}), rollen(sm_merker="input_text.sm")
+        for neu, soll in (([], False), (["hold"], False), (["feed_in"], False), (["charge"], True), (["cal"], True), (["peaks"], True)):
+            self.assertEqual(ZK.stellen_neue(w.zustand, r, neu), soll)
+        w.z["input_text.sm"] = ""
+        self.assertFalse(ZK.stellen_neue(w.zustand, r, ["peaks"]))
+
+    def test_treiber(self) -> None:
+        """Die Namen gibt es wirklich in ``runtime_data``."""
+        quelle = (Path(ZK.__file__).parent / "__init__.py").read_text(encoding="utf-8")
+        self.assertEqual(set(ZK.TREIBER), {*ZK.STUFEN, "preis", "charge", "hold"})
+        for name in {n for x in ZK.TREIBER.values() for n in x}:
+            self.assertRegex(quelle, rf"(?m)^    {name}: \w+ \| None = None")
+
+
 class Texte(unittest.TestCase):
     def test_gleiche_schluessel(self) -> None:
         self.assertEqual(set(ZK.TEXTE["de"]), set(ZK.TEXTE["en"]))
@@ -355,6 +430,7 @@ class Texte(unittest.TestCase):
         self.assertEqual((ZK.TEXTE["de"]["nachgeholfen"], ZK.TEXTE["en"]["nachgeholfen"]),
                          ("Zurückgesetzt · zusätzlich gestellt: {liste}", "Reset done · also set: {liste}"))
         self.assertIn("nachgeholfen", ZK.Stand().als_dict())
+        self.assertEqual(ZK.Stand(neu=["hold"]).als_dict()["neu"], ["hold"])
 
 
 if __name__ == "__main__":

@@ -910,6 +910,7 @@
     "storage control mode to “auto”": "režim riadenia úložiska na „auto“",
     "script {name}": "skript {name}",
     "self-consumption to automatic": "vlastná spotreba na „Automaticky“",
+    "{name} is intervening right now – that stays.": "{name} práve zasahuje – to zostane.",
     "stage of {name} to “Off”": "stupeň {name} na „Vypnuté“",
     "stage of {name} still “Active”": "stupeň {name} je stále „Aktívne“"
   }

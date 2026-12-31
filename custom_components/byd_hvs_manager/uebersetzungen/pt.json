@@ -905,6 +905,7 @@
     "storage control mode to “auto”": "modo de controlo do armazenamento em «auto»",
     "script {name}": "script {name}",
     "self-consumption to automatic": "autoconsumo em automático",
+    "{name} is intervening right now – that stays.": "{name} está a intervir agora – isso mantém-se.",
     "stage of {name} to “Off”": "nível de {name} em «Desligado»",
     "stage of {name} still “Active”": "nível de {name} ainda em «Ativo»"
   }

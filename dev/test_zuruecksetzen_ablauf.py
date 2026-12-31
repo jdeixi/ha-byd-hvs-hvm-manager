@@ -17,7 +17,7 @@ from homeassistant.exceptions import HomeAssistantError  # noqa: E402
 
 from custom_components.byd_hvs_manager import preisladen as P, zuruecksetzen as Z, zuruecksetzen_kern as ZK  # noqa: E402
 
-for k in ("MAX_S", "KARENZ_S", "NACH_HILFE_S", "NOCHMAL_S", "TAKT_S"):
+for k in ("MAX_S", "KARENZ_S", "NACH_HILFE_S", "NOCHMAL_S", "TAKT_S", "PAUSE_S"):
     setattr(ZK, k, getattr(ZK, k) / 100)
 P.merker_id = lambda _hass, _entry_id: None  # Netzladen nach Strompreis gibt es hier nicht
 fehler = gesamt = 0
@@ -27,6 +27,7 @@ STUFE = {"options": ["Aus", "Nur beobachten", "Aktiv"]}
 WRS, LS, ST, KAL, HALTEN = ("select.wr", "input_boolean.akku_ladesperre_eingriff", "input_boolean.akku_halten_sperre_eingriff",
                             "input_boolean.akku_kalibrierhilfe_eingriff", "input_boolean.akku_laden_halten")
 ZP, MODUS = "input_select.akku_zeitplan", "input_select.akku_modus"
+MERKER, BREMSE, SKRIPT = "input_text.akku_zeitplan_merker", "input_boolean.akku_bremse_eingriff", "script.zuruecksetzen"
 
 
 def check(name, ok, info=""):
@@ -211,7 +212,62 @@ async def halten_neu(a, check):
         a.setze(WRS, "block_charging")
     s = await a.lauf(neu)
     check("kein „auto“ gegen seine Sperre, sein Merker bleibt", (WRS, "auto") not in a.rufe and a.wert(LS) == "on", a.rufe)
-    check("offen: Laden & Halten", s.phase == "fehlgeschlagen" and "hold" in s.offen, s.offen)
+    check("neu begonnen: bleibt, und das Ergebnis nennt es (1.x B-257)", (s.phase, s.offen, s.neu) == ("fertig", [], ["hold"])
+          and a.log[-1] == "Zurückgesetzt. Laden & Halten greift gerade ein – das bleibt so.", f"{s.als_dict()} {a.log[-1]}")
+
+
+async def halten_gleich_wieder(a, check):
+    async def neu():
+        await asyncio.sleep(ZK.PAUSE_S / 2)
+        a.setze(HALTEN, "on")
+    s = await a.lauf(neu)
+    check("nach 5 Sekunden Pause gilt es nicht als neu: offen", (s.phase, s.offen, s.neu) == ("fehlgeschlagen", ["hold"], []), s.als_dict())
+
+
+async def laden_neu(a, check):
+    async def neu():
+        await asyncio.sleep(ZK.PAUSE_S * 1.5)
+        a.setze(MODUS, "Laden aus Netz")
+        a.setze(WRS, "charge_from_grid")
+    s = await a.lauf(neu)
+    check("„Laden aus Netz“ bleibt, der Wechselrichter auch", (a.wert(MODUS), a.wert(WRS), (WRS, "auto") in a.rufe) == ("Laden aus Netz", "charge_from_grid", False), a.rufe)
+    check("das Ergebnis nennt es", (s.phase, s.neu) == ("fertig", ["charge"])
+          and a.log[-1] == "Zurückgesetzt. Akku-Modus „Laden aus Netz“ greift gerade ein – das bleibt so.", f"{s.als_dict()} {a.log[-1]}")
+
+
+async def zeitplan_neu(a, check):
+    async def neu():
+        await asyncio.sleep(0.05)
+        a.setze(ZP, "Aktiv")
+        a.setze(MERKER, '{"s":"an"}')
+        a.setze(HALTEN, "on")
+    s = await a.lauf(neu)
+    check("genannt wird nur er, nicht auch Laden & Halten", (s.phase, s.neu, a.wert(HALTEN), a.wert(ZP)) == ("fertig", ["zp"], "on", "Aktiv"), s.als_dict())
+
+
+async def skript(a, check):
+    """Zwischen „auto“ und dem Skript greift eine Bremse ein: Das Skript hebt sonst auch ihre Grenze auf."""
+    a.entry.options["steuerung_skript"] = SKRIPT
+    a.setze(SKRIPT, "off")
+    for wer, stellen in (("niemand", {}), ("die Lade-Bremse", {BREMSE: "on", WRS: "block_charging"}), ("jemand anderes", {WRS: "discharge_limit"}),
+                         ("Laden aus Netz, neu begonnen", {MODUS: "Laden aus Netz"})):
+        for e, w in {BREMSE: "off", WRS: "block_discharging", MODUS: "Automatik"}.items():
+            a.setze(e, w)
+        a.rufe.clear()
+        schlafen = asyncio.sleep
+
+        async def pause(s, *rest):
+            if s == 3:  # die Pause vor dem Skript
+                for e, w in stellen.items():
+                    a.setze(e, w)
+                s = 0.01
+            await schlafen(s, *rest)
+        Z.asyncio.sleep = pause
+        try:
+            await a.lauf()
+        finally:
+            Z.asyncio.sleep = schlafen
+        check(f"es greift ein: {wer}", (WRS, "auto") in a.rufe and ((SKRIPT, None) in a.rufe) == (not stellen), a.rufe)
 
 
 async def stufe_einmal(a, check):
@@ -292,7 +348,10 @@ async def main():
         fall("Stufe angenommen, aber ohne Wirkung", stufe_ohne_wirkung, **{ZP: "Aktiv"}),
         fall("Merker nach dem Nachhelfen", neue_marken, **{LS: "on", ST: "on", WRS: "unavailable"}),
         fall("Laden & Halten startet nach dem Nachhelfen", halten_neu_spaet, **{LS: "on", WRS: "unavailable"}),
-        fall("Stufe wieder eingeschaltet", stufe_wieder_an, **{ZP: "Aktiv"}))
+        fall("Stufe wieder eingeschaltet", stufe_wieder_an, **{ZP: "Aktiv"}),
+        fall("Laden & Halten gleich wieder an", halten_gleich_wieder, **{HALTEN: "on"}), fall("Laden neu begonnen", laden_neu, **{MODUS: "Entladen"}),
+        fall("Zeitplan neu begonnen", zeitplan_neu, **{ZP: "Aktiv", HALTEN: "on"}))
+    await fall("Skript zum Zurücksetzen", skript)
 
 
 asyncio.run(main())

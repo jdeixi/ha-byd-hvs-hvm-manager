@@ -910,6 +910,7 @@
     "storage control mode to “auto”": "način upravljanja spremnikom na „auto”",
     "script {name}": "skripta {name}",
     "self-consumption to automatic": "vlastita potrošnja na automatski način",
+    "{name} is intervening right now – that stays.": "{name} upravo intervenira – to ostaje.",
     "stage of {name} to “Off”": "razina {name} na „Isključeno”",
     "stage of {name} still “Active”": "razina {name} još je „Aktivno”"
   }
