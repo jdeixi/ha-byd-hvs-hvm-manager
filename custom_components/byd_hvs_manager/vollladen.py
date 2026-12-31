@@ -130,14 +130,19 @@ class VollladenTreiber(AusloeserTreiber):
 
     @property
     def nur_erinnern(self) -> bool:
-        """Ohne steuerbaren Wechselrichter (Kostal, SMA, Sungrow) erinnert der Wächter nur, auch bei „Aktiv“ (Z-132)."""
-        voll = self._am_wr()
-        return self.kern is not None and self.kern.e.ohne_steuerung and not (voll is not None and voll.laedt_selbst)
+        """Ohne steuerbaren Wechselrichter (Kostal, SMA, Sungrow) erinnert der Wächter nur, auch bei „Aktiv“ (Z-132). Das gilt auch,
+        solange er aus ist: Die Karte fragt vor „Aktiv“ nach und soll dann kein Laden versprechen (Z-242)."""
+        ohne = self.kern.e.ohne_steuerung if self.kern is not None else ohne_steuerung(self.hass, self.entry.options)
+        voll = self._voll_am_wr() if ohne else None
+        return ohne and not (voll is not None and voll.laedt_selbst)
 
     def _am_wr(self) -> Any:
         """``vollladen_wr.WrVollladen``, wenn das Laden über den eigenen Kostal oder SMA geht, sonst None."""
         if self.kern is None or not self.kern.e.ohne_steuerung:
             return None
+        return self._voll_am_wr()
+
+    def _voll_am_wr(self) -> Any:
         return getattr(getattr(self._wr(), "steuern", None), "voll", None)
 
     def alte(self) -> list[str] | None:

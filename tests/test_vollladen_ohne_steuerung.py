@@ -275,6 +275,39 @@ class NachDemNeuladen(unittest.TestCase):
                 self.assertEqual(folge, ["läuft"] + ["Rollen"] * gefragt)
 
 
+class NurErinnernFuerDieKarte(unittest.TestCase):
+    """``nur_erinnern`` gilt unabhängig von der Stufe: Auch bei „Aus“, ohne gebauten Ablauf, weiß die Karte vor „Aktiv“ Bescheid (Z-242)."""
+
+    def treiber(self, typ, kern, voll=None, steuermodus=""):
+        t = VT.VollladenTreiber.__new__(VT.VollladenTreiber)
+        t.hass, t.entry = object(), SimpleNamespace(options={VT.CONF_WR_TYP: typ, "st_steuermodus": steuermodus})
+        t._wr = lambda: SimpleNamespace(steuern=SimpleNamespace(voll=voll))
+        t.kern = SimpleNamespace(e=SimpleNamespace(ohne_steuerung=VT.ohne_steuerung(t.hass, t.entry.options))) if kern else None
+        return t
+
+    def setUp(self):
+        eintraege = {"select.eigen": SimpleNamespace(platform=VT.DOMAIN), "select.fremd": SimpleNamespace(platform="fronius_modbus")}
+        p = mock.patch.object(VT, "er", SimpleNamespace(async_get=lambda _h: SimpleNamespace(async_get=eintraege.get)))
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_aus_wie_an(self):
+        laedt, noch_nicht = SimpleNamespace(laedt_selbst=True), SimpleNamespace(laedt_selbst=False)
+        for typ, sm, voll, soll in ((None, "", None, False), ("kostal", "", None, True), ("sma", "", None, True), ("sungrow", "", None, True),
+                                    ("kostal", "select.eigen", noch_nicht, True), ("kostal", "select.eigen", laedt, False), ("sma", "", laedt, False),
+                                    ("sma", "select.fremd", None, False), ("sma", "select.fremd", laedt, False)):
+            for kern in (False, True):
+                with self.subTest(typ=typ, steuermodus=sm, laedt=voll is laedt, gebaut=kern):
+                    self.assertIs(self.treiber(typ, kern, voll, sm).nur_erinnern, soll)
+
+    def test_am_wechselrichter_nur_mit_ablauf(self):
+        """Laden kann er erst, wenn der Ablauf läuft."""
+        voll = SimpleNamespace(laedt_selbst=True)
+        self.assertIsNone(self.treiber("kostal", False, voll)._am_wr())
+        self.assertIs(self.treiber("kostal", True, voll)._am_wr(), voll)
+        self.assertIsNone(self.treiber("sma", True, voll, "select.fremd")._am_wr())
+
+
 class Geraetetest(unittest.TestCase):
     """Was den Gerätetest von Kostal und SMA sperrt: jede Funktion auf „Aktiv“, aber nicht die bloße Erinnerung."""
 

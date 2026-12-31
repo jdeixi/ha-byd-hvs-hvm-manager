@@ -87,7 +87,8 @@ async function fall(dialogStufe, helfer, tage) {  // stellt alles, wartet über 
 }
 
 const abo = await funktionenAbo(URL0, dir);
-check("Karte, Vollladen „Aus“: kein Grund „wechselrichter“, denn erinnern geht (Z-235)", abo.vollladen()?.wirksam === "aus" && abo.vollladen().grund === null, J(abo.vollladen()));
+check("Karte, Vollladen „Aus“: kein Grund „wechselrichter“, denn erinnern geht (Z-235), und nur_erinnern schon hier (Z-242)", abo.vollladen()?.wirksam === "aus" &&
+  abo.vollladen().grund === null && abo.vollladen().nur_erinnern === true, J(abo.vollladen()));
 let f = await fall("aktiv", "Nur erinnern", 20);
 check("Karte: Vollladen ist wirksam „aktiv“, aber nur_erinnern (Z-235)", await bis(() => { const v = abo.vollladen(); return v?.wirksam === "aktiv" && v.grund === null && v.nur_erinnern === true; }), J(abo.vollladen()));
 check("Dialog „Aktiv“: Vollladen läuft und ist wirksam „aktiv“ (braucht keinen Wechselrichter)", f.s && f.s.laeuft && f.s.wirksam === "aktiv", J(f.s));

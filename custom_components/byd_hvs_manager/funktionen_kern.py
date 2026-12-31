@@ -33,8 +33,9 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
                                  # nur, wenn „alte“ leer ist, und nur bei Administratoren (Abo).
         "nur_erinnern": bool,    # nur „fronius_akku_vollladen“, ab 2.0.0b27 (Z-235), immer: Auch bei „Aktiv“ kommt nur die
                                  # Erinnerung, geladen wird nicht (Kostal, SMA oder Sungrow ohne Vollladen am Wechselrichter,
-                                 # Z-132). Bei Stufe „aus“ false. Kostal und SMA: Ab dem gespeicherten ersten Lauf false, und
-                                 # auch, solange der erste Lauf lädt. Jeder Wechsel kommt über das Abo.
+                                 # Z-132). Unabhängig von der Stufe: Bei „aus“ das, was bei „Aktiv“ gälte (Z-242). Kostal und
+                                 # SMA: Ab dem gespeicherten ersten Lauf false, und auch, solange der erste Lauf lädt. Jeder
+                                 # Wechsel kommt über das Abo.
         "kann": [str, …],        # nur „fronius_akku_ausgleich“, ab 2.0.0b21 (Z-158 / 1.x B-213, abgestimmt 25.12.), immer:
                                  # „werte“ = 2.0 liest input_text.akku_ausgleich_werte, „suche“ = 2.0 kann das Ziel selbst
                                  # suchen (liest dort a und input_text.akku_ausgleich_gelernt). Fehlt das Feld (bis b20),
