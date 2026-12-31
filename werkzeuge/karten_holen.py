@@ -56,11 +56,11 @@ EIGENE_REIHE = (  # Reihenfolge im Lader; das Dashboard zuletzt, es fragt die Ka
 EIGENE_STATT_1X = frozenset({"pv-auswertung-neo3-card.js"})
 ZIEL = REPO / "custom_components" / "byd_hvs_manager" / "frontend"
 QUELLE = REPO.parent / "ha-byd-hvs-hvm-logger"  # 1.x-Karten-Paket (nur lesen)
-# 1.80.1 = 63e758e vom 31.12.2026: Akku-Steuerung 0.65.0, Akku-Zellen 0.58.0, Reiter 0.3.2,
-# Akku-Bilanz 0.6.8, PV-Statistik 0.8.7, MPPT-Heatmap 0.8.10, Sonnen-Vorschau 0.4.5, PV-Auswertung 0.13.5. Davor v1.80.0 = fef5116, v1.79.7 = 4d2dc37,
+# 1.80.2 = 91ca991 vom 31.12.2026: Akku-Steuerung 0.65.0, Akku-Zellen 0.58.1, Reiter 0.3.2,
+# Akku-Bilanz 0.6.8, PV-Statistik 0.8.7, MPPT-Heatmap 0.8.10, Sonnen-Vorschau 0.4.5, PV-Auswertung 0.13.5. Davor v1.80.1 = 63e758e, v1.80.0 = fef5116, v1.79.7 = 4d2dc37,
 # v1.79.5 = 7ff9eae, v1.79.3 = 9865984, v1.79.1 = a8a933c, v1.79.0 = a2f6ff9, v1.78.1 = ae5f238, v1.78.0 = a4e868f, v1.77.0 = dbfb1bc (Ausgleichs-Halten in ganzen Prozent, Suche), 1.75.1 = 0633b8d und
 # v1.73.2 = 7f74b91. Ältere Stände: git log -- werkzeuge/karten_holen.py
-STANDARD = "63e758e"
+STANDARD = "91ca991"
 # Tag zum Standard, falls er im 1.x-Repository lokal fehlt (so bei v1.57.0 am 14.12.: nur auf GitHub); leer, solange es keinen gibt
 STANDARD_TAG = ""
 LADER = "ha-byd-hvs-hvm-logger.js"

@@ -1225,7 +1225,7 @@ once it is right.
 | Line | What to do |
 |---|---|
 | ✗ byd_hvs is set up | Install and add byd_hvs: [step 1](#set-up-byd_hvs). |
-| ✗ byd_hvs delivers values | Is the battery reachable in the network? Close Be Connect and loggers on the PC. After a restart wait a few minutes. The battery answers in the network, but byd_hvs keeps reporting "Timeout connecting"? Restart the battery as described in its manual. In one reported case only that helped. |
+| ✗ byd_hvs delivers values | Is the battery reachable in the network? Close Be Connect and loggers on the PC. After a restart wait a few minutes. The battery answers in the network, but byd_hvs keeps reporting "Timeout connecting"? Restart the battery as described in its manual. In one reported case only that helped. While it is off there is no backup power. |
 | ✗ Module sensors | byd_hvs → **Configure** → switch on **Aggregate cell data per module**. |
 | ✗ Balancing sensor | byd_hvs → **Entities** → "Tower 1 Balancing Status" → ⚙ → **Enabled**, one per tower. Not in the list: untick "Enabled" in the filter under **Status**. |
 | ✗ Recorder | The recorder is switched off in `configuration.yaml`, or it does not start: Settings → System → Logs. |
@@ -1241,7 +1241,7 @@ once it is right.
 | "Balancing unknown" | Enable the balancing sensor, see above. |
 | Values arrive rarely | Set **⏱ Polling** at the bottom of the card to 30 s. |
 | byd_hvs is "unavailable" at times | Close Be Connect or a logger on the PC. |
-| Repairs: "Battery not reachable" | No value has arrived for 30 minutes. Check the network cable, power and address of the battery, and close Be Connect. If that does not help, restart the battery as described in its manual. 2.0 only notices the outage with byd_hvs 0.9.0 or later. |
+| Repairs: "Battery not reachable" | No value has arrived for 30 minutes. Check the network cable, power and address of the battery, and close Be Connect. If that does not help, restart the battery as described in its manual (while it is off there is no backup power). 2.0 only notices the outage with byd_hvs 0.9.0 or later. |
 | Key figure sensors no longer deliver anything | Old entries from 1.x block the name. Repairs lists them: open the sensor → ⚙ → **Delete**. The integration creates it again, and the history carries on. |
 | The trend is empty | It fills up from the day of setup, one point per day. |
 | "Play back a day" only goes back 10 days | Older days come from the archive. Does the sensor "Daily archive" show yesterday? |

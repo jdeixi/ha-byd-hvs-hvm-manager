@@ -1,5 +1,19 @@
 # Änderungen
 
+## 2.0.0b28 (Vorabversion, nicht an einer Anlage getestet)
+
+Nach dem Update: Home Assistant neu starten und die Seite im Browser neu laden.
+
+Geändert:
+
+- **Akku nicht erreichbar:** Helfen Netzwerkkabel, Be Connect und Adresse nicht, nennen der Hinweis unter „Reparaturen“ und die Anleitung
+  jetzt auch den Neustart des Akkus. Wie das geht, steht in der Anleitung des Akkus.
+
+Behoben:
+
+- **Fenster „Paket“, Zeile „Blueprints“:** Dort stand immer „nicht gebraucht“, auch wenn noch Automationen aus 1.x steuern. Jetzt steht dort,
+  wie viele davon noch an sind.
+
 ## 2.0.0b27 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite im Browser neu laden.

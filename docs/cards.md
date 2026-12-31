@@ -559,7 +559,9 @@ How fast the BMS balances has only been observed on a single HVS and is not a st
 - **Cards:** which version the browser is running. The "Server" column and "Cards loaded via" stay empty: the
   integration loads the cards itself.
 - **Sensors from byd_hvs:** whether all of them were found.
-- **Blueprints:** "not needed". The integration controls the battery itself.
+- **Blueprints:** whether automations made from the 1.x blueprints are still on. "still needed": at least one is on, so keep the
+  blueprints. "not in use": none is on any more. Without 1.x it says "none in Home Assistant". The battery control card
+  shows what 2.0 already controls itself.
 - **Copy for troubleshooting:** everything as text, without serial number, addresses and names.
 
 An orange dot on the button means: something is not right.

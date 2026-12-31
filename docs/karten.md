@@ -557,7 +557,9 @@ Knopf **Paket** ganz rechts, für die Fehlersuche:
 - **Karten:** welche Version der Browser gerade ausführt. Die Spalte „Server“ und „Karten geladen über“ bleiben leer:
   Die Integration lädt die Karten selbst.
 - **Sensoren von byd_hvs:** ob alle gefunden sind.
-- **Blueprints:** „nicht gebraucht“. Die Integration steuert selbst.
+- **Blueprints:** ob noch Automationen aus den Blueprints von 1.x an sind. „noch gebraucht“: Mindestens eine ist an, also die Blueprints
+  behalten. „nicht in Gebrauch“: Keine ist mehr an. Ohne 1.x steht dort „keine in Home Assistant“. Was 2.0 schon selbst
+  steuert, zeigt die Akku-Steuerung.
 - **Für Fehlersuche kopieren:** alles als Text, ohne Seriennummer, Adressen und Namen.
 
 Ein oranger Punkt am Knopf heißt: Etwas passt nicht.

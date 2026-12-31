@@ -1233,7 +1233,7 @@ verschwinden von selbst, wenn es passt.
 | Zeile | Was tun |
 |---|---|
 | ✗ byd_hvs ist eingerichtet | byd_hvs installieren und hinzufügen: [Schritt 1](#byd_hvs-einrichten). |
-| ✗ byd_hvs liefert Werte | Ist der Akku im Netz erreichbar? Be Connect und Logger am PC schließen. Nach einem Neustart ein paar Minuten warten. Antwortet der Akku im Netz, und byd_hvs meldet trotzdem dauernd „Timeout connecting“: den Akku neu starten, wie es in seiner Anleitung steht. In einem gemeldeten Fall half erst das. |
+| ✗ byd_hvs liefert Werte | Ist der Akku im Netz erreichbar? Be Connect und Logger am PC schließen. Nach einem Neustart ein paar Minuten warten. Antwortet der Akku im Netz, und byd_hvs meldet trotzdem dauernd „Timeout connecting“: den Akku neu starten, wie es in seiner Anleitung steht. In einem gemeldeten Fall half erst das. Solange er aus ist, gibt es keinen Notstrom. |
 | ✗ Modul-Sensoren | byd_hvs → **Konfigurieren** → **Zelldaten pro Modul aggregieren** einschalten. |
 | ✗ Balancing-Sensor | byd_hvs → **Entitäten** → „Tower 1 Balancing Status“ → ⚙ → **Aktiviert**, je Turm einer. Fehlt er in der Liste: im Filter unter **Status** (früher **Zustand**) den Haken bei „Aktiviert“ wegnehmen. |
 | ✗ Recorder | In `configuration.yaml` ist der Recorder abgeschaltet, oder er startet nicht: Einstellungen → System → Protokolle. |
@@ -1249,7 +1249,7 @@ verschwinden von selbst, wenn es passt.
 | „Ausgleich unbekannt“ | Balancing-Sensor einschalten, siehe oben. |
 | Werte kommen selten | In der Karte unten **⏱ Abfrage** auf 30 s stellen. |
 | byd_hvs ist zeitweise „nicht verfügbar“ | Be Connect oder einen Logger am PC schließen. |
-| Reparaturen: „Akku nicht erreichbar“ | Seit 30 Minuten kommt kein Wert. Netzwerkkabel, Strom und Adresse des Akkus prüfen, Be Connect schließen. Hilft das nicht, den Akku neu starten, wie es in seiner Anleitung steht. 2.0 merkt den Ausfall erst mit byd_hvs ab 0.9.0. |
+| Reparaturen: „Akku nicht erreichbar“ | Seit 30 Minuten kommt kein Wert. Netzwerkkabel, Strom und Adresse des Akkus prüfen, Be Connect schließen. Hilft das nicht, den Akku neu starten, wie es in seiner Anleitung steht (solange er aus ist, gibt es keinen Notstrom). 2.0 merkt den Ausfall erst mit byd_hvs ab 0.9.0. |
 | Kennzahl-Sensoren liefern nichts mehr | Alte Einträge aus 1.x blockieren den Namen. Reparaturen nennt sie: Sensor öffnen → ⚙ → **Löschen**. Die Integration legt ihn neu an, der Verlauf läuft weiter. |
 | Trend ist leer | Er füllt sich ab dem Einrichten, ein Punkt je Tag. |
 | „Tag abspielen“ geht nur 10 Tage zurück | Ältere Tage kommen aus dem Archiv. Zeigt der Sensor „Tagesarchiv“ gestern? |
