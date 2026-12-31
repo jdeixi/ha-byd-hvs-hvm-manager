@@ -1332,7 +1332,7 @@
     },
     "akku_weg": {
       "title": "Baterija nije dostupna",
-      "description": "byd_hvs već više od {minuten} minuta ne daje vrijednosti iz baterije. Za to vrijeme upozorenje za ćelije ne radi, u dnevnom arhivu nastaje praznina, a neke funkcije upravljanja čekaju.\n\n**Što učiniti:** provjerite mrežni kabel i je li baterija uključena. Zatvorite Be Connect i druge programe koji očitavaju bateriju. Ako baterija ima novu adresu, upišite je u [byd_hvs]({l_byd}).\n\nOva napomena nestaje sama od sebe čim vrijednosti ponovno počnu stizati."
+      "description": "byd_hvs već više od {minuten} minuta ne daje vrijednosti iz baterije. Za to vrijeme upozorenje za ćelije ne radi, u dnevnom arhivu nastaje praznina, a neke funkcije upravljanja čekaju.\n\n**Što učiniti:** provjerite mrežni kabel i je li baterija uključena. Zatvorite Be Connect i druge programe koji očitavaju bateriju. Ako baterija ima novu adresu, upišite je u [byd_hvs]({l_byd}). Ako ništa od toga ne pomogne, ponovno pokrenite bateriju. Kako se to radi, piše u uputama za bateriju.\n\nOva napomena nestaje sama od sebe čim vrijednosti ponovno počnu stizati."
     }
   },
   "entity": {

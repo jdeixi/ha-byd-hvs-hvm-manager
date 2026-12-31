@@ -1332,7 +1332,7 @@
     },
     "akku_weg": {
       "title": "Battery not reachable",
-      "description": "For more than {minuten} minutes byd_hvs has not delivered any values from the battery. Until then there is no cell warning, the daily archive gets a gap, and some control functions wait.\n\n**How to fix it:** check the network cable and whether the battery is switched on. Close Be Connect and other programs that query the battery. If the battery has a new address, enter it at [byd_hvs]({l_byd}).\n\nThis notice disappears by itself as soon as values arrive again."
+      "description": "For more than {minuten} minutes byd_hvs has not delivered any values from the battery. Until then there is no cell warning, the daily archive gets a gap, and some control functions wait.\n\n**How to fix it:** check the network cable and whether the battery is switched on. Close Be Connect and other programs that query the battery. If the battery has a new address, enter it at [byd_hvs]({l_byd}). If none of this helps, restart the battery. The battery's manual explains how.\n\nThis notice disappears by itself as soon as values arrive again."
     }
   },
   "entity": {

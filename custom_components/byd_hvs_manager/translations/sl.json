@@ -1332,7 +1332,7 @@
     },
     "akku_weg": {
       "title": "Baterija ni dosegljiva",
-      "description": "byd_hvs že več kot {minuten} minut ne pošilja vrednosti iz baterije. V tem času opozorilo za celice ne deluje, v dnevnem arhivu nastane vrzel, nekatere funkcije upravljanja pa čakajo.\n\n**Kaj storiti:** preverite omrežni kabel in ali je baterija vklopljena. Zaprite Be Connect in druge programe, ki berejo iz baterije. Če ima baterija nov naslov, ga vnesite v [byd_hvs]({l_byd}).\n\nTo obvestilo izgine samo od sebe, takoj ko vrednosti spet prihajajo."
+      "description": "byd_hvs že več kot {minuten} minut ne pošilja vrednosti iz baterije. V tem času opozorilo za celice ne deluje, v dnevnem arhivu nastane vrzel, nekatere funkcije upravljanja pa čakajo.\n\n**Kaj storiti:** preverite omrežni kabel in ali je baterija vklopljena. Zaprite Be Connect in druge programe, ki berejo iz baterije. Če ima baterija nov naslov, ga vnesite v [byd_hvs]({l_byd}). Če nič od tega ne pomaga, znova zaženite baterijo. Kako to storite, piše v navodilih za baterijo.\n\nTo obvestilo izgine samo od sebe, takoj ko vrednosti spet prihajajo."
     }
   },
   "entity": {

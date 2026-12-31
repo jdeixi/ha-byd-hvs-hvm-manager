@@ -1332,7 +1332,7 @@
     },
     "akku_weg": {
       "title": "Batéria nie je dostupná",
-      "description": "Už viac ako {minuten} minút nedodáva byd_hvs žiadne hodnoty z batérie. Kým hodnoty chýbajú, nefunguje upozornenie na články batérie, v dennom archíve vzniká medzera a niektoré funkcie riadenia čakajú.\n\n**Ako na to:** skontrolujte sieťový kábel a či je batéria zapnutá. Zatvorte Be Connect a ďalšie programy, ktoré čítajú údaje z batérie. Ak má batéria novú adresu, zadajte ju pri [byd_hvs]({l_byd}).\n\nToto upozornenie zmizne samo, hneď ako začnú hodnoty znova prichádzať."
+      "description": "Už viac ako {minuten} minút nedodáva byd_hvs žiadne hodnoty z batérie. Kým hodnoty chýbajú, nefunguje upozornenie na články batérie, v dennom archíve vzniká medzera a niektoré funkcie riadenia čakajú.\n\n**Ako na to:** skontrolujte sieťový kábel a či je batéria zapnutá. Zatvorte Be Connect a ďalšie programy, ktoré čítajú údaje z batérie. Ak má batéria novú adresu, zadajte ju pri [byd_hvs]({l_byd}). Ak nič z toho nepomôže, reštartujte batériu. Postup nájdete v návode k batérii.\n\nToto upozornenie zmizne samo, hneď ako začnú hodnoty znova prichádzať."
     }
   },
   "entity": {

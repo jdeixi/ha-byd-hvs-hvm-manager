@@ -1332,7 +1332,7 @@
     },
     "akku_weg": {
       "title": "Batteria non raggiungibile",
-      "description": "Da più di {minuten} minuti byd_hvs non fornisce valori della batteria. Nel frattempo non c’è alcun avviso celle, nell’archivio giornaliero resta un vuoto e alcune funzioni del controllo sono in attesa.\n\n**Come fare:** controlla il cavo di rete e verifica che la batteria sia accesa. Chiudi Be Connect e gli altri programmi che interrogano la batteria. Se la batteria ha un nuovo indirizzo, inseriscilo in [byd_hvs]({l_byd}).\n\nQuesto avviso scompare da solo non appena arrivano di nuovo valori."
+      "description": "Da più di {minuten} minuti byd_hvs non fornisce valori della batteria. Nel frattempo non c’è alcun avviso celle, nell’archivio giornaliero resta un vuoto e alcune funzioni del controllo sono in attesa.\n\n**Come fare:** controlla il cavo di rete e verifica che la batteria sia accesa. Chiudi Be Connect e gli altri programmi che interrogano la batteria. Se la batteria ha un nuovo indirizzo, inseriscilo in [byd_hvs]({l_byd}). Se niente di tutto questo aiuta, riavvia la batteria. Come fare è spiegato nel manuale della batteria.\n\nQuesto avviso scompare da solo non appena arrivano di nuovo valori."
     }
   },
   "entity": {

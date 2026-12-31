@@ -1332,7 +1332,7 @@
     },
     "akku_weg": {
       "title": "Bateria sem comunicação",
-      "description": "Há mais de {minuten} minutos que o byd_hvs não fornece valores da bateria. Entretanto, não há alerta de células, o arquivo diário fica com uma falha e algumas funções da gestão ficam à espera.\n\n**Como resolver:** verifique o cabo de rede e se a bateria está ligada. Feche o Be Connect e outros programas que consultem a bateria. Se a bateria tiver um endereço novo, indique-o no [byd_hvs]({l_byd}).\n\nEste aviso desaparece sozinho assim que voltarem a chegar valores."
+      "description": "Há mais de {minuten} minutos que o byd_hvs não fornece valores da bateria. Entretanto, não há alerta de células, o arquivo diário fica com uma falha e algumas funções da gestão ficam à espera.\n\n**Como resolver:** verifique o cabo de rede e se a bateria está ligada. Feche o Be Connect e outros programas que consultem a bateria. Se a bateria tiver um endereço novo, indique-o no [byd_hvs]({l_byd}). Se nada disto ajudar, reinicie a bateria. O manual da bateria explica como fazê-lo.\n\nEste aviso desaparece sozinho assim que voltarem a chegar valores."
     }
   },
   "entity": {

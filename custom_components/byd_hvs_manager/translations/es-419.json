@@ -1332,7 +1332,7 @@
     },
     "akku_weg": {
       "title": "No se puede acceder a la batería",
-      "description": "Desde hace más de {minuten} minutos, byd_hvs no entrega valores de la batería. Mientras tanto no hay alerta de celdas, en el archivo diario queda un hueco y algunas funciones del control están en espera.\n\n**Así se hace:** comprueba el cable de red y si la batería está encendida. Cierra Be Connect y otros programas que consulten la batería. Si la batería tiene una dirección nueva, indícala en [byd_hvs]({l_byd}).\n\nEste aviso desaparece por sí solo en cuanto vuelvan a llegar valores."
+      "description": "Desde hace más de {minuten} minutos, byd_hvs no entrega valores de la batería. Mientras tanto no hay alerta de celdas, en el archivo diario queda un hueco y algunas funciones del control están en espera.\n\n**Así se hace:** comprueba el cable de red y si la batería está encendida. Cierra Be Connect y otros programas que consulten la batería. Si la batería tiene una dirección nueva, indícala en [byd_hvs]({l_byd}). Si nada de esto ayuda, reinicia la batería. El manual de la batería explica cómo hacerlo.\n\nEste aviso desaparece por sí solo en cuanto vuelvan a llegar valores."
     }
   },
   "entity": {

@@ -1332,7 +1332,7 @@
     },
     "akku_weg": {
       "title": "Bateria nieosiągalna",
-      "description": "Od ponad {minuten} minut byd_hvs nie dostarcza wartości z baterii. Dopóki tak jest, ostrzeżenie o ogniwach nie działa, w archiwum dziennym powstaje luka, a niektóre funkcje sterowania czekają.\n\n**Jak to naprawić:** Sprawdź kabel sieciowy i to, czy bateria jest włączona. Zamknij Be Connect i inne programy, które odpytują baterię. Jeśli bateria ma nowy adres, wpisz go w [byd_hvs]({l_byd}).\n\nTen komunikat zniknie sam, gdy tylko znów pojawią się wartości."
+      "description": "Od ponad {minuten} minut byd_hvs nie dostarcza wartości z baterii. Dopóki tak jest, ostrzeżenie o ogniwach nie działa, w archiwum dziennym powstaje luka, a niektóre funkcje sterowania czekają.\n\n**Jak to naprawić:** Sprawdź kabel sieciowy i to, czy bateria jest włączona. Zamknij Be Connect i inne programy, które odpytują baterię. Jeśli bateria ma nowy adres, wpisz go w [byd_hvs]({l_byd}). Jeśli nic z tego nie pomoże, uruchom baterię ponownie. Jak to zrobić, opisuje instrukcja baterii.\n\nTen komunikat zniknie sam, gdy tylko znów pojawią się wartości."
     }
   },
   "entity": {

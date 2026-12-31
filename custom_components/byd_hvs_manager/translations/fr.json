@@ -1332,7 +1332,7 @@
     },
     "akku_weg": {
       "title": "Batterie injoignable",
-      "description": "Depuis plus de {minuten} minutes, byd_hvs ne fournit aucune valeur de la batterie. En attendant, il n’y a pas d’alerte cellules, il manque des données dans l’archive journalière et certaines fonctions du pilotage sont en attente.\n\n**Marche à suivre :** vérifiez le câble réseau et assurez-vous que la batterie est allumée. Fermez Be Connect et les autres programmes qui interrogent la batterie. Si la batterie a une nouvelle adresse, indiquez-la dans [byd_hvs]({l_byd}).\n\nCet avis disparaît de lui-même dès que des valeurs arrivent de nouveau."
+      "description": "Depuis plus de {minuten} minutes, byd_hvs ne fournit aucune valeur de la batterie. En attendant, il n’y a pas d’alerte cellules, il manque des données dans l’archive journalière et certaines fonctions du pilotage sont en attente.\n\n**Marche à suivre :** vérifiez le câble réseau et assurez-vous que la batterie est allumée. Fermez Be Connect et les autres programmes qui interrogent la batterie. Si la batterie a une nouvelle adresse, indiquez-la dans [byd_hvs]({l_byd}). Si rien de tout cela n’aide, redémarrez la batterie. La marche à suivre figure dans le manuel de la batterie.\n\nCet avis disparaît de lui-même dès que des valeurs arrivent de nouveau."
     }
   },
   "entity": {

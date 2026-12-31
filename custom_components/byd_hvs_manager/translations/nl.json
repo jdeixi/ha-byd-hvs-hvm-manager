@@ -1332,7 +1332,7 @@
     },
     "akku_weg": {
       "title": "Batterij niet bereikbaar",
-      "description": "Al meer dan {minuten} minuten levert byd_hvs geen waarden van de batterij. Zolang dat zo is, werkt de celwaarschuwing niet, ontstaat er een gat in het dagarchief en wachten sommige functies van de besturing.\n\n**Zo los je het op:** Controleer de netwerkkabel en of de batterij is ingeschakeld. Sluit Be Connect en andere programma’s die de batterij uitlezen. Heeft de batterij een nieuw adres, vul dat dan in bij [byd_hvs]({l_byd}).\n\nDeze melding verdwijnt vanzelf zodra er weer waarden binnenkomen."
+      "description": "Al meer dan {minuten} minuten levert byd_hvs geen waarden van de batterij. Zolang dat zo is, werkt de celwaarschuwing niet, ontstaat er een gat in het dagarchief en wachten sommige functies van de besturing.\n\n**Zo los je het op:** Controleer de netwerkkabel en of de batterij is ingeschakeld. Sluit Be Connect en andere programma’s die de batterij uitlezen. Heeft de batterij een nieuw adres, vul dat dan in bij [byd_hvs]({l_byd}). Helpt dat allemaal niet, start de batterij dan opnieuw op. Hoe dat moet, staat in de handleiding van de batterij.\n\nDeze melding verdwijnt vanzelf zodra er weer waarden binnenkomen."
     }
   },
   "entity": {
