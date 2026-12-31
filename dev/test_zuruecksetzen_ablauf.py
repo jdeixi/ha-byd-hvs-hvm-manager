@@ -27,6 +27,7 @@ STUFE = {"options": ["Aus", "Nur beobachten", "Aktiv"]}
 WRS, LS, ST, KAL, HALTEN = ("select.wr", "input_boolean.akku_ladesperre_eingriff", "input_boolean.akku_halten_sperre_eingriff",
                             "input_boolean.akku_kalibrierhilfe_eingriff", "input_boolean.akku_laden_halten")
 ZP, MODUS = "input_select.akku_zeitplan", "input_select.akku_modus"
+WARTET = {LS: "on", WRS: "unavailable"}  # damit der Ablauf noch wartet, wenn etwas neu beginnt
 MERKER, BREMSE, SKRIPT = "input_text.akku_zeitplan_merker", "input_boolean.akku_bremse_eingriff", "script.zuruecksetzen"
 
 
@@ -72,6 +73,11 @@ class Aufbau:
 
     def wert(self, eid):
         return self.hass.states.get(eid).state
+
+    def frei(self, stand="auto"):
+        """Die alte Sperre (``WARTET``) hat sich gelöst."""
+        self.setze(WRS, stand)
+        self.setze(LS, "off")
 
     async def dienst(self, call):
         eid = call.data["entity_id"]
@@ -220,6 +226,7 @@ async def halten_gleich_wieder(a, check):
     async def neu():
         await asyncio.sleep(ZK.PAUSE_S / 2)
         a.setze(HALTEN, "on")
+        a.frei()
     s = await a.lauf(neu)
     check("nach 5 Sekunden Pause gilt es nicht als neu: offen", (s.phase, s.offen, s.neu) == ("fehlgeschlagen", ["hold"], []), s.als_dict())
 
@@ -228,7 +235,7 @@ async def laden_neu(a, check):
     async def neu():
         await asyncio.sleep(ZK.PAUSE_S * 1.5)
         a.setze(MODUS, "Laden aus Netz")
-        a.setze(WRS, "charge_from_grid")
+        a.frei("charge_from_grid")
     s = await a.lauf(neu)
     check("„Laden aus Netz“ bleibt, der Wechselrichter auch", (a.wert(MODUS), a.wert(WRS), (WRS, "auto") in a.rufe) == ("Laden aus Netz", "charge_from_grid", False), a.rufe)
     check("das Ergebnis nennt es", (s.phase, s.neu) == ("fertig", ["charge"])
@@ -241,6 +248,7 @@ async def zeitplan_neu(a, check):
         a.setze(ZP, "Aktiv")
         a.setze(MERKER, '{"s":"an"}')
         a.setze(HALTEN, "on")
+        a.frei()
     s = await a.lauf(neu)
     check("genannt wird nur er, nicht auch Laden & Halten", (s.phase, s.neu, a.wert(HALTEN), a.wert(ZP)) == ("fertig", ["zp"], "on", "Aktiv"), s.als_dict())
 
@@ -250,7 +258,7 @@ async def skript(a, check):
     a.entry.options["steuerung_skript"] = SKRIPT
     a.setze(SKRIPT, "off")
     for wer, stellen in (("niemand", {}), ("die Lade-Bremse", {BREMSE: "on", WRS: "block_charging"}), ("jemand anderes", {WRS: "discharge_limit"}),
-                         ("Laden aus Netz, neu begonnen", {MODUS: "Laden aus Netz"})):
+                         ("Laden aus Netz, der Wechselrichter folgt gleich", {MODUS: "Laden aus Netz"})):
         for e, w in {BREMSE: "off", WRS: "block_discharging", MODUS: "Automatik"}.items():
             a.setze(e, w)
         a.rufe.clear()
@@ -349,8 +357,9 @@ async def main():
         fall("Merker nach dem Nachhelfen", neue_marken, **{LS: "on", ST: "on", WRS: "unavailable"}),
         fall("Laden & Halten startet nach dem Nachhelfen", halten_neu_spaet, **{LS: "on", WRS: "unavailable"}),
         fall("Stufe wieder eingeschaltet", stufe_wieder_an, **{ZP: "Aktiv"}),
-        fall("Laden & Halten gleich wieder an", halten_gleich_wieder, **{HALTEN: "on"}), fall("Laden neu begonnen", laden_neu, **{MODUS: "Entladen"}),
-        fall("Zeitplan neu begonnen", zeitplan_neu, **{ZP: "Aktiv", HALTEN: "on"}))
+        fall("Laden & Halten gleich wieder an", halten_gleich_wieder, **WARTET, **{HALTEN: "on"}),
+        fall("Laden neu begonnen", laden_neu, **WARTET, **{MODUS: "Entladen"}),
+        fall("Zeitplan neu begonnen", zeitplan_neu, **WARTET, **{ZP: "Aktiv", HALTEN: "on"}))
     await fall("Skript zum Zurücksetzen", skript)
 
 

@@ -397,9 +397,11 @@ class Zuruecksetzen:
                 erledigt.append(self._t("h_modus"))
                 skript = str(self.entry.options.get(CONF_STEUER_SKRIPT) or "").strip()
                 if skript and self.hass.states.get(skript) is not None:
+                    modus = self._z(r.modus) if r.modus else None
                     await asyncio.sleep(3)
                     # Bis hier kann eine andere Funktion eingegriffen haben: Das Skript hebt alle Grenzen auf, auch ihre (1.x B-257)
-                    fremd = self._z(r.steuermodus) not in (None, r.opt_auto, stand, "unavailable", "unknown")
+                    fremd = self._z(r.steuermodus) not in (None, r.opt_auto, stand, "unavailable", "unknown") or (
+                        r.modus and self._z(r.modus) not in (ZK.AUTOMATIK, modus, "unavailable", "unknown"))
                     if self._wr_frei(r) and not fremd and await steuerung.nachhelfen(Aufruf("script.turn_on", skript, weiter=True)):
                         erledigt.append(self._t("h_skript", name=skript))
         if r.optimierung and self._z(r.optimierung) == "manual" and not {"feed_in", "peaks"} & set(self._neu(r)):
