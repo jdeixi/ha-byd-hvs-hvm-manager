@@ -96,6 +96,9 @@ async function steuerung() {
     delete S._fullDue; delete S._fullNext; delete S._fullTimeTxt;
     for (const [s, soll, x] of [["fbm_observe", "obs"], ["fbm_unchecked", "obs"], ["fbm_old", "rem", { ids: ["automation.alt"] }], ["dup", "rem"], ["fbm_off", "off"], ["none", "off"]]) { await rem({ s, bp: "beispiel", ids: [], ...x }); check(`Steuerung: „Nur erinnern“ bei „${s}“`, wo("full") === soll && zeile().includes("kommt eine Meldung") === (soll === "rem"), `unter „${wo("full")}“ statt „${soll}“`); }
     await lage(() => null); check("Steuerung: „Nur erinnern“ ohne Auskunft: Gruppe ja, Satz zur Wirkung nein", wo("full") === "rem" && !satz("rem"));
+    // Z-238: 2.0 darf am Wechselrichter nicht laden → auch „Aktiv“ erinnert nur; andere Automatiken betrifft das nicht
+    await neuZeichnen(e, anlage({ stufen: { ...stufen, "input_select.akku_vollladen": "Aktiv" }, log: melden })); await lage(() => ({ s: "ok" })); check("Steuerung: Vollladen „Aktiv“ mit einem Fronius greift ein", wo("full") === "on" && zeile().includes(S._t("d.full")), `unter „${wo("full")}“: ${zeile()}`);
+    for (const [s, soll] of [["ok", "rem"], ["fbm_observe", "obs"], ["none", "off"]]) { S._fullRem = () => true; await lage(() => ({ s, bp: "beispiel", ids: [] })); check(`Steuerung: Vollladen „Aktiv“, 2.0 darf nicht laden, bei „${s}“`, wo("full") === soll && zeile().includes("kommt eine Meldung") === (soll === "rem") && !(soll === "rem" && zeile().includes(S._t("d.full"))) && (s !== "ok" || wo("zp") === "on"), `unter „${wo("full")}“ statt „${soll}“: ${zeile()}`); delete S._fullRem; }
     await lage(null); await neuZeichnen(e, anlage({ stufen, log: melden })); }
   // Satz der bisherigen Karte unter der Kurve
   for (const [n, nt, laedt, soll] of [["ohne Prognose ja", { ok: false, at: 0 }, null, true], ["solange sie lädt nein", null, 1, false], ["mit Prognose nein", { ok: true, pv: new Map(), at: 0 }, null, false]]) {

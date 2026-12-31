@@ -27,7 +27,7 @@
     },
     "akku-steuerung-neo-card": {
       "methoden": {
-        "_autoRuns": 1, "_autoState": 3, "_capAll": 0, "_etaTxt": 4, "_flowW": 0, "_fnName": 1, "_fnStage": 1, "_fpPlan": 0, "_fpSimNow": 1, "_fpSoon": 2, "_fpT": 1, "_fullDue": 0, "_fullNext": 1, "_fullTimeTxt": 0, "_go": 2, "_hints": 0, "_histLoad": 0, "_now": 0, "_owners": 0, "_readOnly": 0, "_resNow": 0, "_running": 1, "_s": 1, "_soc": 0, "_stopNow": 1, "_t": 2, "_tv": 2, "_v": 1
+        "_autoRuns": 1, "_autoState": 3, "_capAll": 0, "_etaTxt": 4, "_flowW": 0, "_fnName": 1, "_fnStage": 1, "_fpPlan": 0, "_fpSimNow": 1, "_fpSoon": 2, "_fpT": 1, "_fullDue": 0, "_fullNext": 1, "_fullRem": 0, "_fullTimeTxt": 0, "_go": 2, "_hints": 0, "_histLoad": 0, "_now": 0, "_owners": 0, "_readOnly": 0, "_resNow": 0, "_running": 1, "_s": 1, "_soc": 0, "_stopNow": 1, "_t": 2, "_tv": 2, "_v": 1
       },
       "felder": "_config _fn _fpMode _hs _nt _ntBusy",
       "werte": {
