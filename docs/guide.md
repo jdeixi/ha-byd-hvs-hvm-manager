@@ -1119,7 +1119,8 @@ restart). If nothing is listed, it is not certain that none is loaded: it is onl
 ### Back to 1.x
 
 **One function:** switch the old automation on again first. 2.0 then steps back by itself, even in the middle of charging or
-throttling, and the old automation finishes the job. After that, set the stage to "Off".
+throttling, and the old automation finishes the job. After that, set the stage to "Off" or "Observe only". Only the warnings do
+not step back by themselves: until you change their stage, every message arrives twice.
 
 **All the way back:**
 

@@ -1124,7 +1124,8 @@ Home Assistant). Steht dort nichts, ist nicht sicher, dass keins geladen wird: E
 ### Zurück zu 1.x
 
 **Eine Funktion:** zuerst die alte Automation wieder einschalten. 2.0 tritt dann von selbst zurück, auch mitten im Laden oder
-Bremsen, und die alte Automation bringt es zu Ende. Danach die Stufe auf „Aus“.
+Bremsen, und die alte Automation bringt es zu Ende. Danach die Stufe auf „Aus“ oder „Nur beobachten“. Nur die Warnungen treten
+nicht von selbst zurück: Bis du ihre Stufe änderst, kommt jede Meldung doppelt.
 
 **Ganz zurück:**
 
