@@ -421,6 +421,12 @@ def frueh_meldung(befunde: list[str], url: str, lang: str) -> tuple[str, str]:
     return t["titel"], "\n".join(befunde) + t["verlauf"] + ((" – " + url) if url else "")
 
 
+def nur_beobachtet(letzte: dict[str, Any] | None, aktiv: bool) -> bool:
+    """Kam die letzte Meldung nur auf „beobachten“, und jetzt gilt „aktiv“? Dann hat sie niemand gesehen, und ihre Sperr- oder
+    Wiederholzeit zählt nicht (Z-236). 1.x kennt das nicht: Dort gibt es diese Stufe bei den Warnungen nicht."""
+    return aktiv and letzte is not None and letzte.get("stufe") == "beobachten"
+
+
 def frueh_darf(zuletzt: datetime | None, jetzt: datetime, repeat_days: float) -> bool:
     """Wiederholzeit wie im Blueprint (10 Minuten Spiel, damit es am selben Uhrzeit-Termin wieder geht)."""
     return zuletzt is None or (jetzt - zuletzt) > timedelta(days=kommazahl(repeat_days, 7), minutes=-10)

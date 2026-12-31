@@ -279,6 +279,14 @@ class FruehwarnungTest(unittest.TestCase):
         self.assertTrue(K.frueh_darf(HEUTE - timedelta(days=7), HEUTE, 7))  # gleiche Prüfzeit, 10 min Spiel
         self.assertFalse(K.frueh_darf(HEUTE - timedelta(days=7) + timedelta(minutes=10), HEUTE, 7))
 
+    def test_nur_beobachtet_sperrt_nicht(self):
+        """Z-236"""
+        self.assertTrue(K.nur_beobachtet({"stufe": "beobachten"}, True))
+        self.assertFalse(K.nur_beobachtet({"stufe": "beobachten"}, False))  # beim Beobachten zählt es wie sonst
+        self.assertFalse(K.nur_beobachtet({"stufe": "aktiv"}, True))
+        self.assertFalse(K.nur_beobachtet({}, True))  # alte Speicher ohne Stufe
+        self.assertFalse(K.nur_beobachtet(None, True))
+
 
 if __name__ == "__main__":
     unittest.main()

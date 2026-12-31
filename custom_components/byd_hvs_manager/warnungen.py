@@ -17,7 +17,7 @@ Ersetzt die Blueprints „BYD-Akku – Zellwarnung“ und „– Frühwarnung“
   (pruefung.py). Steht die Zellwarnung auf „Aktiv“, kommt dazu einmal je Ausfall eine Meldung an dasselbe Ziel: So lange
   kann es keine Zellwarnung geben. Sind die Werte wieder da, verschwinden Hinweis und Meldung in Home Assistant von selbst.
 - **Sperrzeit und Wiederholzeit** liegen im Speicher (``.storage/byd_hvs_manager.warnungen``) und überstehen
-  einen Neustart, wie ``last_triggered`` einer Automation.
+  einen Neustart, wie ``last_triggered`` einer Automation. Was nur beobachtet wurde, sperrt auf „aktiv“ nichts (Z-236).
 """
 
 from __future__ import annotations
@@ -94,6 +94,7 @@ class Warnungen:
         self._unsub_pruefzeit: CALLBACK_TYPE | None = None
         self._gestartet = False
         self._ze, self._fe = einstellungen(entry.options)
+        self._zell_aktiv = self.stufe(ZELL) == STUFE_AKTIV
 
     # --- Anmelden der Entitäten ---
 
@@ -137,10 +138,12 @@ class Warnungen:
 
     @callback
     def apply(self) -> None:
-        """Optionen geändert: Schwellen neu (die Auslöser beginnen von vorn, wie beim Neuladen einer Automation)."""
+        """Optionen geändert: Schwellen neu (die Auslöser beginnen von vorn, wie beim Neuladen einer Automation). Ebenso, wenn die
+        Zellwarnung auf „aktiv“ geht: Ist da schon eine Zelle zu tief, soll die Meldung noch kommen (Z-236)."""
         ze, fe = einstellungen(self.entry.options)
-        neu_zell, neu_zeit = ze != self._ze, fe.check_time != self._fe.check_time
-        self._ze, self._fe = ze, fe
+        aktiv = self.stufe(ZELL) == STUFE_AKTIV
+        neu_zell, neu_zeit = ze != self._ze or (aktiv and not self._zell_aktiv), fe.check_time != self._fe.check_time
+        self._ze, self._fe, self._zell_aktiv = ze, fe, aktiv
         if self._gestartet and neu_zell:
             self._zell_neu()
         if self._gestartet and neu_zeit:
@@ -262,6 +265,8 @@ class Warnungen:
         for grund in gruende:
             if stufe == STUFE_AUS:
                 continue
+            if K.nur_beobachtet(self.letzte[ZELL], stufe == STUFE_AKTIV):
+                self.zell.zuletzt = None
             if not self.zell.ausloesen(grund, jetzt):
                 _LOGGER.debug("Zellwarnung %s: in der Sperrzeit (zuletzt %s)", grund, self.zell.zuletzt)
                 continue
@@ -333,7 +338,8 @@ class Warnungen:
         jetzt = dt_util.now()
         befunde = K.frueh_befunde(self.frueh_quellen(), self._fe, jetzt, self.lang)
         self.frueh_pruefung = {"zeit": jetzt.isoformat(), "befunde": befunde}
-        if befunde and K.frueh_darf(self.frueh_zuletzt, jetzt, self._fe.repeat_days):
+        zuletzt = None if K.nur_beobachtet(self.letzte[FRUEH], stufe == STUFE_AKTIV) else self.frueh_zuletzt
+        if befunde and K.frueh_darf(zuletzt, jetzt, self._fe.repeat_days):
             self.frueh_zuletzt = jetzt
             titel, text = K.frueh_meldung(befunde, str(self.entry.options.get(CONF_WARN_LINK) or ""), self.lang)
             self.letzte[FRUEH] = {"zeit": jetzt.isoformat(), "befunde": befunde, "titel": titel, "text": text, "stufe": stufe,

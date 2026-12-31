@@ -121,6 +121,24 @@ await svc("button", "press", { entity_id: E.test });
 const pD = await bis(async () => { const p = await pushes(); return p.length >= 3 ? p : null; });
 check("D: Test-Push kam", !!pD && pD[2].title === "BYD HVS/HVM Manager: Test", pD ? J(pD[2]) : "");
 check("D: Test-Push steht nicht zusätzlich in Home Assistant", (await inHA("test")).length === 0);
+
+// Z-236: Beim Umschalten auf „Aktiv“ sind Zelle und BMS-Fehler noch da. Bisher kam dann nichts, es war ja beim Beobachten schon so
+await svc("select", "select_option", { entity_id: E.zs, option: "aktiv" });
+const pC2 = await bis(async () => { const p = await pushes(); return p.length >= 5 ? p : null; });
+check("C2: auf „Aktiv“: Was noch ansteht, kommt jetzt", !!pC2 && pC2.length === 5 && /^Zelle M1\.3 bei 2,7 V/.test(pC2[3].message) && pC2[4].message === "BMS meldet Fehler 7: Balancing error.", J((await pushes()).slice(3)));
+// Eine Zelle, die beim Beobachten zu tief war, sperrt die nächste echte Meldung nicht
+await svc("byd_hvs", "nachbau_setzen", { werte: { error_number: "0" }, zellen: { "1.1": Array(16).fill(3200) } });
+await svc("select", "select_option", { entity_id: E.zs, option: "beobachten" });
+await svc("byd_hvs", "nachbau_setzen", { werte: { error_number: "7", error_string: "Balancing error" } });
+await bis(async () => { const z = await zustand(E.z); return z.attributes.stufe_damals === "beobachten" ? z : null; });
+await svc("byd_hvs", "nachbau_setzen", { werte: { error_number: "0" } });
+await svc("select", "select_option", { entity_id: E.zs, option: "aktiv" });
+await svc("byd_hvs", "nachbau_setzen", { zellen: { "1.1": [3200, 3200, 2700, ...Array(13).fill(3200)] } });
+const pC3 = await bis(async () => { const p = await pushes(); return p.length >= 6 ? p : null; });
+check("C3: Was nur beobachtet war, sperrt die nächste Zellwarnung nicht", !!pC3 && /^Zelle M1\.3 bei 2,7 V/.test(pC3[5].message), J((await pushes()).slice(5)));
+await svc("select", "select_option", { entity_id: E.zs, option: "beobachten" });
+await svc("byd_hvs", "nachbau_setzen", { werte: { error_number: "7", error_string: "Balancing error" } });
+
 // Diagnose nach echten Pushes: Der Handy-Dienst trägt meist den Vornamen und darf nirgends drinstehen (Option, Attribute, Speicher)
 const diag = await (await ha.fetchWithAuth(`/api/diagnostics/config_entry/${eintrag.entry_id}`)).text();
 check("Diagnose: Warnungen drin, Name des Handys nirgends", diag.includes('"warnungen"') && !/testhandy/i.test(diag),
@@ -148,9 +166,14 @@ const inMinute = async () => {
 const sensorId = (suffix) => (reg.find((e) => e.platform === NEU && e.unique_id === `${eintrag.entry_id}_${suffix}`) || {}).entity_id;
 const quelle = async (suffix) => { const s = await zustand(sensorId(suffix)); return s ? { s: s.state, a: s.attributes } : { s: "unknown", a: {} }; };
 const vorG = (await pushes()).length;
+// zuerst beim Beobachten: Das zählt danach nicht als gemeldet (Z-236)
 let zeit = await inMinute();
-await einstellen({ zellwarnung_stufe: "aktiv", fruehwarnung_stufe: "aktiv" }, {}, { frueh_zeit: zeit });
-const fG = await bis(async () => { const z = await zustand(E.f); return z.attributes.letzte_pruefung ? z : null; }, 95000);
+await einstellen({ zellwarnung_stufe: "beobachten", fruehwarnung_stufe: "beobachten" }, {}, { frueh_zeit: zeit });
+const fG0 = await bis(async () => { const z = await zustand(E.f); return z.attributes.letzte_pruefung ? z : null; }, 95000);
+check(`G: Beobachten um ${zeit}: Befunde gemerkt, nichts geschickt`, !!fG0 && fG0.attributes.stufe_damals === "beobachten" && (await pushes()).length === vorG, fG0 ? J(fG0.attributes) : "nicht geprüft");
+zeit = await inMinute();
+await einstellen({ zellwarnung_stufe: "beobachten", fruehwarnung_stufe: "aktiv" }, {}, { frueh_zeit: zeit });
+const fG = await bis(async () => { const z = await zustand(E.f); return z.attributes.letzte_pruefung !== fG0?.attributes.letzte_pruefung ? z : null; }, 95000);
 const pG = (await pushes()).slice(vorG);
 check(`G: Frühwarnung prüft um ${zeit} und schickt einmal`, !!fG && pG.length === 1, fG ? J(pG) : "nicht geprüft");
 if (fG && pG.length === 1) {
@@ -169,11 +192,12 @@ print(json.dumps({"befunde":b,"meldung":K.frueh_meldung(b,"/lovelace/akku","de")
   check("G: Push-Text gleich wie der Kern", pG[0].title === kern.meldung[0] && pG[0].message === kern.meldung[1], J({ push: pG[0], kern: kern.meldung }));
   const erste = fG.attributes.letzte_pruefung;
   zeit = await inMinute();
-  await einstellen({ zellwarnung_stufe: "aktiv", fruehwarnung_stufe: "aktiv" }, {}, { frueh_zeit: zeit });
+  await einstellen({ zellwarnung_stufe: "beobachten", fruehwarnung_stufe: "aktiv" }, {}, { frueh_zeit: zeit });
   const fG2 = await bis(async () => { const z = await zustand(E.f); return z.attributes.letzte_pruefung !== erste ? z : null; }, 95000);
   check(`G: zweite Prüfung um ${zeit} in der Wiederholzeit ohne Push`, !!fG2 && (await pushes()).length === vorG + 1, String((await pushes()).length - vorG));
 }
 await einstellen({ zellwarnung_stufe: "aktiv", fruehwarnung_stufe: "beobachten" });
+await sleep(3000); // Zelle und Fehler stehen noch an und kommen jetzt
 
 // F: Neustart – Sperrzeit bleibt (Zelle immer noch tief: kein Push), anstehender BMS-Fehler kommt (immer gemeldet)
 const vorher = (await pushes()).length, zVorher = (await zustand(E.z)).state;
