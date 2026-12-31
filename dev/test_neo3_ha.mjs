@@ -18,7 +18,10 @@
 //   gast     Nutzer ohne Adminrechte: dieselben Sperren wie in „Neu“
 //   schalten wirklich schalten: Netzladen und Handbetrieb, Befehle am nachgebauten Wechselrichter
 //   html     nur, wenn genannt (drückt rund 300 Tasten, danach steht die Anlage anders da): Jeder Name aus Home Assistant enthält HTML,
-//            überall, wo Karten und Fenster ihn zeigen, bleibt er Text. Namen aus der Kartenkonfiguration prüft er nicht
+//            überall, wo Karten und Fenster ihn zeigen, bleibt er Text
+//   html_texte, html_einheiten, html_auswahl   dasselbe mit Zuständen und Attributen aus Text, mit Einheiten, mit Stufen und Auswahllisten
+//   html_karten   dasselbe mit den freien Texten aus der Kartenkonfiguration (Titel, Namen, Hinweise), jede Karte einzeln
+//            (die Karte „PV-Statistik“ bis 0.8.5 fällt hier durch: Namen der Prognosen, gehört zu 1.x)
 //   ohne     nur mit OHNE_FM=1 (kein fronius_modbus): fremder Wechselrichter, keine Steuerung
 // Alle Werte sind erfunden. Jeder Teil geht auch allein; der Aufbau läuft je HA nur einmal.
 import crypto from "node:crypto";
@@ -287,19 +290,30 @@ TEILE.reiter = async () => {
 };
 
 /* ================= 6b: Namen mit HTML bleiben Text (häufige Beanstandung bei der Aufnahme in den Marketplace) ================= */
-TEILE.html = async () => {
-  const S = await oeffne(JSON.parse(fs.readFileSync(path.join(dir, "testzugang.json"))).refresh_token);
-  // Was Home Assistant über die Verbindung schickt, bekommt an jeden Namen, Titel und Meldungstext ein Bild, das beim Einsetzen als HTML ein Skript startet
-  await S.send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { window.__x = 0; const HTML = '"' + "'><img src=x onerror=window.__x++>", FELD = new Set(["friendly_name", "name", "name_by_user", "title", "model", "manufacturer", "message"]);
-    const mit = (o) => { if (Array.isArray(o)) o.forEach(mit); else if (o && typeof o === "object") for (const k of Object.keys(o)) { if (typeof o[k] === "string") { if (FELD.has(k) && o[k] && !o[k].includes("<img src=x")) o[k] += HTML; } else mit(o[k]); } return o; };
-    const d = Object.getOwnPropertyDescriptor(MessageEvent.prototype, "data"), fertig = new WeakMap();
-    Object.defineProperty(MessageEvent.prototype, "data", { ...d, get() { const v = d.get.call(this); if (typeof v !== "string" || !(this.target instanceof WebSocket) || v.startsWith('{"type":"auth')) return v; if (!fertig.has(this)) { let n = v; try { n = JSON.stringify(mit(JSON.parse(v))); } catch (e) { /* kein JSON */ } fertig.set(this, n); } return fertig.get(this); } });
-    window.__boese = () => window.__alle('img[src="x"]').map((e) => { const h = e.getRootNode().host, p = e.parentElement; return (h ? h.localName : "Seite") + " " + (p ? p.localName + "." + p.className + ": " + p.textContent.trim().slice(0, 60) : ""); });
-    window.__druck = () => window.__alle("button,summary,[role=button],[data-w],[data-m]", window.__karte().shadowRoot).filter((e) => window.__da(e) && !e.disabled); })();` });
+const HTML = `"'><img src=x onerror=window.__x++>`;
+/* Hilfen für die Teile „html…“. Was Home Assistant über die Verbindung schickt, bekommt je nach Art an Namen, Texte, Einheiten oder Stufen ein Bild, das
+   beim Einsetzen als HTML ein Skript startet. „karten“ ändert nichts daran: Dort steht es in der Kartenkonfiguration */
+const HTML_HILFE = (art) => `(() => { window.__x = 0; const ART = ${J(art)}, HTML = ${J(HTML)}, FELD = new Set(["friendly_name", "name", "name_by_user", "title", "model", "manufacturer", "message"]);
+  const dran = (t) => (t && !t.includes("<img src=x") ? t + HTML : t), wort = (t) => typeof t === "string" && /[a-zäöüß%€]/i.test(t) && !/^(unknown|unavailable|on|off|[a-z_]+\\.[a-z0-9_]+|\\d{4}-\\d\\d-\\d\\d.*|[{[].*)$/i.test(t);
+  const FEST = new Set(["device_class", "state_class", "unit_of_measurement", "icon", "entity_picture", "options", "mode", "editable", "restored", "attribution", "last_triggered", "id", "friendly_name", "event_type"]);
+  const zustand = (id, s, a, set) => { if (ART === "texte" && /^(sensor|text|input_text|weather|update|event)\\./.test(id)) { if (wort(s)) set(dran(s)); for (const k of Object.keys(a || {})) if (!FEST.has(k) && wort(a[k])) a[k] = dran(a[k]); }
+    if (ART === "einheiten" && a && a.unit_of_measurement) a.unit_of_measurement = dran(a.unit_of_measurement);
+    if (ART === "auswahl" && /^(input_)?select\\./.test(id)) { if (wort(s)) set(dran(s)); if (a && Array.isArray(a.options)) a.options = a.options.map(dran); } };
+  const mit = (o) => { if (Array.isArray(o)) o.forEach(mit); else if (o && typeof o === "object") {
+    if (ART !== "namen") { if (o.entity_id && "state" in o) zustand(String(o.entity_id), o.state, o.attributes, (v) => (o.state = v));
+      for (const [id, x] of Object.entries(o)) if (/^[a-z_]+\\.[a-z0-9_]+$/.test(id) && x && typeof x === "object") { const y = x["+"] || x; if ("s" in y || "a" in y) zustand(id, y.s, typeof y.a === "object" ? y.a : null, (v) => (y.s = v)); }
+      if (ART === "einheiten") for (const k of ["statistics_unit_of_measurement", "display_unit_of_measurement"]) if (typeof o[k] === "string") o[k] = dran(o[k]); }
+    for (const k of Object.keys(o)) { if (typeof o[k] === "string") { if (ART === "namen" && FELD.has(k)) o[k] = dran(o[k]); } else mit(o[k]); } } return o; };
+  const d = Object.getOwnPropertyDescriptor(MessageEvent.prototype, "data"), fertig = new WeakMap();
+  if (ART !== "karten") Object.defineProperty(MessageEvent.prototype, "data", { ...d, get() { const v = d.get.call(this); if (typeof v !== "string" || !(this.target instanceof WebSocket) || v.startsWith('{"type":"auth')) return v; if (!fertig.has(this)) { let n = v; try { n = JSON.stringify(mit(JSON.parse(v))); } catch (e) { /* kein JSON */ } fertig.set(this, n); } return fertig.get(this); } });
+  window.__boese = () => window.__alle('img[src="x"]').map((e) => { const h = e.getRootNode().host, p = e.parentElement; return (h ? h.localName : "Seite") + " " + (p ? p.localName + "." + p.className + ": " + p.textContent.trim().slice(0, 60) : ""); });
+  window.__druck = (k = window.__karte()) => window.__alle("button,summary,[role=button],[data-w],[data-m]", k.shadowRoot).filter((e) => window.__da(e) && !e.disabled); })();`;
+/* Gegenprobe: Setzt eine Karte so einen Text ungeschützt ein, muss der Test das sehen */
+const gegenprobe = async (S, wert, wo) => { const p = await S.ev(`(async () => { const n = ${wert}, d = document.createElement("div"); d.innerHTML = "<b title='" + n + "'>" + n + "</b>"; (${wo}).append(d); await new Promise((r) => setTimeout(r, 800)); const o = [window.__x, __boese().length]; d.remove(); window.__x = 0; return [...o, __boese().length]; })()`); check("Gegenprobe: ein ungeschützt eingesetzter Text fällt auf", p[0] > 0 && p[1] > 0 && p[2] === 0, p); };
+const html = async (art) => {
+  const S = await oeffne(JSON.parse(fs.readFileSync(path.join(dir, "testzugang.json"))).refresh_token); await S.send("Page.addScriptToEvaluateOnNewDocument", { source: HTML_HILFE(art) });
   await S.auf("byd-akku"); await sleep(1500); const alle = await S.ev("__R()._config.tabs.map((t) => t.id)"), schlecht = [], gesehen = {}; let tasten = 0;
-  // Gegenprobe: Setzt eine Karte einen Namen ungeschützt ein, muss der Test das sehen
-  const probe = await S.ev(`(async () => { const h = document.querySelector("home-assistant").hass, n = h.states["sun.sun"].attributes.friendly_name, d = document.createElement("div"); d.innerHTML = "<b title='" + n + "'>" + n + "</b>"; __karte().shadowRoot.append(d); await new Promise((r) => setTimeout(r, 800)); const o = [window.__x, __boese().length]; d.remove(); window.__x = 0; return [...o, __boese().length]; })()`);
-  check("Gegenprobe: ein ungeschützt eingesetzter Name fällt auf", probe[0] > 0 && probe[1] > 0 && probe[2] === 0, probe);
+  const Q = "document.querySelector('home-assistant').hass.states"; await gegenprobe(S, { namen: `${Q}["sun.sun"].attributes.friendly_name`, texte: `Object.values(${Q}).find((s) => s.entity_id.startsWith("sensor.") && s.state.includes("<img")).state`, einheiten: `${Q}["sensor.byd_power"].attributes.unit_of_measurement`, auswahl: `${Q}["input_select.akku_modus"].state` }[art], "__karte().shadowRoot");
   const pruefe = async (wo) => { const f = await S.ev("[window.__x, __boese()]"); if (f[0] || f[1].length) { schlecht.push(`${wo}: ${f[0]}× ausgeführt, ${[...new Set(f[1])].slice(0, 3).join(" · ")}`); await S.auf("byd-akku"); await sleep(1200); return false; } return true; };
   for (const a of ["neo3", "neu", "klassisch"]) for (const id of alle) {
     const da = async () => { await S.ansicht(a); const k = await S.reiter(id); await sleep(700); return k; };
@@ -316,8 +330,46 @@ TEILE.html = async () => {
       await S.taste("Escape"); await S.ev(`(__alle("dialog").forEach((d) => d.open && d.close()), 1)`);
     }
   }
-  check("Namen mit HTML bleiben in allen Karten und Fenstern Text", !schlecht.length, schlecht.length ? schlecht.slice(0, 12) : `${tasten} Tasten gedrückt`);
-  check("… und sie kamen in den Karten auch an", Object.keys(gesehen).length >= 5, Object.keys(gesehen).map((x) => x.replace("-card", "")).join(" "));
+  const NAME = { namen: "Namen", texte: "Zustände und Attribute aus Text", einheiten: "Einheiten", auswahl: "Stufen und Auswahllisten" }[art], wo = Object.keys(gesehen).map((x) => x.replace("-card", ""));
+  check(`${NAME} mit HTML bleiben in allen Karten und Fenstern Text`, !schlecht.length, schlecht.length ? schlecht.slice(0, 12) : `${tasten} Tasten gedrückt`);
+  if (art === "namen") check("… und sie kamen in den Karten auch an", wo.length >= 5, wo.join(" ")); else info(`als Text zu sehen in: ${wo.join(" ") || "keiner Karte"}`);
+};
+TEILE.html = () => html("namen"); TEILE.html_texte = () => html("texte"); TEILE.html_einheiten = () => html("einheiten"); TEILE.html_auswahl = () => html("auswahl");
+/* Freie Texte aus der Kartenkonfiguration: jede Karte einzeln, jedes Feld mit eigener Marke („·Feld·“), damit auffällt, welches nie zu sehen war */
+TEILE.html_karten = async () => {
+  const S = await oeffne(JSON.parse(fs.readFileSync(path.join(dir, "testzugang.json"))).refresh_token); await S.send("Page.addScriptToEvaluateOnNewDocument", { source: HTML_HILFE("karten") });
+  await S.auf("byd-akku"); await sleep(1500); const B = await S.ev("JSON.parse(JSON.stringify(Object.fromEntries(__R()._config.tabs.map((t) => [t.id, t.card]))))"), x = (f) => `·${f}·${HTML}`;
+  // Vergleichsprognose für heute und morgen, wie Open-Meteo sie als Sensor liefert; dazu ein Sensor mit Warntext
+  const tag0 = new Date(); tag0.setHours(0, 0, 0, 0); const PG = ["sensor.probe_prognose_1", "sensor.probe_prognose_2"];
+  for (const [i, id] of PG.entries()) await sensor(id, 12, { unit_of_measurement: "kWh", watts: Object.fromEntries(Array.from({ length: 24 }, (_, h) => [new Date(+tag0 + i * 864e5 + h * 36e5).toISOString(), h > 7 && h < 17 ? 1800 : 0])) });
+  await sensor("sensor.probe_warnung", "x", { warnung: x("Warnung") });
+  const PV = "sensor.probe_leistung"; await sensor(PV, 900, { unit_of_measurement: "W", device_class: "power", state_class: "measurement" });
+  const st = { title: x("Titel"), default_view: "tag", forecast_name: x("Prognose"), forecast_compare: { entities: PG, name: x("Vergleich") } }, hm = { title: x("Titel"), string_names: [x("String1"), x("String2")], inverter_names: [x("WR1"), x("WR2")] }, vo = { title: x("Titel"), string_names: [x("String1"), x("String2")], forecast_name: x("Prognose"), compare: { entities: PG, name: x("Vergleich") } };
+  const er = { title: x("Titel"), radiation: "sensor.probe_einstrahlung", radiation_name: x("Licht"), radiation_alt: { entity: "sensor.probe_einstrahlung", name: x("Licht2") }, planes: ["a", "b"].map((k) => ({ stat: `sensor.probe_dach_${k}`, name: x(`Dach${k}`), kwp: 5, hint: x(`Hinweis${k}`) })), notes: [x("Notiz")], check: "sensor.probe_warnung" }, ti = { title: x("Titel") };
+  const KARTEN = [["pv-statistik-card", B.statistik, st], ["pv-statistik-neo-card", B.statistik, st], ["mppt-heatmap-card", B.heatmap, hm], ["mppt-heatmap-neo-card", B.heatmap, hm], ["sonnen-vorschau-card", B.vorschau, vo], ["sonnen-vorschau-neo-card", B.vorschau, vo],
+    ["akku-zellen-card", B.akku, ti], ["akku-neo-card", B.akku, ti], ["akku-neo3-card", B.akku, ti], ["akku-steuerung-card", B.steuerung, ti], ["akku-steuerung-neo-card", B.steuerung, ti], ["akku-steuerung-neo3-card", B.steuerung, ti], ["akku-bilanz-card", {}, ti],
+    ["pv-energiefluss-card", B.energiefluss, { title: x("Titel"), names: { pv: x("Sonne"), home: x("Haus"), grid: x("Netz"), battery: x("Akku"), ev: x("Auto") }, strings: [{ name: x("String1"), entity: PV }, { name: x("String2"), entity: PV }], ev: { name: x("Wagen"), entity: PV }, consumers: [{ name: x("Boiler"), entity: PV, off_text: x("Ruhe") }, { name: x("Pumpe"), entity: PV }] }],
+    ["haus-verbraucher-card", B.verbraucher, { title: x("Titel"), extra: [{ stat: "sensor.probe_geraet_a", name: x("Boiler"), group: x("Gruppe") }, { stat: "sensor.probe_geraet_b", name: x("Pumpe"), part_of: x("Boiler") }] }], ["haus-grundlast-card", B.grundlast, { title: x("Titel"), consumers: [{ entity: "sensor.probe_leistung", name: x("Boiler") }, { entity: "sensor.probe_geraet_a", name: x("Pumpe") }] }],
+    ["pv-ertrag-card", B.einstrahlung, er], ["pv-einstrahlung-neo3-card", { ...B.einstrahlung, engine: "pv-ertrag-card" }, er], ["reiter-card", {}, { back: { name: x("Zurueck"), path: "/byd-akku" }, tabs: [{ id: "a", name: x("Reiter1"), icon: "mdi:sun", card: { type: "markdown", content: "a" } }, { id: "b", name: x("Reiter2"), card: { type: `gibtesnicht-${HTML}` } }] }],
+    ["reiter-neo-card", {}, { title: x("Titel"), tabs: [{ id: "a", name: x("Reiter1"), icon: "mdi:sun", card: { type: "custom:akku-neo-card" } }, { id: "b", name: x("Reiter2"), card: { type: "custom:pv-statistik-neo-card", ...st } }] }], ["daten-import-card", {}, ti]];
+  await dash("byd-html", { views: KARTEN.map(([typ, b, t], i) => ({ title: `K${i}`, path: `k${i}`, cards: [{ ...b, ...t, type: `custom:${typ}` }] })) }); const schlecht = [], nie = [], leer = []; let tasten = 0;
+  await S.auf("byd-akku"); await sleep(1200); await gegenprobe(S, J(x("Probe")), "document.body");
+  for (const [i, [typ, , t]] of KARTEN.entries()) {
+    const auf = async () => { await S.auf(`byd-html/k${i}`, `__k("${typ}")`); await S.bis(`__text("${typ}").length > 15`, 15000); await sleep(1300); }; await auf();
+    if (!(await S.ev(`__text("${typ}").length > 15`))) { leer.push(`${typ}: ${(await S.ev("__fehlerkarten()")).join(" ")}`); continue; }
+    const marken = [...new Set(J(t).match(/·[^·"]+·/g) || [])], da = new Set(), schau = async () => { const T = await S.ev(`__text("${typ}") + __alle("dialog").filter((d) => d.open).map((d) => __text(d)).join(" ")`); for (const m of marken) if (T.includes(m)) da.add(m); };
+    const pruefe = async (wo) => { await schau(); const f = await S.ev("[window.__x, __boese()]"); if (!f[0] && !f[1].length) return true; schlecht.push(`${typ}${wo}: ${f[0]}× ausgeführt, ${[...new Set(f[1])].slice(0, 4).join(" · ")}`); await S.ev("(window.__x = 0, 1)"); return false; };
+    let rein = await pruefe(""); const n = Math.min(40, await S.ev(`__druck(__k("${typ}")).length`));
+    for (let j = 0; j < n && rein; j++) { // nach dem ersten Fund ist die Karte erledigt: Der böse Text bliebe sonst bei jeder Taste stehen
+      const was = await S.ev(`(() => { const b = __k("${typ}") && __druck(__k("${typ}"))[${j}]; if (!b) return null; const t = (b.className + " " + b.textContent).replace(/\\s+/g, " ").trim().slice(0, 40); b.click(); return t; })()`).catch(() => null);
+      if (was === null) continue; tasten++; await sleep(160); if (!(await S.bis(`!!window.__boese && !!__k("${typ}")`, 5000))) { await auf(); continue; }
+      rein = await pruefe(` nach „${was}“`); await S.taste("Escape"); await S.ev(`(__alle("dialog").forEach((d) => d.open && d.close()), 1)`);
+    }
+    // Zeiger über die Diagramme: der Text am Zeiger
+    if (rein) { for (const q of [0.25, 0.5, 0.75]) { const P = await S.ev(`__alle("svg,canvas", __k("${typ}").shadowRoot).filter((e) => __da(e) && e.getBoundingClientRect().width > 200).slice(0, 3).map((e) => { e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return [r.left + r.width * ${q}, r.top + r.height / 2]; }).slice(-1)`); for (const [X, Y] of P) await S.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: X, y: Y, button: "none" }); await sleep(120); } await pruefe(" am Zeiger"); }
+    const f = marken.filter((m) => !da.has(m)); if (f.length) nie.push(`${typ.replace("-card", "")}: ${f.join(" ")}`);
+  }
+  check("jede Karte zeigt sich mit diesen Einstellungen", !leer.length, leer); check("Texte mit HTML aus der Kartenkonfiguration bleiben in jeder Karte Text", !schlecht.length, schlecht.length ? schlecht : `${KARTEN.length} Karten, ${tasten} Tasten gedrückt`); info(`nie zu sehen, also nicht geprüft: ${nie.join(" | ") || "nichts"}`);
 };
 
 /* ================= 7: Formular „Dashboard bearbeiten“ ================= */
@@ -585,7 +637,7 @@ TEILE.spaet = async () => {
 };
 
 /* ---------- Ablauf ---------- */
-const MOEGLICH = mitFM ? Object.keys(TEILE).filter((t) => t !== "ohne") : ["ohne", "tuerme"], LAUF = wahl ? wahl.split(",").filter(Boolean) : MOEGLICH.filter((t) => t !== "html");
+const MOEGLICH = mitFM ? Object.keys(TEILE).filter((t) => t !== "ohne") : ["ohne", "tuerme"], LAUF = wahl ? wahl.split(",").filter(Boolean) : MOEGLICH.filter((t) => !t.startsWith("html"));
 for (const t of LAUF) if (!MOEGLICH.includes(t)) { console.error(`Teil „${t}“ gibt es hier nicht (${MOEGLICH.join(", ")})`); process.exit(2); }
 try {
   await aufbau();

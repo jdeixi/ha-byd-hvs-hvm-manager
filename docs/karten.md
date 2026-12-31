@@ -422,9 +422,11 @@ Bild, dort steht immer die Zeichnung.
 - **Jetzt:** was der Akku tut und wer ihn steuert.
 - **Eingreifen:** „Aus dem Netz laden“ und „Laden & Halten“. Beenden musst du mit einem zweiten Tipp bestätigen.
 - **Als Nächstes:** der Ladestand bisher und die Prognose für 24 Stunden. **Demnächst** sagt, was wann ansteht.
-- **Automatiken:** sortiert nach Wirkung (greift ein, beobachtet nur, aus) oder nach Thema. Es zählt, was wirklich
+- **Automatiken:** sortiert nach Wirkung (greift ein, erinnert nur, beobachtet nur, aus) oder nach Thema. Es zählt, was wirklich
   geschieht: Steht eine Funktion in der Karte auf „Aktiv“, in 2.0 aber auf „Nur beobachten“, steht sie unter „Beobachtet
   nur“. Darunter steht der Grund. Antippen öffnet eine Funktion, dort kannst du sie ansehen und umstellen.
+- **Erinnert nur** (ab 2.0.0b27): Dort steht das Vollladen mit der Stufe „Erinnern“. Es schickt eine Meldung und lädt nicht. Ist
+  es fällig, steht die Uhrzeit der Erinnerung dabei.
 - **Werkzeuge:** Prüfstand, Handbetrieb, Kapazität messen und mehr. **Alles auf einer Seite** zeigt die gewohnte Steuerung.
 
 Es sind dieselben Funktionen und Fenster wie in „Neu“, nur anders angeordnet. Auch die Rückfragen sind dieselben, dazu kommt
