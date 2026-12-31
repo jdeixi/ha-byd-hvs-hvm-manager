@@ -460,6 +460,8 @@ class Grundsteuerung:
             # außer ein Mensch hat „Automatik“ selbst gewählt. Nach „Entladen“ (ab 1.80.0, B-276) nur, wenn ihn nachweislich jemand
             # gestellt hat: Ein Wechselrichter, der „Entladen“ nicht annimmt und von selbst auf einen anderen Modus fiel, bliebe
             # sonst dort hängen. Ohne Nachweis gilt „auto“, und die Begrenzung kommt mit ihrer nächsten Prüfung wieder.
+            # Verglichen wird mit dem Akku-Modus von jetzt, im Blueprint mit dem des Auslösers: Wechselt er in der Wartezeit noch einmal, schreibt
+            # das Blueprint einmal öfter „auto“.
             gestellt = w.geaendert(r.steuermodus)
             seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt in (LADEN, ENTLADEN)
                                 and ist not in (o.auto, o.laden, o.entladen, o.sperren, "unavailable", "unknown", "")

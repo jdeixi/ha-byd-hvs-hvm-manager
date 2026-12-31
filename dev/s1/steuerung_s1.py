@@ -11,7 +11,7 @@ h1–h8: Handbetrieb, ab v1.56.0; m1, m2: Akku-Modus fehlt, ab v1.73.0; w1–w19
 Verbindungsabbrüche in der Schlange, ab v1.73.2; ab v1.74.0 e1–e26: das Ende stellt einmal um, B-178, p1–p7: Zusatz-Aktionen und
 Meldung nebeneinander, B-180, z1–z9: Ziel und Ende erst im Lauf gelesen, B-182, b1–b13: was als liegen geblieben gilt und was die
 Warnung dann sagt, B-182/B-183, v1–v4: vor jedem Versuch neu lesen, B-184; ab v1.79.5 f1–f20: eine
-Entladesperre, die niemand mehr kennt, B-261; ab v1.80.0 g1–g9: nach „Entladen“ stellt gleich jemand anderes, B-276). Zeitpunkte, die der alte Test aus einem Probelauf nahm
+Entladesperre, die niemand mehr kennt, B-261; ab v1.80.0 g1–g10: nach „Entladen“ stellt gleich jemand anderes, B-276). Zeitpunkte, die der alte Test aus einem Probelauf nahm
 (wann ist das Ziel erreicht?), stehen nach dem Probelauf mit dem Blueprint fest in der Datei – beide Seiten bekommen also genau
 dieselben Fehler-Fenster. Die Kennung „stand“ hält fest, mit welchen Blueprints und welcher Welt eingefroren wurde.
 """
@@ -265,6 +265,9 @@ def szenarien(probe):
             extern=[(at(3), SM, "auto", None), (at(5, 25), SM, "pv_charge_limit", [None, "folge"])])
     add("g8 Entladen: schon vor dem Ende begrenzt: auto", 40, soc=60, meldung_s=40, user_events=ENTLADEN, extern=[(at(20), SM, "pv_charge_limit", [None, "takt"])])
     add("g9 Entladen läuft, eine Automation begrenzt: die Prüfung lässt es", 24, soc=60, user_events=ENTLADEN[1:], extern=[(at(12), SM, "pv_charge_limit", [None, "takt"])])
+    add("g10 Entladen: Der Akku-Modus fällt kurz aus und kommt mit „Automatik“ wieder, dann begrenzt eine Automation: auto", 12, soc=60, meldung_s=60,
+        user_events=[(at(1), M, "Entladen", ADMIN), (at(5, 20), M, "Automatik", None)],
+        extern=[(at(3), SM, "auto", None), (at(5, 10), M, "unavailable", None), (at(5, 25), SM, "pv_charge_limit", [None, "takt"])])
     # Laden & Halten endet, während der Wechselrichter die Entladesperre gerade annimmt (Antwort nach 3 s): Sie darf nicht bleiben
     lang = {"user_events": START, "halten": HAELT, "antwort_s": 3}
     zs = probe({"minuten": 60, "welt": lang}, lambda w: w.st[SM] == "block_discharging").zeit()

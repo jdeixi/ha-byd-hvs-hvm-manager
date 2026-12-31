@@ -360,6 +360,9 @@ M = [
 ]
 
 GLEICHWERTIG = {
+ # B-276: Nur am Akku-Modus steht vorher „Laden aus Netz“ oder „Entladen“, und ohne neuen Zustand ist er nicht „Automatik“
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt in (LADEN, ENTLADEN)',
+  'seither_gestellt = (modus == AUTOMATIK and a.user_id is None and a.alt in (LADEN, ENTLADEN)'),
  # nur Zahl gegen Gleitkommazahl im Dienstaufruf: der Prüfstand speichert den Wert als Text, die Spur vergleicht als JSON
  # B-073: „gesperrt“ gibt es nur bei modus/leistung/einstellung/direkt, rf_korrektur verlangt pruefung/start (wie im Blueprint)
  ('and not gesperrt and not hand and rf_soll != "" and w.gibt_es(r.modus)', 'and not hand and rf_soll != "" and w.gibt_es(r.modus)'),
