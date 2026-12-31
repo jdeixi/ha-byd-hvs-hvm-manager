@@ -1,7 +1,8 @@
 """Akku-Steuerung (Modus, Leistung, Ziel, Ende) ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``1cc2443``
-(Paket 1.79.5). Zuletzt geändert mit 1.79.5: Eine Entladesperre, die niemand mehr kennt, wird nach gut 6 Stunden einmal gemeldet
+Übertragen aus dem Blueprint ``fronius_akku_steuerung(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand ``fef5116``
+(Paket 1.80.0). Zuletzt geändert mit 1.80.0: Begrenzt gleich nach „Entladen“ jemand anderes den Akku, bleibt das stehen, wenn sich
+nachweisen lässt, wer es war (B-276, ``SteuerWelt.gestellt``). Mit 1.79.5: Eine Entladesperre, die niemand mehr kennt, wird nach gut 6 Stunden einmal gemeldet
 (B-261). Mit 1.79.0: Jeder Wechsel des Akku-Modus wird gleich gesichert (B-251), und mit 1.79.1: Am Ende
 kommt „auto“ davor, sonst ist die Lade-Bremse schneller (B-269). Mit 1.74.0: Der Lauf, der einen Modus beendet, stellt den Steuermodus einmal um und führt die
 Zusatz-Aktionen gleich aus (B-178), Zusatz-Aktionen und Meldung laufen nebeneinander (B-180), Ziel und Ende werden erst im Lauf
@@ -36,7 +37,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 import numbers
 import re
-from typing import Any
+from typing import Any, Protocol
 
 from .ablauf import FEHLT, SICHERN, Aufruf, Ausloeser, Logbuch, Lauf, Meldung, Pause, Warte, Welt, runden, zahl, zeit_text
 from .sprachen import IM_CODE, helferwert, logsprache, sprache, texte
@@ -45,6 +46,17 @@ AUTOMATIK, LADEN, ENTLADEN = "Automatik", "Laden aus Netz", "Entladen"
 LAUF_IDS_SPERRE = ("modus", "leistung", "einstellung", "direkt")
 # ``Ausloeser.daten`` eines Moduswechsels, den der Treiber nach dem Neuladen noch einmal bringt: Der Lauf davor kam nicht zu Ende
 NACHHOLEN = "nachholen"
+
+
+class SteuerWelt(Welt, Protocol):
+    """Dazu für die Akku-Steuerung: ob jemand den Steuermodus gestellt hat (B-276)."""
+
+    def gestellt(self, entity_id: str | None, modus: str) -> bool:
+        """Hat nachweislich jemand anderes die Entität zuletzt gestellt: ein Mensch, eine Automation, eine andere Funktion von 2.0? Der
+        Nachweis ist die Herkunft (Kontext): Wer auf den letzten Wechsel des Akku-Modus (``modus``) reagiert, verweist auf ihn; sonst
+        trägt die Automation selbst denselben Kontext, solange sie läuft. Springt der Wechselrichter von selbst um, gibt es keinen."""
+        ...
+
 
 TEXTE = {
     "de": {
@@ -312,7 +324,7 @@ class Grundsteuerung:
 
     # ---- Ablauf -----------------------------------------------------------------------------------------------------
 
-    def lauf(self, w: Welt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint Schritt für Schritt
+    def lauf(self, w: SteuerWelt, a: Ausloeser) -> Lauf:  # noqa: C901 – folgt dem Blueprint Schritt für Schritt
         r, o, t, tl = self.r, self.o, self.t, self.tl
         erlaubt = self.e.erlaubt
         # Handbetrieb (ab 1.56.0, B-118): bis „Handbetrieb bis“ keine Korrektur durch Prüfung und Neustart
@@ -445,12 +457,14 @@ class Grundsteuerung:
                                       and o.sperren in (w.attribut(r.steuermodus, "options") or []))))
             # ab 1.73.2 (B-175): Musste dieser Lauf auf eine langsame Meldung warten, steht der Steuermodus schon auf „auto“, und
             # eine andere Funktion (Ladesperre, Lade-Grenze, Bremse) kann ihn seither gestellt haben. Dann nicht überschreiben –
-            # außer ein Mensch hat „Automatik“ selbst gewählt. Nur nach „Laden aus Netz“: Ein Wechselrichter, der „Entladen“
-            # nicht annimmt und von selbst auf einen anderen Modus fiel, bliebe sonst dort hängen.
+            # außer ein Mensch hat „Automatik“ selbst gewählt. Nach „Entladen“ (ab 1.80.0, B-276) nur, wenn ihn nachweislich jemand
+            # gestellt hat: Ein Wechselrichter, der „Entladen“ nicht annimmt und von selbst auf einen anderen Modus fiel, bliebe
+            # sonst dort hängen. Ohne Nachweis gilt „auto“, und die Begrenzung kommt mit ihrer nächsten Prüfung wieder.
             gestellt = w.geaendert(r.steuermodus)
-            seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN
+            seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt in (LADEN, ENTLADEN)
                                 and ist not in (o.auto, o.laden, o.entladen, o.sperren, "unavailable", "unknown", "")
-                                and seit is not None and gestellt is not None and gestellt > seit)
+                                and seit is not None and gestellt is not None and gestellt > seit
+                                and (a.alt == LADEN or w.gestellt(r.steuermodus, r.modus)))
             # ab 1.74.0 (B-178): Der Lauf, der den Modus beendet hat, hat „auto“ gestellt und die Zusatz-Aktionen ausgeführt
             # („ende_auto“ oben) – nicht noch einmal schreiben. Wählt jemand „Automatik“ selbst, gilt das nicht: Noch einmal „auto“
             # richtet auch die Raten. Stand „auto“ schon vor dem Wechsel, gilt es nur, wenn wirklich der eigene Lauf beendet hat und

@@ -13,6 +13,7 @@ from dataclasses import replace
 import importlib
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 import unittest
 
 _HIER = Path(__file__).resolve().parent
@@ -32,7 +33,7 @@ class ZugleichTest(unittest.IsolatedAsyncioTestCase):
 
     def setUp(self):
         self.t = object.__new__(ST.Steuerung)
-        self.t.kern, self.spur = object(), []
+        self.t.kern, self.t.eigene, self.spur = object(), deque(), []
         self.dienst_weiter, self.meldung_weiter = asyncio.Event(), asyncio.Event()
         self.dienst_weiter.set()
         self.meldung_weiter.set()
@@ -65,7 +66,7 @@ class ZugleichTest(unittest.IsolatedAsyncioTestCase):
         def meldung():
             yield ST.Meldung("ende", "Titel", "Text")
 
-        return asyncio.ensure_future(self.t._aufruf(SK.Zugleich(zweige=(skript(), meldung(), *mehr)), None))  # noqa: SLF001
+        return asyncio.ensure_future(self.t._aufruf(SK.Zugleich(zweige=(skript(), meldung(), *mehr)), SimpleNamespace(id="lauf")))  # noqa: SLF001
 
     async def _luft(self):
         for _ in range(20):
@@ -148,6 +149,69 @@ class ZugleichTest(unittest.IsolatedAsyncioTestCase):
         """Ein Schritt, den der Treiber nicht kennt, fällt auf und verschwindet nicht einfach."""
         with self.assertRaises(TypeError):
             await self._los(x for x in ("?",))
+
+
+class GestelltTest(unittest.TestCase):
+    """``SteuerWelt.gestellt``: Hat jemand anderes den Steuermodus gestellt, als der Modus endete (1.x B-276)? Nur mit Nachweis – ein
+    Wechselrichter, der von selbst umfällt, zählt nicht."""
+
+    KENNUNG = "fbm"
+
+    def setUp(self):
+        self.staende = {M: self._stand("wahl"), SM: self._stand("geraet")}
+        self.automationen, self.schatten = [], None
+        self.t = SimpleNamespace(eigene=deque(["lauf"]))
+        self.welt = object.__new__(ST.SteuerWelt)
+        self.welt.hass = SimpleNamespace(states=SimpleNamespace(async_all=lambda _d: self.automationen, get=self.staende.get))
+        self.welt.treiber = self.t
+        self.welt.verbund = SimpleNamespace(kennung=self.KENNUNG, sichtbar=lambda _t, _e: self.schatten)
+        self.welt._stand = self.staende.get  # noqa: SLF001
+
+    @staticmethod
+    def _stand(kennung, parent=None, user=None):
+        return SimpleNamespace(context=SimpleNamespace(id=kennung, parent_id=parent, user_id=user))
+
+    def _gestellt(self, *stand, **kw):
+        self.staende[SM] = self._stand(*stand, **kw)
+        return self.welt.gestellt(SM, M)
+
+    def test_wechselrichter_von_selbst(self):
+        self.assertFalse(self._gestellt("geraet"))
+        self.assertFalse(self._gestellt("geraet", "unbekannt"))
+
+    def test_mensch(self):
+        self.assertTrue(self._gestellt("klick", user="person"))
+
+    def test_automation_auf_den_moduswechsel(self):
+        self.assertTrue(self._gestellt("folge", "wahl"))
+
+    def test_andere_funktion_von_2_0(self):
+        self.assertTrue(self._gestellt("bremse", self.KENNUNG))
+
+    def test_laufende_automation(self):
+        self.automationen = [self._stand("takt")]
+        self.assertTrue(self._gestellt("takt"))
+        self.assertFalse(self._gestellt("geraet"))
+
+    def test_der_eigene_lauf_zaehlt_nicht(self):
+        """Weder das Schreiben dieses Ablaufs noch der Lauf, der den Modus beendet hat (dieselbe Herkunft wie der Wechsel)."""
+        self.assertFalse(self._gestellt("lauf", self.KENNUNG))
+        self.automationen = [self._stand("wahl")]
+        self.assertFalse(self._gestellt("wahl"))
+
+    def test_beobachten(self):
+        """Dann gilt, was 2.0 gestellt hätte: von einer anderen Funktion ja, vom eigenen Ablauf nein."""
+        self.schatten = SimpleNamespace(wer=object())
+        self.assertTrue(self._gestellt("geraet"))
+        self.schatten = SimpleNamespace(wer=self.t)
+        self.assertFalse(self._gestellt("klick", user="person"))
+
+    def test_nichts_da(self):
+        del self.staende[SM]
+        self.assertFalse(self.welt.gestellt(SM, M))
+        self.staende[SM] = self._stand("geraet")
+        del self.staende[M]
+        self.assertFalse(self.welt.gestellt(SM, M))
 
 
 class EndeTest(unittest.TestCase):

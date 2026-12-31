@@ -120,6 +120,7 @@ class Welt:
         self.extern = [(_zeit(t), e, v, u) for t, e, v, u in extern]
         self.user_events = [(_zeit(t), e, v, u) for t, e, v, u in user_events]
         self.st, self.attrs, self.changed, self.ctx = {}, {}, {}, {}
+        self.automationen = []  # Kontexte anderer Automationen, die gerade laufen (B-276)
         self.ids, self.lauf_id = 0, None  # Kennungen der Kontexte; lauf_id nur, solange ein Lauf selbst etwas tut
         for e, v in {E["modus"]: "Automatik", E["leistung"]: "2500", E["ziel"]: "25", E["dauer"]: "6",
                      E["ende"]: "2026-11-30 01:00:00", E["steuermodus"]: "auto", E["netz_laden"]: "0", E["netz_entladen"]: "0"}.items():
@@ -149,11 +150,17 @@ class Welt:
         return f"k{self.ids}"
 
     def set(self, e, v, user, init=False):
+        """``user`` darf auch „[Benutzer, Herkunft]“ sein (B-276): „folge“ = eine Automation reagiert auf den letzten Wechsel des
+        Akku-Modus und ist schon fertig, „takt“ = eine mit Zeit-Auslöser, die noch läuft, „fertig“ = so eine, die nicht mehr läuft."""
+        user, herkunft = user if isinstance(user, (list, tuple)) else (user, None)
         old = self.st.get(e)
         self.st[e] = str(v)
         if init or old != str(v):
             self.changed[e] = self.now
-            self.ctx[e] = St(user_id=user, parent_id=None, id=(self.lauf_id if user is None else None) or self.neue_id())
+            eltern = self.ctx[E["modus"]].id if herkunft == "folge" else None
+            self.ctx[e] = St(user_id=user, parent_id=eltern, id=(self.lauf_id if user is None and herkunft is None else None) or self.neue_id())
+            if herkunft == "takt":
+                self.automationen.append(self.ctx[e].id)
         if not init and old != str(v):
             self.queue.extend(self.aus.auf_zustand(e, old, str(v), user))
 
@@ -334,6 +341,10 @@ class KernWelt:
     def person(self, user_id):
         return {ADMIN: "Admin", GAST: "Gast"}.get(user_id)
 
+    def gestellt(self, e, modus):  # wie der Treiber; die eigenen Läufe erkennt er an ihrer Kennung
+        c, wechsel = self.w.ctx[e], self.w.ctx[modus]
+        return c.user_id is not None or c.parent_id == wechsel.id or (c.id != wechsel.id and c.id in self.w.automationen)
+
 
 class KernAusfuehrer:
     def __init__(self, sprache="de", erlaubt=ADMIN, skript=SKRIPT, rollen=None):
@@ -491,7 +502,7 @@ class BlueprintAusfuehrer:
         return t
 
     def g(self, extra=None):
-        w = self.welt
+        w, aus = self.welt, self
 
         class States:
             def __call__(self, e):
@@ -503,6 +514,8 @@ class BlueprintAusfuehrer:
             def __getattr__(self, dom):
                 if dom == "person":
                     return [St(name="Admin", attributes={"user_id": ADMIN}), St(name="Gast", attributes={"user_id": GAST})]
+                if dom == "automation":  # die eigene und die, die gerade laufen (B-276)
+                    return [St(context=St(id=i, user_id=None, parent_id=None)) for i in [aus.this_id, *w.automationen]]
                 return []
 
         g = dict(states=States(), is_state=lambda e, v: w.st.get(e) == v, state_attr=lambda e, a: w.attrs.get(e, {}).get(a),

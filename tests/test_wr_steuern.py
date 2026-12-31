@@ -13,6 +13,7 @@ Was die Schnittstelle offen lässt (wie ``WrSteuern`` geladen und gestartet wird
 from __future__ import annotations
 
 import asyncio
+import collections
 import contextlib
 from contextvars import ContextVar
 import copy
@@ -2127,7 +2128,7 @@ class EndeUndAblehnung(Fall):
 
         async def los():
             st = object.__new__(M.ST.Steuerung)
-            st.kern, st._aktuell, st.abgelehnt = None, None, False
+            st.kern, st._aktuell, st.abgelehnt, st.eigene = None, None, False, collections.deque()
 
             async def aufruf(ergebnis):
                 async def ruft(selbst, _s, _ctx):
@@ -2135,7 +2136,7 @@ class EndeUndAblehnung(Fall):
                         selbst.abgelehnt = True
                     return ergebnis == "gut"
                 with mock.patch.object(basis, "_aufruf", ruft):
-                    self.assertIs(await st._aufruf(None, None), ergebnis == "gut")
+                    self.assertIs(await st._aufruf(None, types.SimpleNamespace(id="lauf")), ergebnis == "gut")
 
             async def kommt_an(anlass):
                 gemeldet.clear()

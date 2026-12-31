@@ -171,13 +171,19 @@ M = [
  ('\n                                      and o.sperren in (w.attribut(r.steuermodus, "options") or []))))', ')))'),
  ('and modus == AUTOMATIK and self._haelt(w)\n', 'and modus == AUTOMATIK and self._an(w, r.merker)\n'),
  ('and modus == AUTOMATIK and self._haelt(w)\n', 'and modus == AUTOMATIK and self._an(w, r.halten)\n'),
- ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.alt == LADEN'),
- ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None'),
- ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == ENTLADEN'),
- ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (a.id == "modus" and a.user_id is None and a.alt == LADEN'),
- ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (modus == AUTOMATIK and a.user_id is None and a.alt == LADEN'),
  ('and ist not in (o.auto, o.laden, o.entladen, o.sperren, "unavailable", "unknown", "")', 'and ist not in (o.auto,)'),
- ('and seit is not None and gestellt is not None and gestellt > seit)', ')'),
+ ('and seit is not None and gestellt is not None and gestellt > seit\n', '\n'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt in (LADEN, ENTLADEN)', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.alt in (LADEN, ENTLADEN)'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt in (LADEN, ENTLADEN)', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt in (LADEN, ENTLADEN)', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt in (LADEN,)'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt in (LADEN, ENTLADEN)', 'seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt in (ENTLADEN,)'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt in (LADEN, ENTLADEN)', 'seither_gestellt = (a.id == "modus" and a.user_id is None and a.alt in (LADEN, ENTLADEN)'),
+ ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt in (LADEN, ENTLADEN)', 'seither_gestellt = (modus == AUTOMATIK and a.user_id is None and a.alt in (LADEN, ENTLADEN)'),
+ # B-276: nach „Entladen“ nur mit Nachweis
+ ('and (a.alt == LADEN or w.gestellt(r.steuermodus, r.modus)))', ')'),
+ ('and (a.alt == LADEN or w.gestellt(r.steuermodus, r.modus)))', 'and w.gestellt(r.steuermodus, r.modus))'),
+ ('and (a.alt == LADEN or w.gestellt(r.steuermodus, r.modus)))', 'and a.alt == LADEN)'),
+ ('w.gestellt(r.steuermodus, r.modus)', 'w.gestellt(r.modus, r.modus)'),
  # ---- ab 1.74.0 ----
  # B-178: der Lauf, der den Modus beendet, stellt einmal um
  ('and not seither_gestellt and not ende_fertig\n', 'and not seither_gestellt\n'),
@@ -369,7 +375,6 @@ GLEICHWERTIG = {
  # gilt rf_gesetzt nie (der Steuermodus steht dann nicht auf rf_soll, sonst gäbe es nichts zu korrigieren)
  ('and not gesperrt and not hand and rf_soll != ""', 'and not gesperrt and rf_soll != ""'),
  # B-175: Prüfung und Neustart korrigieren bei „Automatik“ nur „Laden“ und „Entladen“ – die schließt die nächste Zeile aus
- ('seither_gestellt = (a.id == "modus" and modus == AUTOMATIK and a.neu is not None and a.user_id is None and a.alt == LADEN', 'seither_gestellt = (modus == AUTOMATIK and a.user_id is None and a.alt == LADEN'),
  # B-178: Hat inzwischen jemand einen anderen Modus gewählt, endet das Warten sofort (dieselbe Bedingung steht im Warten)
  ('if w.zustand(r.modus) == AUTOMATIK and w.zustand(r.steuermodus) in (beendet, *FEHLT):',
   'if w.zustand(r.steuermodus) in (beendet, *FEHLT):'),

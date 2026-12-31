@@ -11,6 +11,7 @@ beobachten“, und ein Hinweis unter „Reparaturen“ nennt sie (pruefung.py, h
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 from dataclasses import replace
 from datetime import datetime
 from functools import partial
@@ -26,7 +27,7 @@ from . import steuerung_kern as SK
 from .ablauf import Aufruf, Ausloeser, Lauf, Logbuch, Meldung, Pause, Warte, sprache
 from .const import (CONF_STEUER_ERLAUBT, CONF_STEUER_SKRIPT, CONF_STEUER_STUFE, CONF_STEUER_ZIEL, DOMAIN,
                     STEUER_OPTIONEN, STEUER_ROLLEN, STUFE_AKTIV, STUFE_AUS, STUFEN)
-from .treiber import Treiber, Verbund
+from .treiber import HAWelt, Treiber, Verbund
 
 _LOGGER = logging.getLogger(__name__)
 _OFFEN = f"{DOMAIN}_offen"  # hass.data: was beim Aushängen noch offen war (übersteht das Neuladen des Eintrags)
@@ -53,6 +54,26 @@ def stufe(options: dict[str, Any], schluessel: str = CONF_STEUER_STUFE) -> str:
     return s if s in STUFEN else STUFE_AUS
 
 
+class SteuerWelt(HAWelt):
+    """Die Sicht auf Home Assistant, dazu ob jemand anderes gestellt hat (``steuerung_kern.SteuerWelt``, 1.x B-276)."""
+
+    treiber: Steuerung
+
+    def gestellt(self, entity_id: str | None, modus: str) -> bool:
+        if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
+            return s.wer is not self.treiber
+        st = self._stand(entity_id)
+        if st is None:
+            return False
+        c, wechsel = st.context, self._stand(modus)
+        if c.user_id is not None or (wechsel is not None and c.parent_id == wechsel.context.id):
+            return True
+        if c.id in self.treiber.eigene or (wechsel is not None and c.id == wechsel.context.id):
+            return False  # der Lauf, der den Modus beendet hat: Der Wechselrichter meldet danach vielleicht etwas anderes
+        return (c.parent_id == self.verbund.kennung  # eine andere Funktion von 2.0
+                or any(c.id == a.context.id for a in self.hass.states.async_all("automation")))
+
+
 class Steuerung(Treiber):
     """Grundsteuerung (Modus, Leistung, Ziel, Ende)."""
 
@@ -62,6 +83,8 @@ class Steuerung(Treiber):
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, verbund: Verbund | None = None) -> None:
         super().__init__(hass, entry, verbund or Verbund(hass))
+        self.welt = SteuerWelt(self.verbund, self)
+        self.eigene: deque[str] = deque(maxlen=20)  # Kontexte der letzten eigenen Läufe
         self._ende_ab = None
         self._geprueft: int | None = None  # Minute der letzten 5-Minuten-Prüfung
         self._erreicht: Ausloeser | None = None  # der Lauf „modus“, in dem der Steuermodus schon gepasst hat
@@ -127,6 +150,8 @@ class Steuerung(Treiber):
     async def _aufruf(self, s: Aufruf, ctx: Context) -> bool:
         if isinstance(s, SK.Zugleich):
             return await self._zugleich(s, ctx)
+        if ctx.id not in self.eigene:
+            self.eigene.append(ctx.id)
         self.abgelehnt = False
         ok = await super()._aufruf(s, ctx)
         self._steht()
