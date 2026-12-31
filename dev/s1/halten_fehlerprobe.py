@@ -16,6 +16,8 @@ import tempfile
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "custom_components" / "byd_hvs_manager"
 GLEICHWERTIG = {
+    # B-243: Unter 5 kommt nie eine Nachkommastelle dazu (gehalten wird ab 5 %), und eine ganze Zahl bleibt, wie sie ist
+    ('if jetzt >= 5 and jetzt != neu:', 'if jetzt != neu:'),
     # ein Lauf bei „unavailable“ tut nichts
     'AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)',
     # B-088: ohne eingetragenen Merker liefert zustand("")/zustand(None) „unknown“, nie „off“ – die Abfrage
@@ -93,7 +95,7 @@ M = [
  ('or (a.id == "ausfall" and s.an)', 'or (a.id == "ausfall" and s.an and False)'),
  ('yield Pause(20)\n        # Während des Wartens', 'yield Pause(25)\n        # Während des Wartens'),
  ('yield Warte(lambda: self._reserve_gleich(w, s.vorher), 120)', 'yield Warte(lambda: self._reserve_gleich(w, s.vorher), 60)'),
- ('if a.id != "nachholen" or ok or verpasst:', 'if True:'),
+ ('if (a.id != "nachholen" and not s.vom_start) or ok or verpasst:', 'if True:'),
  ('hoch = not ok and halten > 95 and ist_zahl(w.zustand(r.reserve))\n        gekappt = halten < min(ganz(s.ziel), '
   'ganz(s.soc if s.soc >= 0 else s.ziel))\n\n        def text(t: Any) -> str:\n            if not ok:\n                '
   'return t["r_nicht"].format(h=halten, res=w.zustand(r.reserve),\n                                           '
@@ -134,7 +136,7 @@ M = [
  ('if m_wr_da and not m_ausfall and (umgestellt or a.id in ("geladen", "entladen")):', 'if m_wr_da and (umgestellt or a.id in ("geladen", "entladen")):'),
  ('if bremse:\n            if ist != e.opt_sperren:', 'if bremse:\n            if True:'),
  ('elif a.id == "geladen":\n            fall = "halten"', 'elif a.id in ("geladen", "nachholen"):\n            fall = "halten"'),
- ('nachgeholt = not m_an and a.id != "aus"', 'nachgeholt = not m_an'),
+ ('nachgeholt = not m_an and (a.id != "aus" or s.vom_start)', 'nachgeholt = not m_an'),
  ('if m_an and w.zustand(r.halten) == "on":', 'if w.zustand(r.halten) == "on":'),
  ('AufZustand("ziel", (r.ziel,), nicht_nach=FEHLT)', 'AufZustand("ziel", (r.ziel,))'),
  ('AufZustand("geladen", (r.modus,), von=LADEN, nicht_nach=FEHLT)', 'AufZustand("geladen", (r.modus,), von=LADEN)'),
@@ -193,16 +195,16 @@ M = [
  ('            if self._vorbei(w):\n                return\n',
   '            if w.zustand(r.halten) != "on":\n                return\n'),
  ('or zahl(w.zustand(r.vorher), 0) < 5 or w.zustand(r.modus) != AUTOMATIK\n', 'or w.zustand(r.modus) != AUTOMATIK\n'),
- ('elif (a.id == "nachholen" and not verpasst) or (a.id == "start" and not s.an):', 'elif a.id == "nachholen" and not verpasst:'),
- ('            if not ok:\n                text = "r_nein"\n            elif (a.id == "nachholen" and not verpasst) or (a.id == "start" and not s.an):\n                text = "r_nachgeholt"',
+ ('elif (a.id == "nachholen" and not verpasst) or (a.id == "start" and not s.an) or s.vom_start:', 'elif a.id == "nachholen" and not verpasst:'),
+ ('            if not ok:\n                text = "r_nein"\n            elif (a.id == "nachholen" and not verpasst) or (a.id == "start" and not s.an) or s.vom_start:\n                text = "r_nachgeholt"',
   '            if (a.id == "nachholen" and not verpasst) or (a.id == "start" and not s.an):\n                text = "r_nachgeholt"\n            elif not ok:\n                text = "r_nein"'),
  # ab 1.74.0 (B-183): Ende, während die Akku-Steuerung noch umstellt
- ('erstes = m_an or a.id == "start" or (a.id == "aus" and self._von_anderen(a, s, m_bis))', 'erstes = True'),
- ('erstes = m_an or a.id == "start" or (a.id == "aus" and self._von_anderen(a, s, m_bis))',
+ ('erstes = m_an or a.id == "start" or (a.id == "aus" and not s.vom_start and self._von_anderen(a, s, m_bis))', 'erstes = True'),
+ ('erstes = m_an or a.id == "start" or (a.id == "aus" and not s.vom_start and self._von_anderen(a, s, m_bis))',
   'erstes = m_an or (a.id == "aus" and self._von_anderen(a, s, m_bis))'),
- ('erstes = m_an or a.id == "start" or (a.id == "aus" and self._von_anderen(a, s, m_bis))',
+ ('erstes = m_an or a.id == "start" or (a.id == "aus" and not s.vom_start and self._von_anderen(a, s, m_bis))',
   'erstes = m_an or a.id == "start"'),
- ('erstes = m_an or a.id == "start" or (a.id == "aus" and self._von_anderen(a, s, m_bis))',
+ ('erstes = m_an or a.id == "start" or (a.id == "aus" and not s.vom_start and self._von_anderen(a, s, m_bis))',
   'erstes = m_an or a.id in ("start", "aus")'),
  ('if m_wr_da and (erstes or a.id == "abgleich") and w.zustand(r.steuermodus) in FEHLT:\n                yield Warte',
   'if False:\n                yield Warte'),
@@ -345,7 +347,7 @@ M = [
  ('not s.an or (a.id == "nachholen" and not verpasst)) and', 'not s.an) and'),
  ('and s.an and (a.id != "nachholen" or verpasst) and', 'and s.an and'),
  ('and s.an and (a.id != "nachholen" or verpasst) and', 'and s.an and a.id != "nachholen" and'),
- ('if a.id != "nachholen" or ok or verpasst:', 'if a.id != "nachholen" or ok:'),
+ ('if (a.id != "nachholen" and not s.vom_start) or ok or verpasst:', 'if (a.id != "nachholen" and not s.vom_start) or ok:'),
  ('elif (a.id == "nachholen" and not verpasst) or', 'elif a.id == "nachholen" or'),
  # B-214: Reserve im Halten nachziehen – beim Auslösen …
  ('and modus == AUTOMATIK and s.nachzuholen)', 'and s.nachzuholen)'),
@@ -597,8 +599,8 @@ M = [
  ('        if a.id == "aus":  # wie bei der Entladesperre; „vorher“ steht noch, der Lauf „start“ stellt damit zurück (B-251)\n            yield SICHERN\n', ''),
  ('        if a.id == "aus":  # wie bei', '        if True:  # wie bei'),
  ('yield Warte(lambda: ist_zahl(w.zustand(r.reserve)), 60)', 'yield Warte(lambda: ist_zahl(w.zustand(r.reserve)), 5)'),
- ('if a.id != "nachholen" or ok or verpasst:\n            yield SICHERN\n', 'if a.id != "nachholen" or ok or verpasst:\n'),
- ('if a.id != "nachholen" or ok or verpasst:\n            yield SICHERN\n', 'yield SICHERN\n        if a.id != "nachholen" or ok or verpasst:\n'),
+ ('if (a.id != "nachholen" and not s.vom_start) or ok or verpasst:\n            yield SICHERN\n', 'if (a.id != "nachholen" and not s.vom_start) or ok or verpasst:\n'),
+ ('if (a.id != "nachholen" and not s.vom_start) or ok or verpasst:\n            yield SICHERN\n', 'yield SICHERN\n        if (a.id != "nachholen" and not s.vom_start) or ok or verpasst:\n'),
  ('if s.laden_vorbei or w.zustand(r.modus) == LADEN or not (', 'if w.zustand(r.modus) == LADEN or not ('),
  ('if s.laden_vorbei or w.zustand(r.modus) == LADEN or not (', 'if s.laden_vorbei or not ('),
  ('if s.laden_vorbei or w.zustand(r.modus) == LADEN or not (s.netzladen and s.soc >= 0 and s.soc < s.ziel - 0.5):', 'if True:'),
@@ -609,8 +611,33 @@ M = [
  ('                    or halten < res <= oben + 1)\n', '                    )\n'),
  ('                    or halten < res <= oben + 1)\n', '                    or halten < res <= oben)\n'),
  ('                    or halten < res <= oben + 1)\n', '                    or halten < res)\n'),
- ('        if reserve > oben + 1:\n            return True\n        if reserve <= vorher:\n            return soc >= 0 and soll > ganz(vorher)\n',
-  '        if reserve <= vorher:\n            return soc >= 0 and soll > ganz(vorher)\n        if reserve > oben + 1:\n            return True\n'),
+ ('        if reserve > oben + 1:\n            return True\n        if reserve <= vorher:\n            return soc >= 0 and soll > ganz(vorher) and (netzladen or vorher == ganz(vorher))\n',
+  '        if reserve <= vorher:\n            return soc >= 0 and soll > ganz(vorher) and (netzladen or vorher == ganz(vorher))\n        if reserve > oben + 1:\n            return True\n'),
+ # ---- ab 1.80.0 ----
+ # B-243: Beginn auf der Höhe von „vorher“, gemerkt mit einer Nachkommastelle
+ ('soll > ganz(vorher) and (netzladen or vorher == ganz(vorher))', 'soll > ganz(vorher)'),
+ ('soll > ganz(vorher) and (netzladen or vorher == ganz(vorher))', 'soll > ganz(vorher) and vorher == ganz(vorher)'),
+ ('soll > ganz(vorher) and (netzladen or vorher == ganz(vorher))', 'soll > ganz(vorher) and netzladen'),
+ ('neu = v + (0.4 if ok and not s.netzladen and', 'neu = v + (0.4 if not s.netzladen and'),
+ ('neu = v + (0.4 if ok and not s.netzladen and', 'neu = v + (0.4 if ok and'),
+ ('halten <= v < min(ganz(s.ziel), s.reserve_max) else 0)', 'halten <= v else 0)'),
+ ('halten <= v < min(ganz(s.ziel), s.reserve_max) else 0)', 'v < min(ganz(s.ziel), s.reserve_max) else 0)'),
+ ('halten <= v < min(ganz(s.ziel), s.reserve_max) else 0)', 'halten < v < min(ganz(s.ziel), s.reserve_max) else 0)'),
+ ('halten <= v < min(ganz(s.ziel), s.reserve_max) else 0)', 'halten <= v < ganz(s.ziel) else 0)'),
+ ('if jetzt >= 5 and jetzt != neu:', 'if jetzt >= 5:'),
+ ('if jetzt >= 5 and jetzt != neu:', 'if jetzt != neu:'),
+ # B-277: der Start hat selbst ausgeschaltet
+ ('vom_start=a.id == "aus" and w.laeuft() and w.folge(r.halten, einschalten))', 'vom_start=False)'),
+ ('vom_start=a.id == "aus" and w.laeuft() and w.folge(r.halten, einschalten))', 'vom_start=a.id == "aus" and w.folge(r.halten, einschalten))'),
+ ('vom_start=a.id == "aus" and w.laeuft() and w.folge(r.halten, einschalten))', 'vom_start=a.id == "aus" and w.laeuft())'),
+ ('and (not s.vom_start or w.folge(self.r.modus, s.einschalten)))', ')'),
+ ('and (not s.vom_start or w.folge(self.r.modus, s.einschalten)))', 'and not s.vom_start)'),
+ ('(self._von_anderen(a, s, s.bis_ts) or (s.vom_start and s.ausgeloest_ts < s.bis_ts))', 'self._von_anderen(a, s, s.bis_ts)'),
+ ('(self._von_anderen(a, s, s.bis_ts) or (s.vom_start and s.ausgeloest_ts < s.bis_ts))', '(self._von_anderen(a, s, s.bis_ts) or s.vom_start)'),
+ ('nachgeholt = not m_an and (a.id != "aus" or s.vom_start)', 'nachgeholt = not m_an and a.id != "aus"'),
+ ('(a.id == "aus" and not s.vom_start and self._von_anderen(a, s, m_bis))', '(a.id == "aus" and self._von_anderen(a, s, m_bis))'),
+ ('if (a.id != "nachholen" and not s.vom_start) or ok or verpasst:', 'if a.id != "nachholen" or ok or verpasst:'),
+ ('or (a.id == "start" and not s.an) or s.vom_start:', 'or (a.id == "start" and not s.an):'),
 ]
 
 

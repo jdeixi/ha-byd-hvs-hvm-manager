@@ -172,6 +172,122 @@ class EigenesAusschalten(unittest.IsolatedAsyncioTestCase):
 
 
 @unittest.skipIf(sys.version_info < (3, 11), "asyncio.timeout im Treiber: ab Python 3.11 (Home Assistant 2024.11: 3.12)")
+class GescheiterterStart(unittest.IsolatedAsyncioTestCase):
+    """1.x B-277: Der Start schaltet selbst aus. Misslingt dabei das Zurückstellen, versucht es der Lauf dahinter noch einmal, warnt aber nicht
+    noch einmal. ``einschalten`` und ``folge`` sagen dem Kern, ob das Ausschalten auf genau dieses Einschalten zurückgeht."""
+
+    def setUp(self):
+        for p in (mock.patch.object(T, "Context", Context), mock.patch.object(T.dt_util, "now", lambda: JETZT, create=True),
+                  mock.patch.object(T.dt_util, "utcnow", lambda: JETZT, create=True)):
+            p.start()
+            self.addCleanup(p.stop)
+
+    async def _start(self, a, verloren):
+        """Einschalten; die ersten ``verloren`` Schreibversuche der Reserve kommen nicht an. Gibt die Meldungen zurück."""
+        meldungen, dienst, offen, sleep = [], a.hass.services.async_call, [verloren], asyncio.sleep
+
+        async def schreiben(domain, name, daten, blocking=True, context=None):
+            if domain == "number" and offen[0]:
+                offen[0] -= 1
+                a.dienste.append((f"{domain}.{name}", daten.get("entity_id"), context))
+                return
+            await dienst(domain, name, daten, blocking, context)
+
+        async def melde(m):
+            meldungen.append((m.anlass, m.text))
+        a.hass.services.async_call, a.t._melde = schreiben, melde  # noqa: SLF001
+        warte = a.t._warte  # noqa: SLF001
+
+        async def kurz(bedingung, _frist):
+            return await warte(bedingung, 0.02)
+        a.t._warte = kurz  # noqa: SLF001
+        with mock.patch.object(asyncio, "sleep", lambda _s: sleep(0)):
+            a.aendern(a.r.halten, "on", Context(user_id="ich"))
+            for _ in range(100):
+                await sleep(0.005)
+                if not a.t.beschaeftigt:
+                    break
+        self.assertFalse(a.t.beschaeftigt)
+        return meldungen
+
+    async def test_eine_warnung(self):
+        for verloren, soll in ((0, ["fehler"]), (1, ["fehler", "ende"]), (2, ["fehler"])):
+            with self.subTest(verloren=verloren):
+                a = Anlage("aktiv")
+                meldungen = await self._start(a, verloren)
+                self.assertEqual([m for m, _t in meldungen], soll, meldungen)
+                self.assertEqual([d for d, e, _c in a.dienste].count("number.set_value"), min(verloren, 1) + 1)
+                self.assertEqual((a.st[a.r.halten].state, a.reserve()), ("off", verloren < 2))
+                if verloren == 1:
+                    self.assertIn("nachträglich", meldungen[1][1])
+
+    async def test_gewaehltes_laden_bleibt(self):
+        """„Laden aus Netz“, das nicht dieser Start gewählt hat, bleibt – das von diesem Start endet mit ihm."""
+        a = Anlage("aktiv")
+        w, t = a.t.welt, a.t
+        a.aendern("input_boolean.fremd", "on", Context())
+        an = Context(user_id="ich")
+        a._setzen(a.r.halten, "on", an)  # noqa: SLF001
+        t.eingeschaltet = an.id
+        self.assertEqual(w.einschalten(), an.id)
+        lauf = Context(parent_id="2.0")
+        t.starts[lauf.id] = an.id
+        for wer, ctx, soll in (("dieser Start", lauf, True), ("eine Automation, die darauf reagiert", Context(parent_id=an.id), True),
+                               ("eine andere Funktion von 2.0", Context(parent_id="2.0"), False), ("eine Person", Context(user_id="ich"), False),
+                               ("eine andere Automation", Context(parent_id="x"), False)):
+            a._setzen(a.r.modus, "Laden aus Netz", ctx)  # noqa: SLF001
+            self.assertEqual((wer, w.folge(a.r.modus, an.id)), (wer, soll))
+        self.assertEqual([w.folge(a.r.modus, None), w.folge("sensor.fehlt", an.id), w.folge(None, an.id)], [False] * 3)
+
+    async def test_letztes_einschalten(self):
+        """Es zählt genau das Einschalten vor dem Ausschalten, nicht irgendeines davor."""
+        a = Anlage("aktiv")
+        a.t.kern = None  # nichts auslösen
+        kern = H.LH.LadenHalten(a.r)
+        erstes, zweites = Context(user_id="ich"), Context(parent_id="x")
+        for kontext, stand, soll in ((erstes, "on", erstes), (Context(), "off", erstes), (zweites, "on", zweites), (Context(), "unavailable", zweites)):
+            with mock.patch.object(H.LadenHaltenTreiber.__mro__[1], "verarbeiten", lambda *_a: None):
+                a.t.kern = kern
+                a.aendern(a.r.halten, stand, kontext)
+            self.assertEqual(a.t.eingeschaltet, soll.id)
+        a._setzen(a.r.halten, "on", erstes)  # noqa: SLF001 – neu eingehängt, während es schon läuft
+        a.t._kern_setzen(kern)  # noqa: SLF001
+        self.assertEqual(a.t.eingeschaltet, erstes.id)
+        a._setzen(a.r.halten, "off", erstes)  # noqa: SLF001
+        a.t._kern_setzen(kern)  # noqa: SLF001
+        self.assertIsNone(a.t.eingeschaltet)
+
+    async def test_beobachten(self):
+        """Im Probelauf steht das Ausschalten nur im Schatten: Auch da geht es auf den Start zurück."""
+        a = Anlage("beobachten")
+        gesehen, schnappschuss = [], a.t.kern.schnappschuss
+
+        def mit(w, x):
+            y = schnappschuss(w, x)
+            if x.id == "aus":
+                gesehen.append((y.daten.vom_start, y.daten.eigen))
+            return y
+        a.t.kern.schnappschuss = mit
+        self.assertEqual([m for m, _t in await self._start(a, 0)], ["fehler"])
+        self.assertEqual((gesehen, a.reserve(), a.dienste), ([(True, True)], True, []))
+        # ein anderer beobachtender Ablauf schaltet ein und wieder aus: keine Folge des Einschaltens
+        b = Anlage("beobachten")
+        anderer = object()
+        b.verbund.schatten_zustand(anderer, b.r.halten, "on")
+        self.assertIsNotNone(b.t.eingeschaltet)
+        self.assertFalse(b.t.welt.folge(b.r.halten, b.t.eingeschaltet))
+        await asyncio.sleep(0)
+
+    async def test_starts_begrenzt(self):
+        a = Anlage("aktiv")
+        for i in range(30):
+            ctx = Context()
+            a.t._aktuell = types.SimpleNamespace(id="an", daten=types.SimpleNamespace(einschalten=f"e{i}"))  # noqa: SLF001
+            await a.t._aufruf(ST.B.A.Aufruf("script.x"), ctx)  # noqa: SLF001
+        self.assertEqual((len(a.t.starts), a.t.starts[ctx.id]), (20, "e29"))
+
+
+@unittest.skipIf(sys.version_info < (3, 11), "asyncio.timeout im Treiber: ab Python 3.11 (Home Assistant 2024.11: 3.12)")
 class NurEinLauf(unittest.IsolatedAsyncioTestCase):
     """„e“ in den Feineinstellungen: Entladesperre nur für diesen Start (Z-150 / 1.x B-206)."""
 

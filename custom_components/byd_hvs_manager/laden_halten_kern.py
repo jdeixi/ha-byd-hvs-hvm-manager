@@ -1,7 +1,7 @@
 """Laden & Halten ohne Home Assistant – Baustein 1 (Z-032 im Backlog 2.0).
 
-Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand a2f6ff9 (Paket
-1.79.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
+Übertragen aus dem Blueprint ``fronius_akku_laden_halten(.yaml/_en.yaml)`` des Karten-Pakets 1.x, Stand fef5116 (Paket
+1.80.0). Ziel ist dasselbe Verhalten, nicht ein besseres. Der Prüfstand ``dev/s1/`` fährt Blueprint und Ablauf durch dieselben
 Szenarien (die des 1.x-Tests ``test_laden_halten.py``) und vergleicht alles, was geschrieben und gemeldet wird (S-1).
 
 Zwei Wege zu halten, wie im Blueprint:
@@ -41,6 +41,13 @@ sperren“ gilt so auch gleich nach einem Ende über die Notstromreserve (B-237)
   Schalter aus und meldet es. Er stünde sonst auf „an“, ohne dass etwas hält.
 - **Gleich sichern (B-251):** Beginn und Ende des Haltens, aber keine halben Stände („Halten an, Laden noch nicht gewählt“).
 
+**Ab 1.80.0:**
+- **Beginn auf der Höhe der Reserve (B-243):** Ohne Netzladen kann das Halten genau auf dem Wert von „vorher“ beginnen. Lädt dann die Sonne,
+  hielt der Takt das für ein verlorenes Anheben und zog die Reserve nach. Der Helfer „Reserve vorher“ merkt es sich mit einer
+  Nachkommastelle (50,4 statt 50, ``_vorher_merken``) – dieselbe Marke wie in 1.x, so verstehen sich beide. Sonst zählt nur die ganze Zahl.
+- **Gescheiterter Start (B-277):** Er schaltet selbst aus. Misslang dabei das Zurückstellen, versucht es der Lauf „aus“ dahinter noch
+  einmal, warnt aber nicht noch einmal; gelingt es, meldet er „nachträglich“. „Laden aus Netz“, das seither jemand gewählt hat, bleibt.
+
 **Bewusste Abweichungen:**
 - Knöpfe und Link in der Meldung (``knoepfe``, ``url``, ab Baustein 5) gehen mit der Meldung an den Treiber; er hängt
   sie an, wenn die Meldung an die Companion-App geht. „Jetzt beenden“ führt der Ablauf „Knöpfe in Meldungen“ aus.
@@ -49,6 +56,8 @@ sperren“ gilt so auch gleich nach einem Ende über die Notstromreserve (B-237)
   (``HaltenWelt``): Eigen ist, was ein Lauf dieses Ablaufs geschaltet hat, sonst nichts. Die ``parent_id`` hilft nicht, alle Abläufe von
   2.0 haben dieselbe. Es fällt nur auf, wenn hinter dem Lauf schon einer wartet: Der Blueprint hält dann manchmal das eigene Ausschalten
   für ein fremdes (doppelte Meldung) oder das der Automation, die gerade das Ziel geändert hat, für das eigene.
+- **Zweiter Versuch nach einem gescheiterten Start** (B-277): Hier folgt er immer. Der Blueprint macht ihn nur, wenn die Automation seither
+  einen anderen Lauf begonnen hat; sonst kommt die Reserve dort erst mit dem nächsten Takt zurück.
 """
 
 from __future__ import annotations
@@ -313,6 +322,15 @@ class HaltenWelt(Welt, Protocol):
         """Läuft oder wartet gerade ein Lauf? (``this.attributes.current > 0``)"""
         ...
 
+    def einschalten(self) -> Any:
+        """Herkunft des letzten Einschaltens (beim Auslösen „aus“: ``trigger.from_state.context.id``), None = nicht bekannt."""
+        ...
+
+    def folge(self, entity_id: str | None, einschalten: Any) -> bool:
+        """Hat ein Lauf die Entität zuletzt geändert, den dieses Einschalten ausgelöst hat (B-277)? (``context.parent_id ==`` Herkunft des
+        Einschaltens) – ein Start dieses Ablaufs oder eine andere Automation."""
+        ...
+
 
 @dataclass(frozen=True)
 class HaltenRollen:
@@ -373,6 +391,8 @@ class Schnappschuss:
     kontext: Any = None  # nur „aus“: Herkunft des Ausschaltens …
     eigen: bool = False  # … und ob sie ein Lauf dieses Ablaufs ist (B-187)
     laeuft: bool = False  # beim Auslösen lief oder wartete schon ein Lauf
+    einschalten: Any = None  # nur „an“ und „aus“: Herkunft des (letzten) Einschaltens
+    vom_start: bool = False  # nur „aus“: Ausgeschaltet hat ein Lauf, den genau dieses Einschalten ausgelöst hat, und er läuft noch (B-277)
     # Erst im Lauf gesetzt (``_auf_ladestand``)
     gewartet: bool = False  # Der Ladestand war nicht lesbar: soc, ziel, bis_ts und grenze_ts sind die von danach
     modus_start: str = ""  # Akku-Modus vor dem Warten
@@ -473,7 +493,7 @@ class LadenHalten:
         ziel = zahl(w.zustand(r.ziel), 0)
         halten_soll = max(5, min(ganz(ziel), ganz(soc if soc >= 0 else ziel), reserve_max))
         jetzt = w.jetzt()
-        ausgeloest, kontext = jetzt, None
+        ausgeloest, kontext, einschalten = jetzt, None, w.einschalten() if a.id in ("an", "aus") else None
         if a.id in ("an", "aus", "ziel"):
             ausgeloest = w.geaendert(r.ziel if a.id == "ziel" else r.halten) or jetzt
         if a.id == "aus":
@@ -486,7 +506,8 @@ class LadenHalten:
             sperre=_schalter(werte.get("s"), e.sperre), ausfall_sensoren=len(r.backup) + len(r.netzstatus),
             merker_an=self._an(w, r.merker), knopf_ts=int(w.jetzt().timestamp()),
             ausgeloest_ts=ausgeloest.timestamp(), minute=jetzt.minute, kontext=kontext,
-            eigen=kontext is not None and w.eigen(kontext), laeuft=w.laeuft())
+            eigen=kontext is not None and w.eigen(kontext), laeuft=w.laeuft(), einschalten=einschalten,
+            vom_start=a.id == "aus" and w.laeuft() and w.folge(r.halten, einschalten))
         if a.id in ("abgleich", "entlaedt", "ausfall_sofort", "entladen", "bremse_frei") and not s.merker_an:
             return None
         return replace(a, daten=s)
@@ -494,7 +515,8 @@ class LadenHalten:
     @staticmethod
     def _nachzuholen(reserve: float, vorher: float, soc: float, ziel: float, soll: int, reserve_max: int, netzladen: bool) -> bool:
         """Zieht der Takt (oder ein Neustart) die Notstromreserve im Halten nach (B-214)? Drei Fälle:
-        1. Sie steht noch auf dem Wert von vorher: Das erste Anheben kam nicht an.
+        1. Sie steht noch auf dem Wert von vorher: Das erste Anheben kam nicht an. Ausnahme (B-243): Ohne Netzladen begann das Halten genau
+           auf dieser Höhe, „vorher“ trägt dann eine Nachkommastelle (``_vorher_merken``).
         2. Sie steht mehr als 1 Punkt über dem Ziel: Das Senken kam nicht an. Verglichen mit dem Ziel, nicht mit dem Ladestand, sonst ginge
            sie mit dem Eigenverbrauch nach unten.
         3. Sie steht zu tief, der Akku hat mehr – nur mit Netzladen, sonst bleibt es beim Stand vom Beginn. Und nur nahe am Ziel oder ab
@@ -506,7 +528,7 @@ class LadenHalten:
         if reserve > oben + 1:
             return True
         if reserve <= vorher:
-            return soc >= 0 and soll > ganz(vorher)
+            return soc >= 0 and soll > ganz(vorher) and (netzladen or vorher == ganz(vorher))
         return netzladen and soc >= 0 and reserve + 1 < soll and (soll >= oben - 5 or soll - reserve >= 10)
 
     # ---- Hilfen -----------------------------------------------------------------------------------------------------
@@ -552,13 +574,23 @@ class LadenHalten:
     def _lief_schon(self, w: HaltenWelt, s: Schnappschuss) -> bool:
         """„Laden aus Netz“ lief beim Ausschalten schon – sonst hat es seither jemand gewählt, und es bleibt. 5 s Spielraum: Der eigene
         Start setzt es vielleicht gerade noch. Keiner bei gleicher Herkunft: Dieselbe Automation hat ausgeschaltet und danach das Laden
-        gewählt, dann will sie laden (B-187)."""
+        gewählt, dann will sie laden (B-187). Hat ein gescheiterter Start ausgeschaltet, endet nur das Laden, das zu ihm gehört (B-277)."""
         seit = w.geaendert(self.r.modus)
         spielraum = 0 if w.kontext(self.r.modus) == s.kontext else 5
-        return seit is not None and seit.timestamp() - s.ausgeloest_ts < spielraum
+        return (seit is not None and seit.timestamp() - s.ausgeloest_ts < spielraum
+                and (not s.vom_start or w.folge(self.r.modus, s.einschalten)))
 
     def _reserve_gleich(self, w: Welt, wert: Any) -> bool:
         return ganz(zahl(w.zustand(self.r.reserve), -1), -1) == ganz(wert)
+
+    def _vorher_merken(self, w: Welt, s: Schnappschuss, ok: bool, halten: int) -> Lauf:
+        """Ohne Netzladen auf der Höhe von „vorher“ begonnen und angekommen: mit „,4“ merken, damit der Takt das nicht für ein verlorenes
+        Anheben hält (B-243). Sonst die ganze Zahl, auch wenn ein späteres Anheben nicht ankam."""
+        jetzt = zahl(w.zustand(self.r.vorher), 0)
+        v = ganz(jetzt)
+        neu = v + (0.4 if ok and not s.netzladen and halten <= v < min(ganz(s.ziel), s.reserve_max) else 0)
+        if jetzt >= 5 and jetzt != neu:
+            yield Aufruf("input_number.set_value", self.r.vorher, {"value": neu}, weiter=True)
 
     def _skript(self) -> Lauf:
         if self.e.skript:
@@ -613,7 +645,8 @@ class LadenHalten:
         # Es lief gerade ein Ende vor der Zeit (Stromausfall, „Entladen“)? Dann ist das Ausschalten schon erledigt. Es hat „Laden aus Netz“
         # immer schon beendet: Lädt der Akku noch, hat jemand anderes ausgeschaltet.
         erledigt = s.laeuft and (modus == ENTLADEN or (self._ausfall(w) and modus != LADEN))
-        if ((a.id == "aus" and s.vorher >= 5 and self._von_anderen(a, s, s.bis_ts) and (a.user_id is not None or not erledigt))
+        if ((a.id == "aus" and s.vorher >= 5 and (a.user_id is not None or not erledigt)
+             and (self._von_anderen(a, s, s.bis_ts) or (s.vom_start and s.ausgeloest_ts < s.bis_ts)))
                 or (a.id == "ende" and s.an)
                 or (a.id == "bis" and s.an and s.bis_ts <= jetzt + 60)
                 or (a.id == "ausfall" and s.an)
@@ -796,10 +829,10 @@ class LadenHalten:
 
         # ---- Ende (Uhrzeit, Schalter aus, Stromausfall, „Entladen“ gewählt) bzw. Aufräumen ----
         if fall == "ende":
-            nachgeholt = not m_an and a.id != "aus"
+            nachgeholt = not m_an and (a.id != "aus" or s.vom_start)
             # Das Ende selbst: der erste Lauf (Schalter noch an), Ausschalten durch andere oder ein Neustart. Bleibt der Merker an,
             # kommen die wartenden Läufe gleich noch einmal hier vorbei: Die warten und warnen dann nicht noch einmal.
-            erstes = m_an or a.id == "start" or (a.id == "aus" and self._von_anderen(a, s, m_bis))
+            erstes = m_an or a.id == "start" or (a.id == "aus" and not s.vom_start and self._von_anderen(a, s, m_bis))
             if not m_an:
                 grund = "aus"
             elif m_ausfall:
@@ -1041,7 +1074,7 @@ class LadenHalten:
         # der Takt nur noch die Reserve nachholt
         if a.id != "aus" and not rest and s.an and (a.id != "nachholen" or verpasst) and w.zustand(r.halten) == "on":
             yield Aufruf("input_boolean.turn_off", r.halten)
-        if a.id != "nachholen" or ok or verpasst:
+        if (a.id != "nachholen" and not s.vom_start) or ok or verpasst:
             yield SICHERN
             if rest:
                 def warum(t: Any) -> str:
@@ -1053,7 +1086,7 @@ class LadenHalten:
                 return
             if not ok:
                 text = "r_nein"
-            elif (a.id == "nachholen" and not verpasst) or (a.id == "start" and not s.an):
+            elif (a.id == "nachholen" and not verpasst) or (a.id == "start" and not s.an) or s.vom_start:
                 text = "r_nachgeholt"
             else:
                 text = "r_ok" if s.vorher >= 5 else "r_ok_ohne"
@@ -1120,6 +1153,7 @@ class LadenHalten:
             rest = t["r_gekappt"].format(soc=runden(s.soc), h=halten) if gekappt else t["r_weiter"]
             return t["r_haelt_start"].format(h=halten, bis=self._bis_txt(w, s, t), rest=rest)
 
+        yield from self._vorher_merken(w, s, ok, halten)
         yield self._melde("halten" if ok else "fehler", "titel", text, s)
 
     # ---------- Laden beendet (Ziel, Höchstdauer, von Hand) → halten; Ziel geändert; nachholen ----------
@@ -1182,5 +1216,6 @@ class LadenHalten:
             gek = " " + t["r_gekappt"].format(soc=runden(s.soc), h=halten) if gekappt else ""
             return t["r_haelt"].format(vor=vor, nach=nach, h=halten, bis=self._bis_txt(w, s, t), gekappt=gek)
 
+        yield from self._vorher_merken(w, s, ok, halten)
         if ok or a.id not in ("nachholen", "start"):
             yield self._melde("halten" if ok else "fehler", "titel", text, s)

@@ -13,7 +13,7 @@ n30–n42: Lade-Bremse gelöst → Sperre nach 10 s, ab v1.47.1, B-088). Ab v1.7
 die Notstromreserve (B-179), s… Ende über die Entladesperre (B-183, B-184), w1 Akku-Leistung in kW (B-196) – viele davon nach den Fällen,
 die 1.x in einem echten Home Assistant prüft. Ab v1.78.0 (B-206): E… Entladesperre nur für einen Lauf.
 Ab v1.79.0: F… Reserve im Halten nachgezogen (B-214), G… verpasstes Ende (B-216), s17 späte Sperre (B-217), J… Start gleich nach einem
-Ende (B-237), dazu n61–n95. Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder
+Ende (B-237), dazu n61–n95. Ab v1.80.0: U1… Beginn auf der Höhe der Reserve (B-243), U2… gescheiterter Start (B-277). Zeitpunkte, die der alte Test aus einem Probelauf nahm (TZ: Akku-Steuerung wieder
 „Automatik“; TZD: direkt gesperrt), rechnet der Probelauf mit dem Blueprint; sie stehen dann fest in der Datei.
 
 „x…“ sind **bewusste Abweichungen** (Kopf von laden_halten_kern.py): Dort hat der Kern eine eigene Erwartung, und seine Spur muss sich
@@ -21,6 +21,7 @@ von der des Blueprints unterscheiden – sonst gehört das Szenario zu den ander
 """
 from __future__ import annotations
 
+from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta
 import hashlib
 import json
@@ -779,9 +780,11 @@ def szenarien(P):
     _b238_rand(add)
     _b251(add)
     _b271(add)
+    _v180(add)
     for i in ENG:
         minuten, kw = zufall_eng(i)
-        add(f"e{i} zufällige Abfolge um einen Ausfall", minuten, _mit_lage(lambda s: True), **kw)
+        egal = _mit_lage(lambda s: True)
+        add(f"e{i} zufällige Abfolge um einen Ausfall", minuten, egal, kern=egal if i == 407 else None, **kw)  # e407: wie „R in der Pause …“
     for i in ZUFALL:
         minuten, kw = zufall(i)
         add(f"r{i} zufällige Abfolge", minuten, _mit_lage(lambda s: True), **kw)
@@ -1207,8 +1210,8 @@ def neu_1_74(add, k_ende, lage, TZ, TZD):
     for art, wie in (("modbus_verloren", "Schreiben geht verloren"), ("modbus_tot", "nicht verfügbar")):
         add(f"E11 Einmal-Sperre: Lösen scheitert ({wie}), dann Zeitplan über die Reserve", 60, e11a, soc=100, ziel=100, werte="", eingaben=AUSFALL,
             **{art: [(at(18), at(23, 30))]}, user_events=start_einmal(20) + zeitplan(at(24)))
-        # bewusste Abweichung wie x2: Der Blueprint hält das eigene Ausschalten für ein fremdes und warnt danach noch einmal („beendet“)
-        add(f"x3 Einmal-Sperre: Lösen scheitert auch beim nächsten Start ({wie})", 60, e11b(3), kern=e11b(2), soc=100, ziel=100, werte="",
+        # Bis 1.79.6 hielt der Blueprint das eigene Ausschalten hier für ein fremdes und warnte noch einmal („beendet“, B-277)
+        add(f"E11 Einmal-Sperre: Lösen scheitert auch beim nächsten Start ({wie})", 60, e11b(2), soc=100, ziel=100, werte="",
             eingaben=AUSFALL, **{art: [(at(18), at(33))]}, user_events=start_einmal(20) + zeitplan(at(24)))
     # wie Zeitplan, Winter-Schonung und Ausgleichs-Halten schreiben: Ziel und Ende kurz vor dem Schalter (beide lösen selbst schon einen Lauf aus)
     add("E11 Einmal-Sperre: Lösen scheitert, Zeitplan schreibt Ziel und Ende vorher", 60, e11a, soc=100, ziel=100, werte="", eingaben=AUSFALL,
@@ -1901,9 +1904,8 @@ def _b271(add):
     startet = _mit_lage(lambda s: s.st[HOLD] == "on" and float(s.st[VORHER]) == 5 and s.st[MODUS] == "Laden aus Netz" and not any(
         hat(m, ("nicht lesbar (6", "cannot be read (6")) for _, _, m in s.notes))
     x("noch einmal eingeschaltet, sobald der Ladestand da ist: startet", startet, nach() + [(at(19, 50), HOLD, "on", U)], 24, soc_weg=(at(16, 5), at(19, 45)))
-    # bewusste Abweichung wie x2: Wartete der Start in der Schlange, hält der Blueprint sein eigenes Ausschalten für ein fremdes und räumt ein
-    # zweites Mal auf – hier sichert er nur noch einmal, im Fall danach kommt auch eine zweite Meldung („beendet“)
-    x("während des Zurückstellens noch einmal eingeschaltet", startet, nach() + [(at(20, 15), HOLD, "on", U)], 26, soc_weg=(at(16, 5), at(20, 10)), web_dauer=60, kern=startet)
+    # Bis 1.79.6 hielt der Blueprint in diesen beiden Fällen sein eigenes Ausschalten für ein fremdes (B-277)
+    x("während des Zurückstellens noch einmal eingeschaltet", startet, nach() + [(at(20, 15), HOLD, "on", U)], 26, soc_weg=(at(16, 5), at(20, 10)), web_dauer=60)
 
     def misslingt(meldungen):
         def f(s):
@@ -1911,8 +1913,8 @@ def _b271(add):
             return (s.st[HOLD] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0 and len(neu) == meldungen and hat(neu[0], UNLESBAR)
                     and hat(neu[0], ("steht noch auf 60 % statt 5 %", "is still 60 % instead of 5 %")))
         return _mit_lage(f)
-    x("Reserve lässt sich nicht schreiben: Die Meldung sagt es, der Takt holt es nach", misslingt(3), nach(), 34, soc_weg=(at(16, 5), at(40)),
-      web_tot=[(at(17), at(28))], kern=misslingt(2))
+    x("Reserve lässt sich nicht schreiben: Die Meldung sagt es, der Takt holt es nach", misslingt(2), nach(), 34, soc_weg=(at(16, 5), at(40)),
+      web_tot=[(at(17), at(28))])
     # „nur dieses Mal“ mit Entladesperre gestartet: Die Meldung nennt auch die Sperre
     x("mit Entladesperre „nur dieses Mal“, Ladestand bleibt weg", _mit_lage(lambda s: s.st[HOLD] == "off" and s.st[RES] == "5" and hat(s.notes[-1][2], SPERRE_WAEHLEN)
                                                                        and hat(s.notes[-1][2], wieder5)),
@@ -1924,13 +1926,104 @@ def _b271(add):
     x("Ladestand kommt zurück: der Start hält neu", _mit_lage(lambda s: s.st[HOLD] == "on" and float(s.st[VORHER]) == 5 and not _unlesbar(s)), nach(),
       soc_weg=(at(16, 5), at(17)))
     # Der gescheiterte Start wartet nach einem Moduswechsel 20 s; wird darin wieder eingeschaltet, übernimmt der neue Start (Reserve bleibt oben)
-    add("R in der Pause nach dem Moduswechsel wieder eingeschaltet", 12, _mit_lage(lambda s: s.st[HOLD] == "on" and float(s.st[VORHER]) == 5 and 5 not in [v for _, v in s.web]),
+    # Bewusste Abweichung: Der Kern kommt nach einem gescheiterten Start immer noch einmal vorbei (hier sichert er nur), der Blueprint nur, wenn
+    # der Kontext der Automation nicht mehr der dieses Starts ist
+    pause = _mit_lage(lambda s: s.st[HOLD] == "on" and float(s.st[VORHER]) == 5 and 5 not in [v for _, v in s.web])
+    add("R in der Pause nach dem Moduswechsel wieder eingeschaltet", 12, pause, kern=pause,
         soc=62, ziel=60, vorher=5, reserve=60, soc_weg=(at(0, 30), at(4, 5)),
         user_events=start_halten(120) + [(at(3, 50), MODUS, "Laden aus Netz", U), (at(4, 12), HOLD, "on", U)])
     # In derselben Sekunde aus und wieder ein: Der erste Start merkt sich die Reserve erst, nachdem der zweite ausgelöst hat
     x("aus und ein in einer Sekunde, dann bleibt der Ladestand weg", _mit_lage(lambda s: s.st[HOLD] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0
                                                                           and len(s.notes) == 2 and hat(s.notes[-1][2], wieder5)),
       start_halten(120) + [(at(1, 20), HOLD, "off", U), (at(1, 20), HOLD, "on", U)], 12, soc_weg=[(at(0, 50), at(1, 40)), (at(1, 45), at(11))], web_dauer=40)
+
+
+def _v180(add):
+    """Neu in 1.x 1.80.0. ``U1…``: „nur halten“ beginnt auf der Höhe der Reserve (B-243), ``U2…``: Der gescheiterte Start warnt nur einmal
+    (B-277). Beides nach dem Test von 1.x, dazu eigene Fälle („eigen“)."""
+    def H(bis=240, t=at(1)):
+        return start_halten(minuten_bis=bis, t=t)
+
+    def u1(web, vorher, meldungen=1):
+        def f(s):
+            return ([v for _, v in s.web] == web and s.st[RES] == str(web[-1]) and float(s.st[VORHER]) == vorher
+                    and len([m for _, a, m in s.notes if a == "halten"]) == meldungen and not any(re.search(r"\d[.,]4 %", m or "") for _, _, m in s.notes))
+        return _mit_lage(f)
+
+    def nur(name, check, soc, ev, minuten=90, reserve=50, ziel=80, stand=((at(12), 52.6), (at(25), 55.5), (at(55), 70.0)), **kw):
+        add("U1 nur halten: " + name, minuten, check, **{"soc": soc, "reserve": reserve, "ziel": ziel, "eingaben": NUR_HALTEN, "user_events": ev, "stand": list(stand), **kw})
+    hoeher = [(at(30), ZIEL, "90.0", U)]
+    nur("auf der Höhe der Reserve, Sonne lädt: bleibt", u1([50], 50.4), 50.4, H())
+    nur("unter der Reserve, Sonne lädt: bleibt", u1([48], 50.4), 48.3, H())
+    nur("… danach Ende: wieder 50 %, Helfer auf 0", u1([50, 50], 0), 50.4, H(60))
+    nur("… Home Assistant startet dazwischen neu: bleibt", u1([50], 50.4), 50.4, H(), neustart=[at(40)])
+    nur("auf der Höhe der Reserve, Ziel angehoben: neuer Stand", u1([50, 55], 50, 2), 50.4, H() + hoeher)
+    nur("… und dieses Anheben geht verloren: nachgeholt", u1([50, 54], 50, 2), 50.4, H() + [(at(30, 10), ZIEL, "90.0", U)],
+        stand=((at(12), 52.6), (at(25), 55.5)), web_tot=[(at(30, 5), at(34))])
+    nur("über der Reserve, Anheben verloren: nachgeholt", u1([59], 20), 60.4, H(), reserve=20, stand=(), web_tot=[(at(0), at(5))])
+    nur("unter der Reserve, Schreiben verloren: später nachgeholt", u1([52], 50), 48.3, H(), stand=((at(12), 52.6), (at(25), 55.5)), web_tot=[(at(0), at(5))])
+    nur("Ziel auf der Höhe der Reserve: nichts zu merken", u1([50], 50), 50.4, H(), ziel=50)
+    nur("eigen: höchste Notstromreserve auf der Höhe der Reserve: nichts zu merken", u1([50], 50), 50.4, H(), eingaben=dict(NUR_HALTEN, reserve_max=50))
+    nur("eigen: in der Karte aus-, wieder eingeschaltet: Marke und Reserve wie zuvor", u1([50, 50, 55], 50, 2), 50.4, H() + [(at(30), HOLD, "off", U)] + H(t=at(33)))
+    nur("eigen: Marke steht, Netzladen eingeschaltet: Der Takt zieht nach", u1([50, 69], 50, 2), 50.4, H() + [(at(50), WERTE, '{"n": 1}', U)], werte="")
+    nur("eigen: Stromausfall beendet: wieder 50 %, Helfer auf 0", u1([50, 50], 0), 50.4, H() + [(at(40), BACKUP, "on", None)],
+        eingaben=dict(NUR_HALTEN, backup_entities=[BACKUP]))
+    nur("eigen: „Laden aus Netz“ von Hand, danach hält es höher: ganze Zahl", u1([50, 51], 50, 2), 50.4,
+        H() + [(at(30), MODUS, "Laden aus Netz", U), (at(35), MODUS, "Automatik", U)], minuten=50, stand=())
+
+    zukunft = ("liegt nicht in der Zukunft", "is not in the future")
+    noch = ("ist noch nicht gelöst", "is not released yet")
+    nachtraeglich = ("nachträglich", "afterwards")
+    ohne_sperre = ("Der Speicher-Steuermodus steht wieder auf", "The storage control mode is back on")
+
+    def eine(warnung, spaetestens, modus="Automatik", danach=nachtraeglich):
+        def f(s):
+            neu = [(a, m or "") for t, a, m in s.notes if t > at(16)]
+            zurueck = [t for t, v in s.web if t > at(16) and v == 5] or [t for t, o in s.lh_modbus if o == "auto" and t > at(16)]
+            return (s.st[HOLD] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0 and s.st[MARKER] == "off" and s.st[MODUS] == modus
+                    and s.st[STM] == W.SOLL[modus] and zurueck and zurueck[-1] <= at(spaetestens) and [a for a, _ in neu] == ["fehler", "ende"]
+                    and hat(neu[0][1], warnung) and hat(neu[1][1], danach))
+        return _mit_lage(f)
+
+    def nach(t=16, s=10, bis=120):  # wie bei B-271: hält 60 %, lädt nach; aus und nach ``s`` Sekunden wieder ein
+        return start_halten(bis) + [(at(5), ZIEL, "95.0", U), (at(t), HOLD, "off", U), (at(t, s), HOLD, "on", U)]
+
+    def ab(m, sek):
+        return [(at(0, 1), STM, BLOCK, None)] + start_halten(200, at(m, sek))
+
+    def start(name, check, ev, minuten=44, **kw):
+        add("U2 Start gescheitert, Aufräumen misslingt: " + name, minuten, check, **{"soc": 62, "ziel": 60, "user_events": ev, **kw})
+    weg = (at(16, 5), at(40))
+    start("„Halten bis“ zu nah, eine Warnung", eine(zukunft, 31), nach() + [(at(16, 5), BIS, at(18), U)], web_tot=[(at(16, 15), at(28))])
+    start("Ladestand weg, eine Warnung", eine(UNLESBAR, 31), nach(), soc_weg=weg, web_tot=[(at(17), at(28))])
+    start("der zweite Versuch gleich danach klappt", eine(UNLESBAR, 23), nach(), soc_weg=weg, web_tot=[(at(17), at(21, 10))])
+    start("beim Warten gewähltes „Laden aus Netz“ bleibt", eine(UNLESBAR, 31, "Laden aus Netz"), nach() + [(at(18), MODUS, "Laden aus Netz", U)],
+          soc_weg=weg, web_tot=[(at(17), at(28))])
+    start("eigen: „Entladen“ beim Warten gewählt", _mit_lage(lambda s: s.st[HOLD] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0 and s.st[MODUS] == "Entladen"),
+          nach() + [(at(18), MODUS, "Entladen", U)], soc_weg=weg, web_tot=[(at(17), at(28))])
+    start("eigen: wieder eingeschaltet, während der zweite Versuch läuft", _mit_lage(lambda s: s.st[HOLD] == "on" and float(s.st[VORHER]) == 5),
+          nach() + [(at(21), HOLD, "on", U)], soc_weg=(at(16, 5), at(20, 30)), web_tot=[(at(17), at(28))])
+    start("eigen: langsamer Web-Zugang, eine Warnung", eine(UNLESBAR, 31), nach(), soc_weg=weg, web_tot=[(at(17), at(28))], web_dauer=30)
+    start("Rest der Entladesperre, eine Warnung", eine(noch, 31, danach=(*nachtraeglich, *ohne_sperre)), ab(17, 0), merker="on", modbus_verloren=[(at(0), at(29))])
+    start("Rest der Entladesperre, Start wartet hinter dem Takt", eine(noch, 31, danach=(*nachtraeglich, *ohne_sperre)), ab(20, 5), merker="on", modbus_verloren=[(at(0), at(29))])
+
+    # Eine andere Automation, die auf das Einschalten reagiert, schaltet gleich wieder aus, während der Start noch schreibt
+    gleich_aus = H(120) + [(at(1, 5), HOLD, "off", (None, "@davor"))]
+    start("eine andere Automation schaltet gleich wieder aus", _mit_lage(lambda s: s.st[HOLD] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0
+          and [v for _, v in s.web] == [60, 5] and s.web[-1][0] <= at(2)), gleich_aus, web_dauer=20)
+    start("… und beim Laden: das Laden endet mit", _mit_lage(lambda s: s.st[HOLD] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0 and s.st[MODUS] == "Automatik"),
+          gleich_aus, soc=30, web_dauer=20)
+    start("eigen: … über die Entladesperre", _mit_lage(lambda s: frei(s) and s.st[STM] == "auto"), gleich_aus, eingaben=MB)
+    # aus der Fehlerprobe
+    start("eigen: … beim Laden, solange der Start noch meldet: das Laden endet mit", _mit_lage(lambda s: s.st[HOLD] == "off" and float(s.st[VORHER]) == 0
+          and s.st[MODUS] == "Automatik"), gleich_aus, soc=30, meldung_dauer=20)
+    start("eigen: … beim Laden, solange der Start noch meldet, über die Entladesperre", _mit_lage(lambda s: frei(s) and s.st[MODUS] == "Automatik"), gleich_aus,
+          eingaben=MB, soc=30, meldung_dauer=20)
+    start("eigen: … über die Entladesperre, solange der Start auf den Ladestand wartet", _mit_lage(lambda s: frei(s) and s.st[STM] == "auto"), gleich_aus, eingaben=MB,
+          soc_weg=(at(0, 30), at(9)))
+    start("eigen: „Halten bis“ war beim Einschalten schon vorbei", _mit_lage(lambda s: s.st[HOLD] == "off" and s.st[RES] == "5" and float(s.st[VORHER]) == 0),
+          nach() + [(at(16, 5), BIS, at(16, 8), U)], web_tot=[(at(16, 15), at(28))])
+    start("eigen: … über die Entladesperre, beim Laden", _mit_lage(lambda s: frei(s) and s.st[STM] == "auto" and s.st[MODUS] == "Automatik"), gleich_aus, eingaben=MB, soc=30)
 
 
 # ---- Zufällige Abfolgen: Ausfälle des Ladestands, Umschalten, Neustarts und Abstürze durcheinander ----
@@ -2093,6 +2186,30 @@ def _def(sz):
     return _kodieren({"name": sz["name"], "minuten": sz["minuten"], "welt": sz["welt"]})
 
 
+def _golden_teil(de, en, probe, nummern):
+    """Ein Prozess: diese Szenarien mit beiden Blueprints fahren."""
+    liste, aus = szenarien(_dekodieren(probe)), []
+    laeufer = [(sprache, W.BlueprintAusfuehrer(pfad)) for sprache, pfad in (("de", de), ("en", en))]
+    for n in nummern:
+        sz, eintrag, zeilen, fehlt = liste[n], _def(liste[n]), [], 0
+        for sprache, ausfuehrer in laeufer:
+            w = lauf(ausfuehrer, sz)
+            ok, msg = bewerten(sz, w)
+            fehlt += not ok
+            zeilen.append(f"{'ok ' if ok else 'FEHLER'} {sz['name']} [{sprache}]: {msg}")
+            eintrag[sprache] = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
+        aus.append((n, eintrag, zeilen, fehlt))
+    return aus
+
+
+def _verteilt(funktion, nummern, *fest):
+    """``funktion(*fest, teil)`` auf mehrere Prozesse verteilt, die Ergebnisse nach der Nummer geordnet."""
+    n = max(1, min(8, (os.cpu_count() or 2) - 2))
+    with ProcessPoolExecutor(n) as pool:
+        teile = [pool.submit(funktion, *fest, nummern[k::n * 4]) for k in range(n * 4)]
+        return sorted((x for t in teile for x in t.result()), key=lambda x: x[0])
+
+
 def golden(de, en):
     alt = json.loads(GOLDEN.read_text(encoding="utf-8")) if GOLDEN.exists() else {"szenarien": []}
     P = proben(de)
@@ -2100,75 +2217,89 @@ def golden(de, en):
     if alt.get("stand") != stand:  # andere Blueprints oder andere Welt: jede Spur neu
         alt = {"szenarien": []}
     out = {"blueprint_de": Path(de).name, "blueprint_en": Path(en).name, "stand": stand, "proben": _kodieren(P), "szenarien": []}
-    namen = set()
-    fehlt = 0
-    for sz in szenarien(P):
+    frueher = {g["name"]: g for g in alt["szenarien"]}
+    fertig, offen, namen = {}, [], set()
+    for n, sz in enumerate(szenarien(P)):
         assert sz["name"] not in namen, "doppelter Name " + sz["name"]
         namen.add(sz["name"])
-        d = _def(sz)
-        frueher = next((g for g in alt["szenarien"] if all(g.get(k) == d[k] for k in d)), None)
-        if frueher:
-            out["szenarien"].append(frueher)
-            continue
-        eintrag = dict(d)
-        for sprache, pfad in (("de", de), ("en", en)):
-            w = lauf(W.BlueprintAusfuehrer(pfad), sz)
-            ok, msg = bewerten(sz, w)
-            if not ok:
-                fehlt += 1
-            print(f"{'ok ' if ok else 'FEHLER'} {sz['name']} [{sprache}]: {msg}", flush=True)
-            eintrag[sprache] = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
-        out["szenarien"].append(eintrag)
+        d, g = _def(sz), frueher.get(sz["name"], {})
+        if all(g.get(k) == d[k] for k in d):
+            fertig[n] = g
+        else:
+            offen.append(n)
+    fehlt = 0
+    for n, eintrag, zeilen, f in _verteilt(_golden_teil, offen, de, en, _kodieren(P)):
+        fertig[n], fehlt = eintrag, fehlt + f
+        print("\n".join(zeilen), flush=True)
+    out["szenarien"] = [fertig[n] for n in sorted(fertig)]
     GOLDEN.parent.mkdir(exist_ok=True)
     GOLDEN.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"\n{len(out['szenarien'])} Szenarien eingefroren, Erwartungen von 1.x mit dem Blueprint verfehlt: {fehlt}")
 
 
+def _pruefen_teil(laut, nummern):
+    """Ein Prozess: diese Szenarien mit dem Kern fahren und mit den eingefrorenen Spuren vergleichen."""
+    g = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    liste = {sz["name"]: sz for sz in szenarien(_dekodieren(g["proben"]))}
+    return [(n, *_vergleich(g["szenarien"][n], liste.get(g["szenarien"][n]["name"]), laut)) for n in nummern]
+
+
+def _vergleich(eintrag, sz, laut):
+    """(gleich, verglichen, Erwartung verfehlt, bewusst anders belegt, bewusste Abweichungen, Zeilen)"""
+    ok = gesamt = erwartung = anders = abweichungen = 0
+    z = []
+    if sz is None or _def(sz) != {k: eintrag[k] for k in ("name", "minuten", "welt")}:
+        return 0, 2, 0, 0, 0, [f"VERALTET {eintrag['name']}: Szenario geändert – Golden neu erzeugen"]
+    sz = dict(sz, welt=_dekodieren(eintrag["welt"]))
+    for sprache in ("de", "en"):
+        gesamt += 1
+        w = lauf(W.KernAusfuehrer(sprache), sz)
+        e_ok, msg = bewerten(sz, w, kern=True)
+        erwartung += not e_ok
+        ist = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
+        soll = eintrag[sprache]
+        if sz["kern"]:  # bewusste Abweichung: eigene Erwartung, und die Spur muss sich unterscheiden
+            gesamt -= 1
+            anders += e_ok and ist != soll
+            fertig = "ok " if e_ok and ist != soll else "FEHLER"
+            if laut or fertig == "FEHLER":
+                z.append(f"{fertig} {sz['name']} [{sprache}], bewusst anders: {msg}" + ("" if ist != soll else " – Spur gleich, keine Abweichung"))
+            abweichungen += 1
+            continue
+        if ist == soll and e_ok:
+            ok += 1
+            if laut:
+                z.append(f"ok  {sz['name']} [{sprache}]: {msg}")
+            continue
+        z.append(f"FEHLER {sz['name']} [{sprache}]" + ("" if e_ok else f" – Erwartung von 1.x verfehlt: {msg}"))
+        for k in ("zustaende", "soc", "spitze", "sperre", "raten"):
+            if ist[k] != soll[k]:
+                z.append(f"   {k}: Kern {ist[k]} / Blueprint {soll[k]}")
+        a, b = ist["spur"], soll["spur"]
+        for i in range(max(len(a), len(b))):
+            x = a[i] if i < len(a) else None
+            y = b[i] if i < len(b) else None
+            if x != y:
+                z.append(f"   erster Unterschied bei Eintrag {i}:\n     Kern      {x}\n     Blueprint {y}")
+                break
+    return ok, gesamt, erwartung, anders, abweichungen, z
+
+
 def pruefen(laut=False):
     g = json.loads(GOLDEN.read_text(encoding="utf-8"))
-    P = _dekodieren(g["proben"])
-    liste = {sz["name"]: sz for sz in szenarien(P)}
     ok = gesamt = erwartung = anders = abweichungen = 0
-    for eintrag in g["szenarien"]:
-        sz = liste.get(eintrag["name"])
-        if sz is None or _def(sz) != {k: eintrag[k] for k in ("name", "minuten", "welt")}:
-            print(f"VERALTET {eintrag['name']}: Szenario geändert – Golden neu erzeugen")
-            gesamt += 2
-            continue
-        sz = dict(sz, welt=_dekodieren(eintrag["welt"]))
-        for sprache in ("de", "en"):
-            gesamt += 1
-            w = lauf(W.KernAusfuehrer(sprache), sz)
-            e_ok, msg = bewerten(sz, w, kern=True)
-            erwartung += not e_ok
-            ist = json.loads(json.dumps(spur(w), ensure_ascii=False, default=str))
-            soll = eintrag[sprache]
-            if sz["kern"]:  # bewusste Abweichung: eigene Erwartung, und die Spur muss sich unterscheiden
-                gesamt -= 1
-                anders += e_ok and ist != soll
-                fertig = "ok " if e_ok and ist != soll else "FEHLER"
-                if laut or fertig == "FEHLER":
-                    print(f"{fertig} {sz['name']} [{sprache}], bewusst anders: {msg}" + ("" if ist != soll else " – Spur gleich, keine Abweichung"))
-                abweichungen += 1
-                continue
-            if ist == soll and e_ok:
-                ok += 1
-                if laut:
-                    print(f"ok  {sz['name']} [{sprache}]: {msg}")
-                continue
-            if os.environ.get("FP_KURZ"):  # Fehlerprobe: Der erste Unterschied genügt
+    if os.environ.get("FP_KURZ"):  # Fehlerprobe: Viele laufen zugleich, und der erste Unterschied genügt
+        liste = {sz["name"]: sz for sz in szenarien(_dekodieren(g["proben"]))}
+        for eintrag in g["szenarien"]:
+            gleich, verglichen, _, belegt, bewusst, _ = _vergleich(eintrag, liste.get(eintrag["name"]), False)
+            if gleich != verglichen or belegt != bewusst:
                 return False
-            print(f"FEHLER {sz['name']} [{sprache}]" + ("" if e_ok else f" – Erwartung von 1.x verfehlt: {msg}"))
-            for k in ("zustaende", "soc", "spitze", "sperre", "raten"):
-                if ist[k] != soll[k]:
-                    print(f"   {k}: Kern {ist[k]} / Blueprint {soll[k]}")
-            a, b = ist["spur"], soll["spur"]
-            for i in range(max(len(a), len(b))):
-                x = a[i] if i < len(a) else None
-                y = b[i] if i < len(b) else None
-                if x != y:
-                    print(f"   erster Unterschied bei Eintrag {i}:\n     Kern      {x}\n     Blueprint {y}")
-                    break
+            ok, gesamt = ok + gleich, gesamt + verglichen
+    else:
+        for _, *zahlen, zeilen in _verteilt(_pruefen_teil, list(range(len(g["szenarien"]))), laut):
+            ok, gesamt, erwartung, anders, abweichungen = (a + b for a, b in zip((ok, gesamt, erwartung, anders, abweichungen), zahlen))
+            if zeilen:
+                print("\n".join(zeilen))
     # 1.x M22: Ohne Merker starten die vier Auslöser der Sperre keinen Lauf (kein „ausgelöst“ im Logbuch)
     w = W.Welt(W.KernAusfuehrer("de"), soc=60)
     still = all(w.aus.kern.schnappschuss(w.aus.kw, W.A.Ausloeser(i)) is None for i in ("abgleich", "entlaedt", "ausfall_sofort", "entladen"))

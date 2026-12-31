@@ -7,6 +7,8 @@ ausloeser_treiber.py. Schlange, Schreiben, Stufen und Schatten: treiber.py. Fall
 
 **Eigenes Ausschalten** (B-187): Jeder Lauf schreibt mit einem eigenen Kontext, und der Treiber merkt sich dessen Kennung. So hält er
 sein eigenes „aus“ und das einer anderen Funktion von 2.0 auseinander (dieselbe ``parent_id``), etwa des Knopfs „Jetzt beenden“.
+Zu jedem Start merkt er sich auch, welches Einschalten ihn ausgelöst hat (``folge``, 1.x B-277): Schaltet ein gescheiterter Start selbst
+aus, geht das auf genau dieses Einschalten zurück – in einer Automation stünde es in der ``parent_id``.
 
 **Beobachten, während die alte Automation steuert** (Z-150): Sie antwortet auf denselben Start und ist oft schneller. Neuere Fassungen von
 Home Assistant stellen Ereignisse, die ein Zuhörer auslöst, hinten an: Bis 2.0 vom Einschalten erfährt, hat sie „e“ schon aus den
@@ -120,6 +122,17 @@ class HaltenWelt(HAWelt):
     def laeuft(self) -> bool:
         return self.treiber.beschaeftigt
 
+    def einschalten(self) -> Any:
+        return self.treiber.eingeschaltet
+
+    def folge(self, entity_id: str | None, einschalten: Any) -> bool:
+        if einschalten is None:
+            return False
+        if (s := self.verbund.sichtbar(self.treiber, entity_id)) is not None:
+            return s.wer is self.treiber and self.treiber.gedacht.get(entity_id) == einschalten
+        st = self._stand(entity_id)
+        return st is not None and self.treiber.starts.get(st.context.id, st.context.parent_id) == einschalten
+
 
 class LadenHaltenTreiber(AusloeserTreiber):
     """Laden & Halten (Notstromreserve oder Entladesperre)."""
@@ -132,12 +145,16 @@ class LadenHaltenTreiber(AusloeserTreiber):
         super().__init__(hass, entry, verbund)
         self.welt = HaltenWelt(verbund, self)
         self.eigene: deque[str] = deque(maxlen=20)  # Kontexte der letzten eigenen Läufe
+        self.eingeschaltet: Any = None  # Herkunft des letzten Einschaltens: Kontext, im Schatten eine eigene Marke
+        self.starts: dict[str, Any] = {}  # Kontext eines eigenen Starts → Einschalten, das ihn ausgelöst hat
+        self.gedacht: dict[str | None, Any] = {}  # dasselbe je Entität für das, was der Probelauf zuletzt gedacht hat (None: kein Start)
         self._gesehen: dict[str, str | None] = {}  # Entität → letzter gemeldeter (oder selbst gedachter) Zustand
         self._davor: dict[str, tuple[str, str | None]] = {}  # Entität → (parent_id der letzten Änderungen, Zustand davor)
 
     def _kern_setzen(self, kern: LH.LadenHalten) -> None:
         super()._kern_setzen(kern)
         self._gesehen = {eid: st.state for eid in self.beobachtet if (st := self.hass.states.get(eid)) is not None}
+        self.eingeschaltet = self._einschalten() if self._gesehen.get(kern.r.halten) == "on" else None
 
     def _einschalten(self) -> str | None:
         """Kontext, mit dem „Laden & Halten“ zuletzt umgeschaltet wurde."""
@@ -160,6 +177,9 @@ class LadenHaltenTreiber(AusloeserTreiber):
         elif self._davor.get(eid, (None,))[0] != eltern:
             self._davor[eid] = (eltern, alt)
         self._gesehen[eid] = neu
+        if self.kern is not None and eid == self.kern.r.halten and neu == "on" != alt:
+            st = self.verbund.gemeldet.get(eid) or self.hass.states.get(eid)  # gemeldet: der Stand aus genau diesem Ereignis
+            self.eingeschaltet = object() if st is None or self.verbund.sichtbar(self, eid) is not None else st.context.id
         super().verarbeiten(eid, alt, neu, name, user_id, eltern, nur_attribute)
 
     async def _lauf(self, a: Ausloeser) -> None:
@@ -169,6 +189,10 @@ class LadenHaltenTreiber(AusloeserTreiber):
     async def _aufruf(self, s: Aufruf, ctx: Context) -> bool:
         if ctx.id not in self.eigene:
             self.eigene.append(ctx.id)
+        a = self._aktuell
+        durch = a.daten.einschalten if a is not None and a.id == "an" and a.daten is not None else None
+        self.starts = {k: v for k, v in (*self.starts.items(), (ctx.id, durch)) if v is not None and k in self.eigene}
+        self.gedacht[s.entity_id] = durch
         return await super()._aufruf(s, ctx)
 
     @property

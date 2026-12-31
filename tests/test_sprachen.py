@@ -234,7 +234,7 @@ class PruefspracheTest(unittest.TestCase):
     # dem Muster „%d %b“, das jede Sprachdatei durch ihr eigenes ersetzt.
     ERLAUBT = {
         "halten_s1": {"# Dec #:#", "auto", "block_discharging", "charge_and_discharge_limit", "charge_from_grid", "pv_charge_limit",
-                      "unavailable", "input_boolean.akku_halten_sperre_eingriff", "W", "kW"},
+                      "unavailable", "unknown", "input_boolean.akku_halten_sperre_eingriff", "W", "kW"},
         "lade_grenze_s1": {"auto", "pv_charge_limit"},
         "ladesperre_s1": {"auto", "block_charging", "none", "unavailable", "unknown", "input_boolean.akku_ladesperre_eingriff", "W", "kW", "MW"},
         "netzziel_s1": {"(# W)", "(-# W)"},  # der fremde Zielwert, wenn es einen gibt

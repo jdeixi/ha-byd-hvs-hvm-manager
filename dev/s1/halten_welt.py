@@ -31,6 +31,10 @@ Zusatz für 1.75.1 (B-183, B-184, B-187, B-196):
   direkte Sperre der Akku-Steuerung ankommt (Schreibbefehle danach warten so lange). ``steuerung_verloren``: Zeiträume, in denen
   Schreibbefehle der Akku-Steuerung verloren gehen. ``meldung_dauer``: Sekunden, die der Meldedienst braucht (der Lauf wartet darauf).
 
+Zusatz für 1.80.0 (B-277): Was ein Lauf ändert, verweist wie in Home Assistant auf seinen Auslöser (``parent_id``), und der Auslöser kennt den
+Kontext des Zustands davor. Als parent_id eines Ereignisses heißt „@davor“: eine Automation, die auf den Wechsel davor reagiert hat. In
+2.0 haben alle Läufe dieselbe parent_id („verbund“); der Kern-Ausführer merkt sich wie der Treiber, welches Einschalten einen Start auslöste.
+
 Zusatz für 1.78.1 (B-206): Laden & Halten schreibt in den Text-Helfer der Feineinstellungen (``werte_log``), und die Akku-Steuerung
 vergleicht wie in der ``Sim`` den **angezeigten** Ladestand (eine Kommastelle) mit dem Ziel.
 
@@ -115,6 +119,7 @@ class Welt:
         self.user_events = [(_zeit(t), e, _zeit(v) if e == BIS else v, u) for t, e, v, u in user_events]
         self.modbus_tot = [(_zeit(a), _zeit(b)) for a, b in modbus_tot]
         self.st, self.attrs, self.changed, self.ctx = {}, {}, {}, {}
+        self.davor = {}  # Entität → (Kontext, seit) des Zustands vor der letzten Änderung (``trigger.from_state``)
         self.modbus_verloren = [(_zeit(a), _zeit(b)) for a, b in modbus_verloren]
         self.rueckfall = (_zeit(rueckfall[0]), rueckfall[1]) if rueckfall else None
         # (ein, aus[, skript]): skript = Sekunden nach dem Merker „aus“, bis ihr Rücksetz-Skript noch einmal „auto“ schreibt
@@ -156,6 +161,7 @@ class Welt:
         old = self.st.get(e)
         self.st[e] = str(v)
         if init or old != str(v):
+            self.davor[e] = (self.ctx.get(e), self.changed.get(e))
             self.changed[e] = self.now
             self.ctx[e] = St(id=cid or self.neue_id(), user_id=user, parent_id=parent)
         if not init and old != str(v):
@@ -198,8 +204,9 @@ class Welt:
     def zeit(self):
         return int((self.now - T0).total_seconds())
 
-    def dienst(self, a, ent, data, cid=None):
-        """``cid``: Kennung des Laufs, der den Dienst ruft (sein Kontext)."""
+    def dienst(self, a, ent, data, cid=None, eltern=None):
+        """``cid``: Kennung des Laufs, der den Dienst ruft (sein Kontext). ``eltern``: seine ``parent_id`` – bei einer Automation der Kontext
+        ihres Auslösers (B-277), in 2.0 immer dieselbe Kennung."""
         self.spur.append((self.zeit(), "dienst", a, ent, {k: data[k] for k in sorted(data)}))
         try:
             if a == "homeassistant.save_persistent_states":  # 1.x B-251: Helfer gleich sichern, ohne Ziel und Daten
@@ -208,13 +215,13 @@ class Welt:
                 self.gesichert.append(self.now)
                 self.halb += self.st[HOLD] == "off" and self.st[MODUS] == "Laden aus Netz"
                 return
-            self._dienst(a, ent, data, cid)
+            self._dienst(a, ent, data, cid, eltern)
         except AssertionError:
             raise
         except Exception as e:  # noqa: BLE001 – wie HA: Fehler des Dienstes
             raise DienstFehler(f"{type(e).__name__}: {e}") from e
 
-    def _dienst(self, a, ent, data, cid):
+    def _dienst(self, a, ent, data, cid, eltern):
         if a == "number.set_value" and ent == RES and (
                 (self.lehnt_ab is not None and float(data["value"]) >= self.lehnt_ab) or any(x <= self.now < y for x, y in self.web_tot)):
             self.abgelehnt.append((self.now, int(float(data["value"]))))
@@ -223,13 +230,13 @@ class Welt:
         elif a == "number.set_value" and ent == RES:  # Web-Zugang: stört Modbus
             self.web.append((self.now, int(float(data["value"]))))
             self.stoer_bis = self.now + timedelta(seconds=STOER)
-            self.set(ent, int(float(data["value"])), None, parent="lh", cid=cid)
+            self.set(ent, int(float(data["value"])), None, parent=eltern, cid=cid)
         elif a in ("input_select.select_option", "input_number.set_value"):
-            self.set(ent, data.get("option", data.get("value")), None, parent="lh", cid=cid)
+            self.set(ent, data.get("option", data.get("value")), None, parent=eltern, cid=cid)
         elif a in ("input_boolean.turn_off", "input_boolean.turn_on"):
-            self.set(ent, "on" if a.endswith("on") else "off", None, parent="lh", cid=cid)
+            self.set(ent, "on" if a.endswith("on") else "off", None, parent=eltern, cid=cid)
         elif a == "input_datetime.set_datetime":
-            self.set_dt(ent, datetime.fromtimestamp(float(data["timestamp"]), timezone.utc), parent="lh", cid=cid)
+            self.set_dt(ent, datetime.fromtimestamp(float(data["timestamp"]), timezone.utc), parent=eltern, cid=cid)
         elif a == "select.select_option":
             assert ent == STM, f"select.select_option auf {ent!r}"
             self.lh_modbus.append((self.now, data["option"]))
@@ -242,7 +249,7 @@ class Welt:
             assert ent == WERTE and ent in self.st, f"input_text.set_value auf {ent!r}"
             assert isinstance(data["value"], str) and len(data["value"]) <= 120, f"Feineinstellungen {data['value']!r}"
             self.werte_log.append((self.now, data["value"]))
-            self.set(ent, data["value"], None, parent="lh", cid=cid)
+            self.set(ent, data["value"], None, parent=eltern, cid=cid)
         elif a.startswith("script."):
             pass
         else:
@@ -356,6 +363,8 @@ class Welt:
         self.wechselrichter()
         for t, e, v, u in [x for x in self.user_events if x[0] == self.now]:
             u, parent, cid = (*u, None)[:3] if isinstance(u, (tuple, list)) else (u, None, None)  # (None, "knopf"[, "x"]): eine Automation
+            if parent == "@davor":  # … die auf den Wechsel davor reagiert hat (B-277)
+                parent = self.ctx[e].id
             if e == BIS and v is None:  # nicht lesbar
                 self.attrs[e] = {}
                 self.set(e, "unavailable", u, parent=parent, cid=cid)
@@ -437,6 +446,14 @@ class KernWelt:
     def laeuft(self):
         return bool(self.w.queue) or self.w.cur is not None
 
+    def einschalten(self):
+        c = self.w.ctx.get(HOLD) if self.w.st.get(HOLD) == "on" else self.w.davor.get(HOLD, (None,))[0]
+        return c.id if c is not None else None
+
+    def folge(self, e, einschalten):
+        c = self.w.ctx.get(e)
+        return c is not None and einschalten is not None and self.w.aus.starts.get(c.id, c.parent_id) == einschalten
+
 
 class KernAusfuehrer:
     def __init__(self, sprache="de"):
@@ -445,6 +462,7 @@ class KernAusfuehrer:
     def binden(self, welt, storage, standard_meldung, eingaben):
         self.welt, self.kw = welt, KernWelt(welt)
         self.eigene = set()  # Kennungen der eigenen Läufe
+        self.starts = {}  # davon die Starts: Kennung → Herkunft des Einschaltens, das ihn ausgelöst hat
         self.standard = standard_meldung
         e = eingaben
         rollen = LH.HaltenRollen(halten=HOLD, bis=BIS, vorher=VORHER, modus=MODUS, ziel=ZIEL, soc=SOC, reserve=RES,
@@ -511,6 +529,8 @@ class KernAusfuehrer:
         gen = self.kern.lauf(self.kw, a)
         cid = self.welt.neue_id()
         self.eigene.add(cid)
+        if a.id == "an":
+            self.starts[cid] = a.daten.einschalten
         wert = None
         while True:
             try:
@@ -520,7 +540,7 @@ class KernAusfuehrer:
             wert = None
             if isinstance(req, A.Aufruf):
                 try:
-                    self.welt.dienst(req.dienst, req.entity_id, dict(req.daten), cid)
+                    self.welt.dienst(req.dienst, req.entity_id, dict(req.daten), cid, "verbund")
                     wert = True
                 except DienstFehler as e:
                     if not req.weiter:
@@ -664,19 +684,22 @@ class BlueprintAusfuehrer:
     def g(self, extra=None):
         w = self.welt
 
-        def gueltig(e):
+        def gueltig(e, lesen=False):
+            if lesen and e == "":  # wie in Home Assistant (nachgesehen in 2026.12.3): states('') ist „unknown“, nur states[''] ein Fehler
+                return e
             if not isinstance(e, str) or "." not in e:
                 raise ValueError(f"Invalid entity ID '{e}'")
             return e
 
         class States:
             def __call__(self, e):
-                return w.st.get(gueltig(e), "unknown")
+                return w.st.get(gueltig(e, True), "unknown")
 
             def __getitem__(self, e):
                 return St(state=w.st[e], last_changed=w.changed.get(e, w.now), context=w.ctx.get(e)) if gueltig(e) in w.st else None
 
-        g = dict(states=States(), is_state=lambda e, v: w.st.get(gueltig(e)) == v, state_attr=lambda e, a: w.attrs.get(gueltig(e), {}).get(a),
+        g = dict(states=States(), is_state=lambda e, v: w.st.get(gueltig(e, True)) == v,
+                 state_attr=lambda e, a: w.attrs.get(gueltig(e, True), {}).get(a),
                  now=lambda: w.now, timedelta=timedelta, none=None,
                  as_timestamp=lambda v, d=None: v.timestamp() if isinstance(v, datetime) else d)
         if extra:
@@ -694,8 +717,8 @@ class BlueprintAusfuehrer:
         if all(self.cond(c, ctx) for c in self.BLUE.get("conditions") or []):
             # Jeder Lauf hat einen eigenen Kontext, die Automation (``this``) zeigt den des zuletzt ausgelösten
             to = trig.get("to_state")
-            ctx["_lauf"] = self.welt.neue_id()
-            self.this_ctx = {"id": ctx["_lauf"], "parent_id": to.context.id if to is not None else None, "user_id": None}
+            ctx["_lauf"], ctx["_eltern"] = self.welt.neue_id(), to.context.id if to is not None else None
+            self.this_ctx = {"id": ctx["_lauf"], "parent_id": ctx["_eltern"], "user_id": None}
             self.this_seit = self.welt.now
             return [(trig, ctx)]
         return []
@@ -721,7 +744,8 @@ class BlueprintAusfuehrer:
                 continue
             if new in (t.get("not_to") or []):
                 continue
-            out += self._fire({"id": t["id"], "entity_id": e, "from_state": St(state=old), "to_state": to})
+            davor = self.welt.davor.get(e) or (None, None)
+            out += self._fire({"id": t["id"], "entity_id": e, "from_state": St(state=old, context=davor[0], last_changed=davor[1]), "to_state": to})
         return out
 
     def ha_aus(self):
@@ -862,4 +886,4 @@ class BlueprintAusfuehrer:
         elif a == "persistent_notification.create":
             self.welt.melde(None, data.get("notification_id"), data.get("title"), data.get("message"))
         else:
-            self.welt.dienst(a, ent, data, ctx.get("_lauf"))
+            self.welt.dienst(a, ent, data, ctx.get("_lauf"), ctx.get("_eltern"))
