@@ -1071,6 +1071,10 @@ One function at a time, preferably battery control first:
    minutes**. Otherwise the inverter can stay on "block discharging".
 3. Stage **Active**.
 
+**Once before the first "Active":** Save the battery control, then open the **Notifications** menu and save that as well. In
+1.x every automation has its own target, and 2.0 suggests it there. Without saving, all of them report to wherever the
+battery control reports, for example to your phone instead of only in Home Assistant.
+
 While the old automation is still on, 2.0 keeps observing. So two places never switch the inverter. **Repairs** names
 the one that is still on. Only the warnings send anyway: if the old one is still on, every message arrives twice.
 

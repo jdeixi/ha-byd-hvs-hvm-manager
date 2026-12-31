@@ -1075,6 +1075,10 @@ Für jede Funktion einzeln, am besten zuerst die Akku-Steuerung:
    **vier Minuten warten**. Sonst kann der Wechselrichter auf „Entladen sperren“ stehen bleiben.
 3. Stufe **Aktiv**.
 
+**Einmal vor dem ersten „Aktiv“:** Speichere die Akku-Steuerung, öffne dann das Menü **Meldungen** und speichere auch
+dieses. In 1.x hat jede Automation ihr eigenes Ziel, und 2.0 schlägt es dort vor. Ohne das Speichern melden alle dorthin,
+wohin die Akku-Steuerung meldet, zum Beispiel aufs Handy statt nur in Home Assistant.
+
 Ist die alte Automation noch an, bleibt 2.0 beim Beobachten. So schalten nie zwei Stellen den Wechselrichter. Welche
 noch an ist, steht unter **Reparaturen**. Nur die Warnungen senden trotzdem: Ist die alte noch an, kommt jede Meldung
 doppelt.
