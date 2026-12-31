@@ -167,7 +167,11 @@ export function vollladen(t) {
     check("Dialog: noch kein Lauf", r.description_placeholders?.voll === "noch keiner", J(r.description_placeholders?.voll));
 
     ab = Date.now();
+    const abo = await funktionenAbo(process.env.HA_TEST_URL || "http://127.0.0.1:8200", t.dir);  // wie die Karte, vor dem Start
+    const karte = () => abo.liste.map((x) => x.funktionen.fronius_akku_vollladen.nur_erinnern);
+    check("Karte: Es erinnert nur (Z-235)", abo.vollladen().wirksam === "aktiv" && J(karte()) === "[true]", J(abo.vollladen()));
     if (!await druecktKnopf("erster Lauf")) return;
+    check("Karte: Jetzt lädt es", await bis(() => karte().at(-1) === false, 15000), J(karte()));
     check("… Ziel 100 %, Eingriff an", Number(await wert("input_number.akku_ziel_ladestand")) === 100 && await wert(EINGRIFF) === "on");
     check("… die Meldung sagt „Bleib dabei“", await kamMeldung(ab, /Bleib dabei/), J(await meldungen()));
     for (const p of [H.oben, 97, 99]) {
@@ -182,12 +186,11 @@ export function vollladen(t) {
     await ruhe();
     ab = Date.now();
     await akku(100, 3480);
-    const abo = await funktionenAbo(process.env.HA_TEST_URL || "http://127.0.0.1:8200", t.dir);
     await endet("100 %", ab, 60000);
     await aufgeraeumt("100 %");
     await frei("100 %");
     await endmeldung("100 %", ab, /Der erste Lauf ist gespeichert/);
-    check("… die Karte erfährt es: nur_erinnern ist false, ohne Neuladen", await bis(() => abo.vollladen()?.nur_erinnern === false, 10000), J(abo.vollladen()));
+    check("… die Karte erfährt es ohne Neuladen: Ab jetzt lädt es von selbst", await bis(() => karte().at(-1) === false, 10000) && J(karte().slice(0, 2)) === "[true,false]", J(karte()));
     abo.zu();
     const v = await bis(() => lesen(DATEI)?.data?.[H.typ]?.voll, 15000);
     check("… der Lauf steht im Speicher", v?.soc === 100 && v.zelle_v >= 3.46 && v.zelle_v <= 3.48 && v.dauer_s > 60, J(v));

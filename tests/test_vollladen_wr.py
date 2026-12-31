@@ -116,6 +116,65 @@ class Fall(B.Fall):
         await bis(lambda: a.hass.states.get(HELFER).state == H_AUTO, "Akku-Modus zurück", a)
 
 
+class Karte(Fall):
+    """Z-235: Ob 2.0 selbst lädt oder nur erinnert, wechselt ohne neuen Eintrag und ohne neue Freigabe. Die Karte erfährt es jedes Mal."""
+
+    async def lauf(self, a, soc):
+        """Ein erster Lauf von Hand. → was die Karte dabei nacheinander erfuhr"""
+        folge = [a.steuern.voll.laedt_selbst]
+
+        def erfahren():  # auch eine neue Freigabe meldet sich hier, dann ohne Wechsel
+            if (neu := a.steuern.voll.laedt_selbst) != folge[-1]:
+                folge.append(neu)
+        a.steuern.bei_freigabe = erfahren
+        await laedt(a, hand=True)
+        a.ladestand(soc)
+        await runden(a)
+        self.laeuft(a)
+        aus(a)
+        await self.sauber_zu_ende(a)
+        a.steuern.voll.abschliessen(R)
+        return folge
+
+    def test_erster_lauf_gelingt(self):
+        async def los(typ):
+            async with anlage(typ) as a:
+                self.assertEqual(await self.lauf(a, 100), [False, True, False, True])  # lädt, zu Ende, gespeichert
+                self.assertTrue(a.steuern.voll.laedt_selbst)
+        self.je(los, faelle(typ=TYPEN))
+
+    def test_erster_lauf_bricht_ab(self):
+        async def los(typ):
+            async with anlage(typ) as a:
+                self.assertEqual(await self.lauf(a, 70), [False, True, False])  # wieder nur die Erinnerung
+        self.je(los, faelle(typ=TYPEN))
+
+    def test_nach_dem_neustart(self):
+        """Gespeichert ist der Lauf schon, aber welches Gerät dranhängt, sagt erst die Lese-Probe."""
+        async def los(typ):
+            async with anlage(typ) as a:
+                await self.lauf(a, 100)
+                folge, rufen = [], a._rufen
+
+                async def mit(namen):  # wie ``async_setup_entry``: erst das Signal, dann der Start
+                    if "async_start" in namen:
+                        voll = a.steuern.voll
+                        folge.append(voll.laedt_selbst)
+                        a.steuern.bei_freigabe = lambda: folge.append(voll.laedt_selbst)
+                    return await rufen(namen)
+                a._rufen = mit
+                await a.neu_laden()
+                await bis(lambda: folge[-1] is True, "nach der Lese-Probe", a)
+                self.assertIs(folge[0], False)
+        self.je(los, faelle(typ=TYPEN))
+
+    def test_ohne_haekchen_nichts(self):
+        async def los(typ):
+            async with anlage(typ, options={}) as a:
+                self.assertNotIn(a.steuern.voll.nachsehen, [*a.wr._hoerer, *a.steuern._hoerer])
+        self.je(los, faelle(typ=TYPEN))
+
+
 class Laden(Fall):
     def test_bis_100(self):
         async def los(typ):

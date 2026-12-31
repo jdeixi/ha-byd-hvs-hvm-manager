@@ -310,10 +310,10 @@ Sungrow kann 2.0 nur lesen.
 und Sonnen-Vorschau brauchen aber Zähler im Energie-Dashboard: Sonne, Netz und Akku. Die müssen aus einer anderen
 Integration kommen, zum Beispiel der für deinen Wechselrichter oder deinen Stromzähler.
 
-**Ans Vollladen erinnern** kann 2.0 mit Kostal und SMA schon: Im Reiter **Steuerung** die Helfer anlegen, unter
+**Ans Vollladen erinnern** kann 2.0 mit Kostal, SMA und Sungrow schon: Im Reiter **Steuerung** die Helfer anlegen, unter
 **Konfigurieren → Vollladen** die Stufe **Aktiv** wählen, dann in der Karte bei „Vollladen“ **Erinnern** und die Zahl der
-Tage einstellen. War der Akku so lange nicht voll, kommt zur Prüfzeit eine Meldung. Selbst laden darf das Vollladen dort
-erst mit einem eigenen Häkchen und nach einem ersten Lauf, bei dem du dabei bist:
+Tage einstellen. War der Akku so lange nicht voll, kommt zur Prüfzeit eine Meldung. Selbst laden darf das Vollladen nur
+mit Kostal oder SMA, und erst mit einem eigenen Häkchen und nach einem ersten Lauf, bei dem du dabei bist:
 [Vollladen mit Kostal oder SMA](#vollladen-mit-kostal-oder-sma-test).
 
 **Stand der Tests:** Lesen, „Nur beobachten“ und beide Teile des Gerätetests liefen schon an einem echten Kostal

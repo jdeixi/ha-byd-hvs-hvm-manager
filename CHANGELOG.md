@@ -9,6 +9,10 @@ Geändert:
 - **Neo 3, Vollladen auf „Erinnern“:** Steht jetzt in einer eigenen Gruppe „Erinnert nur“ und sagt, wann die Meldung kommt. Bisher
   stand es unter „Beobachtet nur“, und der Text sprach vom Laden aus dem Netz.
 
+Behoben:
+
+- **Vollladen mit Sungrow:** 2.0 meldete der Karte „geht mit diesem Wechselrichter nicht“, obwohl die Erinnerung funktioniert.
+
 ## 2.0.0b26 (Vorabversion, nicht an einer Anlage getestet)
 
 Nach dem Update: Home Assistant neu starten und die Seite im Browser neu laden.

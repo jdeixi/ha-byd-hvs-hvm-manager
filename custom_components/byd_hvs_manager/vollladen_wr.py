@@ -46,6 +46,7 @@ class WrVollladen:
         self.hass, self.entry, self.steuern = hass, entry, steuern
         o = dict(entry.options)  # wie geladen: Ein geändertes Häkchen lädt den Eintrag neu
         self.erlaubt = steuern.erlaubt and o.get(SK.OPT_VOLL) is True
+        self._gemeldet: bool | None = None  # ``laedt_selbst``, wie die Karte es zuletzt erfuhr
 
     # ---- Stand -------------------------------------------------------------------------------------------------------
 
@@ -71,6 +72,15 @@ class WrVollladen:
     def laedt_selbst(self) -> bool:
         """Zählt das Vollladen als Funktion, die steuert? Sonst erinnert es nur, und der Gerätetest darf laufen."""
         return self.erlaubt and (self.laedt or self.erster_lauf is not None)
+
+    def nachsehen(self) -> None:
+        """``laedt_selbst`` hängt am gespeicherten Lauf, an der Lese-Probe und daran, ob es gerade lädt. Wechselt es, soll die
+        Karte das gleich zeigen (Z-235)."""
+        if (neu := self.laedt_selbst) == self._gemeldet:
+            return
+        self._gemeldet = neu
+        if self.steuern.bei_freigabe is not None:
+            self.steuern.bei_freigabe()
 
     @property
     def laedt(self) -> bool:
@@ -193,10 +203,9 @@ class WrVollladen:
             if wr.speicher is not None and wr.speicher.voll_eintragen(wr.rahmen(), hoechster, lauf.hoch_zelle_v, dauer_s,
                                                                       dt_util.utcnow()) and erster:
                 aus.append("gespeichert")
-                if self.steuern.bei_freigabe is not None:  # ab jetzt lädt es von selbst: Die Karte soll es wissen (Z-235)
-                    self.steuern.bei_freigabe()
         elif lauf.hand and erster:
             aus.append("zaehlt_nicht")
+        self.nachsehen()
         return aus
 
     # ---- Für den Takt ------------------------------------------------------------------------------------------------

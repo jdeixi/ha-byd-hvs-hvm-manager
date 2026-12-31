@@ -306,10 +306,10 @@ The automatic functions still only control a Fronius, with one exception: the
 balance and solar forecast need meters in the energy dashboard: solar, grid and battery. They have to come from another
 integration, for example the one for your inverter or your electricity meter.
 
-**A reminder to charge fully** already works with Kostal and SMA: create the helpers on the **Control** tab, choose the stage
-**Active** under **Configure → Full charge**, then set "Full charge" in the card to **Remind** and enter the number of days.
-If the battery has not been full for that long, a message arrives at the check time. The full charge may only charge the
-battery there with a tick of its own and after a first run with you present:
+**A reminder to charge fully** already works with Kostal, SMA and Sungrow: create the helpers on the **Control** tab, choose
+the stage **Active** under **Configure → Full charge**, then set "Full charge" in the card to **Remind** and enter the number
+of days. If the battery has not been full for that long, a message arrives at the check time. The full charge may only charge
+the battery itself with a Kostal or SMA, and only with a tick of its own and after a first run with you present:
 [Full charge with Kostal or SMA](#full-charge-with-kostal-or-sma-test).
 
 **Test status:** Reading, "Observe only" and both parts of the device test have run on a real Kostal Plenticore and a

@@ -350,6 +350,8 @@ class WrSteuern:
             self.entry.async_on_unload(ab)  # ``async_beenden`` räumt ohne das Häkchen nichts weg
             return
         self._ab.append(ab)
+        if self.voll.erlaubt:  # nach jeder Lesung und jedem Wechsel des Befehls (Z-235)
+            self._ab += [self.wr.add_listener(self.voll.nachsehen), self.add_listener(self.voll.nachsehen)]
         self._helfer_verfolgen()
         self.entry.async_on_unload(self.hass.async_add_shutdown_job(HassJob(self.async_beenden), HERUNTERFAHREN))
         self.entry.async_on_unload(self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self._bei_stop))
