@@ -1233,7 +1233,7 @@ verschwinden von selbst, wenn es passt.
 | Zeile | Was tun |
 |---|---|
 | ✗ byd_hvs ist eingerichtet | byd_hvs installieren und hinzufügen: [Schritt 1](#byd_hvs-einrichten). |
-| ✗ byd_hvs liefert Werte | Ist der Akku im Netz erreichbar? Be Connect und Logger am PC schließen. Nach einem Neustart ein paar Minuten warten. Antwortet der Akku im Netz, und byd_hvs meldet trotzdem dauernd „Timeout connecting“: den Akku neu starten, wie es in seiner Anleitung steht. In einem gemeldeten Fall half erst das. Solange er aus ist, gibt es keinen Notstrom. |
+| ✗ byd_hvs liefert Werte | Ist der Akku im Netz erreichbar? Be Connect und Logger am PC schließen. Nach einem Neustart ein paar Minuten warten. Antwortet der Akku im Netz, und im Protokoll steht trotzdem dauernd „Timeout polling BYD HVS“ (beim Einrichten „Timeout connecting to the BYD battery“): den Akku neu starten, wie es in seiner Anleitung steht. In einem gemeldeten Fall half erst das. Solange er aus ist, gibt es keinen Notstrom. |
 | ✗ Modul-Sensoren | byd_hvs → **Konfigurieren** → **Zelldaten pro Modul aggregieren** einschalten. |
 | ✗ Balancing-Sensor | byd_hvs → **Entitäten** → „Tower 1 Balancing Status“ → ⚙ → **Aktiviert**, je Turm einer. Fehlt er in der Liste: im Filter unter **Status** (früher **Zustand**) den Haken bei „Aktiviert“ wegnehmen. |
 | ✗ Recorder | In `configuration.yaml` ist der Recorder abgeschaltet, oder er startet nicht: Einstellungen → System → Protokolle. |

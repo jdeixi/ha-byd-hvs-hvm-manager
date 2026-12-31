@@ -1225,7 +1225,7 @@ once it is right.
 | Line | What to do |
 |---|---|
 | ✗ byd_hvs is set up | Install and add byd_hvs: [step 1](#set-up-byd_hvs). |
-| ✗ byd_hvs delivers values | Is the battery reachable in the network? Close Be Connect and loggers on the PC. After a restart wait a few minutes. The battery answers in the network, but byd_hvs keeps reporting "Timeout connecting"? Restart the battery as described in its manual. In one reported case only that helped. While it is off there is no backup power. |
+| ✗ byd_hvs delivers values | Is the battery reachable in the network? Close Be Connect and loggers on the PC. After a restart wait a few minutes. The battery answers in the network, but the log keeps showing "Timeout polling BYD HVS" (during setup "Timeout connecting to the BYD battery")? Restart the battery as described in its manual. In one reported case only that helped. While it is off there is no backup power. |
 | ✗ Module sensors | byd_hvs → **Configure** → switch on **Aggregate cell data per module**. |
 | ✗ Balancing sensor | byd_hvs → **Entities** → "Tower 1 Balancing Status" → ⚙ → **Enabled**, one per tower. Not in the list: untick "Enabled" in the filter under **Status**. |
 | ✗ Recorder | The recorder is switched off in `configuration.yaml`, or it does not start: Settings → System → Logs. |
