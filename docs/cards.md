@@ -425,8 +425,9 @@ picture for LVS, it always shows the drawing.
 - **Automations:** sorted by effect (steps in, only reminds, observing only, off) or by topic. What counts is what really happens: if a
   function is set to "Active" in the card but to "Observe only" in 2.0, it is listed under "Observing only". The reason is
   shown below it. Tap a function to open it, there you can view and change it.
-- **Only reminds** (from 2.0.0b27): this is where the full charge is listed with the stage "Remind". It sends a notification and
-  does not charge. When it is due, the time of the reminder is shown too.
+- **Only reminds** (from 2.0.0b27): this is where the full charge is listed with the stage "Remind" when it is set to "Active" in 2.0.
+  It sends a notification and does not charge. When it is due, the time of the reminder is shown too. If 2.0 is only observing,
+  no notification is sent. Then it is listed under "Observing only".
 - **Tools:** check-up, manual mode, measure capacity and more. **Everything on one page** shows the usual control.
 
 These are the same functions and windows as in "New", only arranged differently. The confirmations are the same, too, plus the

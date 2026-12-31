@@ -425,8 +425,9 @@ Bild, dort steht immer die Zeichnung.
 - **Automatiken:** sortiert nach Wirkung (greift ein, erinnert nur, beobachtet nur, aus) oder nach Thema. Es zählt, was wirklich
   geschieht: Steht eine Funktion in der Karte auf „Aktiv“, in 2.0 aber auf „Nur beobachten“, steht sie unter „Beobachtet
   nur“. Darunter steht der Grund. Antippen öffnet eine Funktion, dort kannst du sie ansehen und umstellen.
-- **Erinnert nur** (ab 2.0.0b27): Dort steht das Vollladen mit der Stufe „Erinnern“. Es schickt eine Meldung und lädt nicht. Ist
-  es fällig, steht die Uhrzeit der Erinnerung dabei.
+- **Erinnert nur** (ab 2.0.0b27): Dort steht das Vollladen mit der Stufe „Erinnern“, wenn es in 2.0 auf „Aktiv“ steht. Es
+  schickt eine Meldung und lädt nicht. Ist es fällig, steht die Uhrzeit der Erinnerung dabei. Beobachtet 2.0 nur, kommt keine
+  Meldung. Dann steht es unter „Beobachtet nur“.
 - **Werkzeuge:** Prüfstand, Handbetrieb, Kapazität messen und mehr. **Alles auf einer Seite** zeigt die gewohnte Steuerung.
 
 Es sind dieselben Funktionen und Fenster wie in „Neu“, nur anders angeordnet. Auch die Rückfragen sind dieselben, dazu kommt
