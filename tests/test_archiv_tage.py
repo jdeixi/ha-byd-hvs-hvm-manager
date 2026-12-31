@@ -11,6 +11,7 @@ from pathlib import Path
 import sqlite3
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dev" / "s1"))
 from welt import kern_laden  # noqa: E402
@@ -90,6 +91,9 @@ class ModuleJeTagTest(unittest.TestCase):
         ganz = A.Meldetext("logs", liste=A.verbinden([A.Meldetext("nichts_neues"), notiz]))
         self.assertEqual(str(ganz), "Tageslogs: nichts Neues; 2026-01-02: Türme mit verschieden vielen Modulen (2, 1) – dafür gibt es im Format des "
                                     "BYD-Loggers keinen Platz")
+        p = mock.patch.dict(SPRACHEN._GELADEN)  # noqa: SLF001 – danach wieder weg: andere Tests rechnen mit „nicht geladen“
+        p.start()
+        self.addCleanup(p.stop)
         for sprache in SPRACHEN.SPRACHEN:
             SPRACHEN.laden(sprache)
             text, vorsatz = MT.in_sprache(ganz, sprache), MT.in_sprache(A.Meldetext("logs", liste=""), sprache).strip()
