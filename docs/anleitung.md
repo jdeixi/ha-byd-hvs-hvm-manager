@@ -1123,7 +1123,8 @@ Home Assistant). Steht dort nichts, ist nicht sicher, dass keins geladen wird: E
 
 ### Zurück zu 1.x
 
-**Eine Funktion:** Stufe auf „Aus“, die alte Automation wieder an.
+**Eine Funktion:** zuerst die alte Automation wieder einschalten. 2.0 tritt dann von selbst zurück, auch mitten im Laden oder
+Bremsen, und die alte Automation bringt es zu Ende. Danach die Stufe auf „Aus“.
 
 **Ganz zurück:**
 
