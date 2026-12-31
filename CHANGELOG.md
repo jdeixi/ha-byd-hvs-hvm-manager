@@ -14,6 +14,9 @@ Behoben:
 - **Vollladen mit Sungrow:** 2.0 meldete der Karte „geht mit diesem Wechselrichter nicht“, obwohl die Erinnerung funktioniert.
 - **Zell- und Frühwarnung nach „Beobachten“:** Hatte 2.0 beim Beobachten schon etwas bemerkt, blieb die erste Warnung nach dem Umschalten
   auf „Aktiv“ aus, bei der Zellwarnung bis zu 6 Stunden, bei der Frühwarnung bis zu 7 Tage. Jetzt zählt nur, was wirklich verschickt wurde.
+- **Ende des Netzladens bei voller Zelle:** Begrenzte die Lade-Bremse im selben Moment, schrieb die Akku-Steuerung nach 20 Sekunden noch
+  einmal „auto“ und hob die Begrenzung auf, bis die Bremse sie beim nächsten Takt wieder setzte. Das kam nur vor, wenn der Wechselrichter
+  den neuen Modus sofort meldet.
 
 ## 2.0.0b26 (Vorabversion, nicht an einer Anlage getestet)
 

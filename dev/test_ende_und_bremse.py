@@ -56,8 +56,9 @@ async def fall(wie: str, dauer: float, sichern_s: float, melden_s: float = 0) ->
         eid = call.data["entity_id"]
         wert = str(call.data.get("option", call.data.get("value")))
         if eid.startswith(("select.", "number.")):
-            async with leitung:
-                await asyncio.sleep(dauer)
+            if dauer:  # 0: ohne eine einzige Pause, dann stellt die Bremse schon um, bevor die Akku-Steuerung nachsieht (Z-237)
+                async with leitung:
+                    await asyncio.sleep(dauer)
             befehle.append((round(time.monotonic() - t0[0], 1), f"{eid.split('.')[1]}={wert}"))
         if melden_s and eid == st.steuermodus:
             hass.loop.call_later(melden_s, setze, eid, wert)
@@ -133,7 +134,7 @@ async def fall(wie: str, dauer: float, sichern_s: float, melden_s: float = 0) ->
 
 
 async def main():
-    await asyncio.gather(*(fall(wie, d, s) for wie in ("Ziel", "Höchstdauer", "Von Hand") for d in (0.01, 0.4, 0.7, 3)
+    await asyncio.gather(*(fall(wie, d, s) for wie in ("Ziel", "Höchstdauer", "Von Hand") for d in (0, 0.01, 0.4, 0.7, 3)
                            for s in (0.1, 1.2)),
                          # „auto“ kommt und geht, während noch gesichert wird: 2.0 sieht es, weil es nebenher schon darauf wartet
                          *(fall(wie, 0.01, s, 0.4) for wie in ("Ziel", "Höchstdauer", "Von Hand") for s in (0.1, 2.5)))

@@ -288,7 +288,7 @@ M = [
  ('else "fehler_weg" if jetzt_auf in FEHLT else "fehler_sonst")', 'else "fehler_weg")'),
  ('x["l_fehler_hand" if hand else "l_fehler"]', 'x["l_fehler"]'),
  # B-184: vor jedem Versuch neu lesen
- ('                if not sperre_da():\n                    yield stellen\n                warten', '                if True:\n                    yield stellen\n                warten'),
+ ('                if not sperre_da():\n                    yield stellen\n                    da()', '                if True:\n                    yield stellen\n                    da()'),
  ('warten = Warte(lambda: da() or sperre_da(), 10)', 'warten = Warte(da, 10)'),
  ('while not da() and not sperre_da() and i < 4:', 'while not da() and i < 4:'),
  ('                    if not da() and not sperre_da():\n', '                    if not da():\n'),

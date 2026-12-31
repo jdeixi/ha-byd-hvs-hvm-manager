@@ -486,6 +486,7 @@ class Grundsteuerung:
                 stellen = Aufruf("select.select_option", r.steuermodus, {"option": soll}, weiter=True)
                 if not sperre_da():
                     yield stellen
+                    da()  # gleich nachsehen wie das Blueprint: Bis das Warten beginnt, kann die Bremse schon umgestellt haben (Z-237)
                 warten = Warte(lambda: da() or sperre_da(), 10)
                 yield Zugleich(zweige=(_nur(SICHERN), _nur(warten))) if sichern_danach else warten
                 i = 0

@@ -187,6 +187,34 @@ class EndeTest(unittest.TestCase):
         self.assertEqual(self._lauf(self._wechsel(eltern="andere")), ["auto", self.kern.e.skript])
 
 
+class ZwischendurchTest(unittest.TestCase):
+    """Die Lade-Bremse begrenzt, sobald „auto“ steht, und das, bevor das Warten der Akku-Steuerung beginnt (Z-237). Ein zweites „auto“
+    höbe die Begrenzung auf, und die Bremse glaubte sich noch im Eingriff."""
+
+    def test_auto_nur_einmal(self):
+        w = W.Welt(W.KernAusfuehrer(sprache="de"), soc=40, st={M: "Automatik", SM: "charge_from_grid"}, changed={M: -1, SM: -3600})
+        geschrieben, wert = [], None
+        lauf = w.aus.kern.lauf(w.aus.kw, W.A.Ausloeser("modus", M, "Laden aus Netz", "Automatik", M, user_id="ich"))
+        while True:
+            try:
+                schritt = lauf.send(wert)
+            except StopIteration:
+                break
+            wert = True
+            if isinstance(schritt, W.SK.Zugleich):
+                for zweig in schritt.zweige:
+                    for x in zweig:
+                        if isinstance(x, W.A.Warte):
+                            w.set(SM, "pv_charge_limit", None)
+                            self.assertTrue(x.bedingung(), "„auto“ stand, wurde aber nicht mehr gesehen")
+            elif isinstance(schritt, W.A.Warte):
+                wert = schritt.bedingung()
+            elif isinstance(schritt, W.A.Aufruf) and schritt.entity_id == SM:
+                geschrieben.append(schritt.daten["option"])
+                w.set(SM, schritt.daten["option"], None)
+        self.assertEqual(geschrieben, ["auto"])
+
+
 class NeuladenTest(unittest.TestCase):
     """``_offen``: Ein offener Moduswechsel kommt nach dem Neuladen wieder dran, und zwar als ganzer Abgleich."""
 
