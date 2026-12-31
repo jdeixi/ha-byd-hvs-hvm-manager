@@ -41,6 +41,7 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 from collections.abc import Callable
+from contextvars import copy_context
 from dataclasses import dataclass, fields, is_dataclass, replace
 from datetime import datetime, timedelta
 import logging
@@ -325,7 +326,7 @@ class Treiber:
         self._task: asyncio.Task | None = None
         self._marke: object | None = None  # der eine Arbeiter, der die Schlange abarbeitet
         self._aktuell: Ausloeser | None = None  # sein laufender Lauf
-        self._wach: set[asyncio.Event] = set()
+        self._wach: set[Callable[[], None]] = set()  # ``_warte``: prüft bei jeder Änderung, ob es so weit ist
         self._gestartet_mit: tuple = ()
         self._an = False  # zwischen async_start und async_stop
         self.letzte: dict[str, Any] = {}  # für die Diagnose: letzter Lauf, letzter Fehler
@@ -566,8 +567,8 @@ class Treiber:
         self._vorlagen()
 
     def _wecken(self) -> None:
-        for w in list(self._wach):
-            w.set()
+        for pruefen in list(self._wach):
+            pruefen()
 
     @property
     def beschaeftigt(self) -> bool:
@@ -804,25 +805,35 @@ class Treiber:
 
     async def _warte(self, bedingung: Callable[[], bool], timeout: float) -> bool:
         """Wie ``wait_template``: sofort prüfen, dann bei jeder Änderung einer beobachteten Entität, höchstens ``timeout``.
-        True = erfüllt (``wait.completed``), False = Zeit abgelaufen."""
+        True = erfüllt (``wait.completed``), False = Zeit abgelaufen.
+
+        Geprüft wird noch im Ereignis selbst, und einmal erfüllt bleibt erfüllt, wie in Home Assistant (Z-237): Bis der Lauf wieder
+        drankommt, kann eine andere Funktion schon weitergestellt haben. Die Lade-Bremse wartet zum Beispiel auf dasselbe „auto“ wie
+        die Akku-Steuerung; die sah es dann nicht mehr und schrieb es 10 Sekunden später noch einmal, über die Bremse."""
         if bedingung():
             return True
-        wach = asyncio.Event()
-        self._wach.add(wach)
-        ende = self.hass.loop.time() + timeout
+        fertig: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+        umgebung = copy_context()  # die Bedingung sieht, was dieser Lauf sieht (halten._START), auch wenn das Ereignis sie prüft
+
+        @callback
+        def pruefen() -> None:
+            if fertig.done():
+                return
+            try:
+                if umgebung.run(bedingung):
+                    fertig.set_result(None)
+            except Exception as err:  # noqa: BLE001 – gehört in den Lauf, nicht in das Ereignis
+                fertig.set_exception(err)
+
+        self._wach.add(pruefen)
         try:
-            while not bedingung():
-                rest = ende - self.hass.loop.time()
-                if rest <= 0:
-                    return False
-                wach.clear()
-                try:
-                    await asyncio.wait_for(wach.wait(), rest)
-                except asyncio.TimeoutError:
-                    return False
+            async with asyncio.timeout(timeout):
+                await fertig
             return True
+        except TimeoutError:
+            return False
         finally:
-            self._wach.discard(wach)
+            self._wach.discard(pruefen)
 
     def meldeziel(self) -> str:
         """Wohin diese Funktion meldet: das eigene Ziel aus dem Menü „Meldungen“ (Z-114), sonst das der Akku-Steuerung."""
