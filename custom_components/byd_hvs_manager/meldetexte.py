@@ -59,13 +59,13 @@ TEXTE = {
         "logs_fremd": "{tag}: vorhandene Dateien stammen nicht von hier – nicht überschrieben",
         "logs_ausgleich": "{tag}: Ausgleichs-Worte nicht korrigiert – HA hat den Verlauf dieses Tages nicht mehr ganz",
         "logs_ohne_werte": "{tag}: keine Werte von {liste}",
-        "logs_max": "Tageslogs: im Format des BYD-Loggers höchstens {max} Türme (hier {n})",
-        "logs_luecke": "Tageslogs: Türme nicht lückenlos ab 1 ({liste})",
-        "logs_ungleich": "Tageslogs: Türme mit verschieden vielen Modulen ({liste}) – dafür gibt es im Format des "
+        "logs_max": "im Format des BYD-Loggers höchstens {max} Türme (hier {n})",
+        "logs_luecke": "Türme nicht lückenlos ab 1 ({liste})",
+        "logs_ungleich": "Türme mit verschieden vielen Modulen ({liste}) – dafür gibt es im Format des "
                          "BYD-Loggers keinen Platz",
         "logs_nur_hvs": "Tageslogs: im Format des BYD-Loggers bisher nur für HVS (hier {typ})",
         "logs_nur_hvs_zellen": "Tageslogs: im Format des BYD-Loggers bisher nur für HVS (hier {n} Zellen je Modul)",
-        "logs_sensoren": "Tageslogs: Sensoren fehlen (in byd_hvs deaktiviert?): {liste}",
+        "logs_sensoren": "Sensoren fehlen (in byd_hvs deaktiviert?): {liste}",
         "logs_ohne_module": "Tageslogs: keine Modul-Sensoren {sensoren} in der Datenbank",
         "logs_kein_ordner": "Kein Ordner für die Tageslogs eingestellt (Einstellungen der Integration: "
                             "„Tageslogs – Ordner“).",
@@ -139,13 +139,13 @@ TEXTE = {
         "logs_ausgleich": "{tag}: balancing data not corrected, because Home Assistant no longer has all of that day's "
                           "history",
         "logs_ohne_werte": "{tag}: no values from {liste}",
-        "logs_max": "Daily logs: the BYD logger format has room for at most {max} towers (here {n})",
-        "logs_luecke": "Daily logs: the towers must be numbered from 1 without gaps (here {liste})",
-        "logs_ungleich": "Daily logs: the towers have different numbers of modules ({liste}). The BYD logger format has no "
+        "logs_max": "the BYD logger format has room for at most {max} towers (here {n})",
+        "logs_luecke": "the towers must be numbered from 1 without gaps (here {liste})",
+        "logs_ungleich": "the towers have different numbers of modules ({liste}). The BYD logger format has no "
                          "room for that",
         "logs_nur_hvs": "Daily logs: the BYD logger format exists only for HVS so far (here {typ})",
         "logs_nur_hvs_zellen": "Daily logs: the BYD logger format exists only for HVS so far (here {n} cells per module)",
-        "logs_sensoren": "Daily logs: sensors are missing (disabled in byd_hvs?): {liste}",
+        "logs_sensoren": "sensors are missing (disabled in byd_hvs?): {liste}",
         "logs_ohne_module": "Daily logs: no module sensors {sensoren} in the database",
         "logs_kein_ordner": "No folder is set for the daily logs (settings of the integration: “Daily logs – folder”).",
         "logs_nur_intern": "Daily logs only work if the integration writes the daily archive (“Write daily archive by”).",

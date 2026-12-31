@@ -46,7 +46,7 @@ def _sleep(seconds):
     if STOP.wait(seconds):
         raise SystemExit(Meldetext("abgebrochen"))
 
-VERSION = "1.8.1"
+VERSION = "1.9.0"
 DEFAULT_OUT, DEFAULT_DB = "/config/byd_hvs_logger/archiv", "/config/home-assistant_v2.db"
 LOCK = ".akku_archiv.lock"      # Sperrdatei im Archivordner (Skript und Begleit-Integration)
 LOCK_MAX_S = 3600               # ältere Sperrdatei gilt als Rest eines abgebrochenen Laufs
@@ -54,6 +54,8 @@ B64 ="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 STEP = 120
 IX = 4                          # Stand der Tageskennzahlen im Index (älter → nachrechnen)
 FULL_MV, EMPTY_MV = 3640, 2865  # das BMS setzt 100 % bei höchster Zelle ≈ 3,65 V, 1 % bei tiefster Zelle ≈ 2,85 V
+NEAR_MV = 3050                  # „fast leer“: Löst vorher eine Entlade-Bremse, kommt die Zelle nie auf EMPTY_MV (ab 1.9.0)
+NEAR_WH = 50                    # der Punkt „fast leer“ rückt nach, solange so viel mehr entnommen wird
 PAIR_DAYS, PAIR_OTHER = 7, 0.15  # Kapazitäts-Messung: höchstens 7 Tage, Gegenrichtung höchstens 15 %
 GAP, BRIDGE = 600, 1800         # Lücken zwischen zwei Abfragen: bis GAP normal, bis BRIDGE nur bei gleicher Leistung (s)
 EN_MAX_WH = 15000               # Akku-Zähler: mehr als 15 kWh in einer Stunde gilt als Ausreißer (Stunde → BMS)
@@ -176,6 +178,9 @@ def day_metrics(o, ch=None):
     an         Anker [[t, "v"|"l", ein bis dahin, eout bis dahin, soc]]: v = voll (höchste Zelle ≥ FULL_MV oder
                SOC ≥ 99,5 %), l = leer (tiefste Zelle ≤ EMPTY_MV bei SOC < 30 % oder SOC ≤ 2 %). Dort setzt das BMS
                seinen Ladestand auf 100 % bzw. 1 % – die Energie zwischen zwei Ankern ist die tatsächlich nutzbare.
+    af         Punkte „fast leer“ [[t, ein bis dahin, eout bis dahin, soc]] (ab 1.9.0): Die tiefste Zelle kam bei SOC < 30 % auf
+               ≤ NEAR_MV; der Punkt liegt dort, wo danach am wenigsten im Akku war (auf NEAR_WH genau) – eine kurze Lastspitze setzt
+               ihn so nicht zu früh. Für die ungefähren Messungen (kf); mit den Ankern in an haben sie nichts zu tun
     bm/bn      je Turm und Modul: Ausgleich in Minuten je Zelle (Ø) und Zahl der Zellen, die ausgeglichen wurden
     """
     dts, soc, p, lo, cv, bal = o["dt"], o["soc"], o["p"], o["lo"], o["cv"], o.get("bal") or []
@@ -184,9 +189,9 @@ def day_metrics(o, ch=None):
     towers = o.get("towers") or [{"t": 1, "modules": int(o.get("cells") or 0) // per0 if per0 else 0, "per": per0}]
     ein = eout = kd = ks = gs = 0.0
     cov = 0
-    an = []
-    arm_v = arm_l = True
-    prev_v = prev_l = None
+    an, af = [], []
+    arm_v = arm_l = arm_f = True
+    prev_v = prev_l = prev_f = low = None
 
     def is_full(i):
         s = soc[i]
@@ -202,6 +207,10 @@ def day_metrics(o, ch=None):
     def is_empty(i):
         s = soc[i]
         return s is not None and (s <= 2 or (s < 30 and lo[i] is not None and lo[i] <= EMPTY_MV))
+
+    def is_near(i):
+        s = soc[i]
+        return s is not None and s < 30 and lo[i] is not None and lo[i] <= NEAR_MV
 
     E = [None] * n  # Energie je Abfrage-Abstand laut BMS (Wh, + = entladen)
     for i in range(1, n):
@@ -239,8 +248,8 @@ def day_metrics(o, ch=None):
             if s < 70:
                 arm_v = True
             if s > 30:
-                arm_l = True
-        f, m = is_full(i), is_empty(i)
+                arm_l = arm_f = True
+        f, m, w = is_full(i), is_empty(i), is_near(i)
         # nur am Übergang (nicht am Tagesbeginn mitten in einem vollen bzw. leeren Abschnitt)
         if f and prev_v is False and arm_v:
             an.append([int(o["t0"] + dts[i]), "v", int(round(ein)), int(round(eout)), s])
@@ -248,7 +257,12 @@ def day_metrics(o, ch=None):
         if m and prev_l is False and arm_l:
             an.append([int(o["t0"] + dts[i]), "l", int(round(ein)), int(round(eout)), s])
             arm_l = False
-        prev_v, prev_l = f, m
+        if w and prev_f is False and arm_f:
+            af.append(None)
+            arm_f, low = False, None
+        if af and not arm_f and s is not None and (low is None or eout - ein >= low + NEAR_WH):
+            af[-1], low = [int(o["t0"] + dts[i]), int(round(ein)), int(round(eout)), s], eout - ein
+        prev_v, prev_l, prev_f = f, m, w
     mins = [[0.0] * (int(tw.get("modules") or 0) * int(tw.get("per") or per0 or 0)) for tw in towers]
     for i in range(min(n, len(bal))):
         b = bal[i]
@@ -279,7 +293,7 @@ def day_metrics(o, ch=None):
         ein += x[1]
         eout += x[2]
     res = {"ix": IX, "ein": int(round(ein)), "eout": int(round(eout)), "ecv": int(round(100 * cov / 86400)), "gs": round(gs, 1),
-           "kd": int(round(kd)), "ks": round(ks, 1), "an": an, "bm": bm, "bn": bn}
+           "kd": int(round(kd)), "ks": round(ks, 1), "an": an, "af": af, "bm": bm, "bn": bn}
     if zq is not None:
         res["zq"], res["zw"] = zq, zw
     return res
@@ -393,43 +407,70 @@ def load_counters(con, energy, t_from, t_to):
 def capacity_pairs(idx):
     """Messungen der nutzbaren Kapazität aus den Ankern: Energie von leer bis voll (geladen) bzw. von voll bis leer
     (entnommen), über höchstens PAIR_DAYS Tage, alle Tage dazwischen vollständig (ecv ≥ 90 %, gs ≤ 2) und kaum
-    Energie in der Gegenrichtung (≤ PAIR_OTHER). Ergebnis am Tag des zweiten Ankers:
+    Energie in der Gegenrichtung (≤ PAIR_OTHER), nie über einen Aus- oder Einbau von Modulen hinweg. Ergebnis am Tag des zweiten Ankers:
     km = [{a, b (Unix-s), k ("l" = leer→voll, "v" = voll→leer), e (netto Wh), x (Gegenrichtung Wh), sa, sb (SOC)}].
+    kf (ab 1.9.0) = ungefähre Messungen, gleich aufgebaut: „leer“ ist dort nur fast leer (af). Das letzte Stück fehlt, sie fallen
+    etwas zu klein aus. Nur, wo es zu diesem „voll“ in dieser Richtung keine genaue Messung gibt.
     Gibt True zurück, wenn sich etwas geändert hat."""
     days = sorted(d for d, e in idx.items() if e.get("ix") == IX and "ein" in e)
     cin = cout = 0.0
-    anchors, ok_days = [], set()
+    anchors, near, ok_days, af_days = [], [], set(), set()
     for day in days:
         e = idx[day]
         for a in e.get("an") or []:
             anchors.append((a[0], a[1], cin + a[2], cout + a[3], day, a[4]))
+        for a in e.get("af") or []:
+            near.append((a[0], "f", cin + a[1], cout + a[2], day, a[3]))
         cin += e["ein"]
         cout += e["eout"]
         if e.get("ecv", 0) >= 90 and e.get("gs", 0) <= 2:
             ok_days.add(day)
-    res = {}
-    for x, y in zip(anchors, anchors[1:]):
-        if x[1] == y[1]:
-            continue
-        d0, d1 = date.fromisoformat(x[4]), date.fromisoformat(y[4])
-        if (d1 - d0).days > PAIR_DAYS or not all((d0 + timedelta(days=k)).isoformat() in ok_days for k in range((d1 - d0).days + 1)):
-            continue
-        ein, eout = y[2] - x[2], y[3] - x[3]
-        main, other = (ein, eout) if x[1] == "l" else (eout, ein)
-        if main <= 0 or other > PAIR_OTHER * main:
-            continue
-        res.setdefault(y[4], []).append({"a": x[0], "b": y[0], "k": x[1], "e": int(round(main - other)),
-                                         "x": int(round(other)), "sa": x[5], "sb": y[5]})
+            if "af" in e:
+                af_days.add(day)
+    form = {day: [len(m) for m in idx[day].get("bm") or []] for day in days}  # Module je Turm
+
+    def pairs(points, ok):
+        for x, y in zip(points, points[1:]):
+            if (x[1] == "v") == (y[1] == "v"):
+                continue
+            d0, d1 = date.fromisoformat(x[4]), date.fromisoformat(y[4])
+            if (d1 - d0).days > PAIR_DAYS or not all((d0 + timedelta(days=k)).isoformat() in ok for k in range((d1 - d0).days + 1)):
+                continue
+            if form[x[4]] and form[y[4]] and form[x[4]] != form[y[4]]:
+                continue  # dazwischen kam ein Modul weg oder dazu: Die Energie passt zu keiner der beiden Größen
+            ein, eout = y[2] - x[2], y[3] - x[3]
+            main, other = (eout, ein) if x[1] == "v" else (ein, eout)
+            if main <= 0 or other > PAIR_OTHER * main:
+                continue
+            yield x, y, {"a": x[0], "b": y[0], "k": "v" if x[1] == "v" else "l", "e": int(round(main - other)),
+                         "x": int(round(other)), "sa": x[5], "sb": y[5]}
+
+    res, exact = {"km": {}, "kf": {}}, set()
+    for x, y, r in pairs(anchors, ok_days):
+        res["km"].setdefault(y[4], []).append(r)
+        exact.add((r["k"], r["a"] if r["k"] == "v" else r["b"]))
+    for x, y, r in pairs(sorted(anchors + near, key=lambda a: a[0]), af_days) if near else ():
+        if "f" in (x[1], y[1]) and (r["k"], r["a"] if r["k"] == "v" else r["b"]) not in exact:
+            res["kf"].setdefault(y[4], []).append(r)
     changed = False
     for day in days:
-        new = res.get(day)
-        if idx[day].get("km") != new:
-            if new:
-                idx[day]["km"] = new
-            else:
-                idx[day].pop("km", None)
-            changed = True
+        for key, found in res.items():
+            new = found.get(day)
+            if idx[day].get(key) != new:
+                if new:
+                    idx[day][key] = new
+                else:
+                    idx[day].pop(key, None)
+                changed = True
     return changed
+
+
+def _near(e, o, ch, ek):
+    """Punkte „fast leer“ für einen fertig gerechneten Tag nachtragen (Archiv vor 1.9.0). Sonst ändert sich an ihm nichts: Passt die
+    Energie nicht mehr zu der im Index (z. B. fehlen die alten Zählerwerte), bleibt es ohne Punkte."""
+    met = _metrics(o, ch, ek) if o else {}
+    same = "ein" in met and met.get("es") == e.get("es") and all(abs(met[k] - e[k]) <= max(20, 0.01 * e[k]) for k in ("ein", "eout"))
+    return met["af"] if same else []
 
 
 def backfill(out_dir, idx, budget=25.0, ch=None, ek=None):
@@ -439,7 +480,8 @@ def backfill(out_dir, idx, budget=25.0, ch=None, ek=None):
     start, n = time.time(), 0
     for day in sorted(idx, reverse=True):  # neueste zuerst – die braucht die Karte zuerst
         e = idx[day]
-        if e.get("ix") == IX and e.get("ek") == ek:
+        ready = e.get("ix") == IX and e.get("ek") == ek
+        if ready and ("af" in e or "ein" not in e):
             continue
         if time.time() - start > budget:
             break
@@ -448,6 +490,10 @@ def backfill(out_dir, idx, budget=25.0, ch=None, ek=None):
             o = json.load(open(path))
         except (OSError, ValueError):
             o = None
+        if ready:
+            e["af"] = _near(e, o, ch, ek)
+            n += 1
+            continue
         summ = met = None
         if o:
             try:
@@ -494,6 +540,31 @@ def discover(con, prefix):
     return {t: [mods[k] for k in sorted(mods)] for t, mods in sorted(found.items())}
 
 
+def _lesbar(con, eid, a, b):
+    """Gab es an dem Tag [a, b) einen lesbaren Zustand dieses Sensors? Auch einer von vorher zählt, solange er noch gilt."""
+    m = con.execute("SELECT metadata_id FROM states_meta WHERE entity_id = ?", (eid,)).fetchone()
+    z = con.execute("SELECT state FROM states WHERE metadata_id = ? AND last_updated_ts < ? ORDER BY last_updated_ts DESC LIMIT 1",
+                    (m[0], b)).fetchone() if m else None
+    if not z or z[0] not in LOGS_BAD:
+        return bool(z)
+    return bool(con.execute("SELECT 1 FROM states WHERE metadata_id = ? AND last_updated_ts >= ? AND last_updated_ts < ? AND state IS NOT NULL "
+                            "AND state NOT IN ('unavailable', 'unknown', '') LIMIT 1", (m[0], a, b)).fetchone())
+
+
+def layout_tag(con, layout, a, b):
+    """Türme und Module, die es am Tag [a, b) gab. HA führt den Sensor eines ausgebauten Moduls noch lange als „nicht
+    verfügbar“ – bis 1.8.1 fehlten dadurch ab dem zweiten Tag alle Tage. Weg fällt nur, was am Ende der Zählung steht und den
+    ganzen Tag keinen lesbaren Zustand hatte: das letzte Modul eines Turms, der letzte Turm (nach einem Ausbau zählt byd_hvs neu
+    durch). Alles andere ist ein Ausfall und bleibt drin: eine Lücke mittendrin, oder wenn gar kein Modul Werte hat."""
+    out = {t: list(eids) for t, eids in sorted(layout.items())}
+    for eids in out.values():
+        while eids and not _lesbar(con, eids[-1], a, b):
+            eids.pop()
+    while out and not out[max(out)]:
+        del out[max(out)]
+    return out if out and all(out.values()) else layout
+
+
 def rows(con, eid, a, b, attrs=False):
     """Zeilen eines Sensors im Zeitraum [a, b) plus die letzte davor (für Treppenwerte am Tagesbeginn)."""
     m = con.execute("SELECT metadata_id FROM states_meta WHERE entity_id = ?", (eid,)).fetchone()
@@ -521,9 +592,20 @@ def leistung_w(state, unit):
     return state if x is None else str(round(x * k, 6))  # gerundet: 1.0015 kW sind 1001.5 W, nicht 1001.4999…
 
 
-def power_rows(con, eid, a, b):
-    """rows() für den Leistungssensor, Zustände in W. Die Einheit steht in den Attributen jeder Zeile und gilt je Zeile:
-    Sie kann mitten am Tag umgestellt worden sein."""
+def temperatur_c(state, unit):
+    """Zustand eines Temperatursensors in °C. byd_hvs liefert ganze °C; HA zeigt °F, wenn es auf US-Einheiten steht oder der
+    Sensor umgestellt ist (auch K). Je nach Fassung speichert HA dann „70“ (gerundet) oder „69.80000000000001“ (ungerundet):
+    Ohne Nachkommastelle kommen ganze °C zurück, sonst Zehntel – beides wird wieder „21“. In °C und ohne Einheit bleibt der
+    Text, wie er war; ebenso, was keine Zahl ist."""
+    x = num(state) if unit in ("°F", "K") else None
+    if x is None:
+        return state
+    return "%g" % (round((x - 32) / 1.8 if unit == "°F" else x - 273.15, 1 if "." in str(state) else 0) + 0.0)  # + 0.0: nie „-0“
+
+
+def power_rows(con, eid, a, b, fn=leistung_w):
+    """rows() für den Leistungssensor, Zustände in W – mit fn=temperatur_c für die Temperaturen, in °C. Die Einheit steht in den
+    Attributen jeder Zeile und gilt je Zeile: Sie kann mitten am Tag umgestellt worden sein."""
     units, out = {}, []
     for ts, s, js in rows(con, eid, a, b, attrs=True):
         if js not in units:
@@ -532,8 +614,17 @@ def power_rows(con, eid, a, b):
             except ValueError:
                 at = None
             units[js] = at.get("unit_of_measurement") if isinstance(at, dict) else None
-        out.append((ts, leistung_w(s, units[js]), None))
+        out.append((ts, fn(s, units[js]), None))
     return out
+
+
+# Reihen, deren Einheit sich in HA umstellen lässt, und wie sie wieder zur Einheit im Archiv kommen
+UNIT_FN = {"p": leistung_w, "tmin": temperatur_c, "tmax": temperatur_c, "tbatt": temperatur_c}
+
+
+def value_rows(con, k, eid, a, b):
+    """rows() für die Reihe k (Schlüssel wie in LOGS_NEED), wo nötig umgerechnet."""
+    return power_rows(con, eid, a, b, UNIT_FN[k]) if k in UNIT_FN else rows(con, eid, a, b)
 
 
 def step_at(series, t, ptr):
@@ -569,7 +660,7 @@ def build(con, d, layout, prefix):
         meta.append({"t": t, "modules": len(eids), "per": per or 0})
     if not mods or not all(mods):
         return None
-    oth = {k: [(ts, num(s)) for ts, s, _ in (power_rows if k == "p" else rows)(con, f"sensor.{prefix}_{name}", a, b)]
+    oth = {k: [(ts, num(s)) for ts, s, _ in value_rows(con, k, f"sensor.{prefix}_{name}", a, b)]
            for k, name in (("soc", "state_of_charge"), ("p", "power"), ("u", "battery_voltage"), ("tmin", "min_temperature"), ("tmax", "max_temperature"))}
     bals = [[(ts, s) for ts, s, _ in rows(con, f"sensor.{prefix}_tower_{m['t']}_balancing_status", a, b)] for m in meta]
     # ab 1.8.0, nur bei mehreren Türmen: Ladestand und Link-Spannung je Turm (Kurven und „getrennt“ beim Abspielen)
@@ -895,7 +986,7 @@ def logs_load(con, prefix, t, eids, a, b, live=None, carry=None, multi=False):
     HA löscht nach der Aufbewahrungszeit (meist 10 Tage) auch den letzten Stand eines Sensors, der sich seither nicht
     geändert hat (Akku im Winter in Ruhe: Leistung 0, Temperatur gleich). Dann fehlt der Startwert des Tages; er kommt
       live:  {entity_id: (Zustand jetzt, seit wann unverändert in Unix-s)} – gilt für alle Zeiten danach (Integration);
-             den Leistungssensor in W (leistung_w)
+             den Leistungssensor in W (leistung_w), Temperaturen in °C (temperatur_c), siehe UNIT_FN
       carry: {"t": Tagesbeginn, "v": {Schlüssel: Wert}} – Stand am Ende des Vortags aus dem vorigen Lauf (Merkliste),
              für diesen Turm (siehe _logs_carry)."""
     ok = lambda s: None if s in LOGS_BAD else s  # noqa: E731
@@ -923,7 +1014,7 @@ def logs_load(con, prefix, t, eids, a, b, live=None, carry=None, multi=False):
     ids, tick = logs_entities(prefix, t, multi)
     vals = {}
     for k, eid in list(ids.items()) + [(e, e) for e in tick]:
-        ser = [(ts, ok(s)) for ts, s, _ in (power_rows if k == "p" else rows)(con, eid, a, b)]
+        ser = [(ts, ok(s)) for ts, s, _ in value_rows(con, k, eid, a, b)]
         if k in ids:
             lv = (live or {}).get(eid)
             if not ser and lv and lv[1] < b:
@@ -1039,6 +1130,22 @@ def _logs_carry(c, t, n):
     return {"t": c.get("t", 0), "v": v} if isinstance(v, dict) else None
 
 
+def _logs_geht(con, prefix, lay, live=None):
+    """Passen diese Türme und Module ins Format des BYD-Loggers, und gibt es alle Sensoren dafür?
+    Ergebnis: (Grund dagegen oder None, {Turm: Sensoren aus logs_entities})."""
+    tw = sorted(lay)
+    if len(tw) > LOGS_MAX_TOWERS:
+        return Meldetext("logs_max", max=LOGS_MAX_TOWERS, n=len(tw)), {}
+    if tw != list(range(1, len(tw) + 1)):
+        return Meldetext("logs_luecke", liste=tw), {}
+    if len({len(lay[x]) for x in tw}) > 1:
+        return Meldetext("logs_ungleich", liste=[len(lay[x]) for x in tw]), {}
+    IDS = {x: logs_entities(prefix, x, len(tw) > 1)[0] for x in tw}
+    gone = list(dict.fromkeys(e for x in tw for k, _ in LOGS_NEED for e in [IDS[x][k]] if e not in (live or {})
+                              and not con.execute("SELECT 1 FROM states_meta WHERE entity_id = ?", (e,)).fetchone()))
+    return (Meldetext("logs_sensoren", liste=gone) if gone else None), IDS
+
+
 def _logs_run(out, db, con, logs, layout, prefix, days, today, live=None, budget=None, extra=True):
     """Tageslogs für `days` (älteste zuerst) in den Ordner `logs` schreiben, soweit sie dort fehlen oder von diesem Skript
     stammen und unvollständig sind (heute „bis jetzt“). Ergebnis: (geschrieben [Text], Hinweise [Text], Warnung oder None).
@@ -1046,25 +1153,19 @@ def _logs_run(out, db, con, logs, layout, prefix, days, today, live=None, budget
     dirp, why = logs_target(logs, out, db)
     if why:
         return [], [], Meldetext("logs", liste=why)
-    tw = sorted(layout)
-    if len(tw) > LOGS_MAX_TOWERS:
-        return [], [], Meldetext("logs_max", max=LOGS_MAX_TOWERS, n=len(tw))
-    if tw != list(range(1, len(tw) + 1)):
-        return [], [], Meldetext("logs_luecke", liste=tw)
-    if len({len(layout[x]) for x in tw}) > 1:
-        return [], [], Meldetext("logs_ungleich", liste=[len(layout[x]) for x in tw])
-    multi = len(tw) > 1
-    IDS = {x: logs_entities(prefix, x, multi)[0] for x in tw}
-    ids = IDS[1]
-    gone = list(dict.fromkeys(e for x in tw for k, _ in LOGS_NEED for e in [IDS[x][k]] if e not in (live or {})
-                              and not con.execute("SELECT 1 FROM states_meta WHERE entity_id = ?", (e,)).fetchone()))
-    if gone:
-        return [], [], Meldetext("logs_sensoren", liste=gone)
+    lays = {d: layout_tag(con, layout, *day_bounds(d)) for d in days}  # Module je Tag (Ausbau, Einbau)
+    geht = {d: _logs_geht(con, prefix, lay, live) for d, lay in lays.items()}
+    if geht and all(w for w, _ in geht.values()):
+        return [], [], Meldetext("logs", liste=geht[max(geht)][0])
     led = _logs_ledger(out)
     ld, static = led["dirs"].setdefault(dirp, {}), led.setdefault("static", {})
     start, done, notes, warn, dirty = time.time(), [], [], None, False
     for d in sorted(days):
-        key = d.strftime("%Y%m%d")
+        key, lay, (geht_nicht, IDS) = d.strftime("%Y%m%d"), lays[d], geht[d]
+        if geht_nicht:
+            notes.append(verbinden((d.isoformat(), geht_nicht), ": "))
+            continue
+        tw, multi, ids = sorted(lay), len(lay) > 1, IDS[1]
         names = [n for x in tw for n in [f"{key}_BYD_BMS{x}.log", f"{key}_BYD_BMS{x}_SEC.log"]
                  + ([f"{key}_BYD_BMS{x}_HA.log"] if extra else [])] + [f"{key}_BATT.log"]
         e_old = ld.get(d.isoformat()) or {}
@@ -1080,7 +1181,7 @@ def _logs_run(out, db, con, logs, layout, prefix, days, today, live=None, budget
             notes.append(Meldetext("logs_spaeter"))
             break
         a, b = day_bounds(d)
-        TV = [logs_load(con, prefix, x, layout[x], a, b, live, _logs_carry(led.get("carry"), x, len(tw)), multi) for x in tw]
+        TV = [logs_load(con, prefix, x, lay[x], a, b, live, _logs_carry(led.get("carry"), x, len(tw)), multi) for x in tw]
         vals = TV[0][1]
         for k, _ in LOGS_STATIC_SENSORS:  # ändern sich fast nie – HA hat dann nach 10 Tagen keinen Wert mehr
             last = next((v for _, v in reversed(vals.get(k) or []) if v is not None), None)
@@ -1293,7 +1394,7 @@ def _run(out, db, prefix, day, catchup, allow_today, energy=None, logs=None, log
             sys.exit(Meldetext("archiv_ohne_module", sensoren=f"sensor.{prefix}_tower_<t>_module_<m>"))
         done = []
         for d in days:
-            r = build(con, d, layout, prefix)
+            r = build(con, d, layout_tag(con, layout, *day_bounds(d)), prefix)
             if not r:
                 continue
             n, src = write_day(out, d, *r, idx, ch=ch, ek=ek)

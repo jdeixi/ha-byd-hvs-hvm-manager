@@ -468,9 +468,9 @@ class QuelleTest(unittest.TestCase):
 class MeldetextTest(unittest.TestCase):
     def test_wert_und_anzeige(self):
         t = MT.Meldetext("fehler", fehler=MT.Meldetext("logs_luecke", liste=[1, 3]))
-        self.assertEqual(t, "Fehler: Tageslogs: Türme nicht lückenlos ab 1 (1, 3)")
+        self.assertEqual(t, "Fehler: Türme nicht lückenlos ab 1 (1, 3)")
         self.assertEqual(MT.in_sprache(t, "en"),
-                         "Error: Daily logs: the towers must be numbered from 1 without gaps (here 1, 3)")
+                         "Error: the towers must be numbered from 1 without gaps (here 1, 3)")
         self.assertEqual([MT.in_sprache(x, "en") for x in (None, "", "Text vom Skript")], [None, "", "Text vom Skript"])
         self.assertFalse(MT.verbinden([]))
 

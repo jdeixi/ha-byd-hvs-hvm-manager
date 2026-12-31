@@ -90,6 +90,7 @@
     "{label}: {unit_new} neue Einträge",
     "import: mindestens eine Datei angeben",
     "Uhr des Akkus nicht lesbar – nehme den letzten Messwert vom {…} UTC",
+    "{label}: Uhr des Akkus wurde um {…} min {…} s {…}gestellt – die Einträge davor werden mit dem alten Versatz gerechnet",
     " – Einträge der letzten {…:g} Tage werden korrigiert",
     "{label}: nach {…} Seiten abgebrochen (--pages erhöhen; beim nächsten Lauf geht es weiter)",
     "Ereignisliste nicht geschrieben: {e}",
