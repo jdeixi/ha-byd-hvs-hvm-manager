@@ -14,13 +14,15 @@
  *   language: auto           # Sprache der Karte: auto (= HA) oder de, en, it, fr, es, pt, cs, pl, sl, hr, sk, nl
  *                            # (Monatsnamen anderer Sprachen über Intl; Zahlen und Datum weiter in der Sprache von HA)
  */
-const PVS_VERSION = "0.8.6";
+const PVS_VERSION = "0.8.7";
 
 const PVS_DEFAULT_COLORS = { pv: "#E8A21A", battery: "#14A38B", grid: "#5B5FD6", compare: "#7D8BA6" };
 // Ansichten: Wert (Konfiguration default_view, data-v – nicht übersetzen) und Schlüssel der Beschriftung
 const PVS_VIEWS = [["tag", "view.day"], ["monat", "view.month"], ["jahr", "view.year"], ["gesamt", "view.total"]];
 const PVS_MON_DE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const PVS_MONS_DE = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+// Selbst vergebene Namen (forecast_name, forecast_compare.name) und die Währung sind Text, nie HTML (ab 0.8.7)
+const pvsEsc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // I18N-START (von tools/i18n_merge.py erzeugt – Texte nur in pv-statistik.i18n.json ändern)
 const PVS_I18N = {
   "de":{"view.day":"Tag","view.month":"Monat","view.year":"Jahr","view.total":"Gesamt","aria.unit":"Einheit","aria.prev":"Zurück","aria.next":"Weiter","nav.current":"Zum aktuellen Zeitraum","msg.loading":"Statistik wird geladen …","msg.load_failed":"Statistik konnte nicht geladen werden.","msg.no_prefs":"Das Energie-Dashboard von Home Assistant ist noch leer. Diese Karte liest daraus, was die PV-Anlage erzeugt.","msg.open_energy":"Energie-Einstellungen öffnen","msg.day_loading":"Tagesverlauf wird geladen …","msg.day_failed":"Tagesverlauf nicht verfügbar.","day.today":"Heute, {date}","day.tomorrow":"Morgen, {date}","label.month":"{month} {year}","label.since":"seit {date}","fc.main":"Prognose","fc.compare":"Vergleich","e.production":"Produktion","e.production_prev":"Produktion Vorjahr","e.self_used":"selbst genutzt","e.exported":"eingespeist","e.consumption":"Verbrauch","e.import":"Netzbezug","e.savings":"Ersparnis","e.savings_prev":"Ersparnis Vorjahr","e.feed_revenue":"Einspeiseerlös","e.from_battery":"aus Akku","e.from_grid":"aus Netz","e.soc":"Akku-Ladestand","e.forecast":"Prognose {name}","kpi.revenue":"Erlös {v}","kpi.cost":"Kosten {v}","kpi.savings_sub":"eigener Strom + Einspeisung","kpi.self_consumption":"Eigenverbrauch","kpi.autarky":"Autarkie","kpi.peak":"Spitze","kpi.peak_at":"{p} kW um {time}","kpi.yield_time":"Ertragszeit","legend.cons_sun":"Verbrauch aus Sonne","legend.own_saved":"eigener Strom (gespart)","legend.import_paid":"Netzbezug (bezahlt)","legend.hint":"Balken antippen: genauer ansehen","tip.own_power":"eigener Strom","tip.without_pv":"ohne PV hätte gekostet","tip.saved":"gespart","tip.paid":"bezahlt (Netzbezug)","tip.from_own":"aus eigenem Strom","tip.from_sun":"aus Sonne","tip.autarky":"Autarkie {n} %","tip.soc":"Akku-Ladestand {n} %","tip.forecast_title":"{time} · Prognose","note.fc_partial":"{name} rechnet für diesen Tag nicht alle Dachflächen – daher ohne Wert.","note.fc_partial_main":"Die Hauptprognose rechnet für diesen Tag nicht alle Dachflächen – daher ohne Wert.","note.fc_range":"{name} reicht nicht so weit in die Zukunft.","note.fc_range_main":"Die Hauptprognose reicht nicht so weit in die Zukunft.","note.fc_two":"Zwei Prognosen zum Vergleich: {fs} und {om} weichen oft deutlich voneinander ab.","note.fc_today":"Prognose heute: {list}.","note.fc_part":"{name} {kwh}","note.fc_part_rest":"{name} {kwh}, noch {rest}","note.fallback_day":"Vor dem Start der Solar-Zähler: Produktion aus dem Ersatzzähler, ohne Akku-Aufteilung (ein Wechselrichter-AC-Zähler enthält auch die Akku-Entladung).","note.res_5min":"5-Minuten-Werte","note.res_hour":"Stundenwerte (5-Minuten-Werte gibt es nur für die letzten Tage)","note.grid_bat":"{v} gingen aus dem Netz in den Akku. Sie zählen als Netzbezug, nicht als eigener Strom.","note.meter_total":"Zählerstand der Solar-Zähler insgesamt: {v}.","note.fallback_until":"Bis {date} Produktion aus dem Ersatzzähler (ein Wechselrichter-AC-Zähler enthält auch die Akku-Entladung und ist dann etwas zu hoch).","note.partial_year":"* Jahr nicht vollständig erfasst.","note.price_cost":"Bezugspreis je Stunde aus den Kosten, die Home Assistant je Netz-Zähler aufzeichnet: Kosten ÷ kWh, also der damals gültige Preis.","note.price_mean":"Wo Kosten fehlen, gilt der Stundenmittelwert des Preis-Sensors.","note.price_now":"Wo Kosten fehlen, gilt der Preis, der heute beim jeweiligen Netz-Zähler eingetragen ist.","note.price_exp":"Einspeisepreis je Stunde aus der Vergütung, die Home Assistant aufzeichnet: Vergütung ÷ kWh, also der damals gültige Preis. Wo sie fehlt, gilt der Stundenmittelwert des Preis-Sensors, sonst der Preis von heute.","note.price_loading":"Strompreise je Stunde werden geladen …","card.name":"PV-Statistik","card.desc":"PV-Produktion, Verbrauch und Ersparnis: Tag, Monat, Jahr, Gesamt aus dem Energie-Dashboard"},
@@ -974,7 +976,7 @@ class PvStatistikCard extends HTMLElement {
       [this._t("kpi.self_consumption"), t.pv >= 0.05 ? `${Math.round((100 * t.selfP) / t.pv)} %` : "–"],
       [this._t("kpi.autarky"), t.cons > 0 ? `${Math.round((100 * t.selfC) / t.cons)} %` : "–"],
     ];
-    this.shadowRoot.querySelector(".kpis").innerHTML = items.map(([a, b, sub]) => `<div class="kpi"><span>${a}</span><b>${b}</b>${sub ? `<small>${sub}</small>` : ""}</div>`).join("");
+    this.shadowRoot.querySelector(".kpis").innerHTML = items.map(([a, b, sub]) => `<div class="kpi"><span>${pvsEsc(a)}</span><b>${pvsEsc(b)}</b>${sub ? `<small>${pvsEsc(sub)}</small>` : ""}</div>`).join("");
   }
 
   _legend(day, soc, prev, fc, onlyFc, eur) {
@@ -987,7 +989,7 @@ class PvStatistikCard extends HTMLElement {
     if (onlyFc) it = [];
     if (fc && fc.fs) it.push(["fc", this._t("e.forecast", { name: fc.fs.name })]);
     if (fc && fc.om) it.push(["om", this._t("e.forecast", { name: fc.om.name })]);
-    this.shadowRoot.querySelector(".legend").innerHTML = it.map(([c, l]) => `<span>${this._swatch(c)}${l}</span>`).join("") + (day ? "" : `<span class="hint">${this._t("legend.hint")}</span>`);
+    this.shadowRoot.querySelector(".legend").innerHTML = it.map(([c, l]) => `<span>${this._swatch(c)}${pvsEsc(l)}</span>`).join("") + (day ? "" : `<span class="hint">${this._t("legend.hint")}</span>`);
   }
 
   // Farbmarke wie in der Legende (auch im Tooltip): Fläche, Linie oder leerer Platzhalter
@@ -1011,7 +1013,7 @@ class PvStatistikCard extends HTMLElement {
       [this._t("kpi.peak"), peakT ? this._t("kpi.peak_at", { p: this._n(peak, 1), time: fmt(peakT) }) : "–"],
       [this._t("kpi.yield_time"), rise != null ? `${fmt(rise)}–${fmt(down)}` : "–"],
     ];
-    this.shadowRoot.querySelector(".kpis").innerHTML = items.map(([a, b]) => `<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join("");
+    this.shadowRoot.querySelector(".kpis").innerHTML = items.map(([a, b]) => `<div class="kpi"><span>${pvsEsc(a)}</span><b>${pvsEsc(b)}</b></div>`).join("");
   }
 
   /* ---------- Diagramme ---------- */
@@ -1187,9 +1189,9 @@ class PvStatistikCard extends HTMLElement {
   _tip(e, title, rows, extra) {
     const tip = this.shadowRoot.querySelector(".tip");
     const sw = rows.some((r) => r[3]) || Array.isArray(extra); // Farbmarken nur, wenn es welche gibt
-    const lab = (txt, k) => `<span class="k">${sw ? this._swatch(k) : ""}${txt}</span>`;
+    const lab = (txt, k) => `<span class="k">${sw ? this._swatch(k) : ""}${pvsEsc(txt)}</span>`;
     const [exT, exK] = Array.isArray(extra) ? extra : [extra, ""];
-    tip.innerHTML = `<b></b>${rows.map(([a, v, u, k]) => `<div class="row${k ? "" : " sum"}">${lab(a, k)}<span>${u === "kW" ? this._n(v, 2) + " kW" : u === (this._curSym || "€") ? this._eur(v) : this._kwh(v)}</span></div>`).join("")}${exT ? `<div class="row ex">${lab(exT, exK)}</div>` : ""}`;
+    tip.innerHTML = `<b></b>${rows.map(([a, v, u, k]) => `<div class="row${k ? "" : " sum"}">${lab(a, k)}<span>${u === "kW" ? this._n(v, 2) + " kW" : u === (this._curSym || "€") ? pvsEsc(this._eur(v)) : this._kwh(v)}</span></div>`).join("")}${exT ? `<div class="row ex">${lab(exT, exK)}</div>` : ""}`;
     tip.querySelector("b").textContent = title;
     tip.hidden = false;
     const card = this.shadowRoot.querySelector("ha-card").getBoundingClientRect();

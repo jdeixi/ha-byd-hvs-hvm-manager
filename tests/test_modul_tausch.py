@@ -1,4 +1,5 @@
-"""„Modul getauscht am“ (1.x Begleit-Integration 1.6.0, B-188): Nach dem Tausch gegen ein gleiches Modul zählt nur, was danach kam.
+"""„Modul getauscht am“ (1.x Begleit-Integration 1.6.0, B-188): Nach dem Tausch gegen ein gleiches Modul zählt nur, was danach kam. Dazu der
+Ausbau eines Moduls (1.6.3, B-297).
 Rechenkerne health und modul_soc mit erfundenen Daten, ohne Home Assistant:
 
     python3 -m unittest discover -s tests -v
@@ -104,6 +105,45 @@ class RueckstandTest(unittest.TestCase):
         self.assertEqual(self.messungen(n), self.messungen(self.ohne))
         self.assertGreaterEqual(n["towers"]["1"]["lern"]["n"], alt["towers"]["1"]["lern"]["n"])
         self.assertEqual(self.messungen(self.lauf(alt, TAUSCH)), self.messungen(self.nur_neu))  # mit Datum einmal von vorn
+
+
+class AusbauTest(unittest.TestCase):
+    """Ein Modul weniger (1.x Begleit-Integration 1.6.3, B-297): Home Assistant kennt den Sensor des letzten Moduls noch, byd_hvs zählt
+    neu durch. Neu gelernt wird erst, wenn beides einen Tag lang gilt."""
+
+    AB = JETZT - 2 * TAG  # Modul 3 ist weg
+
+    def recorder(self, meldungen, ohne_ab=AB):
+        con = D.recorder(JETZT, con=D.recorder(JETZT - 3 * TAG, versatz=ALT))
+        mid = {eid: i for i, eid in con.execute("SELECT metadata_id, entity_id FROM states_meta")}
+        letztes = mid["sensor.byd_tower_1_module_3"]
+        con.execute("DELETE FROM states WHERE metadata_id = ? AND last_updated_ts >= ?", (letztes, ohne_ab))
+        zahl = con.execute("INSERT INTO states_meta (entity_id) VALUES ('sensor.byd_modules')").lastrowid
+        for eid, ts, wert in ((letztes, ohne_ab + 5, "unknown"), *((zahl, ts, n) for ts, n in meldungen)):
+            con.execute("INSERT INTO states (metadata_id, state, last_updated_ts) VALUES (?, ?, ?)", (eid, wert, ts))
+        return con
+
+    def lauf(self, *meldungen, vorher=None, **kw):
+        info = {}
+        z = json_rund(M.lauf(self.recorder(meldungen, **kw), "byd", copy.deepcopy(vorher), JETZT, None, info))
+        self.assertTrue(M.gueltig(z))
+        return z["towers"].get("1"), info["ohne"]
+
+    def test_lernt_mit_zwei_modulen_neu(self):
+        turm, ohne = self.lauf((JETZT - 9 * TAG, "3"), (self.AB, "2"))
+        self.assertEqual((ohne, turm["layout"]), ({}, [32, 32]))
+        self.assertGreaterEqual(turm["seit"], self.AB)  # davor stand auf Platz 1 vielleicht ein anderes Modul
+        self.assertEqual([len(m["ah"]) for m in turm["messungen"]], [2])
+
+    def test_sonst_bleibt_das_gelernte(self):
+        vorher = json_rund(M.lauf(D.recorder(JETZT - 3 * TAG, versatz=ALT), "byd", None, JETZT - 3 * TAG))
+        for name, meldungen, kw in (("Akku meldet weiter 3", [(JETZT - 9 * TAG, "3")], {}), ("Modulzahl fehlt", [], {}),
+                                    ("Modulzahl erst seit 2 Stunden", [(JETZT - 9 * TAG, "3"), (JETZT - 7200, "2")], {}),
+                                    ("Zellwerte erst seit 3 Stunden weg", [(JETZT - 9 * TAG, "3"), (self.AB, "2")], {"ohne_ab": JETZT - 3 * 3600})):
+            with self.subTest(name):
+                turm, ohne = self.lauf(*meldungen, vorher=vorher, **kw)
+                self.assertEqual((ohne, turm["layout"]), ({"1": "keine_zellen"}, [32] * 3))
+                self.assertEqual(turm["messungen"], vorher["towers"]["1"]["messungen"])
 
 
 class ArchivTest(unittest.TestCase):

@@ -3,7 +3,7 @@
 import "./akku-zellen-card.js?v=0.58.0";
 import "./akku-steuerung-card.js?v=0.65.0";
 import "./akku-bilanz-card.js?v=0.6.8";
-import "./pv-statistik-card.js?v=0.8.6";
+import "./pv-statistik-card.js?v=0.8.7";
 import "./mppt-heatmap-card.js?v=0.8.10";
 import "./sonnen-vorschau-card.js?v=0.4.5";
 import "./reiter-card.js?v=0.3.2";
