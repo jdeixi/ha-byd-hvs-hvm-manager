@@ -140,6 +140,8 @@ check("Vollladen „Aus“: trotzdem neuer_versuch 3 (Einstellung); die anderen 
 check("Vollladen „Aus“: trotzdem pruefzeit „03:00“ aus dem Dialog; die anderen ohne das Feld (Z-115)",
   e0 && e0.funktionen.fronius_akku_vollladen.pruefzeit === "03:00"
   && Object.entries(e0.funktionen).every(([k, f]) => k === "fronius_akku_vollladen" || !("pruefzeit" in f)), e0 ? J(e0.funktionen.fronius_akku_vollladen) : "");
+check("Vollladen: nur_erinnern false (Fronius lädt); die anderen ohne das Feld (Z-235)", e0 && e0.funktionen.fronius_akku_vollladen.nur_erinnern === false
+  && Object.entries(e0.funktionen).every(([k, f]) => k === "fronius_akku_vollladen" || !("nur_erinnern" in f)), e0 ? J(e0.funktionen.fronius_akku_vollladen) : "");
 check("Steuerung aus: kein Feld „handbetrieb“", e0 && !("handbetrieb" in e0.funktionen.fronius_akku_steuerung), e0 ? J(e0.funktionen.fronius_akku_steuerung) : "");
 check("ids leer; Konflikt höchste Zelle (Vollladen eigene, Lade-Bremse/sanft Vorgabe)",
   e0 && J(e0.ids) === "{}" && J(e0.ids_konflikt) === J(["sensor.akku_hochste_zellspannung"]), e0 ? J({ ids: e0.ids, k: e0.ids_konflikt }) : "");
@@ -154,7 +156,7 @@ const t1 = Date.now();
 await vollladen("aktiv");
 const e1 = await warte((e) => e.funktionen.fronius_akku_vollladen.stufe === "aktiv");
 check("Vollladen „Aktiv“ im Menü → Ereignis: an, aktiv, wirksam aktiv, Helfer der Stufe",
-  e1 && J(e1.funktionen.fronius_akku_vollladen) === J({ an: true, stufe: "aktiv", wirksam: "aktiv", grund: null, alte: [], helfer: [STUFE], neuer_versuch: 3, pruefzeit: "03:00" }),
+  e1 && J(e1.funktionen.fronius_akku_vollladen) === J({ an: true, stufe: "aktiv", wirksam: "aktiv", grund: null, alte: [], helfer: [STUFE], neuer_versuch: 3, pruefzeit: "03:00", nur_erinnern: false }),
   e1 ? `${J(e1.funktionen.fronius_akku_vollladen)} nach ${abo.liste[abo.liste.length - 1].t - t1} ms` : "kein Ereignis");
 check("die anderen bleiben aus", e1 && Object.entries(e1.funktionen).every(([k, f]) => k === "fronius_akku_vollladen" || f.an === false));
 
@@ -176,7 +178,7 @@ await bis(async () => { const x = await zustand(ALT); return x && x.state !== "u
 if ((await zustand(ALT))?.state !== "on") await svc("automation", "turn_on", { entity_id: ALT });
 const e2 = await warte((e) => e.funktionen.fronius_akku_vollladen.wirksam === "beobachten", 15000);
 check("alte Automation an → wirksam beobachten, Grund alte_automation, ihre ID", st === 200 && e2
-  && J(e2.funktionen.fronius_akku_vollladen) === J({ an: true, stufe: "aktiv", wirksam: "beobachten", grund: "alte_automation", alte: [ALT], helfer: [STUFE], neuer_versuch: 3, pruefzeit: "03:00" }),
+  && J(e2.funktionen.fronius_akku_vollladen) === J({ an: true, stufe: "aktiv", wirksam: "beobachten", grund: "alte_automation", alte: [ALT], helfer: [STUFE], neuer_versuch: 3, pruefzeit: "03:00", nur_erinnern: false }),
   e2 ? J(e2.funktionen.fronius_akku_vollladen) : `kein Ereignis (Anlegen ${st}, ${J(letztes() && letztes().funktionen.fronius_akku_vollladen)})`);
 const beispielAlt = e2;
 await svc("automation", "turn_off", { entity_id: ALT });

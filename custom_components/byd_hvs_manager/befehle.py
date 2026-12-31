@@ -50,7 +50,7 @@ from homeassistant.util import dt as dt_util
 from . import funktionen_kern as FK, logbuch_kern as LK, recorder_lesen, wr_lesen
 from .const import CONF_WR_TYP, DOMAIN, ROLLEN_TABELLEN, WR_LESEN_TYPEN
 from .halten import halten_felder
-from .vollladen import pruefzeit
+from .vollladen import ohne_steuerung, pruefzeit
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -130,9 +130,10 @@ def funktionen_stand(hass: HomeAssistant) -> dict[str, Any]:
         r = getattr(kern, "r", None) if kern is not None else None
         # Vor dem fertigen Start baut kein Treiber seinen Kern – das ist noch kein „nicht bereit“
         bereit = kern is not None or hass.state is not CoreState.running
+        erinnert = schluessel == "fronius_akku_vollladen" and ohne_steuerung(hass, options)  # Z-235: das geht auch ohne Steuerung
         kann_nicht = (fremd and hass.state is CoreState.running
                       and FK.wr_kann_nicht(schluessel, options, lambda e: hass.states.get(e) is not None, kern is not None,
-                                           uebersetzer))
+                                           uebersetzer, erinnert))
         f[schluessel] = FK.eintrag(t.stufe, bereit, t.wirksam(), t.alte(),
                                    [getattr(r, x, None) for x in felder] if r is not None else [],
                                    {x: getattr(r, x, None) for x in FK.ZUSATZ.get(schluessel, ())} if r is not None else None,
@@ -144,6 +145,7 @@ def funktionen_stand(hass: HomeAssistant) -> dict[str, Any]:
             f[schluessel].update(halten_felder(options))  # Z-150 / 1.x B-206: für die Rückfrage „Doch bei 100 % halten?“
         if schluessel == "fronius_akku_vollladen":
             f[schluessel]["pruefzeit"] = pruefzeit(options)[:5]  # Z-115 / 1.x B-157: „HH:MM“, wie der Wächter sie liest
+            f[schluessel]["nur_erinnern"] = t.nur_erinnern  # Z-235: lädt auch bei „Aktiv“ nicht
     return FK.stand(True, f, FK.ids(options, ROLLEN_TABELLEN), wr)
 
 

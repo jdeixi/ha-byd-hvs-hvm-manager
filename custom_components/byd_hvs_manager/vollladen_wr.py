@@ -193,6 +193,8 @@ class WrVollladen:
             if wr.speicher is not None and wr.speicher.voll_eintragen(wr.rahmen(), hoechster, lauf.hoch_zelle_v, dauer_s,
                                                                       dt_util.utcnow()) and erster:
                 aus.append("gespeichert")
+                if self.steuern.bei_freigabe is not None:  # ab jetzt lädt es von selbst: Die Karte soll es wissen (Z-235)
+                    self.steuern.bei_freigabe()
         elif lauf.hand and erster:
             aus.append("zaehlt_nicht")
         return aus

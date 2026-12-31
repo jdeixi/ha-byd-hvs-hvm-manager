@@ -1,13 +1,14 @@
 // Kostal und SMA ohne echtes Steuern: Vollladen „Nur erinnern“ im Wegwerf-HA gegen die Nachbauten dev/nachbau/kostal_wr und sma_wr.
-//   OHNE_FM=1 SMA_WR=1 KOSTAL_WR=1 sh dev/wegwerf_ha.sh <Ordner> start ; node dev/test_wr_erinnern_ha.mjs <Ordner> [kostal|sma]
+//   OHNE_FM=1 SMA_WR=1 KOSTAL_WR=1 sh dev/wegwerf_ha.sh <Ordner> start ; node dev/test_wr_erinnern_ha.mjs <Ordner> [kostal|sma|sungrow]
 // Prüft: Akku-Steuerung „Nur beobachten“ mit den trockenen Kostal-Entitäten, Vollladen im Dialog „Aktiv“, Helfer „Nur erinnern“ → zur
 // Prüfzeit eine echte Meldung, Helfer unberührt, danach still, sobald der Akku voll war; Dialog „Nur beobachten“ → keine Meldung, nur Logbuch.
 // Helfer „Aktiv“ (Z-132): 2.0 kann den Kostal nicht steuern → auch nur die Erinnerung, der Akku-Modus bleibt. Keine Schreib-Anfrage. Nur Testdaten.
 import fs from "node:fs";
+import { funktionenAbo } from "./funktionen_abo.mjs";
 import { haTest } from "./ha_test.mjs";
 
 const URL0 = process.env.HA_TEST_URL || "http://127.0.0.1:8200", NEU = "byd_hvs_manager", dir = process.argv[2], ART = process.argv[3] || "kostal";
-const PORT = { kostal: 6502, sma: 5502 }[ART], GERAET = { kostal: 71, sma: 3 }[ART], NB = `${ART}_wr`;
+const PORT = { kostal: 6502, sma: 5502, sungrow: 7502 }[ART], GERAET = { kostal: 71, sma: 3, sungrow: 1 }[ART], NB = `${ART}_wr`;
 if (!dir) { console.error("Ordner des Wegwerf-HA fehlt"); process.exit(2); }
 let ok = 0, fail = 0;
 const check = (name, cond, info = "") => { cond ? ok++ : fail++; console.log(`${cond ? "✓" : "✗"} ${name}${info !== "" ? `  (${info})` : ""}`); return cond; };
@@ -50,8 +51,8 @@ async function dialog(schritt, eingabe) {
 const id = async (s) => ((await ha.callWS({ type: "config/entity_registry/list" })).find((x) => x.platform === NEU && x.unique_id === `${e.entry_id}_${s}`) || {}).entity_id;
 let r = await dialog("wechselrichter", { wr_typ: ART, wr_host: "127.0.0.1", wr_port: PORT, wr_geraet: GERAET });
 check(`${ART} gewählt`, r.type === "create_entry", r.type);
-const SM = await bis(() => id(`${ART}_steuermodus`), 60000), NL = await id(`${ART}_netz_laden`), NE = await id(`${ART}_netz_entladen`);
-check("trockene Steuer-Entitäten da", !!(SM && NL && NE), J([SM, NL, NE]));
+const SM = ART === "sungrow" ? null : await bis(() => id(`${ART}_steuermodus`), 60000), NL = await id(`${ART}_netz_laden`), NE = await id(`${ART}_netz_entladen`);
+if (ART !== "sungrow") check("trockene Steuer-Entitäten da", !!(SM && NL && NE), J([SM, NL, NE])); // der Sungrow hat keine, 2.0 liest ihn nur
 
 const karte = fs.readFileSync("custom_components/byd_hvs_manager/frontend/akku-steuerung-card.js", "utf8");
 const HELFER = JSON.parse(karte.match(/const AKS_HELPERS = (\[.*?\]);\n/)[1]);
@@ -85,7 +86,10 @@ async function fall(dialogStufe, helfer, tage) {  // stellt alles, wartet über 
   return { ab, m: await meldungen(), s };
 }
 
+const abo = await funktionenAbo(URL0, dir);
+check("Karte, Vollladen „Aus“: kein Grund „wechselrichter“, denn erinnern geht (Z-235)", abo.vollladen()?.wirksam === "aus" && abo.vollladen().grund === null, J(abo.vollladen()));
 let f = await fall("aktiv", "Nur erinnern", 20);
+check("Karte: Vollladen ist wirksam „aktiv“, aber nur_erinnern (Z-235)", await bis(() => { const v = abo.vollladen(); return v?.wirksam === "aktiv" && v.grund === null && v.nur_erinnern === true; }), J(abo.vollladen()));
 check("Dialog „Aktiv“: Vollladen läuft und ist wirksam „aktiv“ (braucht keinen Wechselrichter)", f.s && f.s.laeuft && f.s.wirksam === "aktiv", J(f.s));
 check("„Nur erinnern“, seit 20 Tagen nicht voll: Meldung kommt", f.m.length === 1 && f.m[0].title === "Akku – bitte einmal voll laden" &&
   f.m[0].message.startsWith("Der Akku war seit 20 Tagen nicht voll (eingestellt: alle 14 Tage).") && !f.m[0].message.includes("Laden aus Netz"), J(f.m.map((m) => [m.title, m.message])));
@@ -126,6 +130,6 @@ if (ART === "kostal") {
 }
 const n = await nachbau();
 check("über den ganzen Test: keine Schreib-Anfrage am Nachbau", n.schreiben === 0, J(n));
-ha.close();
+abo.zu(); ha.close();
 console.log(`\n${ok} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

@@ -10,6 +10,7 @@
 // Ladestand und Zellen stellt der Test, die Uhrzeit des Rechners bleibt: Nacht wird es durch Zeitzone und Längengrad.
 import fs from "node:fs";
 import path from "node:path";
+import { funktionenAbo } from "./funktionen_abo.mjs";
 
 const STUFE = "input_select.akku_vollladen", ZULETZT = "input_datetime.akku_zuletzt_voll";
 const EINGRIFF = "input_boolean.akku_vollladen_eingriff", MERKER = "input_text.akku_vollladen_merker";
@@ -181,10 +182,13 @@ export function vollladen(t) {
     await ruhe();
     ab = Date.now();
     await akku(100, 3480);
+    const abo = await funktionenAbo(process.env.HA_TEST_URL || "http://127.0.0.1:8200", t.dir);
     await endet("100 %", ab, 60000);
     await aufgeraeumt("100 %");
     await frei("100 %");
     await endmeldung("100 %", ab, /Der erste Lauf ist gespeichert/);
+    check("… die Karte erfährt es: nur_erinnern ist false, ohne Neuladen", await bis(() => abo.vollladen()?.nur_erinnern === false, 10000), J(abo.vollladen()));
+    abo.zu();
     const v = await bis(() => lesen(DATEI)?.data?.[H.typ]?.voll, 15000);
     check("… der Lauf steht im Speicher", v?.soc === 100 && v.zelle_v >= 3.46 && v.zelle_v <= 3.48 && v.dauer_s > 60, J(v));
     check("… „zuletzt voll“ ist jetzt", Date.now() / 1000 - (await zustand(ZULETZT)).attributes.timestamp < 900, await wert(ZULETZT));

@@ -31,6 +31,9 @@ Form (Format 1, abgestimmt mit „Entwicklung“ am 12.12.)::
                                  # Prüfzeit aus dem Dialog Vollladen – immer, unabhängig von der Stufe. Die Karte (ab
                                  # 0.57.0) nimmt wie der Wächter: Feinwert u, sonst dieses Feld, sonst 01:00 – auch das
                                  # nur, wenn „alte“ leer ist, und nur bei Administratoren (Abo).
+        "nur_erinnern": bool,    # nur „fronius_akku_vollladen“, ab 2.0.0b27 (Z-235), immer: Auch bei „Aktiv“ kommt nur die
+                                 # Erinnerung, geladen wird nicht (Kostal, SMA oder Sungrow ohne Vollladen am Wechselrichter,
+                                 # Z-132). Bei Stufe „aus“ false.
         "kann": [str, …],        # nur „fronius_akku_ausgleich“, ab 2.0.0b21 (Z-158 / 1.x B-213, abgestimmt 25.12.), immer:
                                  # „werte“ = 2.0 liest input_text.akku_ausgleich_werte, „suche“ = 2.0 kann das Ziel selbst
                                  # suchen (liest dort a und input_text.akku_ausgleich_gelernt). Fehlt das Feld (bis b20),
@@ -59,6 +62,7 @@ anderen Wechselrichter als Fronius (Dialog „Wechselrichter“):
   anbieten). Ist eine solche Entität eingetragen und da (jede Zahl in % geht als Notstromreserve), gilt die Funktion wie
   sonst. **Ohne Übersetzer** (Sungrow) fehlt dazu der Speicher-Steuermodus: Dann kann keine Funktion den Akku steuern,
   auch nicht über die Akku-Steuerung – alle bekommen ``wirksam: "aus"``, solange keine Entität eingetragen und da ist.
+  Ausnahme ab 2.0.0b27 (Z-235): das Vollladen. Es erinnert auch dort und gilt darum wie sonst, mit ``nur_erinnern``.
 - **Die Funktion arbeitet mit den trockenen Steuer-Entitäten** von 2.0 (Kostal/SMA, Teststufe 3) und steht auf „Aktiv“:
   ``wirksam: "beobachten"`` (statt bisher ``grund: "alte_automation"``).
 
@@ -152,10 +156,13 @@ def wr_fehlt(schluessel: str, options: dict[str, Any], gibt_es: Callable[[str], 
 
 
 def wr_kann_nicht(schluessel: str, options: dict[str, Any], gibt_es: Callable[[str], bool], bereit: bool,
-                  uebersetzer: bool) -> bool:
+                  uebersetzer: bool, erinnert: bool = False) -> bool:
     """Kann der Wechselrichter (nicht Fronius, Home Assistant läuft) die Funktion nicht? ``bereit``: Kern gebaut – dann
     sind ihre eigenen Rollen da, nur der Weg über die Akku-Steuerung kann noch fehlen; ``uebersetzer``: 2.0 hat für
-    diesen Hersteller trockene Steuer-Entitäten (Kostal, SMA)."""
+    diesen Hersteller trockene Steuer-Entitäten (Kostal, SMA); ``erinnert``: Die Funktion kommt ohne Wechselrichter aus,
+    weil sie dann nur erinnert (Vollladen, Z-235)."""
+    if erinnert:
+        return False
     if not bereit and wr_fehlt(schluessel, options, gibt_es):
         return True
     return not uebersetzer and wr_fehlt(schluessel, options, gibt_es, WR_OHNE_UEBERSETZER)

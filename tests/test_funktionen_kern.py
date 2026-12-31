@@ -203,6 +203,16 @@ class Wechselrichter(unittest.TestCase):
         self.assertTrue(FK.wr_kann_nicht("fronius_akku_laden_halten", o, da, False, False))
         self.assertFalse(FK.wr_kann_nicht("fronius_akku_laden_halten", {**o, "lh_reserve": "number.reserve"}, da, False, False))
 
+    def test_vollladen_erinnert_immer(self):
+        """Z-235: Die Erinnerung braucht keinen steuerbaren Wechselrichter, auch nicht beim Sungrow oder bei Stufe „aus“."""
+        nichts = set().__contains__
+        for bereit in (True, False):
+            for uebersetzer in (True, False):
+                self.assertFalse(FK.wr_kann_nicht("fronius_akku_vollladen", {}, nichts, bereit, uebersetzer, True))
+        quelle = (_ORDNER / "befehle.py").read_text(encoding="utf-8")
+        self.assertIn('erinnert = schluessel == "fronius_akku_vollladen" and ohne_steuerung(hass, options)', quelle)
+        self.assertIn('f[schluessel]["nur_erinnern"] = t.nur_erinnern', quelle)
+
     def test_trocken_statt_alte_automation(self):
         e = FK.eintrag("aktiv", True, "beobachten", [], [], trocken=True)
         self.assertEqual((e["wirksam"], e["grund"]), ("beobachten", "wechselrichter"))

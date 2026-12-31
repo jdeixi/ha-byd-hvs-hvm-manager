@@ -195,9 +195,18 @@ const funktionenStand = async () => {
 };
 const fs0 = await funktionenStand();
 const fl = Object.entries(fs0.funktionen || {});
-check("Funktionen: oben „wr“ = sungrow, alle 15 mit grund „wechselrichter“, wirksam aus",
-  fs0.wr === "sungrow" && fl.length === 15 && fl.every(([, f]) => f.grund === "wechselrichter" && f.wirksam === "aus"),
+const V = "fronius_akku_vollladen";
+check("Funktionen: oben „wr“ = sungrow, 14 von 15 mit grund „wechselrichter“, wirksam aus",
+  fs0.wr === "sungrow" && fl.length === 15 && fl.every(([k, f]) => f.wirksam === "aus" && f.grund === (k === V ? null : "wechselrichter")),
   J({ wr: fs0.wr, n: fl.length, anders: fl.filter(([, f]) => f.grund !== "wechselrichter").map(([k, f]) => `${k}:${f.grund}`) }));
+
+// Z-235: Das Vollladen erinnert auch hier, dafür braucht es keinen Steuermodus
+{ const a = await ha.api("/api/config/config_entries/options/flow", { handler: e.entry_id });
+  const b = await ha.api(`/api/config/config_entries/options/flow/${a.flow_id}`, { next_step_id: "vollladen" });
+  const x = await ha.api(`/api/config/config_entries/options/flow/${b.flow_id}`, { vollladen_stufe: "aktiv", einstellungen: { vl_pruefzeit: "01:00:00", vl_ladeleistung: 1500, vl_hoechstdauer: 10,
+    vl_end_spannung: 3.45, vl_endleistung: 500, vl_abbruch: 3.7, vl_neuer_versuch: 3, vl_ankuendigen: 0, vl_voll_soc: 99.5, vl_kapazitaet: 12.8 }, entitaeten: {} });
+  await geladen(); const v = (await funktionenStand()).funktionen[V];
+  check("Vollladen „Aktiv“ mit Sungrow: wirksam „aktiv“, nur_erinnern, kein Grund", x.type === "create_entry" && v.wirksam === "aktiv" && v.nur_erinnern === true && v.grund === null, `${x.type} ${J(x.errors || {})} ${J(v)}`); }
 
 // ---- zurück auf Fronius ----
 r = await wrDialog({ wr_typ: "fronius", wr_host: ADR, wr_port: 502, wr_geraet: 1 });
