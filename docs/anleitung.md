@@ -199,6 +199,10 @@ Eine echte Warnung steht zusätzlich als Meldung in Home Assistant (Glocke), fal
 Jede Schwelle lässt sich im selben Dialog ändern. Bei der Frühwarnung schaltet 0 eine Prüfung ab. Sie braucht das
 Archiv, also ein paar Tage Geduld.
 
+Damit nicht dieselbe Meldung ständig kommt, schweigt die Zellwarnung danach 6 Stunden und die Frühwarnung 7 Tage. Nur ein
+Fehler des BMS kommt trotzdem. Was 2.0 nur beobachtet hat, zählt dafür nicht: Stellst du auf **Aktiv**, kommt die nächste
+Warnung auf jeden Fall, auch wenn die Ursache schon vorher da war.
+
 ## Archiv, BMS-Log und Zähler
 
 **Schritt 5.** Archiv und BMS-Log laufen schon. Unter **Konfigurieren → Allgemein** lohnt sich ein Blick auf diese

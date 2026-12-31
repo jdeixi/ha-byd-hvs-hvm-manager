@@ -198,6 +198,10 @@ A real warning also appears as a notification in Home Assistant (bell), in case 
 You can change every threshold in the same dialog. For the early warning, 0 switches a check off. It needs the archive,
 so give it a few days.
 
+To avoid the same message over and over, the cell warning then stays silent for 6 hours and the early warning for 7 days.
+Only a BMS error still comes through. What 2.0 merely observed does not count: once you switch to **Active**, the next
+warning is sent in any case, even if the cause was already there before.
+
 ## Archive, BMS log and meters
 
 **Step 5.** The archive and the BMS log are already running. Under **Configure → General** these fields are worth a

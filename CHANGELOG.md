@@ -12,6 +12,8 @@ Geändert:
 Behoben:
 
 - **Vollladen mit Sungrow:** 2.0 meldete der Karte „geht mit diesem Wechselrichter nicht“, obwohl die Erinnerung funktioniert.
+- **Zell- und Frühwarnung nach „Beobachten“:** Hatte 2.0 beim Beobachten schon etwas bemerkt, blieb die erste Warnung nach dem Umschalten
+  auf „Aktiv“ aus, bei der Zellwarnung bis zu 6 Stunden, bei der Frühwarnung bis zu 7 Tage. Jetzt zählt nur, was wirklich verschickt wurde.
 
 ## 2.0.0b26 (Vorabversion, nicht an einer Anlage getestet)
 

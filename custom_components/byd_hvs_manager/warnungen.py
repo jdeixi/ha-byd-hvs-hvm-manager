@@ -301,14 +301,14 @@ class Warnungen:
     def _ausfall_pruefen(self, _now: datetime) -> None:
         da = pruefung.akku_da(self.hass)
         war_lange = self.ausfall.lange
-        neu = self.ausfall.werte(dt_util.utcnow(), da)
-        if neu:
+        if self.ausfall.werte(dt_util.utcnow(), da):
             _LOGGER.warning("Akku nicht erreichbar: seit %d Minuten keine Werte von byd_hvs", K.AUSFALL_MIN)
-            if not self._ausfall_gemeldet and self.stufe(ZELL) == STUFE_AKTIV:
-                self._ausfall_gemeldet = True
-                self._speichern()
-                self.entry.async_create_background_task(
-                    self.hass, self.async_senden(*K.ausfall_meldung(self.lang), MELDUNG_ID["ausfall"], auch_hier=True), f"{DOMAIN} Ausfall")
+        if self.ausfall.lange and not self._ausfall_gemeldet and self.stufe(ZELL) == STUFE_AKTIV:
+            # nicht nur in dem Moment, in dem die Zeit um ist: Die Stufe kann mitten im Ausfall auf „aktiv“ gehen (Z-236)
+            self._ausfall_gemeldet = True
+            self._speichern()
+            self.entry.async_create_background_task(
+                self.hass, self.async_senden(*K.ausfall_meldung(self.lang), MELDUNG_ID["ausfall"], auch_hier=True), f"{DOMAIN} Ausfall")
         elif da and self._ausfall_gemeldet:  # wieder da: Die Meldung in Home Assistant gilt nicht mehr
             self._ausfall_gemeldet = False
             self._speichern()
